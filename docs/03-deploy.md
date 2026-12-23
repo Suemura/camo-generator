@@ -75,6 +75,8 @@ main の Branch protection で `ci` ジョブを required にすると、CI が�
   ```
 - **ロールバック**: `npx wrangler rollback`（直前の Version に戻す）または `npx wrangler versions list` で Version ID を選んで `npx wrangler rollback <version id>`。Static Assets も Version に含まれるので、コードと静的ファイルはまとめて戻る。恒久対応は revert PR を main にマージする
 
+- **Service Worker を止める**: `vite.config.ts` の `pwa()` を `pwa({ enabled: false })` にする PR をマージする。利用者のキャッシュと登録を消す `sw.js` が配信され、次のアクセスから通常の Web ページに戻る。全利用者に届くまでこの状態で配信を続ける。`sw.js` を消す、または `sw.js` が無い版へロールバックするだけでは止まらない（`sw.js` の URL が 200 の HTML になり、ブラウザが更新を拒んで古い版が残る）
+
 ## 4. トラブルシューティング
 
 ### `Authentication error [code: 10000]`

@@ -196,7 +196,14 @@ URL クエリが正本。状態変更は `history.replaceState` で即時反映�
 - Error 文言（エクスポート関連の技術エラー）は英語の技術用語に統一し、翻訳しない（UI 側 toast が包む）
 - `src/core/camo.js` の色役割名（日本語）は `src/i18n/color-roles.ts` の対応表で英語化する。camo.js 自体は変更しない（新しい色役割名を追加したら対応表にも追加。欠落はテストが検出）
 
-### 3.8 パフォーマンス目標
+### 3.8 オフライン動作（PWA）
+
+- 一度開いた後は、通信なしで起動（クエリつき URL・`/about` を含む）・生成・書き出しができる。3D の素材（`public/3d`）は使った時点で保存し、未表示のものはオフラインでは読めない
+- 新しい版は裏で取得して待機し、案内の「再読み込みして更新」を押すか全タブを閉じるまで切り替えない。勝手に再読み込みしない
+- 1 ビルド = 1 キャッシュとし、内容ハッシュが 1 つでも合わない版は導入しない（配信側は無いファイルにも 200 で `index.html` を返すため、ステータスでは判定できない）。同じ理由で `/assets/*` に immutable を付けない
+- 使われていない版のキャッシュは消す。古い版を開いたままのタブがある間だけ、その版を残す
+
+### 3.9 パフォーマンス目標
 
 - 1024px 生成: 300ms 以内（現状同等）
 - 4096px: 進捗表示付きで約 10 秒以内に完了（多段解像度）。生成は Web Worker で UI をブロックしない。プレビューは粗い結果を先に出す
@@ -272,7 +279,7 @@ docs/design/spacious-DESIGN.md          spacious トークンの原本
 ```
 
 - ビルドコマンド: `pnpm build`（Vite → `dist/`）
-- キャッシュ: ハッシュ付きアセットは Vite 既定で immutable 扱い。`index.html` は no-cache（Static Assets の既定挙動）
+- キャッシュ: Static Assets の既定（全ファイル `max-age=0, must-revalidate` + ETag）のまま使う。`sw.js` は `_headers` で no-cache を明示する（オフライン用の保存は §3.8）
 - ヘッダー: `public/_headers` で `X-Content-Type-Options`, `Referrer-Policy`, CSP（`default-src 'self'`、`font-src 'self' data:`。インライン script 不可のためテーマ初期化は `public/theme.js`）
 - Cloudflare の Web Analytics ビーコン自動注入は CSP で遮断される（プライバシー表記と整合）。コンソールエラーを消すなら Worker 設定で Web Analytics を無効化する
 - カスタムドメイン: **`camo-generator.suemura.app`**（既存の `image-converter.suemura.app` と同じ命名）。`suemura.app` ゾーンは Cloudflare 管理下なので、`wrangler.jsonc` の `routes` に `custom_domain: true` で宣言すれば DNS レコードと証明書は自動発行される。ダッシュボード操作は不要

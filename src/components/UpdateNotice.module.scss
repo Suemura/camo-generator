@@ -1,0 +1,8 @@
+.region { position: fixed; right: var(--space-3); bottom: var(--space-3); z-index: 90; }
+.notice { display: flex; flex-direction: column; gap: var(--space-2); width: var(--panel-width); padding: var(--space-2); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-bg); box-shadow: 0 4px 16px rgba(0,0,0,.2); }
+.text { margin: 0; }
+.actions { display: flex; justify-content: flex-end; gap: var(--space-1); }
+@media (max-width: 1023px) {
+  .region { left: var(--space-2); right: var(--space-2); bottom: var(--space-2); }
+  .notice { width: auto; }
+}

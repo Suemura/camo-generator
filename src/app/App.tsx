@@ -10,6 +10,7 @@ import { PatternSection } from "@/components/PatternSection";
 import { Preview, type ViewMode } from "@/components/Preview";
 import { ShareSection } from "@/components/ShareSection";
 import { ToastProvider, useToast } from "@/components/Toast";
+import { UpdateNotice } from "@/components/UpdateNotice";
 import { PRESETS } from "@/core/camo.js";
 import { PRESET_META } from "@/data/presets-meta";
 import { I18nProvider, useI18n } from "@/i18n";
@@ -38,6 +39,7 @@ export function App() {
           </ToastProvider>
         </ErrorBoundary>
       )}
+      <UpdateNotice />
     </I18nProvider>
   );
 }

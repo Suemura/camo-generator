@@ -1,9 +1,11 @@
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
+import { pwa } from "./tools/pwa-plugin.mjs";
 
 export default defineConfig({
-  plugins: [react()],
+  // Service Worker を止めるときは pwa({ enabled: false }) にしてデプロイする (docs/03-deploy.md)
+  plugins: [react(), pwa()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   css: { preprocessorOptions: { scss: { api: "modern-compiler" } } },
   // chunkSizeWarningLimit: three.js (3D プレビュー) は動的 import の別チャンクで ~700KB。初期バンドルには入らない

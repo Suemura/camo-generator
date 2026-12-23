@@ -5,14 +5,7 @@ import { type GenResult, PRESETS } from "@/core/camo.js";
 import { type MessageKey, useI18n } from "@/i18n";
 import { drawToCanvas } from "@/lib/export";
 import { generateAsync, previewSize } from "@/lib/generate";
-import {
-  HI_RES_EDGE,
-  MODELS_3D,
-  type Model3D,
-  shouldRefine,
-  textureRepeat,
-  tileSizeMm,
-} from "@/lib/preview3d-math";
+import { MODELS_3D, type Model3D, scale2x, textureRepeat, tileSizeMm } from "@/lib/preview3d-math";
 import { type AppState, effectivePalette } from "@/lib/state";
 import { outputPx } from "@/lib/units";
 import styles from "./Preview.module.scss";
@@ -45,8 +38,6 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
   const { t } = useI18n();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [res, setRes] = useState<Tagged | null>(null);
-  // 3D 用の高解像度版。元になった通常プレビュー (of) と組で持ち、古い形状の取り違えを防ぐ
-  const [hiRes, setHiRes] = useState<{ of: Tagged; res: Tagged } | null>(null);
   const [ms, setMs] = useState(0);
   const [generating, setGenerating] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -101,33 +92,6 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
     };
   }, [state.preset, state.seed, state.scale, state.tileable, out.w, out.h]);
 
-  // 3D は寄って見るので、軽い柄だけ高解像度に差し替える。操作が続く間は始めない
-  useEffect(() => {
-    if (mode !== "3d" || !res || generating || coarse || ms === 0) return;
-    if (hiRes?.of === res || !shouldRefine(ms, Math.max(res.w, res.h))) return;
-    let alive = true;
-    const timer = setTimeout(async () => {
-      const k = HI_RES_EDGE / Math.max(res.w, res.h);
-      try {
-        const r = await generateAsync({
-          preset: state.preset,
-          seed: state.seed,
-          scale: state.scale,
-          tileable: state.tileable,
-          w: Math.round(res.w * k),
-          h: Math.round(res.h * k),
-        });
-        if (alive) setHiRes({ of: res, res: { ...r, preset: res.preset, colors: res.colors } });
-      } catch (e) {
-        console.error(e); // 通常解像度のまま続行
-      }
-    }, 600);
-    return () => {
-      alive = false;
-      clearTimeout(timer);
-    };
-  }, [mode, res, generating, coarse, ms, hiRes, state]);
-
   // 着色・描画
   useEffect(() => {
     const el = canvas.current;
@@ -153,7 +117,7 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
 
   // 3D 用: 旧プリセットの形状に新パレットを当てない (2D と同じガード)
   const fits = res && res.preset === state.preset && pal.length >= res.colors;
-  const texRes = fits ? (hiRes?.of === res ? hiRes.res : res) : null;
+  const texRes = useMemo(() => (mode === "3d" && fits ? scale2x(res) : null), [mode, fits, res]);
   const tile = useMemo(() => tileSizeMm(state), [state.w, state.h, state.unit, state.dpi]);
   const repeat = useMemo(() => textureRepeat(tile), [tile]);
 

@@ -47,13 +47,17 @@ import {
   type Stage3D,
   UV_UNIT_MM,
 } from "./preview3d-math";
-import { outdoorTexture, STAGE_LIGHT, studioScene } from "./scene3d-stage";
+import { outdoorTextures, STAGE_LIGHT, studioScene } from "./scene3d-stage";
 
 type Weave = "plain" | "ripstop";
 const WEAVE_URL: Record<Weave, { normal: string; rough: string }> = {
   plain: { normal: "/3d/fabric_normal.jpg", rough: "/3d/fabric_rough.jpg" },
   ripstop: { normal: "/3d/ripstop_normal.jpg", rough: "/3d/ripstop_rough.jpg" },
 };
+
+// 布地マップを取得できないときの代わり (凹凸なし / 粗さはマテリアルの値のまま)
+const FLAT_NORMAL = "rgb(128,128,255)";
+const FLAT_ROUGH = "rgb(255,255,255)";
 
 interface ModelSpec {
   /** 衣類は平織り、ナイロン装備はリップストップ */
@@ -119,6 +123,7 @@ export class Scene3D {
   private crumpleAmount = { value: 0.4 };
   private crumpleMap: { value: Texture };
   private envs = new Map<Stage3D, { env: WebGLRenderTarget; background: Texture | null }>();
+  private stage: Stage3D = "studio";
   private raf = 0;
   private running = false;
   private dirty = true;
@@ -136,6 +141,8 @@ export class Scene3D {
     this.renderer.toneMapping = CustomToneMapping;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = PCFShadowMap;
+    // 動くのはカメラだけなので、影はモデルか光が変わったとき (placeLights) だけ描く
+    this.renderer.shadowMap.autoUpdate = false;
 
     this.key.castShadow = true;
     this.key.shadow.mapSize.set(2048, 2048);
@@ -182,6 +189,7 @@ export class Scene3D {
 
     this.setStage("studio");
     document.addEventListener("visibilitychange", this.onVisibility);
+    canvas.addEventListener("webglcontextrestored", this.onRestored);
   }
 
   private anisotropy() {
@@ -236,7 +244,7 @@ normal = normalize(tbn * mapN);
     const std = (color: ColorRepresentation, roughness: number, metalness = 0) =>
       new MeshStandardMaterial({ color, roughness, metalness, vertexColors: true });
     const webbing = std(0x777777, 0.85);
-    webbing.normalMap = this.texture(WEAVE_URL.plain.normal);
+    webbing.normalMap = this.texture(WEAVE_URL.plain.normal, FLAT_NORMAL);
     webbing.normalScale = new Vector2(0.9, 0.9);
     const lining = std(0x444444, 1);
     webbing.side = lining.side = DoubleSide;
@@ -252,53 +260,44 @@ normal = normalize(tbn * mapN);
     };
   }
 
-  /** 布地マップ。取得できなければ無地の質感で続行する */
-  private texture(url: string): Texture {
+  /** 布地マップ。取得できなければ平らな面 (無地) の画像に入れ替えて続行する */
+  private texture(url: string, flat: string): Texture {
     let t = this.textures.get(url);
     if (!t) {
-      t = this.loader.load(
+      const tex: Texture = this.loader.load(
         url,
         () => this.invalidate(),
         undefined,
         () => {
           if (this.disposed) return;
-          for (const m of Object.values(this.mats)) {
-            // normalMap は折れじわの計算にも使うので平らな面に差し替える
-            if (m.normalMap === t) m.normalMap = this.flatNormal();
-            if (m.roughnessMap === t) m.roughnessMap = null;
-            m.needsUpdate = true;
-          }
+          const c = document.createElement("canvas");
+          c.width = c.height = 1;
+          const g = c.getContext("2d");
+          if (!g) return;
+          g.fillStyle = flat;
+          g.fillRect(0, 0, 1, 1);
+          tex.image = c;
+          tex.needsUpdate = true;
           this.invalidate();
         },
       );
-      t.wrapS = t.wrapT = RepeatWrapping;
-      t.colorSpace = NoColorSpace;
-      t.anisotropy = this.anisotropy();
+      tex.wrapS = tex.wrapT = RepeatWrapping;
+      tex.colorSpace = NoColorSpace;
+      tex.anisotropy = this.anisotropy();
       const k = UV_UNIT_MM / FABRIC_TILE_MM;
-      t.repeat.set(k, k);
-      this.textures.set(url, t);
+      tex.repeat.set(k, k);
+      this.textures.set(url, tex);
+      t = tex;
     }
     return t;
   }
 
-  private flatNormal(): Texture {
-    let t = this.textures.get("flat");
-    if (!t) {
-      const c = document.createElement("canvas");
-      c.width = c.height = 1;
-      const g = c.getContext("2d");
-      if (g) {
-        g.fillStyle = "rgb(128,128,255)";
-        g.fillRect(0, 0, 1, 1);
-      }
-      t = new CanvasTexture(c);
-      t.wrapS = t.wrapT = RepeatWrapping;
-      const k = UV_UNIT_MM / FABRIC_TILE_MM;
-      t.repeat.set(k, k);
-      this.textures.set("flat", t);
-    }
-    return t;
-  }
+  /** GPU の都合でコンテキストが失われて戻ったとき。環境光は GPU 上にしかないので作り直す。
+   *  古い分は失われたコンテキストと共に消えているので、解放はせず参照だけ捨てる */
+  private onRestored = () => {
+    this.envs.clear();
+    this.setStage(this.stage);
+  };
 
   private onVisibility = () => {
     if (document.hidden) this.pause();
@@ -315,6 +314,7 @@ normal = normalize(tbn * mapN);
   }
 
   setStage(stage: Stage3D) {
+    this.stage = stage;
     let s = this.envs.get(stage);
     if (!s) {
       const pmrem = new PMREMGenerator(this.renderer);
@@ -328,9 +328,12 @@ normal = normalize(tbn * mapN);
           }
         });
       } else {
-        const background = outdoorTexture(stage);
+        // スマートフォンでは描画時間とメモリを抑える (もともとぼけた絵なので粗さは目立たない)
+        const coarse = window.matchMedia("(pointer: coarse)").matches;
+        const { background, light } = outdoorTextures(stage, coarse ? 1 : 2);
         background.anisotropy = this.anisotropy();
-        s = { env: pmrem.fromEquirectangular(background), background };
+        s = { env: pmrem.fromEquirectangular(light), background };
+        light.dispose();
       }
       pmrem.dispose();
       this.envs.set(stage, s);
@@ -368,6 +371,7 @@ normal = normalize(tbn * mapN);
     c.updateProjectionMatrix();
     this.key.shadow.normalBias = r * 0.006;
     this.key.shadow.bias = -0.0004;
+    this.renderer.shadowMap.needsUpdate = true;
   }
 
   /** 迷彩テクスチャの元 canvas を差し替える (形状が変わった時) */
@@ -445,8 +449,8 @@ normal = normalize(tbn * mapN);
 
     const spec = SPEC[model];
     const camo = this.mats.camo;
-    camo.normalMap = this.texture(WEAVE_URL[spec.weave].normal);
-    camo.roughnessMap = this.texture(WEAVE_URL[spec.weave].rough);
+    camo.normalMap = this.texture(WEAVE_URL[spec.weave].normal, FLAT_NORMAL);
+    camo.roughnessMap = this.texture(WEAVE_URL[spec.weave].rough, FLAT_ROUGH);
     camo.normalScale.set(0.8, 0.8);
     camo.needsUpdate = true;
     this.crumpleAmount.value = spec.crumple;
@@ -606,6 +610,7 @@ normal = normalize(tbn * mapN);
     this.stop();
     this.disposed = true;
     document.removeEventListener("visibilitychange", this.onVisibility);
+    this.renderer.domElement.removeEventListener("webglcontextrestored", this.onRestored);
     this.controls.removeEventListener("start", this.onUserStart);
     this.controls.dispose();
     for (const p of this.cache.values()) {

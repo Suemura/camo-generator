@@ -79,17 +79,23 @@ const mix = (a: Rgb, b: Rgb, t: number): Rgb => [
   a[2] + (b[2] - a[2]) * t,
 ];
 
-/** 屋外の全周背景 (正距円筒)。被写界深度の浅い写真のように、すべてを柔らかいぼけの重なりで描く */
-export function outdoorTexture(stage: "forest" | "desert"): CanvasTexture {
+/**
+ * 屋外の全周背景 (正距円筒)。被写界深度の浅い写真のように、すべてを柔らかいぼけの重なりで描く。
+ * light は環境光用の縮小版。環境光に細部は要らず、大きいまま渡すと GPU メモリを 100MB 近く使う。
+ * density は座標系 1 あたりの画素数。画角が狭く全周の 1/8 ほどしか映らないので 2 が望ましい
+ */
+export function outdoorTextures(
+  stage: "forest" | "desert",
+  density: number,
+): { background: CanvasTexture; light: CanvasTexture } {
   const W = 2048;
   const H = 1024;
   const cv = document.createElement("canvas");
-  // 画角が狭く全周の 1/8 ほどしか映らないので、座標系の 2 倍の画素で描く
-  cv.width = W * 2;
-  cv.height = H * 2;
+  cv.width = W * density;
+  cv.height = H * density;
   const g = cv.getContext("2d");
   if (!g) throw new Error("2D context unavailable");
-  g.scale(2, 2);
+  g.scale(density, density);
   const r = rng(stage === "forest" ? 41 : 97);
   const vgrad = (stops: [number, Rgb][], y0 = 0, y1 = H) => {
     const l = g.createLinearGradient(0, y0, 0, y1);
@@ -236,8 +242,18 @@ export function outdoorTexture(stage: "forest" | "desert"): CanvasTexture {
         blob(x + (r() - 0.5) * s * 3, y - r() * s, s, s * 0.7, [120, 112, 74], 0.4);
     }
   }
-  const t = new CanvasTexture(cv);
-  t.colorSpace = SRGBColorSpace;
-  t.mapping = EquirectangularReflectionMapping;
-  return t;
+  const small = document.createElement("canvas");
+  small.width = W / 2;
+  small.height = H / 2;
+  const sg = small.getContext("2d");
+  if (!sg) throw new Error("2D context unavailable");
+  sg.imageSmoothingQuality = "high";
+  sg.drawImage(cv, 0, 0, small.width, small.height);
+  const tex = (c: HTMLCanvasElement) => {
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    t.mapping = EquirectangularReflectionMapping;
+    return t;
+  };
+  return { background: tex(cv), light: tex(small) };
 }

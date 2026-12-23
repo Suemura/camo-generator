@@ -4,7 +4,7 @@ import {
   crumpleNormalMap,
   fitDistance,
   MODELS_3D,
-  shouldRefine,
+  scale2x,
   textureRepeat,
   tileSizeMm,
   toMm,
@@ -56,10 +56,63 @@ describe("fitDistance", () => {
   });
 });
 
-describe("shouldRefine", () => {
-  it("重い柄は高解像度化しない", () => {
-    expect(shouldRefine(1200, 768)).toBe(true);
-    expect(shouldRefine(5000, 768)).toBe(false);
+describe("scale2x", () => {
+  const at = (r: { w: number; index: Uint8Array }, x: number, y: number) => r.index[y * r.w + x];
+
+  it("配置を変えず、元にある色番号だけを使う", () => {
+    const w = 6;
+    const h = 5;
+    const index = Uint8Array.from({ length: w * h }, (_, i) => (i * 7 + (i >> 2)) % 4);
+    const r = scale2x({ w, h, index });
+    expect([r.w, r.h, r.index.length]).toEqual([12, 10, 120]);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const near = [
+          index[y * w + x],
+          index[((y + h - 1) % h) * w + x],
+          index[((y + 1) % h) * w + x],
+          index[y * w + ((x + w - 1) % w)],
+          index[y * w + ((x + 1) % w)],
+        ];
+        for (const [i, j] of [
+          [0, 0],
+          [1, 0],
+          [0, 1],
+          [1, 1],
+        ])
+          expect(near).toContain(at(r, x * 2 + i, y * 2 + j));
+      }
+  });
+
+  it("斜めの段差は細かくし、縦横の直線と孤立点は変えない", () => {
+    const n = 8;
+    const make = (f: (x: number, y: number) => boolean) =>
+      Uint8Array.from({ length: n * n }, (_, i) => +f(i % n, (i / n) | 0));
+    const diag = scale2x({ w: n, h: n, index: make((x, y) => x > y) });
+    expect(at(diag, 8, 7)).toBe(0); // 元は 1 の画素の角が削れる
+    expect(at(diag, 7, 6)).toBe(1); // 元は 0 の画素の角が埋まる
+    for (const f of [
+      (x: number) => x > 3,
+      (_: number, y: number) => y > 3,
+      (x: number, y: number) => x === 3 && y === 3,
+    ]) {
+      const r = scale2x({ w: n, h: n, index: make(f) });
+      for (let y = 0; y < n * 2; y++)
+        for (let x = 0; x < n * 2; x++) expect(at(r, x, y)).toBe(+f(x >> 1, y >> 1));
+    }
+  });
+
+  it("端は反対側とつながる", () => {
+    const n = 6;
+    const index = Uint8Array.from({ length: n * n }, (_, i) => +((i % n) + ((i / n) | 0) > 5));
+    const roll = Uint8Array.from(
+      { length: n * n },
+      (_, i) => index[((i / n) | 0) * n + ((i + 1) % n)],
+    );
+    const a = scale2x({ w: n, h: n, index });
+    const b = scale2x({ w: n, h: n, index: roll });
+    for (let y = 0; y < n * 2; y++)
+      for (let x = 0; x < n * 2; x++) expect(at(b, x, y)).toBe(at(a, (x + 2) % (n * 2), y));
   });
 });
 

@@ -1,4 +1,4 @@
-"""布・ポーチ・ヘルメットカバー。寸法は preview3d-math.ts の MODEL_SIZE_MM と対応させる"""
+"""布・ポーチ・ヘルメットカバー。寸法はこのファイルが正本"""
 import math
 
 import numpy as np

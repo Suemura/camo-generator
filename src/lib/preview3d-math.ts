@@ -57,14 +57,33 @@ export function fitDistance(r: number, fovDeg: number, aspect: number): number {
   return r / Math.sin(Math.min(v, h));
 }
 
-/** 3D で寄っても輪郭が粗く見えないための高解像度テクスチャの長辺 */
-export const HI_RES_EDGE = 1536;
-/** 高解像度化に使ってよい時間の目安。Worker は 1 本なので、重い柄で待たせると次の操作が詰まる */
-const HI_RES_BUDGET_MS = 8000;
-
-/** 通常プレビューの所要時間から、高解像度版 (面積比で増える) を作るか決める */
-export function shouldRefine(previewMs: number, previewEdge: number): boolean {
-  return previewMs * (HI_RES_EDGE / previewEdge) ** 2 <= HI_RES_BUDGET_MS;
+/**
+ * 縦横 2 倍に拡大し、斜めの段差だけ細かくする (Scale2x)。3D は寄って見るため。
+ * 高解像度で生成し直すと配置まで変わる柄が多いので、2D と同じ形のまま輪郭を整える。
+ * index は色番号なので値を混ぜず、隣の値を選ぶだけにする。端は反対側とつなげてタイルの継ぎ目を保つ。
+ */
+export function scale2x(src: { w: number; h: number; index: Uint8Array }) {
+  const { w, h, index } = src;
+  const out = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    const up = ((y + h - 1) % h) * w;
+    const down = ((y + 1) % h) * w;
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      const e = index[row + x];
+      const b = index[up + x];
+      const d = index[row + ((x + w - 1) % w)];
+      const f = index[row + ((x + 1) % w)];
+      const n = index[down + x];
+      const corner = b !== n && d !== f;
+      const o = row * 4 + x * 2;
+      out[o] = corner && d === b ? d : e;
+      out[o + 1] = corner && b === f ? f : e;
+      out[o + w * 2] = corner && d === n ? d : e;
+      out[o + w * 2 + 1] = corner && n === f ? f : e;
+    }
+  }
+  return { w: w * 2, h: h * 2, index: out };
 }
 
 /** 決定的な擬似乱数 (mulberry32)。背景・しわ模様の描画用で、迷彩の生成には使わない */

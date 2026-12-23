@@ -127,7 +127,16 @@ export function Preview3D({ res, palette, model, repeat, fileName }: Props) {
   }, [model, status, modelAttempt]);
 
   useEffect(() => {
-    if (status === "ready") sceneRef.current?.setStage(stage);
+    if (status !== "ready") return;
+    // 屋外は初回の描画に時間がかかるので、押したボタンの表示を先に反映させる
+    let timer = 0;
+    const raf = requestAnimationFrame(() => {
+      timer = window.setTimeout(() => sceneRef.current?.setStage(stage));
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+    };
   }, [stage, status]);
 
   useEffect(() => {

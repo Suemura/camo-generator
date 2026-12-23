@@ -106,6 +106,13 @@ describe("オリジナル迷彩の形 (URL)", () => {
     expect(effectivePalette(more)).toEqual([...s.palette, "#c9b49e"]);
     const less = { ...s, ...withColorCount(s, 2) };
     expect(effectivePalette(less)).toEqual(["#111111", "#222222"]);
+    // 外れた色は URL に出さず、色数を戻すと復元する (途中の段階で変えた色も残る)
+    expect(serializeState(less)).toContain("c=111111%2C222222");
+    const back = { ...less, ...withColorCount({ ...less, palette: ["#abcdef", "#222222"] }, 3) };
+    expect(effectivePalette(back)).toEqual(["#abcdef", "#222222", "#333333"]);
+    const full = { ...back, ...withColorCount(back, 4) };
+    expect(effectivePalette(full)).toEqual(["#abcdef", "#222222", "#333333", "#444444"]);
+    expect(full.spareColors).toBeNull();
     expect(effectivePalette({ ...custom, ...withColorCount(custom, 6) })).toHaveLength(6);
   });
 });

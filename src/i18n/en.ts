@@ -114,6 +114,7 @@ export const en: Record<MessageKey, string> = {
   "export.underMin": "The short edge is under {min}px. The pattern breaks down when too small.",
   "export.svgOk": "SVG with merged cell rectangles",
   "export.svgOnlyGrid": "SVG is available for cell-grid (digital) presets only",
+  "export.svgCustom": "Set the shape type to Digital to export SVG.",
   "export.svgHint":
     "SVG is not supported for organic-shape presets (vectorization is future work).",
 

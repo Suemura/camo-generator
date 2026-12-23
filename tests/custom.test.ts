@@ -83,6 +83,35 @@ describe("genCustom", () => {
       });
   });
 
+  it("角張った: 破片が 65536 以上でも面積比が崩れない (度数分布で閾値を求める経路)", () => {
+    // 破片は scale² で増える。個数で数えると 1 色で塗り潰される
+    const s = shares(gen({ form: "angular", edge: 100 }, 1024, 1024, 1234, 10), 4);
+    const ref = shares(gen({ form: "angular", edge: 100 }, 1024, 1024, 1234, 2), 4);
+    s.forEach((v, c) => {
+      expect(Math.abs(v - ref[c]), `色${c}`).toBeLessThan(0.01);
+    });
+  });
+
+  it("丸い: 場の格子が粗くなる細長い高スケールでも面積比が崩れない", () => {
+    const shape = { ...CUSTOM_SHAPE, colors: 3, detail: 94, ground: 29 };
+    const s = shares(gen(shape, 512, 6144, 1234, 10), 3);
+    const ref = shares(gen(shape, 512, 512, 1234, 1), 3);
+    s.forEach((v, c) => {
+      expect(Math.abs(v - ref[c]), `色${c}`).toBeLessThan(0.02);
+    });
+  });
+
+  it("デジタル: 1 セルが 1px 未満でも、プレビューと書き出しのセルが一致する", () => {
+    const out = gen({ form: "digital" }, 1024, 2048, 1234, 10);
+    const preview = gen({ form: "digital" }, 384, 768, 1234, 10);
+    expect(preview.grid?.gw).toBe(out.grid?.gw);
+    expect(preview.grid?.cellColor).toEqual(out.grid?.cellColor);
+    expect(preview.index).toHaveLength(384 * 768);
+    shares(preview, 4).forEach((v, c) => {
+      expect(Math.abs(v - shares(out, 4)[c]), `色${c}`).toBeLessThan(0.01);
+    });
+  });
+
   it.each(CUSTOM_FORMS)("%s: 出力サイズを変えても同じ配置になる", (form) => {
     const a = gen({ form }, 256, 256);
     const b = gen({ form }, 1024, 1024);
@@ -132,7 +161,9 @@ describe("genCustom", () => {
     for (let y = 0; y < 200; y += 7)
       for (let x = 0; x < 300; x += 7)
         expect(r.index[y * 300 + x]).toBe(
-          g.cellColor[Math.floor((y * g.gh) / 200) * g.gw + Math.floor((x * g.gw) / 300)],
+          g.cellColor[
+            Math.floor(((y + 0.5) * g.gh) / 200) * g.gw + Math.floor(((x + 0.5) * g.gw) / 300)
+          ],
         );
   });
 

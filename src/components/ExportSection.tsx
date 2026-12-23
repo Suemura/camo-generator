@@ -214,7 +214,11 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
           SVG
         </button>
       </div>
-      {!svgOk && <p className="hint">{t("export.svgHint")}</p>}
+      {!svgOk && (
+        <p className="hint">
+          {t(state.preset === "custom" ? "export.svgCustom" : "export.svgHint")}
+        </p>
+      )}
     </div>
   );
 }

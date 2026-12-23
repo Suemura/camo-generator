@@ -113,6 +113,7 @@ export const ja = {
   "export.underMin": "短辺が {min}px 未満です。小さすぎると模様が破綻します。",
   "export.svgOk": "セル矩形を結合した SVG",
   "export.svgOnlyGrid": "SVG はセルグリッド系 (デジタル) プリセットのみ",
+  "export.svgCustom": "SVG は、形の種類を「デジタル」にすると書き出せます。",
   "export.svgHint": "SVG は有機形状プリセットでは未対応 (ベクタ化は今後の課題)。",
 
   "share.title": "共有",

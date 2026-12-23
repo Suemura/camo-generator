@@ -18,6 +18,8 @@ export interface AppState {
   scale: number;
   /** null = プリセット既定色 */
   palette: string[] | null;
+  /** 色数を減らして外れたスロットの色 (custom のみ)。戻したときに復元する。URL には出さない */
+  spareColors: string[] | null;
   /** 出力サイズ。unit が px なら px、それ以外は物理寸法 */
   w: number;
   h: number;
@@ -40,6 +42,7 @@ export const DEFAULT_STATE: AppState = {
   seed: 1234,
   scale: 1,
   palette: null,
+  spareColors: null,
   w: 1024,
   h: 1024,
   unit: "px",
@@ -69,12 +72,18 @@ export function defaultPalette(preset: PresetKey, shape?: CustomShape): string[]
   return presetColors({ preset, shape }).map((c) => c.hex);
 }
 
-/** 色数の変更。変更済みの配色は残し、増えた分だけ既定色で埋める */
+/** 色数の変更。変更済みの配色は残し、減らして外れた色は spareColors に退避する。足りない分は既定色 */
 export function withColorCount(s: AppState, colors: number): Partial<AppState> {
   const shape = normalizeShape({ ...s.shape, colors });
   if (!s.palette) return { shape };
   const def = defaultPalette(s.preset, shape);
-  return { shape, palette: def.map((hex, i) => s.palette?.[i] ?? hex) };
+  const all = [...s.palette, ...(s.spareColors ?? [])];
+  const spare = all.slice(def.length);
+  return {
+    shape,
+    palette: def.map((hex, i) => all[i] ?? hex),
+    spareColors: spare.length ? spare : null,
+  };
 }
 
 export function effectivePalette(s: AppState): string[] {
@@ -131,6 +140,7 @@ export function parseState(search: string, seedFallback = DEFAULT_STATE.seed): A
     seed: num(q.get("s"), seedFallback, LIMITS.seed.min, LIMITS.seed.max, true),
     scale: num(q.get("k"), DEFAULT_STATE.scale, LIMITS.scale.min, LIMITS.scale.max),
     palette,
+    spareColors: null,
     w: num(q.get("w"), defW, sizeLo, sizeHi, unit === "px"),
     h: num(q.get("h"), defH, sizeLo, sizeHi, unit === "px"),
     unit,

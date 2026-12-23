@@ -60,8 +60,10 @@ function Generator() {
   const palette = effectivePalette(state);
   const updatePalette = useCallback(
     (patch: Partial<AppState>) => {
-      if ("palette" in patch || "preset" in patch) setSlotIds([]);
-      update(patch);
+      // 色数の変更 (shape と一緒に来る) ではスロットの対応が変わらないので、規格色の記録を残す
+      if (("palette" in patch && !("shape" in patch)) || "preset" in patch) setSlotIds([]);
+      // 既定色に戻したら、色数を減らして退避した色も捨てる
+      update(patch.palette === null ? { ...patch, spareColors: null } : patch);
     },
     [update],
   );
@@ -245,6 +247,8 @@ function Generator() {
         }}
       />
       <ExtractDialog
+        // 色数が変わったら作り直し、前の色数の抽出結果を捨てる
+        key={slotNames.length}
         open={extractOpen}
         slotNames={slotNames}
         onClose={() => setExtractOpen(false)}

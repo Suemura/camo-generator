@@ -14,10 +14,11 @@ export function AboutEn() {
 
       <h2>Trademarks</h2>
       <p>
-        Names such as MARPAT and MultiCam are trademarks of their respective owners. Each preset in
-        this tool borrows only the &ldquo;design language&rdquo; of the real pattern, which is why
-        every preset is labeled <strong>-inspired</strong>; none is a reproduction of an official
-        pattern. Use of the generated output is at your own responsibility.
+        Names such as MARPAT and MultiCam are trademarks of their respective owners. Except for
+        Custom camo, which is not based on any real pattern, each preset in this tool borrows only
+        the &ldquo;design language&rdquo; of the real pattern, which is why it is labeled{" "}
+        <strong>-inspired</strong>; none is a reproduction of an official pattern. Use of the
+        generated output is at your own responsibility.
       </p>
 
       <h2>Privacy</h2>

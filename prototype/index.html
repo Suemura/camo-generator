@@ -2970,7 +2970,7 @@ function topThreshold(val, own, weight, want, must){
   }
   // 点が多いときは並べ替えずに度数分布で求める
   const B = 8192, hist = new Float64Array(B), q = (B-1)/(hi-lo || 1);
-  for(let i=0;i<val.length;i++) if(own[i] < 0) hist[((val[i]-lo)*q)|0]++;
+  for(let i=0;i<val.length;i++) if(own[i] < 0) hist[((val[i]-lo)*q)|0] += weight ? weight[i] : 1;
   let sum = 0, b = B-1;
   for(;b>0;b--){ sum += hist[b]; if(sum >= want) break; }
   return lo + b/q;
@@ -3060,8 +3060,11 @@ function genCustom(w, h, seed, scale, P, opt={}){
   }
 
   if(S.form === 'digital'){
-    const cell = 7, e = S.edge/100;
-    const gw = Math.max(1, Math.min(w, Math.round(W/cell))), gh = Math.max(1, Math.min(h, Math.round(gw*h/w)));
+    // セル数は出力 px に依らず図案の寸法だけで決める (px で切り詰めるとプレビューと書き出しが別の模様になる)。
+    // 1 セルが 1px 未満になる出力では、画素の中心にあるセルを採る。高スケールの細長い図案だけは、
+    // メモリと時間を抑えるためセルを大きくして 200 万個に収める (これも出力 px には依らない)
+    const cell = Math.max(7, Math.sqrt(W*H/2e6)), e = S.edge/100;
+    const gw = Math.max(1, Math.round(W/cell)), gh = Math.max(1, Math.round(gw*h/w));
     evalAll(gw*gh, i => [(i%gw+.5)*W/gw, (Math.floor(i/gw)+.5)*H/gh]);
     // 縁の荒さ = セル単位のばらつき (境界がほどけて飛び地が散る)
     vals.forEach((v, k) => { for(let i=0;i<v.length;i++) v[i] += (hash2(i%gw, Math.floor(i/gw), seed+k*101) - .5)*e*.3; });
@@ -3069,8 +3072,8 @@ function genCustom(w, h, seed, scale, P, opt={}){
     const grid = new Uint8Array(gw*gh);
     for(let i=0;i<grid.length;i++) grid[i] = color[own[i]];
     for(let y=0;y<h;y++){
-      const r = Math.floor(y*gh/h)*gw;
-      for(let x=0;x<w;x++) index[y*w+x] = grid[r + Math.floor(x*gw/w)];
+      const r = Math.floor((y+.5)*gh/h)*gw;
+      for(let x=0;x<w;x++) index[y*w+x] = grid[r + Math.floor((x+.5)*gw/w)];
     }
     if(progress) progress(1);
     return { type:'custom', w, h, index, grid:{ gw, gh, cellPx:w/gw, cellColor:grid } };
@@ -3078,8 +3081,9 @@ function genCustom(w, h, seed, scale, P, opt={}){
 
   // 丸い: 場を格子点で求め、画素へは双一次補間する。補間値の最大・最小は四隅に出るので、
   // 四隅が同じ版の格子は補間せずに塗れる (結果は同じ)
-  const long = Math.min(Math.max(w, h), Math.max(768, Math.min(2048, Math.round(Math.max(W, H)*1.5))));
-  const gw = Math.max(1, Math.round(w*long/Math.max(w, h))), gh = Math.max(1, Math.round(h*long/Math.max(w, h)));
+  // 格子の細かさは 1du に 1.5 点。長辺 768 点を下限、全体で約 420 万点を上限にする
+  const per = Math.max(768/Math.max(W, H), Math.min(1.5, Math.sqrt(2048*2048/(W*H))));
+  const gw = Math.max(1, Math.min(w, Math.round(W*per))), gh = Math.max(1, Math.min(h, Math.round(H*per)));
   if(gw === w && gh === h){
     // 出力が格子より粗い。画素の中心で直接評価する (補間すると高スケールで山が均され、少ない色が痩せる)
     evalAll(w*h, i => [(i%w+.5)*W/w, (Math.floor(i/w)+.5)*H/h]);
@@ -3090,7 +3094,24 @@ function genCustom(w, h, seed, scale, P, opt={}){
   }
   const GW = gw+1, GH = gh+1;
   evalAll(GW*GH, i => [(i%GW)*W/gw, Math.floor(i/GW)*H/gh]);
-  const { own, thr } = assignPlates(plates, vals, GW*GH, null, GW*GH);
+  // 補間すると山と谷が均され、格子点の分位点では閾値が高すぎて地色が増える (格子が粗い高スケールで目立つ)。
+  // 閾値は、画面に一様に散らした点の補間値から決める
+  const M = 1 << 18, pts = plates.map(() => new Float32Array(M));
+  for(let m=0;m<M;m++){
+    const fx = (m*.7548776662466927 + .5)%1*gw, fy = (m*.5698402909980532 + .5)%1*gh;
+    const i = Math.min(gw-1, Math.floor(fx)), j = Math.min(gh-1, Math.floor(fy)), a = j*GW+i, tx = fx-i, ty = fy-j;
+    for(let k=0;k<pts.length;k++){
+      const v = vals[k];
+      pts[k][m] = (v[a]*(1-tx) + v[a+1]*tx)*(1-ty) + (v[a+GW]*(1-tx) + v[a+GW+1]*tx)*ty;
+    }
+  }
+  const { thr } = assignPlates(plates, pts, M, null, M);
+  const own = new Int8Array(GW*GH);
+  for(let i=0;i<own.length;i++){
+    let k = 0;
+    while(k < thr.length && !(vals[k][i] > thr[k])) k++;
+    own[i] = k;
+  }
   for(let y=0;y<h;y++){
     const fy = (y+.5)*gh/h, j = Math.min(gh-1, Math.floor(fy)), ty = fy-j;
     for(let x=0;x<w;x++){

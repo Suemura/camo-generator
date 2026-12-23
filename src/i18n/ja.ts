@@ -99,6 +99,9 @@ export const ja = {
   "export.svgOk": "セル矩形を結合した SVG",
   "export.svgOnlyGrid": "SVG はセルグリッド系 (デジタル) プリセットのみ",
   "export.svgHint": "SVG は有機形状プリセットでは未対応 (ベクタ化は今後の課題)。",
+  "export.palette": "パレットファイル",
+  "export.paletteHint":
+    "現在の色を名前つきで保存します。ASE は Photoshop / Illustrator など、GPL は GIMP / Inkscape などで開けます。",
 
   "share.title": "共有",
   "share.copyLink": "リンクをコピー",

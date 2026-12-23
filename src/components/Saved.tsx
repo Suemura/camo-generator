@@ -66,8 +66,12 @@ function MiniPreview({ state }: { state: AppState }) {
       if (done || !entry.isIntersecting) return;
       cancel = requestMini(state, (res) => {
         done = true;
-        if (res) drawToCanvas(res, effectivePalette(state), el);
-        else setFallback(true);
+        try {
+          if (!res) throw new Error("no preview");
+          drawToCanvas(res, effectivePalette(state), el);
+        } catch {
+          setFallback(true); // 生成失敗のほか、キャッシュの色番号が今の配色に合わない場合
+        }
       });
     });
     io.observe(el);
@@ -207,6 +211,7 @@ export function SavedDrawer({
               <SavedRow
                 key={e.q}
                 q={e.q}
+                position={i + 1}
                 current={e.q === current}
                 favorite={favoriteSet.has(e.q)}
                 onPick={onPick}
@@ -235,6 +240,7 @@ export function SavedDrawer({
         open={confirming}
         title={t("saved.clearTitle")}
         confirmLabel={t("saved.clearConfirm")}
+        initialFocus="cancel"
         onConfirm={() => {
           setConfirming(false);
           firstTab.current?.focus();
@@ -253,6 +259,7 @@ export function SavedDrawer({
 
 interface RowProps {
   q: string;
+  position: number;
   current: boolean;
   favorite: boolean;
   onPick: (q: string) => void;
@@ -261,14 +268,23 @@ interface RowProps {
   removeRef: (el: HTMLButtonElement | null) => void;
 }
 
-function SavedRow({ q, current, favorite, onPick, onFavorite, onRemove, removeRef }: RowProps) {
+function SavedRow({
+  q,
+  position,
+  current,
+  favorite,
+  onPick,
+  onFavorite,
+  onRemove,
+  removeRef,
+}: RowProps) {
   const { t, pick } = useI18n();
   const state = useMemo(() => parseState(q), [q]);
   const name = pick(PRESET_META[state.preset].label);
   const meta = t("saved.meta", { seed: state.seed, scale: state.scale.toFixed(2) });
   const size = `${state.w}×${state.h} ${state.unit}`;
-  // 同じプリセットが並んでも読み上げで区別できるよう、操作名にシードまで入れる
-  const label = `${name} ${meta}`;
+  // 配色だけが違う行も読み上げで区別できるよう、操作名に行番号を入れる
+  const label = `${position}. ${name}, ${meta}, ${size}`;
   return (
     <li className={`${styles.row} ${current ? styles.current : ""}`}>
       <button

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { type GenResult, PRESETS } from "@/core/camo.js";
 import { type MessageKey, useI18n } from "@/i18n";
 import { drawToCanvas } from "@/lib/export";
-import { generateAsync, previewSize } from "@/lib/generate";
+import { generateAsync, PREVIEW_EDGE, previewSize } from "@/lib/generate";
 import { primeMini } from "@/lib/mini-preview";
 import { MODELS_3D, type Model3D, scale2x, textureRepeat, tileSizeMm } from "@/lib/preview3d-math";
 import { type AppState, effectivePalette } from "@/lib/state";
@@ -13,7 +13,6 @@ import styles from "./Preview.module.scss";
 import { Preview3D } from "./Preview3D";
 
 export type ViewMode = "single" | "tile" | "3d";
-const PREVIEW_EDGE = 768;
 const COARSE_EDGE = 192; // まず粗い結果を即表示してフリーズ感を消す
 
 const MODEL_LABEL: Record<Model3D, MessageKey> = {

@@ -1,5 +1,6 @@
 // 履歴の自動記録と、履歴・お気に入りの読み書き。保存形式と統合の規則は src/lib/saved.ts。
 import { useCallback, useEffect, useRef, useState } from "react";
+import { keepMinis } from "@/lib/mini-preview";
 import {
   createSavedStore,
   HISTORY_LIMIT,
@@ -20,7 +21,7 @@ const load = () => ({
   persisted: store.persisted("history") && store.persisted("favorites"),
 });
 
-/** @param query 現在の状態の serializeState() */
+/** @param query 現在の状態の normalizeQuery() */
 export function useSaved(query: string) {
   const [lists, setLists] = useState(load);
   const reload = useCallback(() => setLists(load()), []);
@@ -33,6 +34,10 @@ export function useSaved(query: string) {
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, [reload]);
+
+  useEffect(() => {
+    keepMinis(mergeEntries([lists.history, lists.favorites]).map((e) => e.q));
+  }, [lists]);
 
   // スライダーをつかんでいる間 (止めている間も含む) は途中の値とみなす
   const sliding = useRef(false);
@@ -59,7 +64,8 @@ export function useSaved(query: string) {
     const arm = () => {
       timer = window.setTimeout(() => {
         if (sliding.current) return arm();
-        store.change("history", (items) => recordEntry(items, query, Date.now(), HISTORY_LIMIT));
+        const now = Date.now();
+        store.change("history", (items) => recordEntry(items, query, now, HISTORY_LIMIT));
         reload();
       }, SETTLE_MS);
     };

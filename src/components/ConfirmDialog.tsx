@@ -1,4 +1,4 @@
-// 汎用の確認モーダル。開いたら「続ける」にフォーカスし、Escape / 背景クリックはキャンセル扱い
+// 汎用の確認モーダル。開いたら「続ける」(取り消せない操作は initialFocus で「キャンセル」) にフォーカスし、Escape / 背景クリックはキャンセル扱い
 import { type ReactNode, useEffect, useRef } from "react";
 import { useI18n } from "@/i18n";
 import styles from "./ConfirmDialog.module.scss";
@@ -9,6 +9,7 @@ interface Props {
   children: ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
+  initialFocus?: "confirm" | "cancel";
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -19,14 +20,18 @@ export function ConfirmDialog({
   children,
   confirmLabel,
   cancelLabel,
+  initialFocus = "confirm",
   onConfirm,
   onCancel,
 }: Props) {
   const { t } = useI18n();
-  const confirmBtn = useRef<HTMLButtonElement>(null);
+  const initialBtn = useRef<HTMLButtonElement>(null);
+  // フォーカスは開いたときの 1 回だけ。onCancel が変わるたびに戻すと、選んだボタンが勝手に変わる
+  useEffect(() => {
+    if (open) initialBtn.current?.focus();
+  }, [open]);
   useEffect(() => {
     if (!open) return;
-    confirmBtn.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -55,10 +60,20 @@ export function ConfirmDialog({
           {children}
         </div>
         <div className={styles.foot}>
-          <button type="button" className="btn" onClick={onCancel}>
+          <button
+            ref={initialFocus === "cancel" ? initialBtn : undefined}
+            type="button"
+            className="btn"
+            onClick={onCancel}
+          >
             {cancelLabel ?? t("common.cancel")}
           </button>
-          <button ref={confirmBtn} type="button" className="btn primary" onClick={onConfirm}>
+          <button
+            ref={initialFocus === "confirm" ? initialBtn : undefined}
+            type="button"
+            className="btn primary"
+            onClick={onConfirm}
+          >
             {confirmLabel ?? t("confirm.continue")}
           </button>
         </div>

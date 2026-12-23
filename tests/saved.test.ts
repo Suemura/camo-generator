@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   createSavedStore,
   isRestorable,
+  MINI_KEY,
   mergeEntries,
   parseSaved,
   recordEntry,
@@ -84,6 +85,23 @@ describe("保存形式", () => {
     ];
     expect(parseSaved(JSON.stringify({ v: 1, items })).items).toEqual([e(3, 9), e(1, 7)]);
   });
+  it("範囲外の値や古い表記は呼び出し後と同じクエリに揃え、重複をまとめる", () => {
+    const items = [
+      { q: "?s=7&w=5", t: 1 },
+      { q: "?w=512&s=7", t: 2 },
+      { q: "?s=7&w=10000", t: 3 },
+    ];
+    const parsed = parseSaved(JSON.stringify({ v: 1, items })).items;
+    expect(parsed).toEqual([
+      { q: "?s=7&w=8192", t: 3 },
+      { q: "?s=7&w=512", t: 2 },
+    ]);
+    for (const { q } of parsed) expect(serializeState(parseState(q))).toBe(q);
+  });
+  it("知らないプリセットの項目は書き換えずに残す", () => {
+    const items = [{ q: "?p=future&s=7&w=5", t: 1 }];
+    expect(parseSaved(JSON.stringify({ v: 1, items })).items).toEqual(items);
+  });
   it("このビルドが知らないプリセットは一覧に出さない", () => {
     expect(isRestorable({ q: "?p=future&s=1", t: 1 })).toBe(false);
     expect(isRestorable({ q: "?p=marpat&s=1", t: 1 })).toBe(true);
@@ -134,6 +152,42 @@ describe("保存ストア", () => {
       "?s=2",
       "?s=1",
     ]);
+  });
+  it("書けない間の変更は、別タブの削除も自分の削除も取り消さない", () => {
+    const disk = fakeStorage();
+    const a = createSavedStore(() => disk);
+    a.change("favorites", add(1));
+    a.change("favorites", add(2));
+    disk.full = true;
+    a.change("favorites", add(3));
+    disk.full = false;
+    createSavedStore(() => disk).change("favorites", (i) => removeEntry(i, "?s=1"));
+    // 失敗したタブにも別タブの変更が見える
+    expect(qs(a.read("favorites"))).toEqual(["?s=3", "?s=2"]);
+    disk.full = true;
+    a.change("favorites", (i) => removeEntry(i, "?s=2"));
+    a.change("favorites", add(5));
+    expect(qs(a.read("favorites"))).toEqual(["?s=5", "?s=3"]);
+    disk.full = false;
+    a.change("favorites", add(4));
+    expect(qs(parseSaved(disk.getItem(SAVED_KEY.favorites)).items)).toEqual([
+      "?s=5",
+      "?s=4",
+      "?s=3",
+    ]);
+  });
+  it("容量が足りなければ小プレビューのキャッシュを消して本体を保存する", () => {
+    const disk = fakeStorage({ [MINI_KEY]: "x".repeat(900) });
+    const set = disk.setItem;
+    disk.setItem = (k, v) => {
+      const others = [...disk.data]
+        .filter(([key]) => key !== k)
+        .reduce((n, e) => n + e[1].length, 0);
+      if (others + v.length > 920) throw new DOMException("full", "QuotaExceededError");
+      set(k, v);
+    };
+    expect(createSavedStore(() => disk).change("favorites", add(1))).toBe(true);
+    expect(disk.data.has(MINI_KEY)).toBe(false);
   });
   it("localStorage に触れるだけで例外になる環境でもタブ内では使える", () => {
     const s = createSavedStore(() => {

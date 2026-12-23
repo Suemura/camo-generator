@@ -19,7 +19,7 @@ import { downloadBlob, exportFilename, exportRaster, type Format, gridToSvg } fr
 import { generateAsync } from "@/lib/generate";
 import type { SavedEntry } from "@/lib/saved";
 import { canShareUrl, copyLink, shareImage } from "@/lib/share";
-import { type AppState, effectivePalette, serializeState } from "@/lib/state";
+import { type AppState, effectivePalette, normalizeQuery, serializeState } from "@/lib/state";
 import { outputPx } from "@/lib/units";
 import { About } from "./About";
 import styles from "./App.module.scss";
@@ -49,7 +49,7 @@ type Tab = "pattern" | "palette" | "export";
 
 function Generator() {
   const [state, update, openQuery] = useUrlState();
-  const query = serializeState(state);
+  const query = normalizeQuery(serializeState(state));
   const saved = useSaved(query);
   const [savedOpen, setSavedOpen] = useState(false);
   const savedTrigger = useRef<HTMLButtonElement>(null);

@@ -21,7 +21,7 @@ A web app that generates camouflage patterns from a seed value. Create patterns 
 - **Recolorable**: Change the colors without changing the shapes. Pick from a color library that includes standards such as FS 595, RAL and BS 381C, or extract a palette from your own image
 - **Seamless**: Generate tiles that repeat without visible seams, ready for fabric printing or 3D textures
 - **Easy to preview**: View the result on its own, as a 2×2 tile, or on a 3D model (sphere, cloth or pouch)
-- **Flexible export**: Save as PNG, JPG or WebP, sized in pixels or in physical units (mm / inch) with a DPI setting. Patterns built from cells, such as most digital ones, can also be exported as SVG
+- **Flexible export**: Save as PNG, JPG or WebP, sized in pixels or in physical units (mm / inch) with a DPI setting. Some patterns built on a cell grid, such as the MARPAT-inspired ones, can also be exported as SVG
 - **Private**: Generation, export and palette extraction all run in your browser. Your images are never uploaded
 
 The interface is available in Japanese and English, with light and dark themes.
@@ -66,8 +66,6 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-To try only the generation algorithms without running the app, open [`prototype/index.html`](prototype/index.html) in a browser.
-
 ## Development
 
 The app is a single-page application built with React 19, TypeScript and Vite. The generation core, [`src/core/camo.js`](src/core/camo.js), is an ES module with no external dependencies that runs in both browsers and Node.js.
@@ -105,10 +103,16 @@ MARPAT, MultiCam and other names are trademarks of their respective owners. This
 
 ## Credits
 
-Two of the source pattern files are derived from third-party images:
+Two of the source pattern files are derived from images that require attribution:
 
 - `src/core/jgsdf2src.js` (JGSDF Type 2): converted to a reduced set of colors from [迷彩服2型の迷彩パターン.jpg](https://commons.wikimedia.org/wiki/File:%E8%BF%B7%E5%BD%A9%E6%9C%8D2%E5%9E%8B%E3%81%AE%E8%BF%B7%E5%BD%A9%E3%83%91%E3%82%BF%E3%83%BC%E3%83%B3.jpg) (photo by Crescent moon, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/))
 - `src/core/dpmsrc.js` (DPM / Desert DPM): converted to a reduced set of colors from [DPM Combat 95 Camouflage Material MOD 45149982.jpg](https://commons.wikimedia.org/wiki/File:DPM_Combat_95_Camouflage_Material_MOD_45149982.jpg) (photo by Cpl Adrian Harlen RLC, UK MOD). Contains public sector information licensed under the Open Government Licence v1.0
+
+The following source pattern files are based on public domain or CC0 material:
+
+- `src/core/m81src.js` (Woodland / CCE) and `src/core/dcusrc.js` (DCU / DBDU): US government patterns (public domain)
+- `src/core/auscamsrc.js` (Australian DPCU): [DPCU closeup, 2005.jpg](https://commons.wikimedia.org/wiki/File:DPCU_closeup,_2005.jpg) (photo by Larry Edmond, U.S. Army, public domain)
+- `src/core/lizardsrc.js` (Lizard TAP47): [French Lizard Pattern Swatch from the 1950s.png](https://commons.wikimedia.org/wiki/File:French_Lizard_Pattern_Swatch_from_the_1950s.png) (CC0)
 
 Other assets and references:
 

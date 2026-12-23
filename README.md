@@ -21,7 +21,7 @@
 - **色を変えられる**: 模様の形を保ったまま配色を差し替えられます。FS 595 / RAL / BS 381C などの規格色を含むカラーライブラリと、手持ちの画像からの配色抽出に対応しています
 - **継ぎ目なく並べられる**: 生地の印刷や 3D テクスチャに使えるシームレスなタイルを生成できます
 - **仕上がりを確認できる**: 単体・2×2 タイル・3D モデル（球 / 布 / ポーチ）でプレビューできます
-- **用途に合わせて書き出せる**: PNG / JPG / WebP に対応し、サイズは px のほか、実寸（mm / inch）と DPI でも指定できます。デジタル系などセルで構成される模様は SVG でも書き出せます
+- **用途に合わせて書き出せる**: PNG / JPG / WebP に対応し、サイズは px のほか、実寸（mm / inch）と DPI でも指定できます。MARPAT 風など、セル格子で構成される一部の模様は SVG でも書き出せます
 - **画像を送信しない**: 生成・書き出し・配色抽出はすべてブラウザ内で行います
 
 表示言語は日本語と英語、テーマはライトとダークを切り替えられます。
@@ -66,8 +66,6 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-アプリを起動せずに生成アルゴリズムだけを試す場合は、[`prototype/index.html`](prototype/index.html) をブラウザで開いてください。
-
 ## 開発
 
 React 19 + TypeScript + Vite の SPA です。生成コアの [`src/core/camo.js`](src/core/camo.js) は外部依存のない ES module で、ブラウザと Node.js の両方で動きます。
@@ -105,10 +103,16 @@ MARPAT、MultiCam などの名称は、それぞれの権利者の商標です�
 
 ## クレジット
 
-生成用の図案データのうち、次の 2 つは第三者の画像を加工した派生データです。
+生成用の図案データのうち、次の 2 つは帰属表示が必要な画像を加工した派生データです。
 
 - `src/core/jgsdf2src.js`（陸自迷彩 2 型）: [迷彩服2型の迷彩パターン.jpg](https://commons.wikimedia.org/wiki/File:%E8%BF%B7%E5%BD%A9%E6%9C%8D2%E5%9E%8B%E3%81%AE%E8%BF%B7%E5%BD%A9%E3%83%91%E3%82%BF%E3%83%BC%E3%83%B3.jpg)（Crescent moon 撮影、[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)）を色数を減らして変換
 - `src/core/dpmsrc.js`（DPM / デザート DPM）: [DPM Combat 95 Camouflage Material MOD 45149982.jpg](https://commons.wikimedia.org/wiki/File:DPM_Combat_95_Camouflage_Material_MOD_45149982.jpg)（Cpl Adrian Harlen RLC 撮影、UK MOD）を色数を減らして変換。Contains public sector information licensed under the Open Government Licence v1.0
+
+次の図案データは、パブリックドメインまたは CC0 の素材に基づきます。
+
+- `src/core/m81src.js`（ウッドランド / CCE）、`src/core/dcusrc.js`（DCU / DBDU）: 米国政府の図案（パブリックドメイン）
+- `src/core/auscamsrc.js`（オーストラリア DPCU）: [DPCU closeup, 2005.jpg](https://commons.wikimedia.org/wiki/File:DPCU_closeup,_2005.jpg)（Larry Edmond 撮影、U.S. Army、パブリックドメイン）
+- `src/core/lizardsrc.js`（リザード TAP47）: [French Lizard Pattern Swatch from the 1950s.png](https://commons.wikimedia.org/wiki/File:French_Lizard_Pattern_Swatch_from_the_1950s.png)（CC0）
 
 その他の素材と参考実装:
 

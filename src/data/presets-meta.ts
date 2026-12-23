@@ -94,6 +94,32 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "1990s",
     svg: false,
   },
+  erdl: {
+    // 南ベトナムで配備された緑優勢版。M81 の原型
+    label: { ja: "ERDL 風 (米国 lowland)", en: "ERDL-inspired (US, lowland)" },
+    note: {
+      ja: "1967〜 4 色。M81 の原型、緑優勢で細かい",
+      en: "1967– 4 colors. M81 predecessor, green-dominant and finer",
+    },
+    country: "us",
+    group: "woodland",
+    env: ["jungle"],
+    era: "1960s",
+    svg: false,
+  },
+  erdl_highland: {
+    // 緑優勢版に続いて配備された褐色優勢版。形状は erdl と同一で刷り色だけが違う
+    label: { ja: "ERDL 風 (米国 highland)", en: "ERDL-inspired (US, highland)" },
+    note: {
+      ja: "1968〜 4 色。ERDL の褐色優勢版",
+      en: "1968– 4 colors. Brown-dominant ERDL",
+    },
+    country: "us",
+    group: "woodland",
+    env: ["jungle"],
+    era: "1960s",
+    svg: false,
+  },
   dcu: {
     label: { ja: "3 カラーデザート風 (DCU)", en: "3-Color Desert-inspired (DCU)" },
     note: { ja: "1990〜 3 色。有機形状", en: "1990– 3 colors. Organic shapes" },

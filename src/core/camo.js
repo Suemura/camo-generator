@@ -2129,7 +2129,7 @@ function pgnoise(gx, gy, nx, ny, seed){
   return (a + (b-a)*u)*(1-v) + (c + (d-c)*u)*v;
 }
 function sstep(a, b, x){ x = (x-a)/(b-a); x = x<0 ? 0 : x>1 ? 1 : x; return x*x*(3-2*x); }
-// 64x64 のブルーノイズ閾値表 (最大の空隙へ順に打つ)。白色ノイズだと階調の丸めが砂の溜まりに見える
+// 64x64 のブルーノイズ閾値表 (最大の空隙へ順に打つ)。階調の段の境目を散らす (白色ノイズだと粒が溜まって見える)
 let BLUE = null;
 function blueNoise(){
   if(BLUE) return BLUE;
@@ -2333,6 +2333,20 @@ export function genLayered(w, h, seed, scale, P, opt={}){
       }
     }
   };
+  // 配置済みの点を最大間隔の升目で引く。間隔以上に離れた点は評価に効かないので、周囲 3x3 で足りる
+  const buckets = (size) => {
+    const bw = Math.max(1, Math.floor(W/size)), bh = Math.max(1, Math.floor(H/size)), cells = new Map();
+    const bx = x => Math.min(bw-1, Math.floor(x/W*bw)), by = y => Math.min(bh-1, Math.floor(y/H*bh));
+    const span = (c, m) => m < 3 ? [...Array(m).keys()]
+      : [c-1, c, c+1].map(v => wrap ? wrapI(v, m) : v).filter(v => v >= 0 && v < m);
+    return {
+      add(p){ const k = by(p[1])*bw + bx(p[0]); if(cells.has(k)) cells.get(k).push(p); else cells.set(k, [p]); },
+      around(x, y, fn){
+        const xs = span(bx(x), bw);
+        for(const j of span(by(y), bh)) for(const i of xs) for(const p of cells.get(j*bw+i) ?? []) fn(p);
+      },
+    };
+  };
   // 候補 14 点から「重ならず・近すぎず・粗密の場に乗る」ものを採る
   const place = (rng, F, D, list, avoid) => {
     const n = Math.max(1, Math.round(D.n*area)), own = [];
@@ -2348,23 +2362,23 @@ export function genLayered(w, h, seed, scale, P, opt={}){
           if(avoid && avoid[k] > -4) hit += .6;
           if(D.onBrown && onBrown[k] < 0) hit += .4;
         }
-        for(const p of list){
+        list.around(x, y, p => {
           let dx = Math.abs(p[0]-x), dy = Math.abs(p[1]-y);
           if(wrap){ dx = Math.min(dx, W-dx); dy = Math.min(dy, H-dy); }
           near = Math.min(near, dx*dx + dy*dy*2.89);
-        }
+        });
         const score = Math.min(1, Math.sqrt(near)/D.gap) - hit/shape.length*27 + (D.clump ?? 0)*dens[cellOf(x, y)];
         if(score > top){ top = score; best = [x, y]; }
       }
       if(!best) continue;
       draw(F, shape, best[0], best[1]);
-      list.push(best); own.push(best);
+      list.add(best); own.push(best);
     }
     return own;
   };
   const beads = [];
   P.marks.forEach((M, mi) => {
-    const F = inks[mi], rng = mulberry32((seed ^ (0x51 + mi*0x10)) >>> 0), list = [];
+    const F = inks[mi], rng = mulberry32((seed ^ (0x51 + mi*0x10)) >>> 0), list = buckets(Math.max(...M.draw.map(D => D.gap)));
     const avoid = M.avoid == null ? null : inks[M.avoid];
     if(M.beads){   // 茎に沿って縦に並ぶ点
       beads.forEach((p, k) => {
@@ -2414,7 +2428,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
           if(s > 4){ melt = sstep(4, 24, s); al += (sstep(-s, s, v[L.iWide]) - al)*melt; }
         }
         if(al > 0 && al < 1){
-          // 下が既に混色なら縁を締める。3 色の混合は index で表せず、砂目の溜まりになるため
+          // 下が既に混色なら縁を締める。3 色の混合は index で表せず、色が濁るため
           let mx = 0;
           for(let q=0;q<n;q++) if(wt[q] > mx) mx = wt[q];
           if(mx < .98) al = Math.min(1, Math.max(0, .5 + (al-.5)/Math.max(.04, 5*mx-4)));
@@ -2425,21 +2439,19 @@ export function genLayered(w, h, seed, scale, P, opt={}){
         wt[L.color] += al*(1-t);
         if(t) wt[L.to] += al*t;
       }
-      let m = 0;
+      // 重い順に 2 色 (m, p) を選び、3 位の重みを両方から引いて按分する。2 色だけの所では正確な比になり、
+      // 順位が入れ替わる境目では比が 0 (または 1/2) で連続につながる。確率で配分すると砂目の帯が出る
+      let m = 0, p = -1, w3 = 0;
       for(let q=1;q<n;q++) if(wt[q] > wt[m]) m = q;
-      const rest = 1 - wt[m];
+      for(let q=0;q<n;q++) if(q !== m && wt[q] > 0 && (p < 0 || wt[q] > wt[p])) p = q;
+      for(let q=0;q<n;q++) if(q !== m && q !== p && wt[q] > w3) w3 = wt[q];
       let o = m;
-      if(rest > .02){
-        let tot = 0, p = -1;
-        for(let q=0;q<n;q++) if(q !== m){ const e = wt[q]*wt[q]; tot += e*e*wt[q]; }
-        let d = bn[(y&63)*64 + (x&63)]*tot;
-        for(let q=0;q<n;q++){
-          if(q === m || wt[q] <= 0) continue;
-          p = q; const e = wt[q]*wt[q]; d -= e*e*wt[q];
-          if(d < 0) break;
+      if(p >= 0){
+        const a = wt[m]-w3, c = wt[p]-w3, t = a+c > 1e-9 ? c/(a+c) : 0;
+        if(t > .02){
+          const st = Math.min(BLEND_STEPS, Math.floor(t*(BLEND_STEPS+1) + bn[(y&63)*64 + (x&63)]));
+          if(st > 0) o = m < p ? blendIndex(n, m, p, st) : blendIndex(n, p, m, BLEND_STEPS+1-st);
         }
-        const st = Math.min(BLEND_STEPS, Math.floor(rest*(BLEND_STEPS+1) + bn[((y+27)&63)*64 + ((x+39)&63)]));
-        if(p >= 0 && st > 0) o = m < p ? blendIndex(n, m, p, st) : blendIndex(n, p, m, BLEND_STEPS+1-st);
       }
       out[y*w+x] = o;
     }
@@ -3458,8 +3470,9 @@ export const PRESETS = {
     name:'マルチカム風', kind:'layered', ref:'multicam',
     // 参照 (ripstop の正面写真) は紫かぶりとフラッシュの黒浮きがあり、そのまま k-means すると全色が灰紫になる。
     // 版ごとの平坦部の中央値を取り、焦茶とクリームを基準にチャンネル別の一次補正
-    // (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) を掛けた値。基準 2 色は、白いシーツの写った別写真と
-    // 米陸軍 MultiCam 旗の色で決めた。緑だけは補正後も青緑に残るため、別写真の実測値と平均した
+    // (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) を掛けた値。係数は焦茶 rgb(101,82,90) → #4b3f36、
+    // クリーム rgb(199,198,212) → #d5d0be の 2 点で決まる。この 2 色は実測ではなく判断値で、白いシーツの写った別写真と
+    // 米陸軍 MultiCam 旗の色を参考にした。緑は補正後も青緑に残るため、別写真の実測値 rgb(105,111,93) と平均した
     colors:[
       {name:'オリーブ', hex:'#93906d'}, {name:'ブラウン', hex:'#827259'}, {name:'ペールグリーン', hex:'#abb095'},
       {name:'タン', hex:'#c3b39d'}, {name:'ダークグリーン', hex:'#647a61'}, {name:'ダークブラウン', hex:'#4b3f36'},
@@ -3515,7 +3528,7 @@ export function generate(key, w, h, seed, scale, opt={}){
 }
 export function toRGBA(res, palette){
   const rgb = palette.map(hexToRgb), n = rgb.length;
-  // n 以上は 2 色の中間 (blendIndex)。範囲外の index は従来どおり下の参照で例外になる
+  // n 以上は 2 色の中間 (blendIndex)。その上限を超える index (クイルトの未塗布 255 など) は下の参照で例外になる
   if(n <= 7) for(let lo=0;lo<n;lo++) for(let hi=lo+1;hi<n;hi++) for(let st=1;st<=BLEND_STEPS;st++){
     const t = st/(BLEND_STEPS+1);
     rgb.push(rgb[lo].map((c, k) => Math.round(c + (rgb[hi][k]-c)*t)));

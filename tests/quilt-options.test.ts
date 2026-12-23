@@ -49,4 +49,16 @@ describe("クイルトの任意オプション", () => {
     expect(smallComponents(veg, 512, 512, 100)).toBeGreaterThan(10);
     expect(smallComponents(m81, 512, 512, 100)).toBeLessThan(5);
   });
+
+  // カーキの塊はソースの端に偏る。パッチが大きすぎると中心が届かず、低スケールや横長で消える
+  it.each([
+    [512, 512, 0.5],
+    [768, 256, 1.0],
+  ])("vegetato のカーキは %ix%i・scale %f でも消えない", (w, h, scale) => {
+    for (const seed of [1234, 777, 211025]) {
+      const { index } = generate("vegetato", w, h, seed, scale);
+      const khaki = index.reduce((n, v) => n + (v === 0 ? 1 : 0), 0);
+      expect(khaki / index.length).toBeGreaterThan(0.01);
+    }
+  });
 });

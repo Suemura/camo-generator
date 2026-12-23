@@ -1,6 +1,6 @@
 // VEGETATO 実物図案の 4 値インデックスマップ (RLE + base64)。
 // 生成: node tools/gen-src.mjs refs/private/vegetato_src.png src/core/vegetatosrc.js 4 VEGETATO --resize=1200 --median=9 --chroma=3 --thin=4
-// 値は明度降順 (0 = 最も明るい色) で PRESETS.vegetato.colors の並びと一致する。
+// 値は明度降順 (0 = 最も明るい色)。PRESETS.vegetato.colors はこの番号の役割に対応させる。
 // RLE 1 バイト = (値 << 6) | ラン長 (値 2 bit / ラン最大 63)。
 export const VEGETATO_SRC_W = 1200;
 export const VEGETATO_SRC_H = 1043;

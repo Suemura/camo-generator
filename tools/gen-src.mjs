@@ -29,8 +29,8 @@
 //   並びの確認用）を出す。パレット既定値そのものは tools/extract-palette.mjs で実測する。
 //
 // 量子化はパレット抽出と同じ固定シード k-means（src/core/kmeans.js）なので、同じ画像なら
-// 常に同じソースマップになる。インデックス値は **明度降順**（0 = 最も明るい色）で、
-// PRESETS.colors の並びと一致させる前提。
+// 常に同じソースマップになる。インデックス値は **明度降順**（0 = 最も明るい色）。
+// PRESETS の colors はこの番号の役割に対応させる。
 
 import { kmeans, lum, rgbToHex } from "../src/core/kmeans.js";
 import { loadRgba, toLabFeature } from "./image.mjs";
@@ -267,7 +267,7 @@ await writeFile(
   out,
   `// ${prefix} 実物図案の ${k} 値インデックスマップ (RLE + base64)。\n` +
     `// 生成: node tools/gen-src.mjs ${file} ${out} ${k} ${prefix}${flags.length ? ` ${flags.join(" ")}` : ""}\n` +
-    `// 値は明度降順 (0 = 最も明るい色) で PRESETS.${prefix.toLowerCase()}.colors の並びと一致する。\n` +
+    `// 値は明度降順 (0 = 最も明るい色)。PRESETS.${prefix.toLowerCase()}.colors はこの番号の役割に対応させる。\n` +
     `// RLE 1 バイト = (値 << ${8 - bits}) | ラン長 (値 ${bits} bit / ラン最大 ${runMax})。\n` +
     `export const ${prefix}_SRC_W = ${w};\n` +
     `export const ${prefix}_SRC_H = ${h};\n` +

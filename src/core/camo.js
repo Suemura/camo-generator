@@ -1071,7 +1071,9 @@ function applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, top, targetFrac, see
     for(let cand=0; cand<10; cand++){
       const cx = randRange(rng, 0, w), cy = randRange(rng, 0, h);
       const mx = rng()<0.5 ? -1 : 1, my = rng()<0.5 ? -1 : 1;
-      const sw = turn && rng()<0.5;   // turn なしでは rng を消費しない (既存プリセットの出力を変えない)
+      // turn なしでは rng を消費しない (既存プリセットの出力を変えない)。回すと幅と高さが入れ替わるので、
+      // 非正方キャンバスで短辺を超える成分は回さない。rng() を先に評価して消費列は向きによらず揃える
+      const sw = turn && rng()<0.5 && 2*e.hx <= 0.9*h && 2*e.hy <= 0.9*w;
       const r2 = stampAt(e, cx, cy, mx, my, sw, false, 3);
       const s = r2.ringMatch
         - 1.6 * (r2.hit ? r2.over/r2.hit : 1)
@@ -2746,10 +2748,13 @@ export const PRESETS = {
     //   (森林版 15.5px、砂漠版は 1200px 幅で 33px。同じ織り仕様と仮定) から換算した
     // patchR 110: カーキの塊がソースの右端に偏るので、185 だとパッチの中心がそこへ届かず 1〜4% しか出ない
     // topTurn: 縁に接しない焦茶の大きな塊が 4 つしかなく、反転だけでは同じ形の反復が目立つ
-    // fragK 0.25: 径 8px 前後の飛沫を残す
+    // fragK 0.25: 径 8px 前後の飛沫を残す。scale 2 以上の絶対下限にも掛けるのは意図どおり
+    //   (高スケールでも砂目状にはならず、飛沫が残るほうが図案らしい)
     kBase: 1.2, patchR: 110, organic: true, topLayer: 3, topTurn: true, fragK: 0.25,
     // frac は森林版の参照の実測面積比 (ソースの砂漠版は [0.091, 0.241, 0.421, 0.246] でカーキが少ない):
     //   node tools/gen-src.mjs refs/private/vegetato.jpg /dev/null 4 VW --median=5 --chroma=3
+    //   出力は明度降順でグリーンが 2 番目・ブラウンが 3 番目に出るので、colors の並びに合わせて入れ替えている
+    //   (ダークブラウンの 0.199 は合計が 1 になるよう 0.200)
     // divw[0] 4: ソースに少ないカーキを含むパッチを優先して、面積比を参照へ寄せる
     frac: [0.179, 0.278, 0.343, 0.200], divw: [4, 1, 1, 1],
     // 実測: node tools/extract-palette.mjs refs/private/vegetato.jpg 4 --max-edge=284 --median=5 --chroma=3 --core=2

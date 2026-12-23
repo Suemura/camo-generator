@@ -116,10 +116,19 @@ if (chroma && !coreR) {
   console.error("--chroma は --core と併用する");
   process.exit(1);
 }
-const measured = coreR
-  ? (chroma ? coreMedians(coreR).sort((a, b) => lum(a.rgb) - lum(b.rgb)) : coreMedians(coreR)).map(
-      (m) => ({ hex: rgbToHex(m.rgb), n: m.n }),
-    )
+const medians = coreR ? coreMedians(coreR) : null;
+// 内部画素 0 のクラスタはクラスタ中心が返る。--chroma では Lab 値なので、実在しない色を出さずに止める
+if (chroma && medians.some((m) => m.n === 0)) {
+  console.error(
+    "内部画素が 0 のクラスタがあり代表色を測れない (--core を小さくするか --max-edge を大きくする)",
+  );
+  process.exit(1);
+}
+const measured = medians
+  ? (chroma ? medians.sort((a, b) => lum(a.rgb) - lum(b.rgb)) : medians).map((m) => ({
+      hex: rgbToHex(m.rgb),
+      n: m.n,
+    }))
   : centers.map((c) => ({ hex: rgbToHex(c), n: null }));
 
 console.log(

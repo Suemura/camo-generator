@@ -2,10 +2,10 @@
 // 実物リファレンスとの比較はアプリ外 (tools/render.mjs --compare、refs/README.md)。
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type GenResult, PRESETS } from "@/core/camo.js";
-import { useI18n } from "@/i18n";
+import { type MessageKey, useI18n } from "@/i18n";
 import { drawToCanvas } from "@/lib/export";
 import { generateAsync, previewSize } from "@/lib/generate";
-import { type Model3D, textureRepeat, tileSizeMm } from "@/lib/preview3d-math";
+import { MODELS_3D, type Model3D, scale2x, textureRepeat, tileSizeMm } from "@/lib/preview3d-math";
 import { type AppState, effectivePalette } from "@/lib/state";
 import { outputPx } from "@/lib/units";
 import styles from "./Preview.module.scss";
@@ -14,6 +14,16 @@ import { Preview3D } from "./Preview3D";
 export type ViewMode = "single" | "tile" | "3d";
 const PREVIEW_EDGE = 768;
 const COARSE_EDGE = 192; // まず粗い結果を即表示してフリーズ感を消す
+
+const MODEL_LABEL: Record<Model3D, MessageKey> = {
+  jacket: "preview.jacket",
+  helmet: "preview.helmet",
+  backpack: "preview.backpack",
+  cloth: "preview.cloth",
+  sphere: "preview.sphere",
+};
+
+type Tagged = GenResult & { preset: string; colors: number };
 
 interface Props {
   state: AppState;
@@ -27,13 +37,13 @@ interface Props {
 export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
   const { t } = useI18n();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [res, setRes] = useState<(GenResult & { preset: string; colors: number }) | null>(null);
+  const [res, setRes] = useState<Tagged | null>(null);
   const [ms, setMs] = useState(0);
   const [generating, setGenerating] = useState(false);
   const [progress, setProgress] = useState(0);
   const [coarse, setCoarse] = useState(false);
   // 3D モデル (表示モードと同様に URL には含めない)
-  const [model, setModel] = useState<Model3D>("sphere");
+  const [model, setModel] = useState<Model3D>("jacket");
   const out = outputPx(state);
   const pal = effectivePalette(state);
 
@@ -106,11 +116,10 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
   }, [res, pal, mode, state.preset]);
 
   // 3D 用: 旧プリセットの形状に新パレットを当てない (2D と同じガード)
-  const texRes = res && res.preset === state.preset && pal.length >= res.colors ? res : null;
-  const repeat = useMemo(
-    () => textureRepeat(model, tileSizeMm(state)),
-    [model, state.w, state.h, state.unit, state.dpi],
-  );
+  const fits = res && res.preset === state.preset && pal.length >= res.colors;
+  const texRes = useMemo(() => (mode === "3d" && fits ? scale2x(res) : null), [mode, fits, res]);
+  const tile = useMemo(() => tileSizeMm(state), [state.w, state.h, state.unit, state.dpi]);
+  const repeat = useMemo(() => textureRepeat(tile), [tile]);
 
   const physical =
     state.unit !== "px" ? `${state.w}×${state.h} ${state.unit} @ ${state.dpi} dpi → ` : "";
@@ -131,44 +140,34 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
         </div>
         {mode === "3d" && (
           <div className="seg" role="group" aria-label={t("preview.model")}>
-            <button
-              type="button"
-              aria-pressed={model === "sphere"}
-              onClick={() => setModel("sphere")}
-            >
-              {t("preview.sphere")}
-            </button>
-            <button
-              type="button"
-              aria-pressed={model === "cloth"}
-              onClick={() => setModel("cloth")}
-            >
-              {t("preview.cloth")}
-            </button>
-            <button
-              type="button"
-              aria-pressed={model === "pouch"}
-              onClick={() => setModel("pouch")}
-            >
-              {t("preview.pouch")}
-            </button>
+            {MODELS_3D.map((m) => (
+              <button key={m} type="button" aria-pressed={model === m} onClick={() => setModel(m)}>
+                {t(MODEL_LABEL[m])}
+              </button>
+            ))}
           </div>
         )}
-        <p className={`${styles.status} mono`}>
+        <p className={`${styles.status} ${mode === "3d" ? styles.status3d : ""} mono`}>
           {physical}
           {out.w}×{out.h} px{out.over && <span className="warn"> {t("preview.over")}</span>} ·{" "}
           {t("preview.label")} {res?.w ?? "–"}×{res?.h ?? "–"} · {ms} ms
           {mode === "3d" &&
-            ` · ${t("preview.repeat")} ${repeat.x.toFixed(2)}×${repeat.y.toFixed(2)}`}
+            ` · ${t("preview.tileSize")} ${Math.round(tile.w)}×${Math.round(tile.h)} mm`}
         </p>
       </div>
-      <div className={styles.stage}>
+      <div className={`${styles.stage} ${mode === "3d" ? styles.stage3d : ""}`}>
         <div
           className={`${styles.frame} ${mode === "3d" ? styles.frame3d : ""}`}
           style={mode === "3d" ? undefined : { aspectRatio: `${out.w} / ${out.h}` }}
         >
           {mode === "3d" ? (
-            <Preview3D res={texRes} palette={pal} model={model} repeat={repeat} />
+            <Preview3D
+              res={texRes}
+              palette={pal}
+              model={model}
+              repeat={repeat}
+              fileName={`camo-${state.preset}-${state.seed}`}
+            />
           ) : (
             <canvas ref={canvas} className={styles.canvas} aria-label={t("preview.canvas")} />
           )}

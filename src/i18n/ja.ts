@@ -60,6 +60,23 @@ export const ja = {
   "palette.library": "ライブラリ",
   "palette.extract": "画像から抽出…",
 
+  "saved.open": "履歴・お気に入り",
+  "saved.favorite": "お気に入り",
+  "saved.favorites": "お気に入り",
+  "saved.history": "履歴",
+  "saved.note":
+    "履歴とお気に入りはこのブラウザの中だけに保存され、サーバーへは送信されません。履歴は新しい {n} 件まで残ります。",
+  "saved.notSaved": "このブラウザに保存できませんでした。今の一覧はこのタブを閉じると消えます。",
+  "saved.emptyHistory": "まだ履歴がありません。模様を作ると自動で記録されます。",
+  "saved.emptyFavorites": "まだお気に入りがありません。☆ を押すと追加されます。",
+  "saved.meta": "シード {seed} · ×{scale}",
+  "saved.toggleItem": "お気に入り: {name}",
+  "saved.removeItem": "履歴から削除: {name}",
+  "saved.clear": "履歴をすべて消去",
+  "saved.clearTitle": "履歴をすべて消去しますか?",
+  "saved.clearBody": "{n} 件の履歴を消去します。元に戻せません。お気に入りは残ります。",
+  "saved.clearConfirm": "消去する",
+
   "axis.aria": "大カテゴリ",
   "axis.hue": "色味ごと",
   "axis.country": "国ごと",

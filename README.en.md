@@ -18,6 +18,7 @@ A web app that generates camouflage patterns from a seed value. Create patterns 
 ## Features
 
 - **Reproducible**: The same seed and settings always produce the same pattern. All settings are stored in the URL, so you can share a pattern by sending a link
+- **Easy to revisit**: Patterns you make are added to your history automatically, and you can mark the ones you like as favorites. Both are stored only in your browser
 - **Recolorable**: Change the colors without changing the shapes. Pick from a color library that includes standards such as FS 595, RAL and BS 381C, or extract a palette from your own image
 - **Seamless**: Generate tiles that repeat without visible seams, ready for fabric printing or 3D textures
 - **Easy to preview**: View the result on its own, as a 2×2 tile, or on a 3D model (jacket, helmet, backpack, cloth or sphere)

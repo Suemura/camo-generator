@@ -61,6 +61,24 @@ export const en: Record<MessageKey, string> = {
   "palette.library": "Library",
   "palette.extract": "Extract from image…",
 
+  "saved.open": "History & favorites",
+  "saved.favorite": "Favorite",
+  "saved.favorites": "Favorites",
+  "saved.history": "History",
+  "saved.note":
+    "History and favorites are stored only in this browser and are never sent to a server. History keeps the latest {n} patterns.",
+  "saved.notSaved":
+    "Could not save to this browser. The current list will be lost when you close this tab.",
+  "saved.emptyHistory": "No history yet. Patterns you make are recorded automatically.",
+  "saved.emptyFavorites": "No favorites yet. Press ☆ to add one.",
+  "saved.meta": "Seed {seed} · ×{scale}",
+  "saved.toggleItem": "Favorite: {name}",
+  "saved.removeItem": "Remove from history: {name}",
+  "saved.clear": "Clear history",
+  "saved.clearTitle": "Clear all history?",
+  "saved.clearBody": "This removes {n} history entries and cannot be undone. Favorites are kept.",
+  "saved.clearConfirm": "Clear",
+
   "axis.aria": "Category",
   "axis.hue": "By hue",
   "axis.country": "By country",

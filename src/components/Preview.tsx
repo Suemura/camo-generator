@@ -5,6 +5,7 @@ import { type GenResult, PRESETS } from "@/core/camo.js";
 import { type MessageKey, useI18n } from "@/i18n";
 import { drawToCanvas } from "@/lib/export";
 import { generateAsync, previewSize } from "@/lib/generate";
+import { primeMini } from "@/lib/mini-preview";
 import { MODELS_3D, type Model3D, scale2x, textureRepeat, tileSizeMm } from "@/lib/preview3d-math";
 import { type AppState, effectivePalette } from "@/lib/state";
 import { outputPx } from "@/lib/units";
@@ -74,6 +75,7 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
         if (!alive) return;
         setMs(Math.round(performance.now() - t0));
         setRes({ ...r, ...tag });
+        primeMini(state, r);
         setCoarse(false);
         setGenerating(false);
       } catch (e) {

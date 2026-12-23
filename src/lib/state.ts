@@ -1,6 +1,7 @@
 // アプリ状態と URL クエリの相互変換。URL が状態の正本 (docs/02-spec.md §2.6)。
 import { PRESETS, type PresetKey } from "@/core/camo.js";
 import { PRESET_KEYS } from "@/data/presets-meta";
+import { defaultHeights, RELIEF_LIMITS, type ReliefSettings } from "./relief";
 
 export type Unit = "px" | "mm" | "in";
 
@@ -16,6 +17,8 @@ export interface AppState {
   unit: Unit;
   dpi: number;
   tileable: boolean;
+  /** ハイト / ノーマルマップの設定 */
+  relief: ReliefSettings;
 }
 
 export const LIMITS = {
@@ -35,6 +38,7 @@ export const DEFAULT_STATE: AppState = {
   unit: "px",
   dpi: 300,
   tileable: true,
+  relief: { heights: null, edge: 8, strength: 1, y: "gl" },
 };
 
 export function defaultPalette(preset: PresetKey): string[] {
@@ -47,6 +51,12 @@ export function effectivePalette(s: AppState): string[] {
   return s.palette;
 }
 
+export function effectiveHeights(s: AppState): number[] {
+  const n = PRESETS[s.preset].colors.length;
+  const { heights } = s.relief;
+  return heights?.length === n ? heights : defaultHeights(n);
+}
+
 const HEX = /^[0-9a-f]{6}$/i;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
@@ -55,6 +65,19 @@ function num(v: string | null, def: number, lo: number, hi: number, int = false)
   const n = Number(v);
   if (!Number.isFinite(n)) return def;
   return clamp(int ? Math.round(n) : n, lo, hi);
+}
+
+function parseRelief(q: URLSearchParams, colors: number): ReliefSettings {
+  const def = DEFAULT_STATE.relief;
+  const { edge, strength } = RELIEF_LIMITS;
+  const hs = q.get("bh")?.split(",") ?? [];
+  const ok = hs.length === colors && hs.every((v) => /^\d{1,3}$/.test(v) && Number(v) <= 100);
+  return {
+    heights: ok ? hs.map(Number) : null,
+    edge: Math.round(num(q.get("be"), def.edge, edge.min, edge.max) / edge.step) * edge.step,
+    strength: +num(q.get("bs"), def.strength, strength.min, strength.max).toFixed(1),
+    y: q.get("by") === "dx" ? "dx" : def.y,
+  };
 }
 
 /** URL クエリ → 状態。不正値は既定値にフォールバック。seed 未指定時は seedFallback (UI ではランダム) */
@@ -87,6 +110,7 @@ export function parseState(search: string, seedFallback = DEFAULT_STATE.seed): A
     unit,
     dpi: num(q.get("d"), DEFAULT_STATE.dpi, LIMITS.dpi.min, LIMITS.dpi.max, true),
     tileable: q.get("t") !== "0",
+    relief: parseRelief(q, PRESETS[preset].colors.length),
   };
 }
 
@@ -109,6 +133,12 @@ export function serializeState(s: AppState): string {
   if (s.h !== defH) q.set("h", String(s.h));
   if (s.unit !== "px" && s.dpi !== DEFAULT_STATE.dpi) q.set("d", String(s.dpi));
   if (!s.tileable) q.set("t", "0");
+  const { edge, strength, y } = s.relief;
+  const heights = effectiveHeights(s).join(",");
+  if (heights !== defaultHeights(PRESETS[s.preset].colors.length).join(",")) q.set("bh", heights);
+  if (edge !== DEFAULT_STATE.relief.edge) q.set("be", String(edge));
+  if (strength !== DEFAULT_STATE.relief.strength) q.set("bs", String(+strength.toFixed(1)));
+  if (y !== DEFAULT_STATE.relief.y) q.set("by", y);
   const str = q.toString();
   return str ? `?${str}` : "";
 }

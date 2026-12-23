@@ -8,6 +8,7 @@ import { PaletteLibraryDrawer } from "@/components/PaletteLibraryDrawer";
 import { PaletteSection } from "@/components/PaletteSection";
 import { PatternSection } from "@/components/PatternSection";
 import { Preview, type ViewMode } from "@/components/Preview";
+import { ReliefSection } from "@/components/ReliefSection";
 import { ShareSection } from "@/components/ShareSection";
 import { ToastProvider, useToast } from "@/components/Toast";
 import { PRESETS } from "@/core/camo.js";
@@ -16,8 +17,10 @@ import { I18nProvider, useI18n } from "@/i18n";
 import { colorRole } from "@/i18n/color-roles";
 import { downloadBlob, exportFilename, exportRaster, type Format, gridToSvg } from "@/lib/export";
 import { generateAsync } from "@/lib/generate";
+import { type ReliefMap, reliefFilename } from "@/lib/relief";
+import { exportRelief } from "@/lib/relief-export";
 import { canShareUrl, copyLink, shareImage } from "@/lib/share";
-import { type AppState, effectivePalette } from "@/lib/state";
+import { type AppState, effectiveHeights, effectivePalette } from "@/lib/state";
 import { outputPx } from "@/lib/units";
 import { About } from "./About";
 import styles from "./App.module.scss";
@@ -62,9 +65,10 @@ function Generator() {
   const updatePalette = useCallback(
     (patch: Partial<AppState>) => {
       if ("palette" in patch || "preset" in patch) setSlotIds([]);
-      update(patch);
+      // 高さはスロットごとの値なので、プリセットを変えたら既定に戻す
+      update("preset" in patch ? { ...patch, relief: { ...state.relief, heights: null } } : patch);
     },
-    [update],
+    [update, state.relief],
   );
   const slotNames = PRESETS[state.preset].colors.map((c) => colorRole(c.name, lang));
 
@@ -110,6 +114,35 @@ function Generator() {
       }
     },
     [renderFull, state, palette, toast, t],
+  );
+
+  const onExportRelief = useCallback(
+    async (map: ReliefMap) => {
+      try {
+        const res = await renderFull();
+        const image = exportFilename(state.preset, state.seed, res.w, res.h, "png");
+        const name = reliefFilename(image, map, state.relief.y);
+        setBusy(t("app.busy.relief"));
+        setBusyProgress(0);
+        const blob = await exportRelief(
+          {
+            src: { w: res.w, h: res.h, index: res.index },
+            map,
+            opt: { ...state.relief, heights: effectiveHeights(state), tileable: state.tileable },
+            dpi: state.unit !== "px" ? state.dpi : undefined,
+          },
+          setBusyProgress,
+        );
+        downloadBlob(blob, name);
+        toast(t("app.toast.exported", { name }), "success");
+      } catch (e) {
+        toast(t("app.toast.exportFailed", { message: (e as Error).message }), "error");
+      } finally {
+        setBusy(null);
+        setBusyProgress(null);
+      }
+    },
+    [renderFull, state, toast, t],
   );
 
   const onCopyLink = useCallback(async () => {
@@ -217,6 +250,12 @@ function Generator() {
           </div>
           <div data-section="export">
             <ExportSection state={state} onChange={update} onExport={onExport} busy={!!busy} />
+            <ReliefSection
+              state={state}
+              onChange={update}
+              onExport={onExportRelief}
+              busy={!!busy}
+            />
             <ShareSection
               onCopyLink={onCopyLink}
               onShare={shareAvailable ? onShare : undefined}

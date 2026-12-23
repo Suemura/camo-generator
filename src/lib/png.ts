@@ -55,3 +55,61 @@ export async function withDpi(png: Blob, dpi: number): Promise<Blob> {
   }
   return new Blob(parts as BlobPart[], { type: "image/png" });
 }
+
+export interface PngFormat {
+  w: number;
+  h: number;
+  bits: 8 | 16;
+  /** 1 = グレースケール、3 = RGB */
+  channels: 1 | 3;
+  dpi?: number;
+}
+
+/**
+ * 画素の帯 (上から順の行の並び) を PNG にする。canvas では 16bit を書けず、8192² の RGBA も丸ごと要るため、
+ * 帯ごとに圧縮へ流す。
+ */
+export async function encodePng(f: PngFormat, strips: Iterable<Uint8Array>): Promise<Blob> {
+  const ihdr = new Uint8Array(13);
+  const dv = new DataView(ihdr.buffer);
+  dv.setUint32(0, f.w);
+  dv.setUint32(4, f.h);
+  ihdr[8] = f.bits;
+  ihdr[9] = f.channels === 1 ? 0 : 2;
+  const parts: Uint8Array[] = [
+    new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk("IHDR", ihdr),
+  ];
+  if (f.dpi) parts.push(physChunk(f.dpi));
+
+  const deflate = new CompressionStream("deflate"); // zlib 形式 = PNG の IDAT
+  const reader = (deflate.readable as ReadableStream<Uint8Array>).getReader();
+  const collect = (async () => {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return;
+      parts.push(chunk("IDAT", value));
+    }
+  })();
+  const writer = deflate.writable.getWriter();
+  const feed = (async () => {
+    const stride = (f.w * f.channels * f.bits) / 8;
+    let above: Uint8Array = new Uint8Array(stride);
+    for (const s of strips) {
+      const rows = s.length / stride;
+      const buf = new Uint8Array(rows * (stride + 1));
+      for (let y = 0; y < rows; y++) {
+        const row = s.subarray(y * stride, (y + 1) * stride);
+        const o = y * (stride + 1);
+        buf[o] = 2; // Up フィルタ: 平らな面が 0 の並びになる
+        for (let i = 0; i < stride; i++) buf[o + 1 + i] = row[i] - above[i];
+        above = row;
+      }
+      await writer.write(buf);
+    }
+    await writer.close();
+  })();
+  await Promise.all([feed, collect]);
+  parts.push(chunk("IEND", new Uint8Array(0)));
+  return new Blob(parts as BlobPart[], { type: "image/png" });
+}

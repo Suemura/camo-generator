@@ -22,6 +22,7 @@ A web app that generates camouflage patterns from a seed value. Create patterns 
 - **Seamless**: Generate tiles that repeat without visible seams, ready for fabric printing or 3D textures
 - **Easy to preview**: View the result on its own, as a 2×2 tile, or on a 3D model (jacket, helmet, backpack, cloth or sphere)
 - **Flexible export**: Save as PNG, JPG or WebP, sized in pixels or in physical units (mm / inch) with a DPI setting. Some patterns built on a cell grid, such as the MARPAT-inspired ones, can also be exported as SVG
+- **Ready for 3D**: Export relief that follows the pattern as a height map (16-bit) and a normal map in PNG. You can adjust the height of each color and the softness of the edges
 - **Private**: Generation, export and palette extraction all run in your browser. Your images are never uploaded
 
 The interface is available in Japanese and English, with light and dark themes.

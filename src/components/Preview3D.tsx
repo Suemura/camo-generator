@@ -4,6 +4,7 @@ import type { GenResult } from "@/core/camo.js";
 import { type MessageKey, useI18n } from "@/i18n";
 import { downloadBlob, drawToCanvas } from "@/lib/export";
 import { type Model3D, STAGES_3D, type Stage3D } from "@/lib/preview3d-math";
+import { normalRgba, type ReliefOptions } from "@/lib/relief";
 import type { Scene3D } from "@/lib/scene3d";
 import { hasWebGL } from "@/lib/webgl";
 import styles from "./Preview3D.module.scss";
@@ -23,11 +24,13 @@ interface Props {
   palette: string[];
   model: Model3D;
   repeat: { x: number; y: number };
+  /** 模様の凹凸。縁の幅は res の px に直してある */
+  relief: ReliefOptions;
   /** 保存画像のファイル名 (拡張子なし) */
   fileName: string;
 }
 
-export function Preview3D({ res, palette, model, repeat, fileName }: Props) {
+export function Preview3D({ res, palette, model, repeat, relief, fileName }: Props) {
   const { t } = useI18n();
   const toast = useToast();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -44,6 +47,7 @@ export function Preview3D({ res, palette, model, repeat, fileName }: Props) {
   const [stageAttempt, setStageAttempt] = useState(0);
   const [stage, setStage] = useState<Stage3D>("studio");
   const [spin, setSpin] = useState(false);
+  const [reliefOn, setReliefOn] = useState(false);
   const lastResRef = useRef<GenResult | null>(null);
 
   // three の読み込みとシーン構築。unmount で dispose
@@ -151,6 +155,23 @@ export function Preview3D({ res, palette, model, repeat, fileName }: Props) {
     if (status === "ready") sceneRef.current?.setRepeat(repeat);
   }, [repeat, status]);
 
+  // スライダーを動かしている間は計算を積まない
+  useEffect(() => {
+    if (status !== "ready") return;
+    if (!reliefOn || !res) {
+      sceneRef.current?.setRelief(null);
+      return;
+    }
+    const timer = setTimeout(() => {
+      const c = document.createElement("canvas");
+      c.width = res.w;
+      c.height = res.h;
+      c.getContext("2d")?.putImageData(new ImageData(normalRgba(res, relief), res.w, res.h), 0, 0);
+      sceneRef.current?.setRelief(c);
+    }, 80);
+    return () => clearTimeout(timer);
+  }, [reliefOn, res, relief, status]);
+
   const save = async () => {
     const scene = sceneRef.current;
     const root = rootRef.current;
@@ -221,6 +242,15 @@ export function Preview3D({ res, palette, model, repeat, fileName }: Props) {
             ))}
           </div>
           <div className={`seg ${styles.plate}`} role="group" aria-label={t("preview3d.view")}>
+            <button
+              type="button"
+              aria-pressed={reliefOn}
+              aria-label={t("preview3d.reliefLong")}
+              title={t("preview3d.reliefLong")}
+              onClick={() => setReliefOn(!reliefOn)}
+            >
+              {t("preview3d.relief")}
+            </button>
             <button
               type="button"
               aria-pressed={spin}

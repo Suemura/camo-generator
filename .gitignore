@@ -2,6 +2,7 @@
 node_modules/
 *.log
 prototype/out/
+__pycache__/
 dist/
 out/
 .wrangler/

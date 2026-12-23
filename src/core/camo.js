@@ -2502,7 +2502,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
     const n = Math.max(1, Math.round(D.n*area)), own = [];
     for(let c=0;c<n;c++){
       const shape = INK[D.ink](rng, D);
-      let best = null, top = -3;
+      let best = null, top = D.force ? -Infinity : -3;
       for(let t=0;t<14;t++){
         const x = rng()*W, y = rng()*H;
         let hit = 0, near = Infinity;
@@ -2541,17 +2541,19 @@ export function genLayered(w, h, seed, scale, P, opt={}){
       const own = place(rng, F, D, list, avoid);
       if(D.beaded) beads.push(...own);
     }
-    // 低スケールでは個数の端数切りで図形が足りなくなる。後段のずらし幅で届かない分だけ描き足す
-    if(M.cover) for(let k=0;k<6 && quantile(F, 1-M.cover) < -12;k++) place(rng, F, {...M.draw[0], n:0}, list, avoid);
+    // 低スケールでは個数の端数切りや、重なりすぎで候補がすべて捨てられることで図形が足りなくなる。
+    // 後段のずらし幅で届かない分だけ描き足す。force: 重なっていても最良の候補に必ず置く (色が欠けるのを防ぐ)
+    if(M.cover) for(let k=0;k<6 && quantile(F, 1-M.cover) < -12;k++) place(rng, F, {...M.draw[0], n:0, force:true}, list, avoid);
     tick();
   });
   P.marks.forEach((M, mi) => {
     const F = inks[mi];
     for(let k=0;k<N;k++) F[k] += ripple[k]*M.ripple*2;
     // cover: 輪郭を等距離に太らせる / 細らせて被覆率を寄せる。大きな図形が数個しか入らない図案は、
-    // 個数だけで決めると面積比がシードごとに大きく振れる。形が崩れないようずらし幅は ±12 du まで
+    // 個数だけで決めると面積比がシードごとに大きく振れる。太らせるのは形が崩れない 12 du まで。
+    // 細らせる側は制限しない: 低スケールでは筆 1 本が布より大きく、制限すると 1 色が画面を覆ったままになる
     if(M.cover){
-      const d = Math.max(-12, Math.min(12, -quantile(F, 1-M.cover)));
+      const d = Math.min(12, -quantile(F, 1-M.cover));
       for(let k=0;k<N;k++) F[k] += d;
     }
     layers.push({ ...M, iEdge: keep(rounded(F, M.round ? 18 : 14, M.round ?? 3), 16) });   // round: 尖った入隅・先端を丸める強さ (du)
@@ -2624,7 +2626,9 @@ export function genLayered(w, h, seed, scale, P, opt={}){
     if(progress && (y&63) === 63) progress(.6 + .4*(y+1)/h*.999);
   }
   // flat: 階調の無い平塗りの図案。index は色そのものだけになるので、欠片除去 (minFrag、512px・scale 1 基準の px²) も掛けられる
-  if(P.flat && P.minFrag) for(let p=0;p<8;p++) if(!cleanupFragments(out, w, h, P.minFrag*4*u*u, wrap, n)) break;
+  // 下限は画面の 2% まで。低スケールの小さい布で、版の唯一の図形まで欠片とみなして消さないため
+  const minFrag = P.flat && P.minFrag ? Math.min(P.minFrag*4*u*u, w*h*.02) : 0;
+  if(minFrag) for(let p=0;p<8;p++) if(!cleanupFragments(out, w, h, minFrag, wrap, n)) break;
   if(progress) progress(1);
   return { w, h, index: out };
 }

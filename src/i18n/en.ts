@@ -103,11 +103,12 @@ export const en: Record<MessageKey, string> = {
   "real.uncalibrated":
     "This pattern is not calibrated. We have found no source for its real dimensions, so real size is unavailable. Use “Pattern scale” to adjust the size.",
   "real.confidence": "Calibration confidence: {level}",
-  "real.high": "high (from the repeat length in the specification)",
   "real.medium": "medium (converted from source images or dimensions; may be off by 20–30%)",
   "real.low": "low (rough estimate from a photo)",
   "real.scale":
-    "Pattern scale is ×{scale}. The pattern keeps its physical size when you change the output size or DPI.",
+    "Pattern scale is ×{scale}. Shapes stay at real size when you change the output size or DPI (their placement may change).",
+  "real.formats":
+    "PNG and SVG carry the physical size. JPG and WebP do not, so set the size yourself when printing.",
   "real.cell": "One cell is {mm} mm (about {real} mm on the real fabric).",
   "real.clamped":
     "The pattern will be {pct}% of its real size because it would need a pattern scale outside ×{min}–×{max}. Change the output size to get real size.",

@@ -1,5 +1,6 @@
 // メイン 1 画面 (docs/02-spec.md §2)。/about のみ別ページ。
 import { useCallback, useState } from "react";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ExportSection } from "@/components/ExportSection";
 import { ExtractDialog } from "@/components/ExtractDialog";
@@ -16,9 +17,11 @@ import { I18nProvider, useI18n } from "@/i18n";
 import { colorRole } from "@/i18n/color-roles";
 import { downloadBlob, exportFilename, exportRaster, type Format, gridToSvg } from "@/lib/export";
 import { generateAsync } from "@/lib/generate";
-import { patternSize } from "@/lib/pattern-size";
+import { needsHeavyConfirm, patternSize } from "@/lib/pattern-size";
+import { tileSizeMm } from "@/lib/preview3d-math";
 import { canShareUrl, copyLink, shareImage } from "@/lib/share";
-import { type AppState, effectivePalette } from "@/lib/state";
+import { type AppState, effectivePalette, realSizeActive } from "@/lib/state";
+import { withSvgSize } from "@/lib/svg-size";
 import { outputPx } from "@/lib/units";
 import { About } from "./About";
 import styles from "./App.module.scss";
@@ -67,6 +70,15 @@ function Generator() {
     },
     [update],
   );
+  // 実物大では、サイズやプリセットの変更でも重い模様スケールに入る。生成要求は取り消せないので、入る前に確認する
+  const [heavyPatch, setHeavyPatch] = useState<Partial<AppState> | null>(null);
+  const updateConfirmed = useCallback(
+    (patch: Partial<AppState>) => {
+      if (needsHeavyConfirm(state, { ...state, ...patch })) setHeavyPatch(patch);
+      else updatePalette(patch);
+    },
+    [state, updatePalette],
+  );
   const slotNames = PRESETS[state.preset].colors.map((c) => colorRole(c.name, lang));
 
   const renderFull = useCallback(async () => {
@@ -97,7 +109,11 @@ function Generator() {
         const res = await renderFull();
         const name = exportFilename(state.preset, state.seed, res.w, res.h, format);
         if (format === "svg") {
-          downloadBlob(new Blob([gridToSvg(res, palette)], { type: "image/svg+xml" }), name);
+          const svg = new Blob([gridToSvg(res, palette)], { type: "image/svg+xml" });
+          downloadBlob(
+            realSizeActive(state) ? await withSvgSize(svg, tileSizeMm(state)) : svg,
+            name,
+          );
         } else {
           setBusy(t("app.busy.encoding"));
           const dpi = state.unit !== "px" ? state.dpi : undefined;
@@ -195,7 +211,7 @@ function Generator() {
         </div>
         <div className={styles.sections} data-tab={tab}>
           <div data-section="pattern">
-            <PatternSection state={state} onChange={updatePalette} />
+            <PatternSection state={state} onChange={updateConfirmed} />
           </div>
           <div data-section="palette">
             <PaletteSection
@@ -217,7 +233,12 @@ function Generator() {
             />
           </div>
           <div data-section="export">
-            <ExportSection state={state} onChange={update} onExport={onExport} busy={!!busy} />
+            <ExportSection
+              state={state}
+              onChange={updateConfirmed}
+              onExport={onExport}
+              busy={!!busy}
+            />
             <ShareSection
               onCopyLink={onCopyLink}
               onShare={shareAvailable ? onShare : undefined}
@@ -244,6 +265,22 @@ function Generator() {
           setLibrarySlot(null);
         }}
       />
+      <ConfirmDialog
+        open={heavyPatch !== null}
+        title={t("pattern.heavyTitle")}
+        onConfirm={() => {
+          if (heavyPatch) updatePalette(heavyPatch);
+          setHeavyPatch(null);
+        }}
+        onCancel={() => setHeavyPatch(null)}
+      >
+        <p>
+          {t("pattern.heavyBody", {
+            scale: patternSize({ ...state, ...heavyPatch }).scale.toFixed(2),
+          })}
+        </p>
+        <p>{t("pattern.heavyConfirm")}</p>
+      </ConfirmDialog>
       <ExtractDialog
         open={extractOpen}
         slotNames={slotNames}

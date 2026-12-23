@@ -6,7 +6,8 @@
 //  - 成長系: セルの大きさは w だけで決まり、scale は「塊が何セルか」しか変えない。塊はキャンバスのセル総数に
 //    比例するので縦横比でも変わる。scale だけでは実寸にできないため、セル数を物理寸法から決め、
 //    塊のセル数が基準 (512px 四方・scale 1.0) と同じになる scale を求める
-// どちらも出力 px や DPI を使わないので、DPI を変えても同じ模様になる。
+// どちらも出力 px や DPI を使わないので、DPI を変えても模様の mm 寸法は変わらない。
+// 模様そのものまで同じになるのは成長系だけで、ほかの手法は出力 px が変わると斑の配置が変わることがある。
 import { PRESETS } from "@/core/camo.js";
 import { PATTERN_CALIBRATION } from "@/data/pattern-calibration";
 import type { GenerateRequest } from "./generate";
@@ -44,6 +45,24 @@ export function realSize(s: AppState): RealSize | null {
     ratio,
     cell: { mm: mm.w / gw, realMm },
   };
+}
+
+/**
+ * 生成の重い模様スケールか。実物大の成長系は 1 セル = 1px で作るので、スケールが大きくても軽い
+ */
+function heavyScale(s: AppState): boolean {
+  const { scale, cells } = patternSize(s);
+  return !cells && scale >= LIMITS.scale.heavy;
+}
+
+/** 実物大にすると重いスケールになるか */
+export function realSizeHeavy(s: AppState): boolean {
+  return realSizeActive(s) && heavyScale(s);
+}
+
+/** 実物大の計算で重いスケールへ入る変更か。既に重いスケールで使っている間は確認し直さない */
+export function needsHeavyConfirm(prev: AppState, next: AppState): boolean {
+  return realSizeHeavy(next) && !heavyScale(prev);
 }
 
 /** 生成に渡す模様の大きさ。実物大でなければ、利用者が決めた模様スケールをそのまま使う */

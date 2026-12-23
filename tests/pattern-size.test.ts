@@ -2,9 +2,11 @@
 import { describe, expect, it } from "vitest";
 import { generate, PRESETS, type PresetKey } from "../src/core/camo.js";
 import { PATTERN_CALIBRATION } from "../src/data/pattern-calibration";
-import { patternSize, realSize } from "../src/lib/pattern-size";
+import { gridToSvg } from "../src/lib/export";
+import { needsHeavyConfirm, patternSize, realSize, realSizeHeavy } from "../src/lib/pattern-size";
 import { runGenerate } from "../src/lib/run-generate";
 import { type AppState, DEFAULT_STATE, LIMITS, parseState, serializeState } from "../src/lib/state";
+import { withSvgSize } from "../src/lib/svg-size";
 import { outputPx } from "../src/lib/units";
 
 const calibrated = Object.keys(PATTERN_CALIBRATION) as PresetKey[];
@@ -103,6 +105,67 @@ describe("実物大の換算", () => {
       expect(realSize(s)).toBeNull();
       expect(patternSize(s)).toEqual({ scale: 1.7 });
     }
+  });
+});
+
+describe("重い模様スケールの確認", () => {
+  const light = real({ preset: "flecktarn" });
+  const wide = { w: 1100, h: 1000 };
+
+  it("ON にしたとき・サイズやプリセットを変えたときに、×4 以上へ入るなら確認する", () => {
+    expect(needsHeavyConfirm({ ...light, ...wide, realSize: false }, { ...light, ...wide })).toBe(
+      true,
+    );
+    expect(needsHeavyConfirm(light, { ...light, ...wide })).toBe(true);
+    expect(needsHeavyConfirm(real({ ...wide }), { ...light, ...wide })).toBe(true);
+    // 成長系はスケールの数値が大きくても軽いので、そこから重いプリセットへ移るときも確認する
+    const marpat = real({ preset: "marpat", w: 1600, h: 1600 });
+    expect(realSize(marpat)?.scale).toBeGreaterThan(LIMITS.scale.heavy);
+    expect(needsHeavyConfirm(marpat, { ...marpat, preset: "flecktarn" })).toBe(true);
+  });
+
+  it("軽い変更・既に重い間の変更・手動スケールの変更では確認しない", () => {
+    const heavy = { ...light, ...wide };
+    expect(needsHeavyConfirm(light, { ...light, w: 400 })).toBe(false);
+    expect(needsHeavyConfirm(heavy, { ...heavy, w: 1500, seed: 2 })).toBe(false);
+    expect(needsHeavyConfirm(heavy, light)).toBe(false);
+    expect(needsHeavyConfirm(light, real({ preset: "marpat", w: 1600, h: 1600 }))).toBe(false);
+    // 手動で ×4 以上を確認済みなら、ON にしても確認し直さない
+    expect(needsHeavyConfirm({ ...heavy, realSize: false, scale: 5 }, heavy)).toBe(false);
+    // 手動スケールの確認は PatternSection が持つ
+    expect(realSizeHeavy({ ...light, realSize: false, scale: 5 })).toBe(false);
+  });
+});
+
+describe("実物大の SVG", () => {
+  const sized = async (svg: string, w: number, h: number) => {
+    const out = await withSvgSize(new Blob([svg], { type: "image/svg+xml" }), { w, h });
+    expect(out.type).toBe("image/svg+xml");
+    return out.text();
+  };
+
+  it("ルートの寸法だけを mm にし、viewBox と中身は変えない", async () => {
+    const s = real({ preset: "marpat", w: 210, h: 297, dpi: 300 });
+    const svg = gridToSvg(render(s), ["#111111", "#222222", "#333333", "#444444"]);
+    const out = await sized(svg, 210, 297);
+    expect(out).toMatch(
+      /^<svg width="210mm" height="297mm" preserveAspectRatio="none" xmlns="[^"]+" viewBox="0 0 2480 3508" shape-rendering="crispEdges">/,
+    );
+    expect(out.slice(out.indexOf("<rect"))).toBe(svg.slice(svg.indexOf("<rect")));
+  });
+
+  it("前置きや属性の違う SVG にも使え、中の width は変えない", async () => {
+    const body = '<rect width="9" height="9"/></svg>';
+    expect(
+      await sized(
+        `<!-- 迷彩 --><svg xmlns="x" width="9" height="9" viewBox="0 0 9 9">${body}`,
+        25.4,
+        10,
+      ),
+    ).toBe(
+      `<!-- 迷彩 --><svg width="25.4mm" height="10mm" preserveAspectRatio="none" xmlns="x" viewBox="0 0 9 9">${body}`,
+    );
+    await expect(sized('<svg width="9">', 1, 1)).rejects.toThrow();
   });
 });
 

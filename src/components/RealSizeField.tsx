@@ -4,7 +4,6 @@ import { realSize } from "@/lib/pattern-size";
 import { type AppState, LIMITS } from "@/lib/state";
 
 const LEVEL: Record<CalibrationConfidence, MessageKey> = {
-  high: "real.high",
   medium: "real.medium",
   low: "real.low",
 };
@@ -50,6 +49,7 @@ export function RealSizeField({ state, onChange }: Props) {
             )}
           </p>
         )}
+        {real && <p className="hint">{t("real.formats")}</p>}
         {pct !== 100 && (
           <p className="hint warn">
             {t("real.clamped", { pct, min: LIMITS.scale.min, max: LIMITS.scale.max })}

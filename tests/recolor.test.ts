@@ -10,12 +10,16 @@ const pairs: [PresetKey, PresetKey, number[]?][] = [
 ];
 
 describe.each(pairs)("%s は %s の配色替え", (key, base, remap) => {
+  // PNG は index、SVG は grid.cellColor を描くので、両方が同じ写像でないと書き出し形式で模様が食い違う
   it.each([{ tileable: false }, { tileable: true }])(
-    "index が共有元の写像と一致する (%o)",
+    "index と grid.cellColor が共有元の写像と一致する (%o)",
     (opt) => {
       const a = generate(key, 192, 160, 1234, 1, opt);
       const b = generate(base, 192, 160, 1234, 1, opt);
-      expect(a.index).toEqual(remap ? b.index.map((v) => remap[v]) : b.index);
+      if (!a.grid || !b.grid) throw new Error("growth は grid を返す");
+      const map = (src: Uint8Array) => (remap ? src.map((v) => remap[v]) : src);
+      expect(a.index).toEqual(map(b.index));
+      expect(a.grid.cellColor).toEqual(map(b.grid.cellColor));
       expect(new Set(a.index).size).toBe(PRESETS[key].colors.length);
     },
   );

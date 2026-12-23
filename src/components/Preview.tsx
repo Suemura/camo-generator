@@ -1,12 +1,12 @@
 // プレビュー: 出力比率を保った縮小生成を表示。単一 / タイル 2×2 / 3D。
 // 実物リファレンスとの比較はアプリ外 (tools/render.mjs --compare、refs/README.md)。
 import { useEffect, useMemo, useRef, useState } from "react";
-import { type GenResult, PRESETS } from "@/core/camo.js";
+import type { GenResult } from "@/core/camo.js";
 import { type MessageKey, useI18n } from "@/i18n";
 import { drawToCanvas } from "@/lib/export";
 import { generateAsync, previewSize } from "@/lib/generate";
 import { MODELS_3D, type Model3D, scale2x, textureRepeat, tileSizeMm } from "@/lib/preview3d-math";
-import { type AppState, effectivePalette } from "@/lib/state";
+import { type AppState, effectivePalette, presetColors } from "@/lib/state";
 import { outputPx } from "@/lib/units";
 import styles from "./Preview.module.scss";
 import { Preview3D } from "./Preview3D";
@@ -54,12 +54,13 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
       try {
         setGenerating(true);
         setProgress(0);
-        const tag = { preset: state.preset, colors: PRESETS[state.preset].colors.length };
+        const tag = { preset: state.preset, colors: presetColors(state).length };
         const req = {
           preset: state.preset,
           seed: state.seed,
           scale: state.scale,
           tileable: state.tileable,
+          shape: state.shape,
         };
         // 1. 粗いプレビュー (数十 ms) を先に出してフリーズ感を消す
         const cz = previewSize(out.w, out.h, COARSE_EDGE);
@@ -90,7 +91,7 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
       alive = false;
       clearTimeout(timer);
     };
-  }, [state.preset, state.seed, state.scale, state.tileable, out.w, out.h]);
+  }, [state.preset, state.seed, state.scale, state.tileable, state.shape, out.w, out.h]);
 
   // 着色・描画
   useEffect(() => {

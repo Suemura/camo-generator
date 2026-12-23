@@ -1,6 +1,7 @@
 // 生成の非同期窓口。Web Worker で実行し UI をブロックしない (Issue #3)。
 // Worker が使えない環境 (古いブラウザ・テスト) ではメインスレッドにフォールバックする。
 import {
+  type CustomShape,
   type GenResult,
   generate,
   hasSources,
@@ -16,6 +17,8 @@ export interface GenerateRequest {
   seed: number;
   scale: number;
   tileable: boolean;
+  /** オリジナル迷彩の形 (他のプリセットでは無視)。渡し忘れると既定の形で生成されるため必須にする */
+  shape: CustomShape;
 }
 
 let sourcesLoading: Promise<void> | null = null;
@@ -82,6 +85,7 @@ async function generateOnMain(req: GenerateRequest, onProgress?: Progress): Prom
       resolve(
         generate(req.preset, req.w, req.h, req.seed, req.scale, {
           tileable: req.tileable,
+          shape: req.shape,
           progress: onProgress,
         }),
       );

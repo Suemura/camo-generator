@@ -4,6 +4,12 @@
 import type { Lang } from "@/i18n/types";
 
 export const COLOR_ROLE_EN: Record<string, string> = {
+  地色: "Ground",
+  濃色: "Dark",
+  主斑: "Main patch",
+  副斑: "Second patch",
+  明色: "Light",
+  差し色: "Accent",
   サンド: "Sand",
   グリーン: "Green",
   ブラウン: "Brown",

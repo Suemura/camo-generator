@@ -21,5 +21,7 @@ export const COUNTRY_LABEL: Record<string, L10n> = {
   // ISO 3166-1 から削除されたコード。迷彩を制定した当時の国名で示す (rh: 現ジンバブエ、dd: 東ドイツ)
   rh: { ja: "ローデシア", en: "Rhodesia" },
   dd: { ja: "東ドイツ", en: "East Germany" },
+  // 実在の国に由来しないオリジナル迷彩 (presets-meta.ts の custom)
+  original: { ja: "オリジナル", en: "Original" },
   other: { ja: "その他", en: "Other" },
 };

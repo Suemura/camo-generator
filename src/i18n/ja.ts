@@ -49,6 +49,21 @@ export const ja = {
   "pattern.heavyConfirm": "このまま進めますか?",
   "pattern.tileable": "シームレス (タイル可能)",
 
+  "custom.reset": "形を既定に戻す",
+  "custom.form": "形の種類",
+  "custom.organic": "丸い",
+  "custom.angular": "角張った",
+  "custom.digital": "デジタル",
+  "custom.size": "塊の大きさ",
+  "custom.stretch": "伸び",
+  "custom.stretchNone": "なし",
+  "custom.stretchWide": "横 ×{x}",
+  "custom.stretchTall": "縦 ×{x}",
+  "custom.edge": "輪郭の荒さ",
+  "custom.detail": "小さな斑の量",
+  "custom.ground": "地色の割合",
+  "custom.colors": "色数",
+
   "confirm.continue": "続ける",
 
   "palette.title": "パレット",

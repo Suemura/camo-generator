@@ -41,7 +41,9 @@ export type PresetEra =
   | "1980s"
   | "1990s"
   | "2000s"
-  | "2010s";
+  | "2010s"
+  // 実物を持たないオリジナル迷彩
+  | "original";
 
 export const ERA_LABEL: Record<PresetEra, L10n> = {
   "1930s": { ja: "1930 年代", en: "1930s" },
@@ -52,6 +54,7 @@ export const ERA_LABEL: Record<PresetEra, L10n> = {
   "1990s": { ja: "1990 年代", en: "1990s" },
   "2000s": { ja: "2000 年代", en: "2000s" },
   "2010s": { ja: "2010 年代", en: "2010s" },
+  original: { ja: "オリジナル", en: "Original" },
 };
 export const ALL_ERAS = Object.keys(ERA_LABEL) as PresetEra[];
 
@@ -73,6 +76,20 @@ export interface PresetMeta {
 }
 
 export const PRESET_META: Record<PresetKey, PresetMeta> = {
+  // 実物の模倣ではないので「〜風」を付けない。作る機能の入口として一覧の先頭に置く
+  custom: {
+    label: { ja: "オリジナル迷彩", en: "Custom camo" },
+    note: {
+      ja: "2〜6 色。形の種類・大きさ・伸び・輪郭を自分で決める",
+      en: "2–6 colors. Set the shape type, size, stretch and edges yourself",
+    },
+    country: "original",
+    group: "other",
+    env: ["transitional"],
+    era: "original",
+    // デジタルのときだけ可 (ExportSection)
+    svg: true,
+  },
   woodland: {
     label: { ja: "ウッドランド風 (M81)", en: "Woodland-inspired (M81)" },
     note: { ja: "1981〜 4 色。有機形状", en: "1981– 4 colors. Organic shapes" },

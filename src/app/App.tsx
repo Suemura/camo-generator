@@ -10,14 +10,13 @@ import { PatternSection } from "@/components/PatternSection";
 import { Preview, type ViewMode } from "@/components/Preview";
 import { ShareSection } from "@/components/ShareSection";
 import { ToastProvider, useToast } from "@/components/Toast";
-import { PRESETS } from "@/core/camo.js";
 import { PRESET_META } from "@/data/presets-meta";
 import { I18nProvider, useI18n } from "@/i18n";
 import { colorRole } from "@/i18n/color-roles";
 import { downloadBlob, exportFilename, exportRaster, type Format, gridToSvg } from "@/lib/export";
 import { generateAsync } from "@/lib/generate";
 import { canShareUrl, copyLink, shareImage } from "@/lib/share";
-import { type AppState, effectivePalette } from "@/lib/state";
+import { type AppState, effectivePalette, presetColors } from "@/lib/state";
 import { outputPx } from "@/lib/units";
 import { About } from "./About";
 import styles from "./App.module.scss";
@@ -66,7 +65,7 @@ function Generator() {
     },
     [update],
   );
-  const slotNames = PRESETS[state.preset].colors.map((c) => colorRole(c.name, lang));
+  const slotNames = presetColors(state).map((c) => colorRole(c.name, lang));
 
   const renderFull = useCallback(async () => {
     const px = outputPx(state);
@@ -81,6 +80,7 @@ function Generator() {
           seed: state.seed,
           scale: state.scale,
           tileable: state.tileable,
+          shape: state.shape,
         },
         setBusyProgress,
       );
@@ -134,6 +134,7 @@ function Generator() {
         seed: state.seed,
         scale: state.scale,
         tileable: state.tileable,
+        shape: state.shape,
       });
       const blob = await exportRaster(res, palette, "png");
       setBusy(null);

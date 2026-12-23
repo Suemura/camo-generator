@@ -14,6 +14,7 @@ export type PresetKey =
   | "pla07_ocean"
   | "emr"
   | "nwu1"
+  | "rok_granite"
   | "dcu"
   | "dbdu"
   | "jgsdf2"

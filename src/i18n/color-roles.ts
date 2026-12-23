@@ -50,6 +50,8 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   ペールイエロー: "Pale Yellow",
   ホワイト: "White",
   ミッドグレー: "Mid Grey",
+  グレーグリーン: "Grey Green",
+  ベージュ: "Beige",
   ダークグレー: "Dark Grey",
   チャコールグレー: "Charcoal Grey",
   オリーブ: "Olive",

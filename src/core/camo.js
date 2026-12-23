@@ -529,14 +529,33 @@ function growCluster(grid, gw, gh, rng, sx, sy, o){
   const frontier = [];
   const inFront = new Set();
   const wrap = !!o.wrap;
+  const at = (x,y)=> grid[wrapI(y,gh)*gw + wrapI(x,gw)];
+  // rim: 「自色でも eat でもない色」からマンハッタン距離 rim 以内のセルを取り込まない (true は 1 = 4 近傍)。
+  // 別の版との間に eat の色が最低 rim セル残る。花崗岩デジタルのように「明るい版は地にしか接さず、
+  // 暗い版と触れない」図案は、eat だけでは後から育つ版が先の版に突き当たって密着するので、これで離す。
+  // 既定 (rim 無し) では評価しないので、rim を持たないプリセットの rng 消費も出力も変わらない
+  const rimW = o.rim === true ? 1 : (o.rim|0);
+  const rimOk = (x,y)=>{
+    for(let dy=-rimW; dy<=rimW; dy++){
+      for(let dx=-rimW; dx<=rimW; dx++){
+        if((!dx && !dy) || Math.abs(dx)+Math.abs(dy) > rimW) continue;
+        let c;
+        if(wrap) c = at(x+dx, y+dy);
+        else { const nx = x+dx, ny = y+dy; if(nx<0||nx>=gw||ny<0||ny>=gh) continue; c = grid[ny*gw+nx]; }
+        if(c!==o.color && !eat.has(c)) return false;
+      }
+    }
+    return true;
+  };
+  if(o.rim && !rimOk(sx,sy)) return 0;
   const push = (x,y)=>{
     if(wrap){ x = wrapI(x, gw); y = wrapI(y, gh); }
     else if(x<0||x>=gw||y<0||y>=gh) return;
     const i = y*gw+x;
     if(grid[i]===o.color || !eat.has(grid[i]) || inFront.has(i)) return;
+    if(o.rim && !rimOk(x,y)) return;
     frontier.push({x,y}); inFront.add(i);
   };
-  const at = (x,y)=> grid[wrapI(y,gh)*gw + wrapI(x,gw)];
   const sameNbr = (x,y)=>{
     let c = 0;
     if(wrap){
@@ -626,7 +645,7 @@ function growLayer(grid, gw, gh, rng, o){
     budget -= growCluster(grid, gw, gh, rng, sx, sy, {
       color: o.color, target: size, canEat: o.canEat,
       compact: o.compact, drift: o.drift, jitter: o.jitter,
-      wander: o.wander, elongX: o.elongX, elongY: o.elongY, wrap: o.wrap,
+      wander: o.wander, elongX: o.elongX, elongY: o.elongY, wrap: o.wrap, rim: o.rim,
     });
   }
 }
@@ -667,7 +686,7 @@ export function genGrowth(w, h, seed, scale, P, opt={}){
       seedNear: L.seedNear, stratify: L.stratify,
       minSize: A*L.min/k, maxSize: A*L.max/k,
       compact: L.compact, drift: L.drift, jitter: L.jitter,
-      wander: L.wander, elongX: L.elongX, elongY: L.elongY, wrap,
+      wander: L.wander, elongX: L.elongX, elongY: L.elongY, wrap, rim: L.rim,
     });
   }
   const lo = wrap ? 0 : 1;
@@ -2941,6 +2960,50 @@ export const PRESETS = {
       {name:'グレー',         hex:'#7f919a'},
       {name:'ライトブルー',     hex:'#c2d6dd'},
       {name:'ダークネイビー',   hex:'#333f46'},
+    ],
+  },
+  rok_granite: {
+    // 화강암 (花崗岩) パターン (韓国軍、Granite B)。5 色のピクセル迷彩。
+    // 実物の特徴 (refs/private/rok_granite.jpg = 布地の接写 1370x960 を、陰影を推定して除いてから 5 版に分けて実測):
+    //   - 面積比 グレーグリーン 56 / ベージュ 17 / ブラウン 19 / ブラック 7 / オリーブ 2%。グレーグリーンの地が 1 つに繋がり
+    //     (最大成分が地のほぼ全部)、残り 4 版が島として載る → 地を index 0 に置く
+    //   - 版の接し方が 2 系統に分かれる。ベージュは境界の 95% が地で、暗い版にほぼ触れない。ブラックは境界の
+    //     約半分がブラウンで、ブラウンの塊に食い込む。オリーブはブラックとブラウンに付いて出る。
+    //     ベージュとブラウンの混色は地の色に近く、ぼけた輪郭が地に見えうるので、輪郭を捨てた内部画素だけで引き直して確認した
+    //     → ブラウンとブラックは rim: 1 でベージュから 1 セル離し、ブラックは seedNear: 2、オリーブは eat: [2,3] / seedNear: 3
+    //   - 「花崗岩の斑」に見えるのは粒度の幅。同じ版に 100 セル級の塊、10〜30 セルの塊、数セルの欠片、1 セルの粒が共存し、
+    //     1 セルの粒が成分数の約半分を占める。1 層の min〜max では一様分布になって中間サイズに寄る
+    //     → 版ごとに層を分け、大 → 小の順に刷る。塊の内側に 1 セルだけ地が抜けた穴も最後の層 (color: 0) で刷る
+    //   - 塊は凹凸が深く枝を出す → 大きい層ほど compact を下げる。輪郭は 1 セル単位で硬いので growDither は 0
+    //   - 写真の幅 1370px に 98 セル (1 セル = 14px) → cell 5 で 512px に 102 セル。min / max の 0.0001 が 1 セルに当たる
+    name: '花崗岩デジタル (韓国)', kind: 'growth', ref: 'rok_granite',
+    cell: 5, growDither: 0,
+    layers: [
+      {color: 1, ratio: 0.090, eat: [0], min: 0.006, max: 0.0145, compact: 0.4, drift: 1.2, jitter: 1.0, wander: 0.6, stratify: 3},
+      {color: 2, ratio: 0.090, eat: [0], rim: 1, min: 0.005, max: 0.0125, compact: 0.1, drift: 1.6, jitter: 1.0, wander: 0.6, stratify: 3},
+      {color: 2, ratio: 0.110, eat: [0], rim: 1, min: 0.0008, max: 0.003, compact: 0.4, drift: 1.5, jitter: 1.0, wander: 0.6},
+      {color: 3, ratio: 0.042, eat: [0,2], rim: 1, seedNear: 2, min: 0.0008, max: 0.004, compact: 0.7, drift: 1.8, jitter: 1.0, wander: 0.5},
+      {color: 3, ratio: 0.030, eat: [2], seedNear: 2, min: 0.0001, max: 0.0006, compact: 1.0, drift: 1.2, jitter: 1.2},
+      {color: 4, ratio: 0.009, eat: [2,3], seedNear: 3, min: 0.003, max: 0.005, compact: 0.8, drift: 2.0, jitter: 1.0, wander: 0.4},
+      {color: 4, ratio: 0.009, eat: [2,3], seedNear: 3, min: 0.0001, max: 0.0002, compact: 1.0, drift: 1.0, jitter: 1.0},
+      {color: 1, ratio: 0.045, eat: [0], rim: 1, min: 0.0008, max: 0.003, compact: 0.6, drift: 1.5, jitter: 1.0, wander: 0.6},
+      {color: 1, ratio: 0.030, eat: [0], rim: 1, min: 0.0002, max: 0.0007, compact: 1.0, drift: 1.0, jitter: 1.3},
+      {color: 2, ratio: 0.032, eat: [0], rim: 1, min: 0.0002, max: 0.0007, compact: 1.0, drift: 1.0, jitter: 1.3},
+      {color: 1, ratio: 0.010, eat: [0], min: 0.0001, max: 0.0001},
+      {color: 2, ratio: 0.010, eat: [0], min: 0.0001, max: 0.0001},
+      {color: 3, ratio: 0.004, eat: [0,2], min: 0.0001, max: 0.0001},
+      {color: 0, ratio: 0.003, eat: [1,2], min: 0.0001, max: 0.0001},
+    ],
+    // 色は 1 枚の写真から決めない。接写は 5 版とも読めるが彩度が低く青に寄り、着用写真 3 枚 (DVIDS 7657814 / 7942570 / 7685711、
+    // Public domain) は照明がばらばらで明るさを比べられない。そこで明るさ (G) は接写の順光部の中央値、
+    // 地色の色味は袖の国旗の白を基準にした値、残り 4 版の色味は「地色に対する R/G・B/G の比」の写真間の中央値で決めた。
+    // extract-palette.mjs は使えない (地の影と黒が同じクラスタに入り、2% のオリーブが出ない)
+    colors: [
+      {name:'グレーグリーン', hex:'#717b75'},
+      {name:'ベージュ',     hex:'#bfb2a8'},
+      {name:'ブラウン',     hex:'#655858'},
+      {name:'ブラック',     hex:'#434e4e'},
+      {name:'オリーブグリーン', hex:'#667255'},
     ],
   },
   dcu: {

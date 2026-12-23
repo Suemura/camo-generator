@@ -65,6 +65,9 @@ export interface PngFormat {
   dpi?: number;
 }
 
+/** encodePng を使えるか (古いブラウザには CompressionStream が無い) */
+export const canEncodePng = () => typeof CompressionStream !== "undefined";
+
 /**
  * 画素の帯 (上から順の行の並び) を PNG にする。canvas では 16bit を書けず、8192² の RGBA も丸ごと要るため、
  * 帯ごとに圧縮へ流す。

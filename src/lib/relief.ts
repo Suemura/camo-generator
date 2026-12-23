@@ -81,9 +81,9 @@ function* smoothRows(
   const ext = Int32Array.from({ length: cols + 2 * (r - 1) }, (_, i) => at(i - r, w));
   const line = new Int32Array(ext.length);
   const half = new Int32Array(cols + r - 1);
-  const blur = new Int32Array(cols);
-  const ring1 = Array.from({ length: r }, () => new Int32Array(cols));
-  // 縦の和は 32bit を超える (3D プレビューでは縁が最大 128px になる)
+  // ここから先の和は 32bit を超えうる。3D プレビューでは拡大した画像に貼るため、縁が設定の上限より広くなる
+  const blur = new Float64Array(cols);
+  const ring1 = Array.from({ length: r }, () => new Float64Array(cols));
   const ring2 = Array.from({ length: r }, () => new Float64Array(cols));
   const sum1 = new Float64Array(cols);
   const sum2 = new Float64Array(cols);
@@ -110,7 +110,7 @@ function* smoothRows(
   }
 }
 
-function box(src: Int32Array, dst: Int32Array, r: number) {
+function box(src: Int32Array, dst: Int32Array | Float64Array, r: number) {
   let s = 0;
   for (let i = 0; i < r - 1; i++) s += src[i];
   for (let i = 0; i < dst.length; i++) {

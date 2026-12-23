@@ -2,6 +2,7 @@
 import { PRESETS } from "@/core/camo.js";
 import { useI18n } from "@/i18n";
 import { colorRole } from "@/i18n/color-roles";
+import { canEncodePng } from "@/lib/png";
 import { RELIEF_LIMITS, type ReliefMap, type ReliefSettings } from "@/lib/relief";
 import { type AppState, effectiveHeights, effectivePalette } from "@/lib/state";
 import { fromPx, outputPx } from "@/lib/units";
@@ -19,7 +20,10 @@ export function ReliefSection({ state, onChange, onExport, busy }: Props) {
   const { relief, unit, dpi } = state;
   const heights = effectiveHeights(state);
   const palette = effectivePalette(state);
-  const disabled = busy || outputPx(state).over;
+  const supported = canEncodePng();
+  const edgeText = `${relief.edge} px${unit !== "px" ? ` (${fromPx(relief.edge, "mm", dpi).toFixed(1)} mm)` : ""}`;
+  const strengthText = `×${relief.strength.toFixed(1)}`;
+  const disabled = !supported || busy || outputPx(state).over;
   const set = (patch: Partial<ReliefSettings>) => onChange({ relief: { ...relief, ...patch } });
   const { edge, strength } = RELIEF_LIMITS;
   return (
@@ -46,7 +50,9 @@ export function ReliefSection({ state, onChange, onExport, busy }: Props) {
           {t("relief.normal")}
         </button>
       </div>
-      <p className="hint">{t("relief.colorSpace")}</p>
+      <p className={supported ? "hint" : "hint warn"}>
+        {t(supported ? "relief.colorSpace" : "relief.unsupported")}
+      </p>
       <details className={styles.settings}>
         <summary>{t("relief.settings")}</summary>
         <div className={styles.body}>
@@ -70,7 +76,10 @@ export function ReliefSection({ state, onChange, onExport, busy }: Props) {
                     set({ heights: next });
                   }}
                 />
-                <span className={`mono ${styles.value}`}>{heights[i]}</span>
+                {/* 値はスライダー自体が読み上げるので、ラベルの名前に含めない (下の 2 つも同じ) */}
+                <span className={`mono ${styles.value}`} aria-hidden="true">
+                  {heights[i]}
+                </span>
               </label>
             ))}
             <button
@@ -85,9 +94,8 @@ export function ReliefSection({ state, onChange, onExport, busy }: Props) {
           <div className="field">
             <label className="label" htmlFor="reliefEdge">
               {t("relief.edge")}{" "}
-              <span className="mono">
-                {relief.edge} px
-                {unit !== "px" && ` (${fromPx(relief.edge, "mm", dpi).toFixed(1)} mm)`}
+              <span className="mono" aria-hidden="true">
+                {edgeText}
               </span>
             </label>
             <input
@@ -96,13 +104,17 @@ export function ReliefSection({ state, onChange, onExport, busy }: Props) {
               type="range"
               {...edge}
               value={relief.edge}
+              aria-valuetext={edgeText}
               onChange={(e) => set({ edge: Number(e.target.value) })}
             />
             <p className="hint">{t("relief.edgeHint")}</p>
           </div>
           <div className="field">
             <label className="label" htmlFor="reliefStrength">
-              {t("relief.strength")} <span className="mono">×{relief.strength.toFixed(1)}</span>{" "}
+              {t("relief.strength")}{" "}
+              <span className="mono" aria-hidden="true">
+                {strengthText}
+              </span>{" "}
               {t("relief.normalOnly")}
             </label>
             <input
@@ -111,6 +123,7 @@ export function ReliefSection({ state, onChange, onExport, busy }: Props) {
               type="range"
               {...strength}
               value={relief.strength}
+              aria-valuetext={strengthText}
               onChange={(e) => set({ strength: Number(e.target.value) })}
             />
           </div>

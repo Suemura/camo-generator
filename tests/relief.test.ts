@@ -46,6 +46,19 @@ describe("ハイト / ノーマルマップ", () => {
     }
   });
 
+  it("縁が設定の上限を大きく超えても桁あふれしない", () => {
+    // 出力が数 px だと、3D プレビューの拡大した画像では縁がここまで広がる (586 = 5mm・72dpi・64px)
+    const src = make(64, 64, () => 1);
+    const half = make(64, 64, (x) => (x < 32 ? 0 : 1));
+    for (const edge of [364, 586, 8192]) {
+      const opt = { ...OPT, edge };
+      expect(height(src, opt)(10, 20)).toBe(65535);
+      expect(normal(src, opt)(10, 20)).toEqual([128, 128, 255]);
+      // 画像より広い縁でならすと、半々の柄は平均の高さに近づく (三角形の重みで残る波は 1% 未満)
+      expect(Math.abs(height(half, opt)(10, 20) - 32768)).toBeLessThan(655);
+    }
+  });
+
   it("一定の勾配は、傾きから計算した法線になる", () => {
     // 1px ごとに高さ 1/100、縁 4 × 強さ 5 → 傾き 0.2。三角形の重みは直線を変えない
     const heights = Array.from({ length: 101 }, (_, i) => i);

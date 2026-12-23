@@ -2398,6 +2398,359 @@ function genGrid(w, h, seed, scale, P, opt={}){
   return {type:'grid', w, h, index, grid:{gw, gh, cellPx: w/gw, cellColor: grid}};
 }
 
+/* ================= 多層グラデーション (マルチカム系) ================= */
+// 実物の識別点は「輪郭はくっきり、面の中は無段階に色が移る」こと。離散色の帯では階調が等高線に見えるため、
+// index の n 以上を「2 色の中間」に割り当てて階調を表す: 組 (lo < hi) を辞書順に並べ、各組 BLEND_STEPS 段。
+// 復号に要るのは色数 n だけなので、形状と着色の分離は保たれる (Uint8 に収まるのは n <= 7)。
+const BLEND_STEPS = 11;
+function blendIndex(n, lo, hi, step){   // step 1..BLEND_STEPS (大きいほど hi 寄り)
+  return n + (lo*(2*n-1-lo)/2 + (hi-lo-1))*BLEND_STEPS + step - 1;
+}
+// 周期 gradient noise。value noise (pvnoise) は閾値で切ると格子に沿った角張りが輪郭に出る
+function pgnoise(gx, gy, nx, ny, seed){
+  const ix = Math.floor(gx), iy = Math.floor(gy), fx = gx-ix, fy = gy-iy;
+  const g = (i, j, dx, dy) => {
+    const a = hash2(wrapI(i, nx), wrapI(j, ny), seed) * Math.PI*2;
+    return Math.cos(a)*dx + Math.sin(a)*dy;
+  };
+  const u = fade(fx), v = fade(fy);
+  const a = g(ix, iy, fx, fy), b = g(ix+1, iy, fx-1, fy);
+  const c = g(ix, iy+1, fx, fy-1), d = g(ix+1, iy+1, fx-1, fy-1);
+  return (a + (b-a)*u)*(1-v) + (c + (d-c)*u)*v;
+}
+function sstep(a, b, x){ x = (x-a)/(b-a); x = x<0 ? 0 : x>1 ? 1 : x; return x*x*(3-2*x); }
+// 64x64 のブルーノイズ閾値表 (最大の空隙へ順に打つ)。階調の段の境目を散らす (白色ノイズだと粒が溜まって見える)
+let BLUE = null;
+function blueNoise(){
+  if(BLUE) return BLUE;
+  const n = 64, N = n*n, e = new Float64Array(N), k = new Float64Array(N), o = new Float32Array(N);
+  for(let i=0;i<N;i++){
+    const x = i%n, y = (i/n)|0, dx = Math.min(x, n-x), dy = Math.min(y, n-y);
+    e[i] = hash2(x, y, 0x5eed)*1e-3;
+    k[i] = Math.exp(-(dx*dx+dy*dy)/4.5);
+  }
+  for(let r=0;r<N;r++){
+    let m = 0;
+    for(let i=1;i<N;i++) if(e[i] < e[m]) m = i;
+    o[m] = (r+.5)/N;
+    const mx = m%n, my = (m/n)|0;
+    for(let y=0;y<n;y++) for(let x=0;x<n;x++) e[y*n+x] += k[((y-my+n)&63)*n + ((x-mx+n)&63)];
+  }
+  return BLUE = o;
+}
+/* --- 筆致。図形はすべて円の列 [x, y, r, 横伸び] で表し、円の包絡が輪郭になる --- */
+// 折れ点を Catmull-Rom で結び、半径を滑らかに変えながら円を並べる
+function inkLine(pts, rad, out){
+  const n = pts.length, P = i => pts[Math.max(0, Math.min(n-1, i))];
+  const cr = (a, b, c, d, t) => .5*(2*b + (c-a)*t + (2*a-5*b+4*c-d)*t*t + (3*b-a-3*c+d)*t*t*t);
+  for(let i=0;i<n-1;i++){
+    const a = P(i-1), b = P(i), c = P(i+1), d = P(i+2);
+    const m = Math.max(2, Math.ceil(Math.hypot(c[0]-b[0], c[1]-b[1])/4));
+    for(let s=0;s<=m;s++){
+      const t = s/m;
+      out.push([cr(a[0], b[0], c[0], d[0], t), cr(a[1], b[1], c[1], d[1], t), Math.max(2, rad[i] + (rad[i+1]-rad[i])*fade(t)), 1]);
+    }
+  }
+  return out;
+}
+const INK = {
+  // 太筆の斑: 横へ流れる背骨 + 上下非対称のこぶ + 枝。両端は丸く、太さが途中で変わる
+  brush(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]);
+    const n = Math.max(2, Math.round(len/randRange(r, 38, 62)));
+    const sl = randRange(r, L.slope?.[0] ?? -.22, L.slope?.[1] ?? .22), bow = randRange(r, -1, 1)*len*(L.bow ?? .1);
+    const pts = [], rad = [], out = [];
+    for(let i=0;i<=n;i++){
+      const t = i/n - .5;
+      pts.push([t*len + randRange(r, -8, 8), t*len*sl + bow*(1-4*t*t) + randRange(r, -1, 1)*th*.55]);
+      rad.push(th*(i===0 || i===n ? randRange(r, .42, .72) : randRange(r, .55, 1.15)));
+    }
+    inkLine(pts, rad, out);
+    const lobes = Math.round(len/60*randRange(r, .6, 1.6)*(L.lobes ?? 1));
+    for(let k=0;k<lobes;k++){
+      const q = pts[Math.min(n, 1 + ((r()*(n-1))|0))];
+      out.push([q[0] + randRange(r, -18, 18), q[1] + (r()<.5 ? -1 : 1)*th*randRange(r, .5, 1), th*randRange(r, .45, .8), randRange(r, 1.1, 1.9)]);
+    }
+    const br = L.branch ? Math.floor(L.branch) + (r() < L.branch%1 ? 1 : 0) : 0;
+    for(let k=0;k<br;k++){
+      const q = pts[(r()*(n+1))|0], bl = len*randRange(r, .28, .5), dir = r()<.5 ? -1 : 1;
+      // steep: 焦茶の一部は横棒から縦に立ち上がって L 字・T 字になる
+      const a = (L.steep && r()<.5 ? randRange(r, 1.1, 1.5) : randRange(r, .12, .5)) * (r()<.5 ? -1 : 1);
+      const e = [q[0] + dir*bl*Math.cos(a), q[1] + bl*Math.sin(a)];
+      const m = [(q[0]+e[0])/2 + randRange(r, -10, 10), (q[1]+e[1])/2 + randRange(r, -12, 12)];
+      inkLine([q, m, e], [th*randRange(r, .6, .9), th*randRange(r, .45, .85), th*randRange(r, .35, .75)], out);
+    }
+    return out;
+  },
+  // 横長の丸い点
+  dot(r, L, ox=0, oy=0, out=[]){
+    const R = randRange(r, L.r[0], L.r[1]), an = randRange(r, -.25, .5), e = R*randRange(r, .1, .5), q = randRange(r, .054, .108);
+    for(let i=-2;i<=2;i++) out.push([ox + i/2*e*Math.cos(an), oy + i/2*e*Math.sin(an), R*(1-q*i*i), 1.25]);
+    return out;
+  },
+  // 横に 3〜4 個並ぶ点
+  row(r, L){
+    const out = [], n = 3 + ((r()*2)|0);
+    for(let i=0, x=0;i<n;i++, x+=randRange(r, 44, 66)) INK.dot(r, L, x, randRange(r, -7, 7), out);
+    return out;
+  },
+  // 草の茎: ほぼ垂直の細い棒。半分ほどは短い横枝を持つ
+  stalk(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), wd = randRange(r, L.r[0], L.r[1]), a = randRange(r, -.13, .13);
+    const p = [], q = [];
+    for(let i=0;i<=4;i++){
+      const t = i/4 - .5;
+      p.push([t*len*Math.sin(a) + randRange(r, -3, 3), t*len*Math.cos(a)]);
+      q.push(wd*randRange(r, .7, 1.15));
+    }
+    const out = inkLine(p, q, []);
+    if(r() < .55){
+      const k = p[(r()*4)|0], d = r()<.5 ? -1 : 1, l = randRange(r, 35, 80);
+      inkLine([k, [k[0]+d*l, k[1]+randRange(r, -14, 8)]], [wd*.8, wd*.45], out);
+    }
+    return out;
+  },
+  // 両端の細い横長の葉
+  leaf(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), wd = randRange(r, L.r[0], L.r[1]), dy = len/2*Math.sin(randRange(r, -.3, .12));
+    return inkLine([[-len/2, -dy], [randRange(r, -10, 10), randRange(r, -4, 4)], [len/2, dy]], [wd*.45, wd, wd*.4], []);
+  },
+};
+// 長さの単位 du: 512px・scale 1.0 で 1024 du 四方 (1 du = 0.5px)。P の寸法はすべて du。
+// 図形と地は間引いた格子の「符号付き距離」として作り、出力画素では B-spline 補間して重ねる。
+// 輪郭が出力解像度によらず滑らかで、8192px でも全画素分の実数配列を持たない
+const LAYER_GRID_MAX = 1536;
+function genLayered(w, h, seed, scale, P, opt={}){
+  const wrap = opt.tileable !== false;
+  const progress = typeof opt.progress === 'function' ? opt.progress : null;
+  const u = (w/512) / scale / 2, W = w/u, H = h/u;                    // u: 1 du の画素数
+  const node = Math.max(1, 2*u, Math.sqrt(w*h)/LAYER_GRID_MAX);
+  const gw = Math.max(4, Math.round(w/node)), gh = Math.max(4, Math.round(h/node)), N = gw*gh;
+  const sx = W/gw, sy = H/gh;
+  const at = (i, j) => wrap
+    ? wrapI(j, gh)*gw + wrapI(i, gw)
+    : Math.min(gh-1, Math.max(0, j))*gw + Math.min(gw-1, Math.max(0, i));
+  const jobs = P.patches.length + P.marks.length;
+  let done = 0;
+  const tick = () => { if(progress) progress(++done/jobs * .6); };
+
+  const noise = (lx, ly, salt, oct=1, gain=.5, warp=null) => {
+    const f = new Float32Array(N);
+    let amp = 1;
+    for(let o=0;o<oct;o++, amp*=gain){
+      const nx = wrap ? Math.max(2, Math.round(W*(1<<o)/lx)) : 1<<30, ny = wrap ? Math.max(2, Math.round(H*(1<<o)/ly)) : 1<<30;
+      const kx = wrap ? nx/W : (1<<o)/lx, ky = wrap ? ny/H : (1<<o)/ly;
+      for(let j=0;j<gh;j++) for(let i=0;i<gw;i++){
+        const k = j*gw+i;
+        const x = i*sx + (warp ? warp.x[k]*warp.ax : 0), y = j*sy + (warp ? warp.y[k]*warp.ay : 0);
+        f[k] += amp*pgnoise(x*kx + .37*o, y*ky + .61*o, nx, ny, (seed^salt) + o*101);
+      }
+    }
+    return f;
+  };
+  // 被覆率 cover の等値線を 0 とし、輪郭付近の平均勾配で割って du の距離に近づける
+  const toDist = (f, cover) => {
+    const t = quantile(f, 1-cover);
+    let g = 0, n = 0;
+    for(let k=0;k<N;k+=7){
+      if(Math.abs(f[k]-t) > .08) continue;
+      const i = k%gw, j = (k/gw)|0;
+      g += Math.hypot((f[at(i+1, j)]-f[at(i-1, j)])/(2*sx), (f[at(i, j+1)]-f[at(i, j-1)])/(2*sy));
+      n++;
+    }
+    g = n && g > 0 ? g/n : 1e-3;
+    for(let k=0;k<N;k++) f[k] = (f[k]-t)/g;
+    return f;
+  };
+  // 距離を ±lim で切ってぼかす: 入隅にインク溜まりの丸みが付き、鋭い角が消える (手描きの輪郭)
+  const rounded = (f, lim, rad) => {
+    const o = new Float32Array(N);
+    for(let k=0;k<N;k++) o[k] = Math.max(-lim, Math.min(lim, f[k]));
+    for(let pass=0;pass<2;pass++) for(const vert of [false, true]){
+      const r = Math.round(rad/(vert ? sy : sx));
+      if(r < 1) continue;
+      const n = vert ? gh : gw, m = vert ? gw : gh, buf = new Float32Array(n);
+      for(let l=0;l<m;l++){
+        const g = t => vert ? o[at(l, t)] : o[at(t, l)];
+        let s = 0;
+        for(let t=-r;t<=r;t++) s += g(t);
+        for(let t=0;t<n;t++){ buf[t] = s/(2*r+1); s += g(t+r+1) - g(t-r); }
+        for(let t=0;t<n;t++) o[vert ? t*gw+l : l*gw+t] = buf[t];
+      }
+    }
+    return o;
+  };
+  // 仕上がった場は Int16 で持つ (最大出力でのメモリを半減)
+  const fields = [];
+  const keep = (f, range) => {
+    const q = new Int16Array(N), k = 32767/range;
+    for(let i=0;i<N;i++) q[i] = Math.round(Math.max(-range, Math.min(range, f[i]))*k);
+    return fields.push({ q, k: 1/k }) - 1;
+  };
+
+  /* --- 地: 大きな場 zone を共有し、茶の領域と淡色・緑の領域が大きく分かれるようにする --- */
+  const zone = noise(760, 400, 0x21);
+  const warp = { x: noise(170, 120, 0x11), y: noise(210, 150, 0x12), ax: 70, ay: 46 };
+  const iSoft = keep(noise(300, 220, 0x41), 1);
+  const iTone = [keep(noise(330, 230, 0x42), 1), keep(noise(420, 200, 0x43), 1)];
+  const layers = [];
+  let onBrown = null;
+  P.patches.forEach((L, li) => {
+    const f = noise(L.size[0], L.size[1], 0x31+li, 4, L.rough ?? .5, warp);
+    for(let k=0;k<N;k++) f[k] += zone[k]*L.zone;
+    toDist(f, L.cover);
+    if(li === 0) onBrown = f;
+    layers.push({ ...L, iWide: keep(f, 256), iEdge: keep(rounded(f, 12, 5), 16) });
+    tick();
+  });
+
+  /* --- 図形: 版ごとに散らして描く --- */
+  const ripple = noise(58, 44, 0x13, 2, .45);      // 輪郭の細かい揺れ
+  const dens = noise(520, 380, 0x61);              // 前景の粗密
+  const area = W*H/(1024*1024);
+  const inks = P.marks.map(() => new Float32Array(N).fill(-40));
+  const cellOf = (x, y) => wrapI(Math.round(y/sy), gh)*gw + wrapI(Math.round(x/sx), gw);
+  const draw = (F, shape, ox, oy) => {
+    for(const s of shape){
+      const x = s[0]+ox, y = s[1]+oy, r = s[2], ax = s[3], R = r+18, bx = R*ax;
+      for(let j=Math.floor((y-R)/sy);j<=(y+R)/sy;j++){
+        if(!wrap && (j<0 || j>=gh)) continue;
+        for(let i=Math.floor((x-bx)/sx);i<=(x+bx)/sx;i++){
+          if(!wrap && (i<0 || i>=gw)) continue;
+          const d = r - Math.hypot((i*sx-x)/ax, j*sy-y), k = wrapI(j, gh)*gw + wrapI(i, gw);
+          if(d > F[k]) F[k] = d;
+        }
+      }
+    }
+  };
+  // 配置済みの点を最大間隔の升目で引く。間隔以上に離れた点は評価に効かないので、周囲 3x3 で足りる
+  const buckets = (size) => {
+    const bw = Math.max(1, Math.floor(W/size)), bh = Math.max(1, Math.floor(H/size)), cells = new Map();
+    const bx = x => Math.min(bw-1, Math.floor(x/W*bw)), by = y => Math.min(bh-1, Math.floor(y/H*bh));
+    const span = (c, m) => m < 3 ? [...Array(m).keys()]
+      : [c-1, c, c+1].map(v => wrap ? wrapI(v, m) : v).filter(v => v >= 0 && v < m);
+    return {
+      add(p){ const k = by(p[1])*bw + bx(p[0]); if(cells.has(k)) cells.get(k).push(p); else cells.set(k, [p]); },
+      around(x, y, fn){
+        const xs = span(bx(x), bw);
+        for(const j of span(by(y), bh)) for(const i of xs) for(const p of cells.get(j*bw+i) ?? []) fn(p);
+      },
+    };
+  };
+  // 候補 14 点から「重ならず・近すぎず・粗密の場に乗る」ものを採る
+  const place = (rng, F, D, list, avoid) => {
+    const n = Math.max(1, Math.round(D.n*area)), own = [];
+    for(let c=0;c<n;c++){
+      const shape = INK[D.ink](rng, D);
+      let best = null, top = -3;
+      for(let t=0;t<14;t++){
+        const x = rng()*W, y = rng()*H;
+        let hit = 0, near = Infinity;
+        for(let q=0;q<shape.length;q+=3){
+          const k = cellOf(shape[q][0]+x, shape[q][1]+y);
+          if(F[k] > -18) hit++;
+          if(avoid && avoid[k] > -4) hit += .6;
+          if(D.onBrown && onBrown[k] < 0) hit += .4;
+        }
+        list.around(x, y, p => {
+          let dx = Math.abs(p[0]-x), dy = Math.abs(p[1]-y);
+          if(wrap){ dx = Math.min(dx, W-dx); dy = Math.min(dy, H-dy); }
+          near = Math.min(near, dx*dx + dy*dy*2.89);
+        });
+        const score = Math.min(1, Math.sqrt(near)/D.gap) - hit/shape.length*27 + (D.clump ?? 0)*dens[cellOf(x, y)];
+        if(score > top){ top = score; best = [x, y]; }
+      }
+      if(!best) continue;
+      draw(F, shape, best[0], best[1]);
+      list.add(best); own.push(best);
+    }
+    return own;
+  };
+  const beads = [];
+  P.marks.forEach((M, mi) => {
+    const F = inks[mi], rng = mulberry32((seed ^ (0x51 + mi*0x10)) >>> 0), list = buckets(Math.max(...M.draw.map(D => D.gap)));
+    const avoid = M.avoid == null ? null : inks[M.avoid];
+    if(M.beads){   // 茎に沿って縦に並ぶ点
+      beads.forEach((p, k) => {
+        if(k%2) return;
+        for(let y=-randRange(rng, 90, 130);y<130;y+=randRange(rng, 55, 105))
+          if(rng() < .8) draw(F, INK.dot(rng, M.beads), p[0]+randRange(rng, -7, 7), p[1]+y);
+      });
+    }
+    for(const D of M.draw){
+      const own = place(rng, F, D, list, avoid);
+      if(D.beaded) beads.push(...own);
+    }
+    tick();
+  });
+  P.marks.forEach((M, mi) => {
+    const F = inks[mi];
+    for(let k=0;k<N;k++) F[k] += ripple[k]*M.ripple*2;
+    layers.push({ ...M, iEdge: keep(rounded(F, 14, 3), 16) });
+    inks[mi] = null;
+  });
+
+  /* --- 重ね合わせ: 画素ごとに各色の重みを積み、2 色の中間 index に落とす --- */
+  const n = P.colors.length, out = new Uint8Array(w*h), wt = new Float64Array(n), bn = blueNoise();
+  const nf = fields.length, rows = fields.map(() => new Float32Array(gw+3)), v = new Float32Array(nf);
+  const spline = t => [(1-t)*(1-t)*(1-t)/6, (3*t*t*t-6*t*t+4)/6, (-3*t*t*t+3*t*t+3*t+1)/6, t*t*t/6];
+  const colI = new Int32Array(w), colB = new Float32Array(w*4);
+  for(let x=0;x<w;x++){ const g = x/w*gw; colI[x] = Math.floor(g); colB.set(spline(g-colI[x]), x*4); }
+  for(let y=0;y<h;y++){
+    const g = y/h*gh, j = Math.floor(g), b = spline(g-j);
+    const r0 = at(0, j-1), r1 = at(0, j), r2 = at(0, j+1), r3 = at(0, j+2);
+    for(let f=0;f<nf;f++){
+      const { q, k } = fields[f], R = rows[f];
+      for(let i=0;i<gw+3;i++){
+        const c = at(i-1, 0);
+        R[i] = (q[r0+c]*b[0] + q[r1+c]*b[1] + q[r2+c]*b[2] + q[r3+c]*b[3])*k;
+      }
+    }
+    for(let x=0;x<w;x++){
+      const i = colI[x], c0 = colB[x*4], c1 = colB[x*4+1], c2 = colB[x*4+2], c3 = colB[x*4+3];
+      for(let f=0;f<nf;f++){ const R = rows[f]; v[f] = R[i]*c0 + R[i+1]*c1 + R[i+2]*c2 + R[i+3]*c3; }
+      wt.fill(0); wt[0] = 1;
+      for(const L of layers){
+        // 硬い縁 (出力 1 画素の幅で中間色にして階段を消す) と、溶ける縁を場所によって切り替える
+        let al = Math.min(1, Math.max(0, .5 + v[L.iEdge]*u)), melt = 0;
+        if(L.soft){
+          const s = sstep(L.soft[0], L.soft[1], v[iSoft])*L.soft[2];
+          if(s > 4){ melt = sstep(4, 24, s); al += (sstep(-s, s, v[L.iWide]) - al)*melt; }
+        }
+        if(al > 0 && al < 1){
+          // 下が既に混色なら縁を締める。3 色の混合は index で表せず、色が濁るため
+          let mx = 0;
+          for(let q=0;q<n;q++) if(wt[q] > mx) mx = wt[q];
+          if(mx < .98) al = Math.min(1, Math.max(0, .5 + (al-.5)/Math.max(.04, 5*mx-4)));
+        }
+        if(al <= 0) continue;
+        for(let q=0;q<n;q++) wt[q] *= 1-al;
+        const t = L.to == null ? 0 : sstep(L.ramp[0], L.ramp[1], v[iTone[L.tone]])*L.ramp[2]*(1-melt);
+        wt[L.color] += al*(1-t);
+        if(t) wt[L.to] += al*t;
+      }
+      // 重い順に 2 色 (m, p) を選び、3 位の重みを両方から引いて按分する。2 色だけの所では正確な比になり、
+      // 順位が入れ替わる境目では比が 0 (または 1/2) で連続につながる。確率で配分すると砂目の帯が出る
+      let m = 0, p = -1, w3 = 0;
+      for(let q=1;q<n;q++) if(wt[q] > wt[m]) m = q;
+      for(let q=0;q<n;q++) if(q !== m && wt[q] > 0 && (p < 0 || wt[q] > wt[p])) p = q;
+      for(let q=0;q<n;q++) if(q !== m && q !== p && wt[q] > w3) w3 = wt[q];
+      let o = m;
+      if(p >= 0){
+        const a = wt[m]-w3, c = wt[p]-w3, t = a+c > 1e-9 ? c/(a+c) : 0;
+        if(t > .02){
+          const st = Math.min(BLEND_STEPS, Math.floor(t*(BLEND_STEPS+1) + bn[(y&63)*64 + (x&63)]));
+          if(st > 0) o = m < p ? blendIndex(n, m, p, st) : blendIndex(n, p, m, BLEND_STEPS+1-st);
+        }
+      }
+      out[y*w+x] = o;
+    }
+    if(progress && (y&63) === 63) progress(.6 + .4*(y+1)/h*.999);
+  }
+  if(progress) progress(1);
+  return { w, h, index: out };
+}
+
 /* ドイツ フレックターンの版構成。M/84 系・中国 Tibetarn・商用 Arid など多数の迷彩が
    「この図案の配色替え」なので、層定義を 1 か所に置いて参照で共有する。
    各層の意図は PRESETS.flecktarn のコメントを参照。配色違い側は colors (と必要なら remap) だけ差し替える。
@@ -3428,6 +3781,51 @@ const PRESETS = {
       {name:'ダークグレー', hex:'#585b53'},
     ],
   },
+  // マルチカム風 (Crye Precision MultiCam)。図案の複製ではなく特徴の手続き再現 (ソースマップは作らない)。
+  // 寸法は du (512px・scale 1.0 で 1024 du 四方)。参照の布 (幅およそ 45cm) の 1200px 換算と同じ縮尺
+  multicam: {
+    name:'マルチカム風', kind:'layered', ref:'multicam',
+    // 参照 (ripstop の正面写真) は紫かぶりとフラッシュの黒浮きがあり、そのまま k-means すると全色が灰紫になる。
+    // 版ごとの平坦部の中央値を取り、焦茶とクリームを基準にチャンネル別の一次補正
+    // (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) を掛けた値。係数は焦茶 rgb(101,82,90) → #4b3f36、
+    // クリーム rgb(199,198,212) → #d5d0be の 2 点で決まる。この 2 色は実測ではなく判断値で、白いシーツの写った別写真と
+    // 米陸軍 MultiCam 旗の色を参考にした。緑は補正後も青緑に残るため、別写真の実測値 rgb(105,111,93) と平均した
+    colors:[
+      {name:'オリーブ', hex:'#93906d'}, {name:'ブラウン', hex:'#827259'}, {name:'ペールグリーン', hex:'#abb095'},
+      {name:'タン', hex:'#c3b39d'}, {name:'ダークグリーン', hex:'#647a61'}, {name:'ダークブラウン', hex:'#4b3f36'},
+      {name:'クリーム', hex:'#d5d0be'}],
+    // 地 (index 0 のオリーブの上に、下から順に重ねる)。
+    // zone: 共有の大きな場との相関 (茶は正、淡色・緑は負 → 茶の広い面と淡色の広い面に分かれる)
+    // soft: [硬→軟の切替域, 溶け幅]。同じ輪郭が片側はくっきり、片側は溶ける実物の縁を作る
+    // ramp: 面の中での color → to の移り変わり [開始, 終了, 最大比]
+    patches:[
+      {color:1, size:[420,200], cover:.46, zone:1.5,  rough:.55, soft:[-.05,.35,90],  to:3, tone:1, ramp:[.22,.6,.5]},
+      {color:2, size:[420,190], cover:.20, zone:-1.3, soft:[-.25,.15,110], to:0, tone:0, ramp:[.1,.5,.5]},
+      {color:0, size:[230,95],  cover:.07, zone:0,    rough:.6,  soft:[.15,.45,30],   to:2, tone:1, ramp:[.1,.5,.6]},
+      {color:3, size:[300,120], cover:.14, zone:-1.1, rough:.55, soft:[.05,.4,60],    to:2, tone:0, ramp:[.05,.45,.7]},
+      // 緑の斑は輪郭が硬いまま中身がオリーブへ抜ける。マルチカムで最も目立つ階調
+      {color:4, size:[360,170], cover:.23, zone:-.5,  rough:.55, soft:[.2,.5,40],     to:0, tone:0, ramp:[-.12,.3,.85]},
+    ],
+    // 図形 (下から順)。n: 1024 du 四方あたりの個数、gap: 望ましい間隔、clump: 粗密への追従、ripple: 輪郭の揺れ
+    marks:[
+      {color:3, to:2, tone:0, ramp:[0,.4,.7], ripple:9, draw:[{ink:'brush', n:8, len:[45,110], r:[8,15], slope:[-.5,.5], gap:160}]},
+      {color:1, ripple:9, draw:[{ink:'dot', n:4, r:[6,11], gap:160}, {ink:'leaf', n:5, len:[40,100], r:[7,12], gap:160}]},
+      // オリーブの茎は茶の面を縦に割り、クリームの点が沿って並ぶ
+      {color:0, to:2, tone:1, ramp:[0,.5,.4], ripple:2, draw:[{ink:'stalk', n:4.5, len:[150,270], r:[8,14], gap:300, onBrown:true, beaded:true}]},
+      {color:0, to:2, tone:1, ramp:[0,.5,.4], ripple:5, draw:[{ink:'leaf', n:14, len:[50,140], r:[7,13], gap:160, onBrown:true}]},
+      {color:4, to:0, tone:0, ramp:[0,.5,.5], ripple:1.5, draw:[{ink:'stalk', n:5, len:[130,240], r:[6,9], gap:300}]},
+      {color:4, to:0, tone:0, ramp:[0,.5,.5], ripple:5, draw:[{ink:'leaf', n:13, len:[45,120], r:[7,13], gap:160}]},
+      {color:5, ripple:8, draw:[
+        {ink:'brush', n:7, len:[160,260], r:[15,21], branch:.45, steep:true, gap:290, clump:1.1},
+        {ink:'brush', n:12, len:[65,130], r:[12,18], gap:180, clump:1.1},
+        {ink:'row', n:3, r:[9,18], gap:150, clump:1.1},
+        {ink:'dot', n:7, r:[8,16], gap:110, clump:1.1}]},
+      {color:6, ripple:8, avoid:6, beads:{r:[9,16]}, draw:[
+        {ink:'brush', n:2.3, len:[200,300], r:[21,30], branch:1.5, bow:.13, lobes:1.6, gap:480},
+        {ink:'brush', n:5, len:[70,130], r:[15,22], branch:.3, slope:[-.2,.45], lobes:1.3, gap:240, clump:.9},
+        {ink:'dot', n:9, r:[10,17], gap:120, clump:.9}]},
+    ],
+  },
 };
 
 /* ================= 生成入口 ================= */
@@ -3442,11 +3840,17 @@ function generate(key, w, h, seed, scale, opt={}){
     case 'splinter': return genSplinter(w, h, seed, scale, P, opt);
     case 'rain':   return genRain(w, h, seed, scale, P, opt);
     case 'grid':   return genGrid(w, h, seed, scale, P, opt);
+    case 'layered': return genLayered(w, h, seed, scale, P, opt);
     default: throw new Error('unknown kind: ' + P.kind);
   }
 }
 function toRGBA(res, palette){
-  const rgb = palette.map(hexToRgb);
+  const rgb = palette.map(hexToRgb), n = rgb.length;
+  // n 以上は 2 色の中間 (blendIndex)。その上限を超える index (クイルトの未塗布 255 など) は下の参照で例外になる
+  if(n <= 7) for(let lo=0;lo<n;lo++) for(let hi=lo+1;hi<n;hi++) for(let st=1;st<=BLEND_STEPS;st++){
+    const t = st/(BLEND_STEPS+1);
+    rgb.push(rgb[lo].map((c, k) => Math.round(c + (rgb[hi][k]-c)*t)));
+  }
   const img = new Uint8ClampedArray(res.w*res.h*4);
   for(let i=0;i<res.index.length;i++){
     const c = rgb[res.index[i]];

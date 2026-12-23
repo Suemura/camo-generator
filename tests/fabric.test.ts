@@ -4,6 +4,7 @@ import {
   FABRIC_OFF,
   type FabricSettings,
   fabricPainter,
+  gridVisibility,
   parseFabric,
   serializeFabric,
   weaveVisibility,
@@ -121,6 +122,48 @@ describe("布の質感", () => {
       flat(768, 768),
     );
     expect(weaveVisibility({ w: 1024, h: 1024 }, { w: 300, h: 300 })).toBe(1);
+  });
+
+  it("格子の見え方の目安が、実際に描かれる濃淡と揃う", () => {
+    const at = (px: number, mm: number, grid: number) =>
+      gridVisibility({ w: px, h: px }, { w: mm, h: mm }, grid);
+    expect(at(768, 1100, 3)).toBe(0); // 生地 1100mm のプレビュー
+    expect(at(6496, 1100, 3)).toBeGreaterThan(0.8); // 同 150dpi の書き出し
+    const contrast = (px: number, mm: number, grid: number) => {
+      const a = paint(px, px, only({ ripstop: 100, grid }), { w: mm, h: mm });
+      let sum = 0;
+      let sq = 0;
+      for (let x = 0; x < px; x++) {
+        const v = a[(px * 40 + x) * 4];
+        sum += v / px;
+        sq += (v * v) / px;
+      }
+      return Math.sqrt(sq - sum * sum);
+    };
+    const full = contrast(1600, 100, 6);
+    for (const [px, mm] of [
+      [768, 300],
+      [768, 420],
+    ]) {
+      expect(contrast(px, mm, 6) / full).toBeCloseTo(at(px, mm, 6), 0.5);
+    }
+  });
+
+  it("真っ黒と真っ白でも格子と織り目が見え、黒は白くならない", () => {
+    const s = only({ ripstop: 100, weave: 100 });
+    const range = (v: number) => {
+      const a = flat(768, 768).fill(v);
+      fabricPainter(768, 768, { settings: s, tile: { w: 300, h: 300 }, seed: 7 })(a);
+      let [lo, hi] = [255, 0];
+      for (let i = 0; i < a.length; i += 4) {
+        lo = Math.min(lo, a[i]);
+        hi = Math.max(hi, a[i]);
+      }
+      return hi - lo;
+    };
+    expect(range(0)).toBeGreaterThan(8);
+    expect(range(0)).toBeLessThan(50);
+    expect(range(255)).toBeGreaterThan(20);
   });
 });
 

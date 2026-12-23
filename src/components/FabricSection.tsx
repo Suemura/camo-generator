@@ -5,6 +5,7 @@ import {
   FABRIC_OFF,
   type FabricSettings,
   fabricActive,
+  gridVisibility,
   weaveVisibility,
 } from "@/lib/fabric";
 import { previewSize } from "@/lib/generate";
@@ -21,8 +22,8 @@ const EFFECTS: { key: Exclude<keyof FabricSettings, "grid">; label: MessageKey }
   { key: "soil", label: "fabric.soil" },
 ];
 
-/** これより薄く写るときに案内を出す (weaveVisibility の値) */
-const VISIBLE = 0.5;
+/** これより薄く写るときに案内を出す (weaveVisibility / gridVisibility の値) */
+const VISIBLE = { weave: 0.5, ripstop: 0.35 };
 
 interface Props {
   state: AppState;
@@ -35,8 +36,18 @@ export function FabricSection({ state, onChange }: Props) {
   const set = (patch: Partial<FabricSettings>) => onChange({ fabric: { ...fabric, ...patch } });
   const out = outputPx(state);
   const tile = tileSizeMm(state);
-  const tooFine =
-    fabric.weave > 0 && weaveVisibility(previewSize(out.w, out.h, PREVIEW_EDGE), tile) < VISIBLE;
+  const shown = previewSize(out.w, out.h, PREVIEW_EDGE);
+  const visibility = (key: keyof typeof VISIBLE, size: { w: number; h: number }) =>
+    key === "weave" ? weaveVisibility(size, tile) : gridVisibility(size, tile, fabric.grid);
+  /** 細かすぎてプレビューに写らない効果に、書き出しには写るかどうかを添える */
+  const fineHint = (key: keyof typeof VISIBLE, label: MessageKey) =>
+    fabric[key] > 0 &&
+    visibility(key, shown) < VISIBLE[key] && (
+      <p className="hint" role="status">
+        {t(label)}{" "}
+        {t(visibility(key, out) < VISIBLE[key] ? "fabric.fineLost" : "fabric.fineExport")}
+      </p>
+    );
   return (
     <div className="section">
       <h2 className="sectionTitle">
@@ -80,12 +91,8 @@ export function FabricSection({ state, onChange }: Props) {
               />
             </div>
           )}
-          {key === "weave" && tooFine && (
-            <p className="hint" role="status">
-              {t("fabric.fineHint")}{" "}
-              {t(weaveVisibility(out, tile) < VISIBLE ? "fabric.fineLost" : "fabric.fineExport")}
-            </p>
-          )}
+          {key === "ripstop" && fineHint("ripstop", "fabric.fineGrid")}
+          {key === "weave" && fineHint("weave", "fabric.fineHint")}
         </div>
       ))}
     </div>

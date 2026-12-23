@@ -138,33 +138,55 @@ function blurWrap(src: Float32Array, half: number, stride: number): Float32Array
 
 /**
  * リップストップの太い糸を横切る陰影。数 mm おきに太い糸を織り込むため線が盛り上がり、
- * 光の側が明るく反対側が影になり、脇の地が少し沈む。1 軸ずつの表にして画素の広さで平均する。
+ * 光の側が明るく反対側が影になり、脇の地が少し沈む。center は画素の中心、pxMm は画素の幅 (mm)。
  */
-function ribProfile(size: number, mm: number, spacing: number): Float32Array {
-  const lines = repeats(mm, spacing);
-  const pitch = mm / lines;
-  const pxMm = mm / size;
-  const amount = smooth(GRID_FADE_PX[0], GRID_FADE_PX[1], pitch / pxMm);
-  const out = new Float32Array(size);
-  if (amount === 0) return out;
+function ribShade(center: number, pxMm: number, pitch: number): number {
   const SUB = 24;
-  for (let i = 0; i < size; i++) {
-    let sum = 0;
-    let weight = 0;
-    for (let k = 0; k < SUB; k++) {
-      const off = ((k + 0.5) / SUB) * 2 - 1;
-      const w = 1 - Math.abs(off);
-      // 半幅 1.5 画素。1 画素だと細い線の濃さが画素との位置関係で変わり、数本おきに縞が見える
-      const at = (i + 0.5 + off * 1.5) * pxMm;
-      const d = at - (Math.floor(at / pitch) + 0.5) * pitch;
-      const ridge = Math.exp(-(d * d) / 0.1);
-      const groove = Math.exp(-((Math.abs(d) - 0.62) ** 2) / 0.05);
-      sum += w * (ridge * (0.35 - 1.5 * d) - groove * 0.45);
-      weight += w;
-    }
-    out[i] = (sum / weight) * amount;
+  let sum = 0;
+  let weight = 0;
+  for (let k = 0; k < SUB; k++) {
+    const off = ((k + 0.5) / SUB) * 2 - 1;
+    const w = 1 - Math.abs(off);
+    // 半幅 1.5 画素で平均する。1 画素だと細い線の濃さが画素との位置関係で変わり、数本おきに縞が見える
+    const at = center + off * 1.5 * pxMm;
+    const d = at - (Math.floor(at / pitch) + 0.5) * pitch;
+    const ridge = Math.exp(-(d * d) / 0.1);
+    const groove = Math.exp(-((Math.abs(d) - 0.62) ** 2) / 0.05);
+    sum += w * (ridge * (0.35 - 1.5 * d) - groove * 0.45);
+    weight += w;
   }
-  return out;
+  return (sum / weight) * smooth(GRID_FADE_PX[0], GRID_FADE_PX[1], pitch / pxMm);
+}
+
+/** 1 軸ぶんの陰影の表 */
+function ribProfile(size: number, mm: number, spacing: number): Float32Array {
+  const pitch = mm / repeats(mm, spacing);
+  const pxMm = mm / size;
+  return Float32Array.from({ length: size }, (_, i) => ribShade((i + 0.5) * pxMm, pxMm, pitch));
+}
+
+/** 格子線が、十分な画素数で描いたときの何割の濃淡で写るか (0 = 写らない)。UI の案内用 */
+export function gridVisibility(
+  size: { w: number; h: number },
+  tile: { w: number; h: number },
+  spacing: number,
+) {
+  const contrast = (pxMm: number, pitch: number) => {
+    const N = 48;
+    let sum = 0;
+    let sq = 0;
+    for (let i = 0; i < N; i++) {
+      const v = ribShade(((i + 0.5) / N) * pitch, pxMm, pitch);
+      sum += v / N;
+      sq += (v * v) / N;
+    }
+    return Math.sqrt(Math.max(0, sq - sum * sum));
+  };
+  const axis = (px: number, mm: number) => {
+    const pitch = mm / repeats(mm, spacing);
+    return contrast(mm / px, pitch) / contrast(0.05, pitch);
+  };
+  return Math.min(axis(size.w, tile.w), axis(size.h, tile.h));
 }
 
 /** 周期勾配ノイズの 1 オクターブ。1 行ぶんの格子を先に縦へ補間しておき、画素ごとの計算を横だけにする */
@@ -410,10 +432,13 @@ export function fabricPainter(w: number, h: number, layer: FabricLayer) {
         let shade = 0;
         if (lut) shade += weave * (0.6 * lut[lutY + lutX[x]] + 0.035 * slubRow[x]);
         if (rip > 0) shade += rip * 0.42 * line;
-        // +20: 暗い色でも糸の照りは見える
-        rgba[o] = R + shade * (R + 20);
-        rgba[o + 1] = G + shade * (G + 20);
-        rgba[o + 2] = B + shade * (B + 20);
+        // 地の色に比例する陰影だけでは黒い布の糸が見えない。実物は表面の照りで見えるので、
+        // 真っ黒に近い色だけ照りを強める (明度 64 で通常に戻る)
+        const dark = Math.max(0, 1 - (0.299 * R + 0.587 * G + 0.114 * B) / 64);
+        const sheen = 20 + 80 * dark * dark;
+        rgba[o] = R + shade * (R + sheen);
+        rgba[o + 1] = G + shade * (G + sheen);
+        rgba[o + 2] = B + shade * (B + sheen);
       }
     }
   };

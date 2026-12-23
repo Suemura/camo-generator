@@ -156,9 +156,8 @@ function Generator() {
       );
       if (!ok) toast(t("app.toast.shareUnavailable"), "error");
     } catch (e) {
+      setBusy(null); // 成功時は共有ダイアログを開く前に消している。開いている間に始めた書き出しの表示は消さない
       toast(t("app.toast.shareFailed", { message: (e as Error).message }), "error");
-    } finally {
-      setBusy(null);
     }
   }, [state, palette, toast, t, pick]);
 
@@ -171,6 +170,7 @@ function Generator() {
         onToggleTheme={toggle}
         onCopyLink={onCopyLink}
         onShare={shareAvailable ? onShare : undefined}
+        busy={!!busy}
       />
       <Preview state={state} mode={mode} onMode={setMode} busy={busy} busyProgress={busyProgress} />
       <aside className={styles.panel} aria-label={t("app.settings")}>

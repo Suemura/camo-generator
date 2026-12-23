@@ -72,6 +72,8 @@ export const en: Record<MessageKey, string> = {
     "Laid over the pattern without changing its shape. Included in exported and shared images (not in SVG).",
   "fabric.fineHint":
     "At this size the threads are too fine to show clearly, or at all, in the preview.",
+  "fabric.fineGrid":
+    "At this size the grid lines are too fine to show clearly, or at all, in the preview.",
   "fabric.fineExport": "They will appear in the exported image.",
   "fabric.fineLost":
     "The same applies to the export. Increase the pixel size or DPI to make them visible.",

@@ -69,6 +69,8 @@ export const ja = {
   "fabric.soil": "汚し",
   "fabric.hint": "模様の形は変えずに重ねます。画像の書き出しと共有にも入ります (SVG は対象外)。",
   "fabric.fineHint": "この寸法では糸が細かすぎて、プレビューに薄くしか写らないか、写りません。",
+  "fabric.fineGrid":
+    "この寸法では格子の線が細かすぎて、プレビューに薄くしか写らないか、写りません。",
   "fabric.fineExport": "書き出し画像には写ります。",
   "fabric.fineLost": "書き出しでも同様です。写すには px 数か DPI を上げてください。",
 

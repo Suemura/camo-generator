@@ -64,6 +64,10 @@ export function AboutJa() {
           撮影、UK MOD) のインデックス化データ。{CREDITS.oglNotice}
         </li>
         <li>
+          TAZ 83 のソースマップは <a href={LINKS.wikimediaTaz83}>{CREDITS.taz83FileTitle}</a> (
+          {CREDITS.taz83Photographer} 撮影、CC BY 2.0) の布地をつなぎ合わせたインデックス化データ
+        </li>
+        <li>
           クイルト方式は Efros &amp; Freeman (2001) Image Quilting
           の考え方を有機輪郭パッチに拡張したもの
         </li>

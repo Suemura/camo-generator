@@ -32,7 +32,7 @@
 
 | 系統 | プリセット |
 | --- | --- |
-| ウッドランド系 | ウッドランド (M81) / ERDL（米国 lowland・highland） / CCE（フランス） / オーストラリア DPCU (Auscam) / 陸自迷彩 2 型 / フロッグスキン（ジャングル面） / DPM（英国） / フレックターン（ドイツ） / M/84（デンマーク） / Flectar-D（ロシア） / M05 森林型（フィンランド） |
+| ウッドランド系 | ウッドランド (M81) / ERDL（米国 lowland・highland） / CCE（フランス） / オーストラリア DPCU (Auscam) / TAZ 83 アルペンフラージュ（スイス） / 陸自迷彩 2 型 / フロッグスキン（ジャングル面） / DPM（英国） / フレックターン（ドイツ） / M/84（デンマーク） / Flectar-D（ロシア） / M05 森林型（フィンランド） |
 | デザート系 | 3 カラーデザート (DCU) / 6 カラーデザート (DBDU) / フロッグスキン（ビーチ面） / デザート DPM（英国） / ヴュステンターン（ドイツ） / Tibetarn（中国） / Arid フレックターン / M/01・T/99（デンマーク） |
 | デジタル系 | MARPAT（ウッドランド・デザート） / AOR1 / AOR2 / UCP / CADPAT（カナダ） / 07 式 通用迷彩・海洋迷彩（中国） / EMR（ロシア） / NWU Type I（米海軍） |
 | ストローク系 | タイガーストライプ / ローデシアン・ブラッシュストローク / リザード TAP47（フランス） / シュトリヒタルン（東ドイツ） |
@@ -105,10 +105,11 @@ MARPAT、MultiCam などの名称は、それぞれの権利者の商標です�
 
 ## クレジット
 
-生成用の図案データのうち、次の 2 つは帰属表示が必要な画像を加工した派生データです。
+生成用の図案データのうち、次の 3 つは帰属表示が必要な画像を加工した派生データです。
 
 - `src/core/jgsdf2src.js`（陸自迷彩 2 型）: [迷彩服2型の迷彩パターン.jpg](https://commons.wikimedia.org/wiki/File:%E8%BF%B7%E5%BD%A9%E6%9C%8D2%E5%9E%8B%E3%81%AE%E8%BF%B7%E5%BD%A9%E3%83%91%E3%82%BF%E3%83%BC%E3%83%B3.jpg)（Crescent moon 撮影、[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)）を色数を減らして変換
 - `src/core/dpmsrc.js`（DPM / デザート DPM）: [DPM Combat 95 Camouflage Material MOD 45149982.jpg](https://commons.wikimedia.org/wiki/File:DPM_Combat_95_Camouflage_Material_MOD_45149982.jpg)（Cpl Adrian Harlen RLC 撮影、UK MOD）を色数を減らして変換。Contains public sector information licensed under the Open Government Licence v1.0
+- `src/core/taz83src.js`（TAZ 83）: [Alpenflage pants - front (14439007577).jpg](https://commons.wikimedia.org/wiki/File:Alpenflage_pants_-_front_%2814439007577%29.jpg)（Andrew Toskin 撮影、[CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)）の布地をつなぎ合わせ、色数を減らして変換
 
 次の図案データは、パブリックドメインまたは CC0 の素材に基づきます。
 

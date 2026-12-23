@@ -68,6 +68,11 @@ export function AboutEn() {
           {CREDITS.dpmPhotographer}, UK MOD). {CREDITS.oglNotice}
         </li>
         <li>
+          The TAZ 83 source map is indexed data stitched together from the fabric in{" "}
+          <a href={LINKS.wikimediaTaz83}>{CREDITS.taz83FileTitle}</a> (photo by{" "}
+          {CREDITS.taz83Photographer}, CC BY 2.0)
+        </li>
+        <li>
           The quilting method extends the idea of Efros &amp; Freeman (2001) Image Quilting to
           organically outlined patches
         </li>

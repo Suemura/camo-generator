@@ -70,6 +70,7 @@ export const USE_LABEL: Record<string, L10n> = {
   },
   "camo-jgsdf2": { ja: "陸自迷彩 2 型", en: "JGSDF Type 2" },
   "camo-auscam": { ja: "オーストラリア DPCU", en: "Australian DPCU" },
+  "camo-taz83": { ja: "TAZ 83 (スイス)", en: "TAZ 83 (Switzerland)" },
   "camo-cadpat": { ja: "CADPAT", en: "CADPAT" },
   "camo-pla07": { ja: "07 式", en: "Type 07" },
   "camo-pla07-ocean": { ja: "07 式 海洋", en: "Type 07 Ocean" },

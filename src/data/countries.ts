@@ -13,6 +13,7 @@ export const COUNTRY_LABEL: Record<string, L10n> = {
   jp: { ja: "日本", en: "Japan" },
   au: { ja: "オーストラリア", en: "Australia" },
   fr: { ja: "フランス", en: "France" },
+  ch: { ja: "スイス", en: "Switzerland" },
   it: { ja: "イタリア", en: "Italy" },
   il: { ja: "イスラエル", en: "Israel" },
   vn: { ja: "ベトナム", en: "Vietnam" },

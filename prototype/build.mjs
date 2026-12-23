@@ -11,9 +11,13 @@ import fs from 'node:fs';
 import { findRef } from '../tools/image.mjs';
 const dir = new URL('.', import.meta.url).pathname;
 const core = new URL('../src/core/', import.meta.url).pathname;
-// ソースマップ類は camo.js より前にインライン展開する
-// dbdu / cce はブロブ層に dcusrc / m81src を共有するので専用ソースは要らない
-const srcFiles = ['m81src.js', 'dcusrc.js', 'jgsdf2src.js', 'dpmsrc.js', 'auscamsrc.js', 'digsrc.js'];
+// ソースマップ類は camo.js より前にインライン展開する。一覧は camo.js の静的 import から導出する
+// (手書きの一覧だと、専用ソースを持つプリセットの追加時に漏れても prototype-sync テストは通り、
+//  Camo Lab でそのプリセットを選んだときだけ ReferenceError になる)。
+// digsrc.js は camo.js が import せず registerSources() で渡すソースなので別に足す
+const srcFiles = [
+  ...fs.readFileSync(core+'camo.js', 'utf8').matchAll(/^import .* from '\.\/(\w+\.js)';$/gm),
+].map(m => m[1]).concat('digsrc.js');
 
 export function buildIndexHtml(refsJs){
   const srcInline = srcFiles

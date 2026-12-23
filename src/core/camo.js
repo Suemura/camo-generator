@@ -9,8 +9,9 @@ import { AUSCAM_SRC_W, AUSCAM_SRC_H, AUSCAM_SRC_BITS, AUSCAM_SRC_RLE } from './a
 import { TIGERSTRIPE_SRC_W, TIGERSTRIPE_SRC_H, TIGERSTRIPE_SRC_RLE } from './tigerstripesrc.js';
 import { BRUSHSTROKE_SRC_W, BRUSHSTROKE_SRC_H, BRUSHSTROKE_SRC_RLE } from './brushstrokesrc.js';
 import { LIZARD_SRC_W, LIZARD_SRC_H, LIZARD_SRC_RLE } from './lizardsrc.js';
+import { ERDL_SRC_W, ERDL_SRC_H, ERDL_SRC_RLE } from './erdlsrc.js';
 // 静的 import の目安: m81src (24KB) / dcusrc (18KB) / jgsdf2src (24KB) / dpmsrc (22KB) /
-// auscamsrc (20KB) / tigerstripesrc (45KB) / brushstrokesrc (46KB) / lizardsrc (47KB) は
+// auscamsrc (20KB) / tigerstripesrc (45KB) / brushstrokesrc (46KB) / lizardsrc (47KB) / erdlsrc (52KB) は
 // 数十 KB オーダーで初期バンドルへの影響が小さいため静的 import する。
 // AOR1/AOR2 の実物マップ (digsrc.js, 約 280KB) は 1 桁大きく初期バンドルを膨らませるため、
 // 利用側が動的 import して registerSources() で渡す (ブラウザ: src/lib/generate.ts、Node: tools/render.mjs)。
@@ -725,6 +726,7 @@ const SRCS = {
   tigerstripe: () => decodeSrc('tigerstripe', TIGERSTRIPE_SRC_RLE, TIGERSTRIPE_SRC_W, TIGERSTRIPE_SRC_H), // 45KB なので静的 import で足りる
   brushstroke: () => decodeSrc('brushstroke', BRUSHSTROKE_SRC_RLE, BRUSHSTROKE_SRC_W, BRUSHSTROKE_SRC_H), // 46KB
   lizard: () => decodeSrc('lizard', LIZARD_SRC_RLE, LIZARD_SRC_W, LIZARD_SRC_H), // 47KB
+  erdl: () => decodeSrc('erdl', ERDL_SRC_RLE, ERDL_SRC_W, ERDL_SRC_H), // 52KB
 };
 // 外部ソースマップの登録: registerSources(await import('./digsrc.js'))
 export function registerSources(mod){
@@ -2246,6 +2248,50 @@ export const PRESETS = {
       {name:'グリーン',   hex:'#4f5c40'},
       {name:'ブラウン',    hex:'#614f3d'},
       {name:'ブラック',    hex:'#2d2d2d'},
+    ],
+  },
+  erdl: {
+    // ERDL (米陸軍工兵研究開発研究所が 1948 年に設計、ベトナム戦期に採用)。M81 の原型。実物の特徴:
+    //   - M81 は ERDL を 1.6 倍に拡大した図案。4 色の役割は同じで、パッチが小さく密
+    //   - 最後に刷る黒が細い枝状で、幹から短い小枝が何本も出る。これが識別の核
+    //   - 最初に配備された緑優勢 (lowland) は、葉のハイライトが黄緑
+    // 専用ソースを持つ理由: m81src は同じ図案 (180° 回転) の横幅 1/3 しか含まない。縮小参照
+    // (kBase 1.52 = 0.95 × 1.6) では同じ黒枝が画面内で反復し、小枝も潰れて太く見えた
+    name: 'ERDL 風 (lowland)', kind: 'quilt', src: 'erdl', ref: 'erdl',
+    // ソース図案の生成:
+    //   node tools/gen-src.mjs refs/private/erdl.png src/core/erdlsrc.js 4 ERDL
+    //   参照はベタ塗り 4 色の SVG スウォッチを幅 1608px の PNG にし、左上 (4,4) から 1600×700 を
+    //   切り出したもの。図案は縦に約 445px 周期で反復するので 700px で 1 リピート以上ある。
+    //   端の画素は背景と混色するため必ず落とす (残すと縁で切れた黒が「縁に接しない成分」と判定され、
+    //   topLayer が直線の断面を持つ黒を刷る)
+    // kBase 1.0: M81 との大きさの比を実物の 1.6 倍に合わせる倍率。m81src を回転して重ねると
+    //   この図案の幅 1600px 換算で約 1.52 倍に写っているので、0.95 / 1.52 × 1.6 = 1.0
+    // patchR 155: 512px に貼る枚数が M81 と同値 (185) より増えて面積比の偏差が減り、
+    //   輪状のハイライトなどのモチーフもまだパッチに収まる
+    // topLayer 3: 黒は M81 と同じく最後に刷る版。枝を丸ごと乗せる
+    kBase: 1.0, patchR: 155, organic: true, topLayer: 3,
+    // frac はソース図案の実測面積比 (tools/gen-src.mjs の出力)
+    frac: [0.210, 0.321, 0.302, 0.167], divw: [1, 1, 1, 2.4],
+    // 実測: node tools/extract-palette.mjs refs/private/erdl.png 4 --max-edge=1100 --core=2
+    colors: [
+      {name:'ライトグリーン', hex:'#778a5d'},
+      {name:'ブラウン',       hex:'#5c5946'},
+      {name:'グリーン',       hex:'#4b5e48'},
+      {name:'ブラック',       hex:'#393d3c'},
+    ],
+  },
+  erdl_highland: {
+    // ERDL の褐色優勢 (highland) 版。lowland と同じ版を刷り色だけ替えたもの (黄緑 → ライトタン、
+    // 茶は赤みが強い) で輪郭は一致する。形状パラメータは erdl と同値に保つこと
+    name: 'ERDL 風 (highland)', kind: 'quilt', src: 'erdl', ref: 'erdl_highland',
+    kBase: 1.0, patchR: 155, organic: true, topLayer: 3,
+    frac: [0.210, 0.321, 0.302, 0.167], divw: [1, 1, 1, 2.4],
+    // 実測: node tools/extract-palette.mjs refs/private/erdl_highland.png 4 --max-edge=1100 --core=2
+    colors: [
+      {name:'ライトタン', hex:'#9c8f6f'},
+      {name:'ブラウン',   hex:'#5f5345'},
+      {name:'グリーン',   hex:'#4c5f49'},
+      {name:'ブラック',   hex:'#393d3c'},
     ],
   },
   marpat: {

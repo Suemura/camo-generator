@@ -2,6 +2,8 @@
 export type PresetKey =
   | "woodland"
   | "cce"
+  | "erdl"
+  | "erdl_highland"
   | "marpat"
   | "marpat_desert"
   | "aor1"

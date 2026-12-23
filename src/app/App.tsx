@@ -1,5 +1,5 @@
 // メイン 1 画面 (docs/02-spec.md §2)。/about のみ別ページ。
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ExportSection } from "@/components/ExportSection";
 import { ExtractDialog } from "@/components/ExtractDialog";
@@ -55,8 +55,22 @@ function Generator() {
   const [extractOpen, setExtractOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [busyProgress, setBusyProgress] = useState<number | null>(null);
-  // 書き出しは生成中だけ取り消せる (画像への変換はブラウザ任せで止められない)
+  // 書き出しは Worker での生成中だけ取り消せる (メインスレッドでの生成と画像への変換は止められない)
   const exporting = useRef<AbortController | null>(null);
+  const [cancelable, setCancelable] = useState(false);
+  // 書き出し中は押したボタンが無効になり、キャンセルボタンも消えるので、終わったらフォーカスを戻す
+  const [focusBack, setFocusBack] = useState<HTMLElement | null>(null);
+  const tabs = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const lost = () => document.activeElement === document.body;
+    if (!focusBack || !lost()) return;
+    focusBack.focus({ preventScroll: true });
+    // 狭い画面で別のタブに移っていて戻せないときは、選択中のタブへ
+    if (lost()) {
+      const tab = tabs.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+      tab?.focus({ preventScroll: true });
+    }
+  }, [focusBack]);
   // ライブラリから選んだ色の id (スロット別)。同 hex が複数規格にある場合の表示名確定用
   const [slotIds, setSlotIds] = useState<(string | undefined)[]>([]);
 
@@ -76,6 +90,7 @@ function Generator() {
     setBusyProgress(0);
     const ctrl = new AbortController();
     exporting.current = ctrl;
+    setCancelable(true);
     try {
       return await generateAsync(
         {
@@ -87,16 +102,19 @@ function Generator() {
           tileable: state.tileable,
         },
         setBusyProgress,
-        { signal: ctrl.signal },
+        { signal: ctrl.signal, onMain: () => setCancelable(false) },
       );
     } finally {
       setBusy(null);
       setBusyProgress(null);
+      setCancelable(false);
     }
   }, [state, t]);
 
   const onExport = useCallback(
     async (format: Format) => {
+      const from = document.activeElement;
+      setFocusBack(null);
       try {
         const res = await renderFull();
         const name = exportFilename(state.preset, state.seed, res.w, res.h, format);
@@ -113,6 +131,7 @@ function Generator() {
         else toast(t("app.toast.exportFailed", { message: (e as Error).message }), "error");
       } finally {
         setBusy(null);
+        if (from instanceof HTMLElement && from !== document.body) setFocusBack(from);
       }
     },
     [renderFull, state, palette, toast, t],
@@ -174,10 +193,15 @@ function Generator() {
         onMode={setMode}
         busy={busy}
         busyProgress={busyProgress}
-        onCancelBusy={busyProgress !== null ? () => exporting.current?.abort() : undefined}
+        onCancelBusy={cancelable ? () => exporting.current?.abort() : undefined}
       />
       <aside className={styles.panel} aria-label={t("app.settings")}>
-        <div className={`${styles.tabs} seg`} role="tablist" aria-label={t("app.settingsTabs")}>
+        <div
+          ref={tabs}
+          className={`${styles.tabs} seg`}
+          role="tablist"
+          aria-label={t("app.settingsTabs")}
+        >
           <button
             type="button"
             role="tab"

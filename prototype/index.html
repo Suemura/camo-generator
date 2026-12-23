@@ -2622,20 +2622,28 @@ function genLayered(w, h, seed, scale, P, opt={}){
   const iSoft = keep(noise(300, 220, 0x41), 1);
   const iTone = [keep(noise(330, 230, 0x42), 1), keep(noise(420, 200, 0x43), 1)];
   // 布を貫く帯状の階調 (bands)。axis 'x' は縦縞、'y' は横縞。蛇行 sway つきの波を順位で 0..1 にそろえ、
-  // どのシード・スケールでも両端の色が同じ割合で出るようにする。tone 2 以降がこの帯を指す
+  // どのシード・スケールでも両端の色が同じ割合で出るようにする。tone は 2 始まりでこの帯を指す
+  // (0 と 1 は iTone の等方な場)。patches の band: [番号, 強さ] は 0 始まりで、版を帯に寄せる
   const bands = (P.bands ?? []).map((B, bi) => {
     const horiz = B.axis === 'x', lng = horiz ? W : H, ls = B.sway[0];
     const f = noise(ls, ls, 0x71+bi*2), fadeN = noise(ls*1.3, ls*1.3, 0x81+bi*2);
-    const n = Math.max(1, Math.round(lng/B.len)), ph = hash2(bi, 7, seed ^ 0x73), dn = Math.max(1, Math.round(lng/(B.len*1.7)));
+    // タイルを閉じるときだけ本数を整数に丸める。非タイルで丸めると、短い辺に 1 周期が圧縮されて細い帯になる
+    const n = wrap ? Math.max(1, Math.round(lng/B.len)) : lng/B.len, ph = hash2(bi, 7, seed ^ 0x73);
+    const dn = wrap ? Math.max(1, Math.round(lng/(B.len*1.7))) : lng/(B.len*1.7), dw = wrap ? dn : 1<<30;
     // 小さなタイルでは周期化でうねりの波長が縮むぶん振幅を落とす (帯が曲がって見えないように)
-    const k0 = Math.min(1, Math.min(W, H)/2/ls);
+    const k0 = wrap ? Math.min(1, Math.min(W, H)/2/ls) : 1;
     const phase = Float64Array.from({length: horiz ? gw : gh}, (_, i) => {
       const t = i*(horiz ? sx : sy)/lng;
-      return t*n + ph + pgnoise(t*dn, .5, dn, 1, seed ^ (0x72+bi*2))*.7;
+      return t*n + ph + pgnoise(t*dn, .5, dw, 1, seed ^ (0x72+bi*2))*.7;
     });
     for(let k=0;k<N;k++){
       f[k] = Math.cos(2*Math.PI*(phase[horiz ? k%gw : (k/gw)|0] + f[k]*B.sway[1]*k0))
            + fadeN[k]*B.sway[2]*k0;   // 帯を所々で弱める (広く敷いたときのチェック柄を防ぐ)
+    }
+    if(!wrap){   // 縞の一部だけが写ることがあるので、画面内の順位でなく波そのものの位置で 0..1 にする
+      for(let k=0;k<N;k++) f[k] = 1 - Math.acos(Math.max(-1, Math.min(1, f[k])))/Math.PI;
+      iTone.push(keep(f, 1));
+      return f;
     }
     // 標本は黄金比の列で散らす (等間隔だと列に揃って値が偏り、帯に段が出る)
     const q = Array.from({length: 4096}, (_, i) => f[Math.floor(((i+.5)*.6180339887498949 % 1)*N)]);
@@ -3891,7 +3899,7 @@ const PRESETS = {
   },
   // OCP 風 (Scorpion W2、米陸軍 2015〜)。マルチカムの兄弟図案で、縦の茎を持たず、階調が布を貫く縞になる。
   // 緑の面は縦縞 (オリーブ↔緑)、茶の面は横縞 (茶↔セージ) に移り、2 方向の階調が硬い輪郭で切り替わるのが識別点。
-  // 寸法は du で、縦リピート 25.25in = 1713 du の実寸合わせ (1 du = 0.375mm)。縞の周期・版の面積比・斑の寸法は
+  // 寸法は du で、縦リピート 25.25in ≒ 1710 du の実寸合わせ (1 du = 0.375mm)。縞の周期・版の面積比・斑の寸法は
   // Commons の全幅スウォッチの実測。このスウォッチは横に約 1.37 倍伸びた画像なので、布写真と重ねて縦横比を戻した
   ocp: {
     name:'OCP 風 (スコーピオン W2)', kind:'layered', ref:'ocp',

@@ -32,9 +32,11 @@ interface Props {
   busy?: string | null;
   /** 書き出し等の外部処理の進捗 0..1 (null で非表示) */
   busyProgress?: number | null;
+  /** 渡すと処理中の表示にキャンセルボタンを出す */
+  onCancelBusy?: () => void;
 }
 
-export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
+export function Preview({ state, mode, onMode, busy, busyProgress, onCancelBusy }: Props) {
   const { t } = useI18n();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [res, setRes] = useState<Tagged | null>(null);
@@ -50,6 +52,8 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
   // 形状生成 (パレット変更では再生成しない: 形状と色の分離)
   useEffect(() => {
     let alive = true;
+    const ctrl = new AbortController();
+    const opt = { lane: "preview", signal: ctrl.signal } as const;
     const timer = setTimeout(async () => {
       try {
         setGenerating(true);
@@ -63,14 +67,18 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
         };
         // 1. 粗いプレビュー (数十 ms) を先に出してフリーズ感を消す
         const cz = previewSize(out.w, out.h, COARSE_EDGE);
-        const coarseRes = await generateAsync({ ...req, w: cz.w, h: cz.h });
+        const coarseRes = await generateAsync({ ...req, w: cz.w, h: cz.h }, undefined, opt);
         if (!alive) return;
         setRes({ ...coarseRes, ...tag });
         setCoarse(true);
         // 2. 本プレビュー (進捗つき)
         const sz = previewSize(out.w, out.h, PREVIEW_EDGE);
         const t0 = performance.now();
-        const r = await generateAsync({ ...req, w: sz.w, h: sz.h }, (f) => alive && setProgress(f));
+        const r = await generateAsync(
+          { ...req, w: sz.w, h: sz.h },
+          (f) => alive && setProgress(f),
+          opt,
+        );
         if (!alive) return;
         setMs(Math.round(performance.now() - t0));
         setRes({ ...r, ...tag });
@@ -88,6 +96,7 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
     }, 120);
     return () => {
       alive = false;
+      ctrl.abort(); // 古い設定の生成は待たずに止める
       clearTimeout(timer);
     };
   }, [state.preset, state.seed, state.scale, state.tileable, out.w, out.h]);
@@ -155,7 +164,29 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
             ` · ${t("preview.tileSize")} ${Math.round(tile.w)}×${Math.round(tile.h)} mm`}
         </p>
       </div>
-      <div className={`${styles.stage} ${mode === "3d" ? styles.stage3d : ""}`}>
+      <div
+        className={`${styles.stage} ${mode === "3d" ? styles.stage3d : ""}`}
+        data-busy={!!busy || undefined}
+      >
+        {/* 書き出し中もプレビューは更新されるので、絵を覆わない */}
+        {busy && (
+          <div className={styles.busy}>
+            <div className={styles.busyText} role="status" aria-live="polite">
+              <span className={styles.spinner} aria-hidden="true" />
+              <span>{busy}</span>
+            </div>
+            {busyProgress != null && (
+              <span className={styles.bar} aria-hidden="true">
+                <span style={{ width: `${Math.round(busyProgress * 100)}%` }} />
+              </span>
+            )}
+            {onCancelBusy && (
+              <button type="button" className="btn" onClick={onCancelBusy}>
+                {t("common.cancel")}
+              </button>
+            )}
+          </div>
+        )}
         <div
           className={`${styles.frame} ${mode === "3d" ? styles.frame3d : ""}`}
           style={mode === "3d" ? undefined : { aspectRatio: `${out.w} / ${out.h}` }}
@@ -171,18 +202,7 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
           ) : (
             <canvas ref={canvas} className={styles.canvas} aria-label={t("preview.canvas")} />
           )}
-          {busy && (
-            <div className={styles.overlay} role="status" aria-live="polite">
-              <span className={styles.spinner} aria-hidden="true" />
-              <span>{busy}</span>
-              {busyProgress != null && (
-                <span className={styles.bar} aria-hidden="true">
-                  <span style={{ width: `${Math.round(busyProgress * 100)}%` }} />
-                </span>
-              )}
-            </div>
-          )}
-          {!busy && generating && (
+          {generating && (
             <div className={styles.badge} role="status" aria-live="polite">
               <span className={styles.spinner} aria-hidden="true" />
               <span>{coarse ? t("preview.generatingHi") : t("preview.generating")}</span>

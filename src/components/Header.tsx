@@ -8,9 +8,10 @@ interface Props {
   onToggleTheme: () => void;
   onCopyLink: () => void;
   onShare?: () => void;
+  busy: boolean;
 }
 
-export function Header({ theme, onToggleTheme, onCopyLink, onShare }: Props) {
+export function Header({ theme, onToggleTheme, onCopyLink, onShare, busy }: Props) {
   const { t } = useI18n();
   return (
     <header className={styles.header}>
@@ -23,7 +24,7 @@ export function Header({ theme, onToggleTheme, onCopyLink, onShare }: Props) {
           {t("header.copyLink")}
         </button>
         {onShare && (
-          <button type="button" className="btn ghost sm" onClick={onShare}>
+          <button type="button" className="btn ghost sm" disabled={busy} onClick={onShare}>
             {t("header.share")}
           </button>
         )}

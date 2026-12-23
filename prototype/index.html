@@ -606,45 +606,61 @@ function modeFilter(index, w, h, radius, passes, nColors, wrap=false, protect=nu
   // 各 dy の半幅 (円内判定 dx²+dy² <= r² と同じ)
   const hw = new Int32Array(2*radius+1);
   for(let dy=-radius;dy<=radius;dy++) hw[dy+radius] = Math.floor(Math.sqrt(radius*radius - dy*dy));
-  const counts = new Int32Array(nColors);
-  const rows = new Int32Array(2*radius+1);   // 各 dy の行ポインタ (境界外は -1)。行ごとに再利用
-  const rowAt = (y) => {
-    if(wrap) return wrapI(y, h);
-    return (y<0||y>=h) ? -1 : y;
-  };
+  const counts = new Int32Array(nColors), slope = new Int32Array(nColors);
+  // 窓を 1px ずつずらして数えると 1 画素あたり半径に比例した手間がかかる。窓内の色数の増減は行ごとの
+  // 色の境目からしか生じないので、境目 1 つにつき 2 階差分を 2 点へ足し、累積で全画素の色数を求める
+  const d2 = new Int32Array(w*nColors), touch = new Uint8Array(w);
+  const span = wrap ? Math.ceil(radius/w)*w : 0;   // 折返しで窓に入る繰り返しの範囲
+  const kick = (x, c, v) => { if(x < w){ if(x < 1) x = 1; d2[x*nColors + c] += v; touch[x] = 1; } };
+  const rowRun = new Int32Array(h+1);
+  let runX = new Int32Array(1<<16);
   for(let p=0;p<passes;p++){
     const next = new Uint8Array(cur.length);
+    let nr = 0;
     for(let y=0;y<h;y++){
-      for(let dy=-radius;dy<=radius;dy++) rows[dy+radius] = rowAt(y+dy);
-      // x=0 の窓を初期化
-      counts.fill(0);
+      rowRun[y] = nr;
+      for(let x=0, i=y*w; x<w; x++, i++){
+        if(x > 0 && cur[i] === cur[i-1]) continue;
+        if(nr === runX.length){ const a = new Int32Array(nr*2); a.set(runX); runX = a; }
+        runX[nr++] = x;
+      }
+    }
+    rowRun[h] = nr;
+    for(let y=0;y<h;y++){
+      counts.fill(0); slope.fill(0);
       for(let k=0;k<=2*radius;k++){
-        const ry = rows[k]; if(ry<0) continue;
+        let ry = y+k-radius;
+        if(wrap) ry = wrapI(ry, h); else if(ry<0 || ry>=h) continue;
         const half = hw[k], base = ry*w;
-        for(let dx=-half;dx<=half;dx++){
+        for(let dx=-half;dx<=half;dx++){   // x=0 の窓
           const nx = wrap ? wrapI(dx, w) : dx;
           if(nx<0||nx>=w) continue;
           counts[cur[base+nx]]++;
         }
-      }
-      for(let x=0;x<w;x++){
-        if(x>0){
-          // 窓を右に 1: 各行で左端 (x-1-half) を除去、右端 (x+half) を追加
-          for(let k=0;k<=2*radius;k++){
-            const ry = rows[k]; if(ry<0) continue;
-            const half = hw[k], base = ry*w;
-            let xl = x-1-half, xr = x+half;
-            if(wrap){ xl = wrapI(xl, w); xr = wrapI(xr, w); counts[cur[base+xl]]--; counts[cur[base+xr]]++; }
-            else{
-              if(xl>=0 && xl<w) counts[cur[base+xl]]--;
-              if(xr>=0 && xr<w) counts[cur[base+xr]]++;
-            }
+        for(let r=rowRun[ry]; r<rowRun[ry+1]; r++){
+          const x0 = runX[r], x1 = r+1 < rowRun[ry+1] ? runX[r+1] : w, c = cur[base+x0];
+          if(c >= nColors) continue;   // 集計対象外の値
+          for(let o=-span; o<=span; o+=w){
+            const a = x0+o, b = x1+o;
+            if(b <= -half || a >= w+half) continue;
+            kick(a-half, c, 1); kick(a+half+1, c, -1); kick(b-half, c, -1); kick(b+half+1, c, 1);
           }
         }
-        let best = 0;
-        for(let c=1;c<nColors;c++) if(counts[c]>counts[best]) best = c;
+      }
+      let best = 0, flat = false;   // flat: どの色数も増減していない (多数色も変わらない)
+      for(let x=0, i=y*w; x<w; x++, i++){
+        if(touch[x] || !flat){
+          flat = true;
+          if(touch[x]){
+            touch[x] = 0;
+            for(let c=0, o=x*nColors; c<nColors; c++, o++){ slope[c] += d2[o]; d2[o] = 0; }
+          }
+          for(let c=0;c<nColors;c++) if(slope[c] !== 0){ counts[c] += slope[c]; flat = false; }
+          best = 0;
+          for(let c=1;c<nColors;c++) if(counts[c]>counts[best]) best = c;
+        }
         // 細部保護 (v34): 細く長い構造は多数決に潰させない (protect=null なら従来どおり)
-        next[y*w+x] = (protect && protect[y*w+x]) ? cur[y*w+x] : best;
+        next[i] = (protect && protect[i]) ? cur[i] : best;
       }
     }
     cur = next;
@@ -999,45 +1015,56 @@ function hasSources(key){
 // state: 0 未訪問 / 1 内側塗布 (未処理) / 2 内側塗布 (処理済) / 3 完走塗布 / 4 撤回済 / 5 島判定済。呼出し後は全て 0 に戻す
 // bbInX/bbInY: 内側半径を覆う箱 (コア走査範囲)、bbX0/bbY0: 完走まで含む箱 (成長の上限範囲)。
 // 異方サンプリング (srcAspect) ではパッチ自体も横長の楕円になるため軸ごとに持つ (等方なら両者同値)
-function pasteBlob(out, w, h, p, cx, cy, bbInX, bbInY, bbX0, bbY0, rad, outHi, allowExtend, srcGet, srcIn, wrap, state, oldBuf, quant=0){
+// rim: {aspect, lo, hi}。x を aspect で割った距離が lo 未満なら必ず半径の内側、hi 以上なら必ず外側
+//   (rad はノイズの評価が重いので、この帯に入る画素でだけ呼ぶ)
+function pasteBlob(out, w, h, p, cx, cy, bbInX, bbInY, bbX0, bbY0, rad, rim, outHi, allowExtend, src, wrap, state, oldBuf, quant=0){
   const fl = Math.floor;
   // トーラスでは成長範囲をキャンバスの半分に抑え、各ピクセルへ 1 つの相対位置からしか到達しないようにする
   // (自己重なりの前線同士が出会う直線の切断面を防ぐ)。完走がこの範囲に達したら撤回になる
   const bbX = wrap ? Math.min(bbX0, ((w-1)>>1)) : bbX0, bbY = wrap ? Math.min(bbY0, ((h-1)>>1)) : bbY0;
   const inBox = (ex, ey) => ex>=-bbX && ex<=bbX && ey>=-bbY && ey<=bbY;
-  let cap = Math.min(w*h, (2*bbX0+1)*(2*bbY0+1));
-  let qdx = new Int32Array(cap), qdy = new Int32Array(cap);
+  const cap = Math.min(w*h, (2*bbX0+1)*(2*bbY0+1));   // 同じ画素は 1 度しか積まない (state で管理) ので足りる
+  const qdx = new Int32Array(cap), qdy = new Int32Array(cap);
   let qt = 0;
-  const grow = () => {
-    cap *= 2;
-    const a = new Int32Array(cap); a.set(qdx); qdx = a;
-    const b = new Int32Array(cap); b.set(qdy); qdy = b;
-  };
-  const push = (dx, dy) => { if(qt >= cap) grow(); qdx[qt] = dx; qdy[qt] = dy; qt++; };
-  const pix = (dx, dy) => {
-    let x = fl(cx+dx), y = fl(cy+dy);
-    if(wrap){ x = wrapI(x, w); y = wrapI(y, h); }
-    else if(x<0||x>=w||y<0||y>=h) return -1;
-    return y*w + x;
-  };
+  // 相対座標 → キャンバス座標・ソース座標は軸ごとに独立なので、先に表にしておく。
+  // 箱の外 (隣を見るための 1 周ぶん) とキャンバス外は -1
+  const HX = Math.max(bbX, bbInX) + 1, HY = Math.max(bbY, bbInY) + 1;
+  const pxT = new Int32Array(2*HX+1), pyT = new Int32Array(2*HY+1), suT = new Int32Array(2*HX+1), svT = new Int32Array(2*HY+1);
+  for(let d=-HX;d<=HX;d++){
+    const x = fl(cx+d);
+    pxT[d+HX] = d<-bbX||d>bbX ? -1 : wrap ? wrapI(x, w) : x<0||x>=w ? -1 : x;
+    suT[d+HX] = src.col(p, x);
+  }
+  for(let d=-HY;d<=HY;d++){
+    const y = fl(cy+d);
+    pyT[d+HY] = d<-bbY||d>bbY ? -1 : wrap ? wrapI(y, h)*w : y<0||y>=h ? -1 : y*w;
+    svT[d+HY] = src.row(p, y);
+  }
+  const pix = (dx, dy) => { const x = pxT[dx+HX], y = pyT[dy+HY]; return x < 0 || y < 0 ? -1 : y + x; };
+  const srcAt = (dx, dy) => src.map[svT[dy+HY] + suT[dx+HX]];
   // マスク判定座標: デジタル系はセル中心に量子化 (キャンバス絶対格子。パッチ間で格子を共有)
   const mq = quant > 0 ? (d, c) => (fl((c+d)/quant) + 0.5) * quant - c : (d) => d;
-  // 半径比 r / rad(θ)。< 1 が内側
-  const ratio = (dx, dy) => {
+  // 半径比 r / rad(θ) が m 以上か。1 未満が内側
+  const beyond = (dx, dy, m) => {
     const qx = mq(dx, cx), qy = mq(dy, cy);
-    return Math.hypot(qx, qy) / rad(qx, qy);
+    const ax = qx/rim.aspect, e2 = ax*ax + qy*qy;
+    if(e2 < rim.lo*rim.lo*m*m) return false;
+    if(e2 > rim.hi*rim.hi*m*m) return true;
+    return Math.hypot(qx, qy) / rad(qx, qy) >= m;
   };
-  const paint = (i, dx, dy, nv, st) => { oldBuf[i] = out[i]; out[i] = nv; state[i] = st; push(dx, dy); };
-  const N4 = [[-1,0],[1,0],[0,-1],[0,1]];
+  const paint = (i, dx, dy, nv, st) => { oldBuf[i] = out[i]; out[i] = nv; state[i] = st; qdx[qt] = dx; qdy[qt] = dy; qt++; };
+  const NX = [-1,1,0,0], NY = [0,0,-1,1];
 
   // --- 1. コア: 無条件塗布してシード化
-  const coreR = 0.55;
+  const coreR = 0.55, lo2 = (rim.lo*coreR)**2, hi2 = (rim.hi*coreR)**2;
   for(let dy=-bbInY;dy<=bbInY;dy++){
     for(let dx=-bbInX;dx<=bbInX;dx++){
-      if(Math.hypot(dx,dy) >= rad(dx,dy)*coreR) continue;
+      const ax = dx/rim.aspect, e2 = ax*ax + dy*dy;
+      if(e2 > hi2) continue;
+      if(e2 >= lo2 && Math.hypot(dx,dy) >= rad(dx,dy)*coreR) continue;
       const i = pix(dx, dy);
       if(i < 0 || state[i]) continue;          // 自己重複: 先着優先
-      paint(i, dx, dy, srcGet(p, fl(cx+dx), fl(cy+dy)), 1);
+      paint(i, dx, dy, srcAt(dx, dy), 1);
     }
   }
   // --- 2. 内側の成長。半径の外に続く不一致シェイプは「またぎ点」として記録
@@ -1046,19 +1073,19 @@ function pasteBlob(out, w, h, p, cx, cy, bbInX, bbInY, bbX0, bbY0, rad, outHi, a
   while(qh < qt){
     const dx = qdx[qh], dy = qdy[qh]; qh++;
     const v = out[pix(dx, dy)];
-    for(const [ox,oy] of N4){
-      const ex = dx+ox, ey = dy+oy;
-      if(!inBox(ex, ey)) continue;
+    for(let d=0;d<4;d++){
+      const ex = dx+NX[d], ey = dy+NY[d];
       const i2 = pix(ex, ey);
       if(i2 < 0 || state[i2]) continue;
-      const nv = srcGet(p, fl(cx+ex), fl(cy+ey));
+      const nv = srcAt(ex, ey);
       const ov = out[i2];
-      if(ratio(ex, ey) >= 1){
+      // 塗れる条件: 旧と一致(継ぎ目不可視) / 隣接塗布済み新値と同色(新シェイプの続き) / 未塗布
+      if(nv !== ov && nv !== v && ov !== 255) continue;
+      if(beyond(ex, ey, 1)){
         if(nv === v && ov !== v) cross.push(qh-1);   // 半径をまたいで続く新シェイプ (旧と不一致 → 切れ目候補)
         continue;
       }
-      // 塗れる条件: 旧と一致(継ぎ目不可視) / 隣接塗布済み新値と同色(新シェイプの続き) / 未塗布
-      if(nv === ov || nv === v || ov === 255) paint(i2, ex, ey, nv, 1);
+      paint(i2, ex, ey, nv, 1);
     }
   }
   // --- 3. またぎ点ごとにシェイプ単位で 完走 or 撤回
@@ -1074,17 +1101,16 @@ function pasteBlob(out, w, h, p, cx, cy, bbInX, bbInY, bbX0, bbY0, rad, outHi, a
     state[si] = 2; shape.push(sdx, sdy);
     for(let k=0;k<shape.length;k+=2){
       const dx = shape[k], dy = shape[k+1];
-      for(const [ox,oy] of N4){
-        const ex = dx+ox, ey = dy+oy;
-        if(!inBox(ex, ey)) continue;
+      for(let d=0;d<4;d++){
+        const ex = dx+NX[d], ey = dy+NY[d];
         const i2 = pix(ex, ey);
         if(i2 < 0) continue;
         if(state[i2] === 1){ if(out[i2] === v){ state[i2] = 2; shape.push(ex, ey); } continue; }
         if(state[i2] !== 0) continue;
-        if(ratio(ex, ey) < 1) continue;       // 内側の未塗布 (成長条件で止まった箇所) は対象外
-        const nv = srcGet(p, fl(cx+ex), fl(cy+ey));
+        const nv = srcAt(ex, ey);
         const ov = out[i2];
         if(nv !== v || ov === v) continue;
+        if(!beyond(ex, ey, 1)) continue;      // 内側の未塗布 (成長条件で止まった箇所) は対象外
         if(ov !== 255) ocMask |= 1 << ov;
         seeds.push(ex, ey);
       }
@@ -1100,16 +1126,16 @@ function pasteBlob(out, w, h, p, cx, cy, bbInX, bbInY, bbX0, bbY0, rad, outHi, a
         paint(i0, sx, sy, v, 3); ext.push(sx, sy);
         for(let m=ext.length-2; m<ext.length && ok; m+=2){
           const dx = ext[m], dy = ext[m+1];
-          for(const [ox,oy] of N4){
-            const ex = dx+ox, ey = dy+oy;
+          for(let d=0;d<4;d++){
+            const ex = dx+NX[d], ey = dy+NY[d];
             if(!inBox(ex, ey)){ ok = false; break; }                 // 箱に到達: 続きが長すぎる (→ 撤回)
             const i2 = pix(ex, ey);
             if(i2 < 0 || state[i2]) continue;
-            if(!srcIn(p, fl(cx+ex), fl(cy+ey))){ ok = false; break; } // ソース範囲外 (鏡映になる): 撤回へ
-            if(srcGet(p, fl(cx+ex), fl(cy+ey)) !== v) continue;     // 新シェイプの実輪郭で終わる
+            if(!src.has(p, fl(cx+ex), fl(cy+ey))){ ok = false; break; } // ソース範囲外 (鏡映になる): 撤回へ
+            if(srcAt(ex, ey) !== v) continue;     // 新シェイプの実輪郭で終わる
             const ov = out[i2];
             if(ov === v) continue;                                   // 旧同色に合流 (継ぎ目なし)
-            if(ratio(ex, ey) >= outHi){ ok = false; break; }         // 半径比の上限: 撤回へ
+            if(beyond(ex, ey, outHi)){ ok = false; break; }         // 半径比の上限: 撤回へ
             if(ov !== 255 && !((ocMask >> ov) & 1)) continue;        // 旧シェイプの実輪郭で止まる
             paint(i2, ex, ey, v, 3); ext.push(ex, ey);
           }
@@ -1133,9 +1159,8 @@ function pasteBlob(out, w, h, p, cx, cy, bbInX, bbInY, bbX0, bbY0, rad, outHi, a
       let open = false;
       for(let m=0;m<shape.length;m+=2){
         const dx = shape[m], dy = shape[m+1];
-        for(const [ox,oy] of N4){
-          const ex = dx+ox, ey = dy+oy;
-          if(!inBox(ex, ey)){ open = true; continue; }
+        for(let d=0;d<4;d++){
+          const ex = dx+NX[d], ey = dy+NY[d];
           const i2 = pix(ex, ey);
           if(i2 < 0){ open = true; continue; }
           const st = state[i2];
@@ -1387,25 +1412,64 @@ function genQuilt(w, h, seed, scale, P, opt={}){
     const mx = rng2()<0.5 ? -1 : 1;
     return { sx, sy, mx, my: slopeLock ? mx : (rng2()<0.35 ? -1 : 1), cx: 0, cy: 0 };
   };
+  const fl = Math.floor;
   // 完走の参照がソース範囲内か (範囲外は折返し鏡映になるので完走を諦めて撤回する)
   const srcIn = (p, x, y) => {
     const u = p.sx + p.mx * (x - p.cx) * kmX, v = p.sy + p.my * (y - p.cy) * kmY;
     return u >= 0 && u <= SWm-1 && v >= 0 && v <= SHm-1;
   };
-  const srcGet = (p, x, y) => {
-    // x,y: canvas 座標。パッチ中心 (p.cx,p.cy) からの相対でソース参照
-    let u = p.sx + p.mx * (x - p.cx) * kmX, v = p.sy + p.my * (y - p.cy) * kmY;
-    // 安全折返し (通常は範囲内)
-    if(u < 0) u = -u; if(u > SWm-1) u = 2*(SWm-1) - u;
+  // x,y: canvas 座標。パッチ中心 (p.cx,p.cy) からの相対でソース参照。
+  // 列と行は独立に決まるので、走査する側が軸ごとの表を先に作れるよう分けておく
+  const srcCol = (p, x) => {
+    let u = p.sx + p.mx * (x - p.cx) * kmX;
+    if(u < 0) u = -u; if(u > SWm-1) u = 2*(SWm-1) - u;   // 安全折返し (通常は範囲内)
+    return u|0;
+  };
+  const srcRow = (p, y) => {
+    let v = p.sy + p.my * (y - p.cy) * kmY;
     if(v < 0) v = -v; if(v > SHm-1) v = 2*(SHm-1) - v;
-    return srcM[(v|0)*SWm + (u|0)];
+    return (v|0)*SWm;
+  };
+  const srcGet = (p, x, y) => srcM[srcRow(p, y) + srcCol(p, x)];
+  // rad = bR * (a + b*fbm) の値域 (fbm は 0..1)。丸め誤差のぶんだけ広げる
+  const rimOf = (bR, a, b) => ({ aspect: sA, lo: bR*a*(1 - 1e-9), hi: bR*(a+b)*(1 + 1e-9) });
+  const srcRef = { map: srcM, col: srcCol, row: srcRow, has: srcIn };
+  // 候補の採点で走査する点。マスク (rad) と下地は候補によらないので、採点の前に 1 回だけ求める。
+  // 戻り値: 半径の内側にある点の相対座標と半径比 (rr > rb*0.72 なら境界リング)
+  const maskOf = (rad, bbInX, bbInY, esX, es) => {
+    const m = [];
+    for(let dy=-bbInY, j=0;dy<=bbInY;dy+=es, j++){
+      for(let dx=-bbInX, i=0;dx<=bbInX;dx+=esX, i++){
+        const rr = Math.hypot(dx,dy), rb = rad(dx,dy);
+        if(rr < rb) m.push(i, j, rr > rb*0.72 ? 1 : 0);
+      }
+    }
+    return m;
+  };
+  // マスクの点を中心 (tx,ty) に置く。ring: 塗布済みの下地と比べる点、rest: 色の構成だけを見る点。
+  // [列番号, 行番号, 下地の色] / [列番号, 行番号] の並び
+  const placeMask = (m, tx, ty, bbInX, bbInY, esX, es, allRing) => {
+    const xs = [], ys = [], ring = [], rest = [];
+    for(let dx=-bbInX;dx<=bbInX;dx+=esX) xs.push(fl(tx+dx));
+    for(let dy=-bbInY;dy<=bbInY;dy+=es) ys.push(fl(ty+dy));
+    for(let q=0;q<m.length;q+=3){
+      const i = m[q], j = m[q+1];
+      const xi = wrap ? wrapI(xs[i], w) : xs[i], yi = wrap ? wrapI(ys[j], h) : ys[j];
+      if(xi<0||xi>=w||yi<0||yi>=h) continue;
+      const ov = out[yi*w+xi];
+      if((allRing || m[q+2]) && ov < NC) ring.push(i, j, ov); else rest.push(i, j);
+    }
+    return { xs, ys, ring: Int32Array.from(ring), rest: Int32Array.from(rest), us: new Int32Array(xs.length), vs: new Int32Array(ys.length) };
+  };
+  const aimMask = (M, p) => {
+    for(let i=0;i<M.xs.length;i++) M.us[i] = srcCol(p, M.xs[i]);
+    for(let j=0;j<M.ys.length;j++) M.vs[j] = srcRow(p, M.ys[j]);
   };
   // ベースは敷かない: 全面をパッチのみで被覆 (未塗布=255)。
   // 高スケール時にベースの折返し鏡映が出る問題を根絶
   out.fill(255);
   const tstate = new Uint8Array(w*h);   // 貼付の訪問管理 (キャンバス座標、共有)
   const oldBuf = new Uint8Array(w*h);   // 撤回用: 塗る直前の値 (共有)
-  const fl = Math.floor;
   // シェイプ完走帯 (v18): ブロブ半径をまたいだ同一シェイプは半径比 OUT_HI まで伸ばしてよい。
   // 許容域は 2D fbm の閾値域: 半径比が上がるほど閾値を上げる (外へ向かって痩せる) が、
   // 輪郭はノイズ等高線なので円弧にならない。ノイズの特徴長 L はブロブ半径の 1/3 程度
@@ -1469,30 +1533,30 @@ function genQuilt(w, h, seed, scale, P, opt={}){
     // 候補: 境界リング上の不一致(重み大) + 内部の色多様性。
     // リング誤差が高止まりなら中心を再抽選 (境界線の露出防止)
     let best = null, bestScore = Infinity, bestRing = Infinity;
+    const es = Math.max(2, (bbInY/32)|0);   // 走査は内側半径の箱 (bb は完走帯込みで大きい)
+    const esX = sA === 1 ? es : Math.max(2, (bbInX/32)|0);
+    const mask = maskOf(rad, bbInX, bbInY, esX, es), hist = new Int32Array(NC);
     const nAttempt = P.organic !== false ? 3 : 2;
     const nCand = P.organic !== false ? 60 : 36;
     for(let attempt=0; attempt<nAttempt; attempt++){
       const tx = randRange(rng, 0, w), ty = randRange(rng, 0, h);
       let aBest = null, aScore = Infinity, aRing = Infinity;
+      const M = placeMask(mask, tx, ty, bbInX, bbInY, esX, es, false);
+      const { ring: rp, rest, us, vs } = M, cnt = rp.length/3, hn = cnt + rest.length/2;
       for(let c=0;c<nCand;c++){
         const p = pick(rng, bbInX*kmX, bbInY*kmY);
         p.cx = tx; p.cy = ty;
-        let err = 0, cnt = 0;
-        const hist = new Int32Array(NC); let hn = 0;
-        const es = Math.max(2, (bbInY/32)|0);   // 走査は内側半径の箱 (bb は完走帯込みで大きい)
-        const esX = sA === 1 ? es : Math.max(2, (bbInX/32)|0);
-        for(let dy=-bbInY;dy<=bbInY;dy+=es){
-          for(let dx=-bbInX;dx<=bbInX;dx+=esX){
-            const x = fl(tx+dx), y = fl(ty+dy);
-            const xi = wrap ? wrapI(x, w) : x, yi = wrap ? wrapI(y, h) : y;
-            if(xi<0||xi>=w||yi<0||yi>=h) continue;
-            const rr = Math.hypot(dx,dy), rb = rad(dx,dy);
-            if(rr >= rb) continue;
-            const v = srcGet(p, x, y);
-            if(rr > rb*0.72 && out[yi*w+xi] < NC){ if(out[yi*w+xi] !== v) err++; cnt++; }  // 境界リング(塗布済のみ)
-            hist[v]++; hn++;
-          }
+        aimMask(M, p);
+        let err = 0;
+        hist.fill(0);
+        let lost = false;   // 境界リングの誤差だけで現在の最良を超えたら、残りを数えずに落とす (div は 0 以上)
+        for(let q=0;q<rp.length;q+=3){
+          const v = srcM[vs[rp[q+1]] + us[rp[q]]];
+          if(rp[q+2] !== v && (++err)/cnt * 2.6 >= aScore){ lost = true; break; }
+          hist[v]++;
         }
+        if(lost) continue;
+        for(let q=0;q<rest.length;q+=2) hist[srcM[vs[rest[q+1]] + us[rest[q]]]]++;
         const ring = cnt ? err/cnt : 0;
         let div = 0;
         for(let ci=0;ci<NC;ci++){
@@ -1508,7 +1572,7 @@ function genQuilt(w, h, seed, scale, P, opt={}){
     // 貼り付け: 領域成長型シーム。コア(0.55R)は無条件、
     // 外側は「旧と一致」or「新シェイプ自身の連続」だけ塗り広げる →
     // 遷移が必ず実シェイプの輪郭上に乗り、切断面が出ない
-    pasteBlob(out, w, h, best, cx, cy, bbInX, bbInY, bbX, bbY, rad, OUT_HI, mkAllowExtend(deficit), srcGet, srcIn, wrap, tstate, oldBuf, quant);
+    pasteBlob(out, w, h, best, cx, cy, bbInX, bbInY, bbX, bbY, rad, rimOf(bR, 0.62, 0.55), OUT_HI, mkAllowExtend(deficit), srcRef, wrap, tstate, oldBuf, quant);
   }
   // 未塗布セルが残っていれば、その位置を中心に追加パッチで埋める。
   // 反復上限は暴走防止の安全弁で、未塗布が尽きれば即終了する (既存スケールは 300 回未満で終わる)。
@@ -1546,26 +1610,22 @@ function genQuilt(w, h, seed, scale, P, opt={}){
     const bbX = sA === 1 ? bbY : Math.ceil(bbInX * OUT_HI);
     // 通常パッチ同様: 境界リング一致で候補選択 → 領域成長型で貼付
     let hp = null, hs = Infinity;
+    const es = Math.max(2, (bbInY/24)|0);
+    const esX = sA === 1 ? es : Math.max(2, (bbInX/24)|0);
+    const M = placeMask(maskOf(rad2, bbInX, bbInY, esX, es), hx, hy, bbInX, bbInY, esX, es, true);
+    const { ring: rp, us, vs } = M, cnt = rp.length/3;
     for(let c=0;c<30;c++){
       const p = pick(rng, bbInX*kmX, bbInY*kmY);
       p.cx = hx; p.cy = hy;
-      let err = 0, cnt = 0;
-      const es = Math.max(2, (bbInY/24)|0);
-      const esX = sA === 1 ? es : Math.max(2, (bbInX/24)|0);
-      for(let dy=-bbInY;dy<=bbInY;dy+=es){
-        for(let dx=-bbInX;dx<=bbInX;dx+=esX){
-          const x = fl(hx+dx), y = fl(hy+dy);
-          const xi = wrap ? wrapI(x, w) : x, yi = wrap ? wrapI(y, h) : y;
-          if(xi<0||xi>=w||yi<0||yi>=h) continue;
-          if(Math.hypot(dx,dy) >= rad2(dx,dy)) continue;
-          const ov = out[yi*w+xi];
-          if(ov < NC){ if(ov !== srcGet(p, x, y)) err++; cnt++; }
-        }
+      aimMask(M, p);
+      let err = 0;
+      for(let q=0;q<rp.length;q+=3){
+        if(rp[q+2] !== srcM[vs[rp[q+1]] + us[rp[q]]] && (++err)/cnt >= hs) break;   // 最良を下回れないと分かれば打ち切る
       }
       const sc = cnt ? err/cnt : rng()*0.01;
       if(sc < hs){ hs = sc; hp = p; }
     }
-    pasteBlob(out, w, h, hp, hx, hy, bbInX, bbInY, bbX, bbY, rad2, OUT_HI, allow2, srcGet, srcIn, wrap, tstate, oldBuf, quant);
+    pasteBlob(out, w, h, hp, hx, hy, bbInX, bbInY, bbX, bbY, rad2, rimOf(bR, 0.7, 0.5), OUT_HI, allow2, srcRef, wrap, tstate, oldBuf, quant);
     // 成長で埋まらなかった未塗布セルは無条件で充填 (取り残し防止)
     for(let dy=-bbInY;dy<=bbInY;dy++){
       const y = fl(hy+dy), yi = wrap ? wrapI(y, h) : y;
@@ -1598,10 +1658,12 @@ function genQuilt(w, h, seed, scale, P, opt={}){
   if(f > 1){
     const big = new Uint8Array(fullW * fullH);
     const bigP = protect ? new Uint8Array(fullW * fullH) : null;
+    const colOf = new Int32Array(fullW);
+    for(let x=0;x<fullW;x++) colOf[x] = Math.min(w-1, (x * w / fullW) | 0);
     for(let y=0;y<fullH;y++){
       const sy = Math.min(h-1, (y * h / fullH) | 0) * w;
       for(let x=0;x<fullW;x++){
-        const si = sy + Math.min(w-1, (x * w / fullW) | 0);
+        const si = sy + colOf[x];
         big[y*fullW + x] = out[si];
         if(bigP) bigP[y*fullW + x] = protect[si];   // マスクも index と同じ nearest で拡大する
       }
@@ -1763,20 +1825,21 @@ function applyChips(index, w, h, seed, upx, C, wrap){
 function cleanupSlivers(index, w, h, wrap=false, protect=null){
   for(let pass=0; pass<2; pass++){
     const src = index.slice();
-    const sat = (x, y) => {
-      if(wrap) return src[wrapI(y, h)*w + wrapI(x, w)];
-      if(x<0||x>=w||y<0||y>=h) return -1;
-      return src[y*w + x];
-    };
     for(let y=0;y<h;y++){
+      const row = y*w;
+      const up = y > 0 ? row-w : wrap ? (h-1)*w : -1, down = y < h-1 ? row+w : wrap ? 0 : -1;   // -1 = 画面外
       for(let x=0;x<w;x++){
         // 細部保護 (v34): 幅 1px でも「線」として伸びているものは実物の刷毛目なので残す
-        if(protect && protect[y*w + x]) continue;
-        const v = src[y*w + x];
-        const l = sat(x-1, y), r = sat(x+1, y);
-        if(l >= 0 && l === r && l !== v){ index[y*w + x] = l; continue; }
-        const u = sat(x, y-1), d = sat(x, y+1);
-        if(u >= 0 && u === d && u !== v) index[y*w + x] = u;
+        if(protect && protect[row + x]) continue;
+        const v = src[row + x];
+        if(wrap || (x > 0 && x < w-1)){
+          const l = src[row + (x > 0 ? x-1 : w-1)];
+          if(l !== v && l === src[row + (x < w-1 ? x+1 : 0)]){ index[row + x] = l; continue; }
+        }
+        if(up >= 0 && down >= 0){
+          const u = src[up + x];
+          if(u !== v && u === src[down + x]) index[row + x] = u;
+        }
       }
     }
   }
@@ -1786,45 +1849,73 @@ function cleanupSlivers(index, w, h, wrap=false, protect=null){
 // 戻り値: 1 px 以上を書き換えたら true (呼び出し側が不動点ループを打ち切る判定に使う)
 function cleanupFragments(index, w, h, minArea, wrap=false, nColors=4, protect=null){
   let changed = false;
-  const seen = new Uint8Array(w*h);
-  // 4近傍インデックス (wrap 時は境界をまたいで連結 → 継ぎ目で欠片が二重に数えられない)
-  const nb = (i) => {
-    const x = i % w, y = (i / w) | 0;
-    const r = [];
-    if(wrap){
-      r.push(y*w + wrapI(x-1,w), y*w + wrapI(x+1,w), wrapI(y-1,h)*w + x, wrapI(y+1,h)*w + x);
-    }else{
-      if(x>0) r.push(i-1); if(x<w-1) r.push(i+1); if(y>0) r.push(i-w); if(y<h-1) r.push(i+w);
+  // 同色の横並び (ラン) を単位に連結成分をまとめる。大半を占める大きな成分は画素を列挙せずに済む。
+  // 併合は元の index で決まる成分ごとに先頭画素の順で行い、近傍の色は併合ずみの index から数える
+  let cap = 1<<16, nr = 0;
+  let at = new Int32Array(cap), par = new Int32Array(cap);   // ランの先頭画素 / 親 (成分の代表は番号最小のラン)
+  const find = (r) => { while(par[r] !== r) r = par[r] = par[par[r]]; return r; };
+  const link = (a, b) => { a = find(a); b = find(b); if(a < b) par[b] = a; else par[a] = b; };
+  const rowRun = new Int32Array(h+1);
+  // 上下の行で列が重なる同色ランをつなぐ
+  const linkRows = (y0, y1) => {
+    let a = rowRun[y0], b = rowRun[y1];
+    const ea = rowRun[y0+1], eb = rowRun[y1+1], oa = y0*w, ob = y1*w;
+    while(a < ea && b < eb){
+      if(index[at[a]] === index[at[b]]) link(a, b);
+      const xa = a+1 < ea ? at[a+1]-oa : w, xb = b+1 < eb ? at[b+1]-ob : w;
+      if(xa <= xb) a++;
+      if(xb <= xa) b++;
     }
-    return r;
   };
-  for(let start=0; start<w*h; start++){
-    if(seen[start]) continue;
-    const col = index[start];
-    const stack = [start];
-    seen[start] = 1;
-    const cells = [];
-    while(stack.length){
-      const i = stack.pop();
-      cells.push(i);
-      for(const j of nb(i)) if(!seen[j] && index[j]===col){ seen[j]=1; stack.push(j); }
+  for(let y=0;y<h;y++){
+    rowRun[y] = nr;
+    for(let x=0, i=y*w; x<w; x++, i++){
+      if(x > 0 && index[i] === index[i-1]) continue;
+      if(nr === cap){
+        cap *= 2;
+        const a = new Int32Array(cap); a.set(at); at = a;
+        const b = new Int32Array(cap); b.set(par); par = b;
+      }
+      at[nr] = i; par[nr] = nr; nr++;
     }
-    if(cells.length >= minArea) continue;
+    rowRun[y+1] = nr;
+    if(wrap && index[y*w] === index[y*w + w-1]) link(rowRun[y], nr-1);
+    if(y > 0) linkRows(y-1, y);
+  }
+  if(wrap) linkRows(h-1, 0);
+  const end = (r) => r+1 < nr ? at[r+1] : w*h;
+  const size = new Int32Array(nr), next = new Int32Array(nr).fill(-1), tail = new Int32Array(nr);
+  for(let r=0;r<nr;r++){
+    const t = find(r);
+    size[t] += end(r) - at[r];
+    if(t !== r) next[tail[t]] = r;
+    tail[t] = r;
+  }
+  const cnt = new Int32Array(nColors);
+  for(let t=0;t<nr;t++){
+    if(par[t] !== t || size[t] >= minArea) continue;
     // 細部保護 (v34): 面積は小さいが「細く長い」画素が過半を占める成分は、実物の毛先・
     // 刷毛目・飛沫なので残す。丸い微小点は protect が立たないので従来どおり併合される
     if(protect){
       let pc = 0;
-      for(const i of cells) if(protect[i]) pc++;
-      if(pc*2 >= cells.length) continue;
+      for(let r=t;r>=0;r=next[r]) for(let i=at[r];i<end(r);i++) if(protect[i]) pc++;
+      if(pc*2 >= size[t]) continue;
     }
-    const cnt = new Int32Array(nColors);
-    for(const i of cells){
-      for(const j of nb(i)) if(index[j]!==col) cnt[index[j]]++;
+    const col = index[at[t]];
+    const see = (i) => { if(index[i] !== col) cnt[index[i]]++; };
+    cnt.fill(0);
+    for(let r=t;r>=0;r=next[r]){
+      const a = at[r], b = end(r), y = (a / w) | 0, row = y*w;
+      if(a > row) see(a-1); else if(wrap) see(row + w-1);
+      if(b < row+w) see(b); else if(wrap) see(row);
+      const up = y > 0 ? -w : wrap ? (h-1)*w : 0, down = y < h-1 ? w : wrap ? -(h-1)*w : 0;
+      if(up) for(let i=a;i<b;i++) see(i+up);
+      if(down) for(let i=a;i<b;i++) see(i+down);
     }
     let best = 0;
     for(let c2=1;c2<nColors;c2++) if(cnt[c2]>cnt[best]) best = c2;
     if(cnt[best]===0) continue;
-    for(const i of cells) index[i] = best;
+    for(let r=t;r>=0;r=next[r]) index.fill(best, at[r], end(r));
     changed = true;
   }
   return changed;
@@ -2122,24 +2213,31 @@ function splinterCells(w, h, seed, S){
   const ia2 = 1 / (aniso*aniso);
   const cell = new Int32Array(w*h);
   const area = new Int32Array(n);
+  const ci = new Int32Array(25), cx = new Float64Array(25), cw2 = new Float64Array(25), cys = new Float64Array(25), cyc = new Float64Array(25);
   for(let y=0; y<h; y++){
     const gy0 = Math.floor(y / ch);
+    let near = -1, m = 0;   // 近傍のサイトと縦の項は、同じ行・同じ格子列の間は変わらない
     for(let x=0; x<w; x++){
       const gx0 = Math.floor(x / cw);
-      let best = -1, bd = Infinity;
-      for(let oy=-2; oy<=2; oy++){
-        let gy = gy0 + oy;
-        if(wrap) gy = wrapI(gy, ny); else if(gy < 0 || gy >= ny) continue;
-        for(let ox=-2; ox<=2; ox++){
-          let gx = gx0 + ox;
-          if(wrap) gx = wrapI(gx, nx); else if(gx < 0 || gx >= nx) continue;
-          const i = gy*nx + gx;
-          let dx = sx[i] - x, dy = sy[i] - y;
-          if(wrap){ dx = wrapD(dx, w); dy = wrapD(dy, h); }
-          const rx = dx*cs + dy*sn, ry = -dx*sn + dy*cs;
-          const d = rx*rx*ia2 + ry*ry - wt[i];
-          if(d < bd){ bd = d; best = i; }
+      if(gx0 !== near){
+        near = gx0; m = 0;
+        for(let oy=-2; oy<=2; oy++){
+          let gy = gy0 + oy;
+          if(wrap) gy = wrapI(gy, ny); else if(gy < 0 || gy >= ny) continue;
+          for(let ox=-2; ox<=2; ox++){
+            let gx = gx0 + ox;
+            if(wrap) gx = wrapI(gx, nx); else if(gx < 0 || gx >= nx) continue;
+            const i = gy*nx + gx, dy = wrap ? wrapD(sy[i] - y, h) : sy[i] - y;
+            ci[m] = i; cx[m] = sx[i]; cw2[m] = wt[i]; cys[m] = dy*sn; cyc[m] = dy*cs; m++;
+          }
         }
+      }
+      let best = -1, bd = Infinity;
+      for(let q=0; q<m; q++){
+        const dx = wrap ? wrapD(cx[q] - x, w) : cx[q] - x;
+        const rx = dx*cs + cys[q], ry = -dx*sn + cyc[q];
+        const d = rx*rx*ia2 + ry*ry - cw2[q];
+        if(d < bd){ bd = d; best = ci[q]; }
       }
       cell[y*w + x] = best;
       area[best]++;
@@ -2443,16 +2541,25 @@ function blendIndex(n, lo, hi, step){   // step 1..BLEND_STEPS (大きいほど 
   return n + (lo*(2*n-1-lo)/2 + (hi-lo-1))*BLEND_STEPS + step - 1;
 }
 // 周期 gradient noise。value noise (pvnoise) は閾値で切ると格子に沿った角張りが輪郭に出る
-function pgnoise(gx, gy, nx, ny, seed){
-  const ix = Math.floor(gx), iy = Math.floor(gy), fx = gx-ix, fy = gy-iy;
-  const g = (i, j, dx, dy) => {
-    const a = hash2(wrapI(i, nx), wrapI(j, ny), seed) * Math.PI*2;
-    return Math.cos(a)*dx + Math.sin(a)*dy;
+function pgnoise(gx, gy, nx, ny, seed){ return pgnoiseOf(nx, ny, seed)(gx, gy); }
+// 同じ格子のノイズを走査順に何度も引く用。直前と同じ升なら四隅の勾配 (重い三角関数) を使い回す
+function pgnoiseOf(nx, ny, seed){
+  let cx = NaN, cy = NaN, ax = 0, ay = 0, bx = 0, by = 0, qx = 0, qy = 0, dx = 0, dy = 0;
+  const angle = (i, j) => hash2(wrapI(i, nx), wrapI(j, ny), seed) * Math.PI*2;
+  return (gx, gy) => {
+    const ix = Math.floor(gx), iy = Math.floor(gy), fx = gx-ix, fy = gy-iy;
+    if(ix !== cx || iy !== cy){
+      cx = ix; cy = iy;
+      let t = angle(ix, iy);     ax = Math.cos(t); ay = Math.sin(t);
+      t = angle(ix+1, iy);       bx = Math.cos(t); by = Math.sin(t);
+      t = angle(ix, iy+1);       qx = Math.cos(t); qy = Math.sin(t);
+      t = angle(ix+1, iy+1);     dx = Math.cos(t); dy = Math.sin(t);
+    }
+    const u = fade(fx), v = fade(fy);
+    const a = ax*fx + ay*fy, b = bx*(fx-1) + by*fy;
+    const c = qx*fx + qy*(fy-1), d = dx*(fx-1) + dy*(fy-1);
+    return (a + (b-a)*u)*(1-v) + (c + (d-c)*u)*v;
   };
-  const u = fade(fx), v = fade(fy);
-  const a = g(ix, iy, fx, fy), b = g(ix+1, iy, fx-1, fy);
-  const c = g(ix, iy+1, fx, fy-1), d = g(ix+1, iy+1, fx-1, fy-1);
-  return (a + (b-a)*u)*(1-v) + (c + (d-c)*u)*v;
 }
 function sstep(a, b, x){ x = (x-a)/(b-a); x = x<0 ? 0 : x>1 ? 1 : x; return x*x*(3-2*x); }
 // 64x64 のブルーノイズ閾値表 (最大の空隙へ順に打つ)。階調の段の境目を散らす (白色ノイズだと粒が溜まって見える)
@@ -2599,10 +2706,11 @@ function genLayered(w, h, seed, scale, P, opt={}){
     for(let o=0;o<oct;o++, amp*=gain){
       const nx = wrap ? Math.max(2, Math.round(W*(1<<o)/lx)) : 1<<30, ny = wrap ? Math.max(2, Math.round(H*(1<<o)/ly)) : 1<<30;
       const kx = wrap ? nx/W : (1<<o)/lx, ky = wrap ? ny/H : (1<<o)/ly;
+      const at = pgnoiseOf(nx, ny, (seed^salt) + o*101);
       for(let j=0;j<gh;j++) for(let i=0;i<gw;i++){
         const k = j*gw+i;
         const x = i*sx + (warp ? warp.x[k]*warp.ax : 0), y = j*sy + (warp ? warp.y[k]*warp.ay : 0);
-        f[k] += amp*pgnoise(x*kx + .37*o, y*ky + .61*o, nx, ny, (seed^salt) + o*101);
+        f[k] += amp*at(x*kx + .37*o, y*ky + .61*o);
       }
     }
     return f;
@@ -2629,11 +2737,12 @@ function genLayered(w, h, seed, scale, P, opt={}){
       const r = Math.round(rad/(vert ? sy : sx));
       if(r < 1) continue;
       const n = vert ? gh : gw, m = vert ? gw : gh, buf = new Float32Array(n);
+      const pos = Int32Array.from({length: n+2*r+1}, (_, t) => vert ? at(0, t-r) : at(t-r, 0));   // 窓の端 → 要素位置
       for(let l=0;l<m;l++){
-        const g = t => vert ? o[at(l, t)] : o[at(t, l)];
+        const b = vert ? l : l*gw;
         let s = 0;
-        for(let t=-r;t<=r;t++) s += g(t);
-        for(let t=0;t<n;t++){ buf[t] = s/(2*r+1); s += g(t+r+1) - g(t-r); }
+        for(let t=0;t<=2*r;t++) s += o[b+pos[t]];
+        for(let t=0;t<n;t++){ buf[t] = s/(2*r+1); s += o[b+pos[t+2*r+1]] - o[b+pos[t]]; }
         for(let t=0;t<n;t++) o[vert ? t*gw+l : l*gw+t] = buf[t];
       }
     }

@@ -27,6 +27,7 @@ export const ja = {
   "app.busy.encoding": "エンコード中…",
   "app.busy.shareImage": "共有用画像を生成中…",
   "app.toast.exported": "{name} を書き出しました",
+  "app.toast.exportCanceled": "書き出しをキャンセルしました",
   "app.toast.exportFailed": "書き出しに失敗: {message}",
   "app.toast.linkCopied": "リンクをコピーしました",
   "app.toast.copyFailed": "コピーできませんでした",

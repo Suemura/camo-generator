@@ -1,5 +1,5 @@
 // メイン 1 画面 (docs/02-spec.md §2)。/about のみ別ページ。
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ExportSection } from "@/components/ExportSection";
 import { ExtractDialog } from "@/components/ExtractDialog";
@@ -55,6 +55,8 @@ function Generator() {
   const [extractOpen, setExtractOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [busyProgress, setBusyProgress] = useState<number | null>(null);
+  // 書き出しは生成中だけ取り消せる (画像への変換はブラウザ任せで止められない)
+  const exporting = useRef<AbortController | null>(null);
   // ライブラリから選んだ色の id (スロット別)。同 hex が複数規格にある場合の表示名確定用
   const [slotIds, setSlotIds] = useState<(string | undefined)[]>([]);
 
@@ -72,6 +74,8 @@ function Generator() {
     const px = outputPx(state);
     setBusy(t("app.busy.generating", { w: px.w, h: px.h }));
     setBusyProgress(0);
+    const ctrl = new AbortController();
+    exporting.current = ctrl;
     try {
       return await generateAsync(
         {
@@ -83,6 +87,7 @@ function Generator() {
           tileable: state.tileable,
         },
         setBusyProgress,
+        { signal: ctrl.signal },
       );
     } finally {
       setBusy(null);
@@ -104,7 +109,8 @@ function Generator() {
         }
         toast(t("app.toast.exported", { name }), "success");
       } catch (e) {
-        toast(t("app.toast.exportFailed", { message: (e as Error).message }), "error");
+        if ((e as Error).name === "AbortError") toast(t("app.toast.exportCanceled"));
+        else toast(t("app.toast.exportFailed", { message: (e as Error).message }), "error");
       } finally {
         setBusy(null);
       }
@@ -160,8 +166,16 @@ function Generator() {
         onToggleTheme={toggle}
         onCopyLink={onCopyLink}
         onShare={shareAvailable ? onShare : undefined}
+        busy={!!busy}
       />
-      <Preview state={state} mode={mode} onMode={setMode} busy={busy} busyProgress={busyProgress} />
+      <Preview
+        state={state}
+        mode={mode}
+        onMode={setMode}
+        busy={busy}
+        busyProgress={busyProgress}
+        onCancelBusy={busyProgress !== null ? () => exporting.current?.abort() : undefined}
+      />
       <aside className={styles.panel} aria-label={t("app.settings")}>
         <div className={`${styles.tabs} seg`} role="tablist" aria-label={t("app.settingsTabs")}>
           <button

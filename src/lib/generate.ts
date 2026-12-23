@@ -32,76 +32,147 @@ export function ensureSources(preset: PresetKey): Promise<void> {
   return sourcesLoading;
 }
 
-let worker: Worker | null = null;
-let workerBroken = false;
-let seq = 0;
 export type Progress = (fraction: number) => void;
-const pending = new Map<
-  number,
-  { resolve: (r: GenResult) => void; reject: (e: Error) => void; onProgress?: Progress }
->();
+/** 用途別の待ち行列。大きな書き出しがプレビューを待たせないよう、それぞれ専用の Worker を持つ */
+export type Lane = "preview" | "export";
 
-function getWorker(): Worker | null {
-  if (workerBroken || typeof Worker === "undefined") return null;
-  if (worker) return worker;
-  try {
-    worker = new Worker(new URL("../workers/generate.worker.ts", import.meta.url), {
-      type: "module",
-    });
-  } catch {
-    workerBroken = true;
-    return null;
-  }
-  worker.onmessage = (e: MessageEvent<WorkerResponse>) => {
-    const p = pending.get(e.data.id);
-    if (!p) return;
-    if ("progress" in e.data) {
-      p.onProgress?.(e.data.progress);
-      return;
+interface Job {
+  id: number;
+  req: GenerateRequest;
+  onProgress?: Progress;
+  resolve: (r: GenResult) => void;
+  reject: (e: unknown) => void;
+}
+
+/** 続けて落ちたら Worker を諦めてメインスレッドで生成する回数。1 回だけなら作り直して続ける */
+const MAX_CRASHES = 2;
+let seq = 0;
+
+/**
+ * 1 本の Worker に要求を 1 件ずつ渡す。待ち行列をこちら側に持つので、未着手の要求は渡す前に取り消せる。
+ * 計算中の生成は同期処理でメッセージを受け取れない (共有メモリで伝えるには COOP/COEP ヘッダーが要る) ため、
+ * Worker ごと止めて作り直す。
+ */
+function createLane() {
+  let worker: Worker | null = null;
+  let crashes = 0;
+  let running: Job | null = null;
+  const queue: Job[] = [];
+
+  function spawn(): Worker | null {
+    if (worker || crashes >= MAX_CRASHES || typeof Worker === "undefined") return worker;
+    let w: Worker;
+    try {
+      w = new Worker(new URL("../workers/generate.worker.ts", import.meta.url), {
+        type: "module",
+      });
+    } catch {
+      crashes = MAX_CRASHES;
+      return null;
     }
-    pending.delete(e.data.id);
-    if ("error" in e.data) p.reject(new Error(e.data.error));
-    else p.resolve(e.data.res);
-  };
-  worker.onerror = () => {
-    // Worker 自体が壊れたら以後はメインスレッドで。待っている要求は失敗させる
-    workerBroken = true;
-    for (const p of pending.values()) p.reject(new Error("generate worker failed"));
-    pending.clear();
+    w.onmessage = (e: MessageEvent<WorkerResponse>) => {
+      const job = running;
+      if (worker !== w || job?.id !== e.data.id) return;
+      if ("progress" in e.data) {
+        job.onProgress?.(e.data.progress);
+        return;
+      }
+      crashes = 0;
+      if ("error" in e.data) runOnMain(job);
+      else {
+        job.resolve(e.data.res);
+        next();
+      }
+    };
+    w.onerror = () => {
+      if (worker !== w) return;
+      crashes++;
+      stop();
+      if (running) runOnMain(running);
+    };
+    worker = w;
+    return w;
+  }
+
+  function stop() {
     worker?.terminate();
     worker = null;
+  }
+
+  // Worker が使えない・落ちた・失敗を返した (巨大配列の確保失敗など) 要求は、1 回だけメインスレッドで試す。
+  // ここでも失敗すれば例外がそのまま呼び出し側へ上がる
+  async function runOnMain(job: Job) {
+    try {
+      await ensureSources(job.req.preset);
+      // 描画フレームを 1 つ譲ってから実行 (進捗表示を描かせる)
+      await new Promise((r) => setTimeout(r, 0));
+      if (running !== job) return; // 待つ間に取り消された
+      const { preset, w, h, seed, scale, tileable } = job.req;
+      job.resolve(generate(preset, w, h, seed, scale, { tileable, progress: job.onProgress }));
+    } catch (e) {
+      job.reject(e);
+    }
+    if (running === job) next();
+  }
+
+  function next() {
+    running = queue.shift() ?? null;
+    if (!running) return;
+    const w = spawn();
+    if (w) w.postMessage({ id: running.id, req: running.req } satisfies WorkerRequest);
+    else runOnMain(running);
+  }
+
+  return {
+    push(job: Job) {
+      queue.push(job);
+      if (!running) next();
+    },
+    cancel(job: Job) {
+      if (running === job) {
+        stop();
+        next();
+        spawn(); // 次の要求を待たせないよう、読み込みを先に済ませておく
+      } else {
+        const i = queue.indexOf(job);
+        if (i >= 0) queue.splice(i, 1);
+      }
+    },
   };
-  return worker;
 }
 
-async function generateOnMain(req: GenerateRequest, onProgress?: Progress): Promise<GenResult> {
-  await ensureSources(req.preset);
-  return new Promise((resolve) => {
-    // 描画フレームを 1 つ譲ってから実行 (進捗表示を描かせる)
-    setTimeout(() => {
-      resolve(
-        generate(req.preset, req.w, req.h, req.seed, req.scale, {
-          tileable: req.tileable,
-          progress: onProgress,
-        }),
-      );
-    }, 0);
-  });
-}
+const lanes = { preview: createLane(), export: createLane() };
 
-/** 生成 (Worker)。onProgress は 0..1 で単調増加、完了時に 1 */
-export function generateAsync(req: GenerateRequest, onProgress?: Progress): Promise<GenResult> {
-  const w = getWorker();
-  if (!w) return generateOnMain(req, onProgress);
-  const id = ++seq;
+/**
+ * 生成 (Worker)。onProgress は 0..1 で単調増加、完了時に 1。
+ * signal で取り消すと、待っている要求は計算せず、計算中の要求は止めて、AbortError で失敗する
+ */
+export function generateAsync(
+  req: GenerateRequest,
+  onProgress?: Progress,
+  { lane = "export", signal }: { lane?: Lane; signal?: AbortSignal } = {},
+): Promise<GenResult> {
   return new Promise<GenResult>((resolve, reject) => {
-    pending.set(id, { resolve, reject, onProgress });
-    const msg: WorkerRequest = { id, req };
-    w.postMessage(msg);
-  }).catch(() => {
-    // Worker 側で失敗したら (Worker 破損・巨大配列の確保失敗など) 1 回だけメインスレッドで再試行する。
-    // メインでも同じ失敗なら二度目の例外がそのまま呼び出し側へ上がる
-    return generateOnMain(req, onProgress);
+    signal?.throwIfAborted();
+    const settle =
+      <T>(fn: (v: T) => void) =>
+      (v: T) => {
+        signal?.removeEventListener("abort", onAbort);
+        fn(v);
+      };
+    const job: Job = {
+      id: ++seq,
+      req,
+      onProgress,
+      resolve: settle(resolve),
+      reject: settle(reject),
+    };
+    const onAbort = () => {
+      reject(signal?.reason);
+      lanes[lane].cancel(job);
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+    lanes[lane].push(job);
   });
 }
 

@@ -5,6 +5,7 @@ import type { Format } from "@/lib/export";
 import { type AppState, LIMITS, type Unit } from "@/lib/state";
 import { fromPx, outputPx, PAPER_PRESETS, PX_PRESETS, toPx } from "@/lib/units";
 import styles from "./ExportSection.module.scss";
+import { RealSizeField } from "./RealSizeField";
 
 interface Props {
   state: AppState;
@@ -169,6 +170,7 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
             </span>
             {t("export.outputSuffix")}
           </p>
+          <RealSizeField state={state} onChange={onChange} />
         </>
       )}
       {out.over && (

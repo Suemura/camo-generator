@@ -16,6 +16,7 @@ import { I18nProvider, useI18n } from "@/i18n";
 import { colorRole } from "@/i18n/color-roles";
 import { downloadBlob, exportFilename, exportRaster, type Format, gridToSvg } from "@/lib/export";
 import { generateAsync } from "@/lib/generate";
+import { patternSize } from "@/lib/pattern-size";
 import { canShareUrl, copyLink, shareImage } from "@/lib/share";
 import { type AppState, effectivePalette } from "@/lib/state";
 import { outputPx } from "@/lib/units";
@@ -79,7 +80,7 @@ function Generator() {
           w: px.w,
           h: px.h,
           seed: state.seed,
-          scale: state.scale,
+          ...patternSize(state),
           tileable: state.tileable,
         },
         setBusyProgress,
@@ -132,7 +133,7 @@ function Generator() {
         w: Math.round(px.w * k),
         h: Math.round(px.h * k),
         seed: state.seed,
-        scale: state.scale,
+        ...patternSize(state),
         tileable: state.tileable,
       });
       const blob = await exportRaster(res, palette, "png");

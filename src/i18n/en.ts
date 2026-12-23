@@ -44,6 +44,8 @@ export const en: Record<MessageKey, string> = {
   "pattern.scale": "Pattern scale",
   "pattern.scaleHint":
     "×{heavy} and above takes longer to generate (grows with the square of detail; tens of seconds to minutes)",
+  "pattern.scaleReal":
+    "Set automatically for real size. To change it, turn off “Real-size pattern” under Export.",
   "pattern.heavyTitle": "This will take a while",
   "pattern.heavyBody":
     "Pattern scale ×{scale} is expensive to preview and export and will load your machine heavily. Generation can take tens of seconds to several minutes.",
@@ -97,6 +99,18 @@ export const en: Record<MessageKey, string> = {
   "export.outputSuffix": ". DPI is embedded in the PNG (opens at real size in Photoshop etc.).",
   "export.overMax": "The long edge exceeds {max}px. Reduce the size or DPI.",
   "export.underMin": "The short edge is under {min}px. The pattern breaks down when too small.",
+  "real.toggle": "Real-size pattern",
+  "real.uncalibrated":
+    "This pattern is not calibrated. We have found no source for its real dimensions, so real size is unavailable. Use “Pattern scale” to adjust the size.",
+  "real.confidence": "Calibration confidence: {level}",
+  "real.high": "high (from the repeat length in the specification)",
+  "real.medium": "medium (converted from source images or dimensions; may be off by 20–30%)",
+  "real.low": "low (rough estimate from a photo)",
+  "real.scale":
+    "Pattern scale is ×{scale}. The pattern keeps its physical size when you change the output size or DPI.",
+  "real.cell": "One cell is {mm} mm (about {real} mm on the real fabric).",
+  "real.clamped":
+    "The pattern will be {pct}% of its real size because it would need a pattern scale outside ×{min}–×{max}. Change the output size to get real size.",
   "export.svgOk": "SVG with merged cell rectangles",
   "export.svgOnlyGrid": "SVG is available for cell-grid (digital) presets only",
   "export.svgHint":

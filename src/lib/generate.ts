@@ -1,13 +1,8 @@
 // 生成の非同期窓口。Web Worker で実行し UI をブロックしない (Issue #3)。
 // Worker が使えない環境 (古いブラウザ・テスト) ではメインスレッドにフォールバックする。
-import {
-  type GenResult,
-  generate,
-  hasSources,
-  type PresetKey,
-  registerSources,
-} from "@/core/camo.js";
+import { type GenResult, hasSources, type PresetKey, registerSources } from "@/core/camo.js";
 import type { WorkerRequest, WorkerResponse } from "@/workers/generate.worker";
+import { runGenerate } from "./run-generate";
 
 export interface GenerateRequest {
   preset: PresetKey;
@@ -16,6 +11,8 @@ export interface GenerateRequest {
   seed: number;
   scale: number;
   tileable: boolean;
+  /** 成長系の実物大だけ: セル数を直接決める (src/lib/pattern-size.ts) */
+  cells?: { gw: number; gh: number };
 }
 
 let sourcesLoading: Promise<void> | null = null;
@@ -79,12 +76,7 @@ async function generateOnMain(req: GenerateRequest, onProgress?: Progress): Prom
   return new Promise((resolve) => {
     // 描画フレームを 1 つ譲ってから実行 (進捗表示を描かせる)
     setTimeout(() => {
-      resolve(
-        generate(req.preset, req.w, req.h, req.seed, req.scale, {
-          tileable: req.tileable,
-          progress: onProgress,
-        }),
-      );
+      resolve(runGenerate(req, onProgress));
     }, 0);
   });
 }

@@ -29,7 +29,7 @@ Issue（#21 のサブ Issue）
 
 | # | 何を | どこに | 備考 |
 |---|------|--------|------|
-| 1 | 生成パラメータ | `src/core/camo.js` の `PRESETS[key]` | `kind` で生成関数にディスパッチ。`ref` は参照画像のキー（= `key`）。コメントには「実物のどの特徴を再現する意図か」を書く |
+| 1 | 生成パラメータ | `src/core/camo.js` の `PRESETS[key]` | `kind` で生成関数にディスパッチ。`ref` は参照画像のキー（= `key`）。コメントには「実物のどの特徴を再現する意図か」を書く。`kind: 'layered'` だけは色数 n 以上の index を 2 色の中間に使うため（復号は `toRGBA`、Uint8 に収まるよう色数 7 以下）、index を色とみなす後処理は掛けられない |
 | 2 | 表示メタ | `src/data/presets-meta.ts` の `PRESET_META[key]` | `label`（`{ ja, en }` 型。ja は「〜風」表記、en は `"<Name>-inspired (<designation>)"`）/ `note`（`{ ja, en }` 型。年代・色数・形状など）/ `country`（国コード: `us`, `fr`, `jp` など）/ `group`（系統: `woodland`/`desert`/`digital`/`stroke`/`geometric`/`other`）/ `env`（配備地域: 配列、1 件以上。`forest`/`jungle`/`arid`/`urban`/`marine`/`snow`/`transitional` から選択）/ `era`（採用年代: `1930s`/`1940s`/`1950s`/`1960s`/`1980s`/`1990s`/`2000s` から選択）/ `svg` |
 | 3 | 参照画像 | `refs/private/<key>.<ext>`（手元のみ・非コミット） | ファイル名は `PRESETS` のキーに一致させる |
 | 4 | パレット既定値 | `PRESETS[key].colors` | `node tools/extract-palette.mjs refs/private/<key>.<ext> <k>` の実測値。感覚で決めない。`k` は色数と一致させるのが基本だが、小面積の色が分離しないときは大きめの `k` で測って選ぶ（DBDU は k=8） |
@@ -53,7 +53,7 @@ Issue（#21 のサブ Issue）
 
 - **公的規格の色番号が既に存在する色**（M81 / UCP の FS 595 色など）は既存エントリで代表させる。新規追加はしない。`tags.use` に新しい `camo-<key>` を足すだけでよい
 - **規格番号が無い色**は「〜 (実測)」エントリとして追加する（MARPAT / AOR1 / AOR2 / DCU / DBDU がこの方式）
-- 公式の色呼称・色番号（Natick color designation、陸軍色呼称など）が一次資料で見つかれば `code` に入れ、`source` に出典 URL を書く。見つからなければ index 値の順に `<key>-1`〜 を振る。hex は測色データではなく参照画像からの k-means 実測値である旨、実測コマンド、参照画像とライセンスを `source` に書く（**`source` が出典の正本**。別の文書に出典表を作らない）。探して見つからなかった規格は `docs/design/palette-library-sources.md`「公的な色番号を探して見つからなかった迷彩」に 1 行足す
+- 公式の色呼称・色番号（Natick color designation、陸軍色呼称など）が一次資料で見つかれば `code` に入れ、`source` に出典 URL を書く。見つからなければ色 index（0..n-1、`colors` の並び順）の順に `<key>-1`〜 を振る。hex は測色データではなく参照画像からの k-means 実測値である旨、実測コマンド、参照画像とライセンスを `source` に書く（**`source` が出典の正本**。別の文書に出典表を作らない）。探して見つからなかった規格は `docs/design/palette-library-sources.md`「公的な色番号を探して見つからなかった迷彩」に 1 行足す
 - 参照画像が退色していて分離できない色は無理に登録せず、`note` に「分離できなかった」と書く（DBDU の Khaki 384）
 
 ### 3.2 エントリの書き方

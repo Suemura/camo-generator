@@ -40,11 +40,12 @@ export type PresetKey =
   | "schneetarn"
   | "m84urban"
   | "m05"
-  | "m05_snow";
+  | "m05_snow"
+  | "multicam";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "rain" | "grid";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "rain" | "grid" | "layered";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;
@@ -60,7 +61,10 @@ export interface GenerateOptions {
 export interface GenResult {
   w: number;
   h: number;
-  /** 色インデックス (0..colors.length-1)。形状と色を分離するための正本 */
+  /**
+   * 色インデックス。形状と色を分離するための正本。0..n-1 (n = colors.length) は色そのもの。
+   * kind: "layered" だけは n 以上も使い、2 色の中間を表す (blendIndex、復号は toRGBA)
+   */
   index: Uint8Array;
   /** セルグリッド系 (クラスタ成長 / 格子) のみ: セルグリッド (SVG 出力用) */
   grid?: { gw: number; gh: number; cellPx: number; cellColor: Uint8Array };
@@ -75,6 +79,8 @@ export function hasSources(key: PresetKey): boolean;
 export function generate(key: PresetKey, w: number, h: number, seed: number, scale: number, opt?: GenerateOptions): GenResult;
 /** 斑点配置エンジン本体。テストで P.dots など単一の knob を外した出力と比較する用途に公開している */
 export function genSpots(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
+/** 2 色 lo < hi の中間を表す index (step 1..11、大きいほど hi 寄り)。n = 色数 (7 以下) */
+export function blendIndex(n: number, lo: number, hi: number, step: number): number;
 export function toRGBA(res: GenResult, palette: string[]): Uint8ClampedArray<ArrayBuffer>;
 export function hexToRgb(hex: string): [number, number, number];
 export function hash2(ix: number, iy: number, seed: number): number;

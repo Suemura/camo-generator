@@ -3887,6 +3887,125 @@
     "source": "app プリセット実測値 (src/core/camo.js、`node tools/extract-palette.mjs refs/private/desert_night.jpg 2 --max-edge=1500 --core=2`。参照画像は Wikimedia Commons「Desert Night Camouflage.jpg」CC BY-SA 4.0 (Qirille) の布地写真。皺の陰影を含む写真なので k=3 では地色が明部 / 暗部に割れ、設計色は k=2 で読む。画像はリポジトリに含めない)"
   },
   {
+    "id": "multicam-olive",
+    "name": "マルチカム オリーブ",
+    "nameEn": "MultiCam Olive",
+    "std": "マルチカム (実測)",
+    "stdEn": "MultiCam (measured)",
+    "code": "multicam-1",
+    "hex": "#93906d",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-multicam", "uniform"],
+      "country": ["us"]
+    },
+    "note": "地色。最大面積",
+    "noteEn": "Ground color. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値 (係数の決め方は PRESETS.multicam のコメント)。公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "multicam-brown",
+    "name": "マルチカム ブラウン",
+    "nameEn": "MultiCam Brown",
+    "std": "マルチカム (実測)",
+    "stdEn": "MultiCam (measured)",
+    "code": "multicam-2",
+    "hex": "#827259",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-multicam", "uniform"],
+      "country": ["us"]
+    },
+    "note": "地の広い面。淡色へ溶ける縁を持つ",
+    "noteEn": "Broad ground areas with edges that melt into the pale tones",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値 (係数の決め方は PRESETS.multicam のコメント)。公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "multicam-palegreen",
+    "name": "マルチカム ペールグリーン",
+    "nameEn": "MultiCam Pale Green",
+    "std": "マルチカム (実測)",
+    "stdEn": "MultiCam (measured)",
+    "code": "multicam-3",
+    "hex": "#abb095",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-multicam", "uniform"],
+      "country": ["us"]
+    },
+    "note": "地の淡色。茶とオリーブの間をつなぐ階調",
+    "noteEn": "Pale ground tone bridging brown and olive",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値 (係数の決め方は PRESETS.multicam のコメント)。公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "multicam-tan",
+    "name": "マルチカム タン",
+    "nameEn": "MultiCam Tan",
+    "std": "マルチカム (実測)",
+    "stdEn": "MultiCam (measured)",
+    "code": "multicam-4",
+    "hex": "#c3b39d",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-multicam", "uniform"],
+      "country": ["us"]
+    },
+    "note": "淡色域に入り込む斑",
+    "noteEn": "Patches interlocking with the pale areas",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値 (係数の決め方は PRESETS.multicam のコメント)。公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "multicam-darkgreen",
+    "name": "マルチカム ダークグリーン",
+    "nameEn": "MultiCam Dark Green",
+    "std": "マルチカム (実測)",
+    "stdEn": "MultiCam (measured)",
+    "code": "multicam-5",
+    "hex": "#647a61",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-multicam", "uniform"],
+      "country": ["us"]
+    },
+    "note": "面の中でオリーブへ抜ける斑と縦の茎",
+    "noteEn": "Patches fading into olive, and vertical stems",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値 (係数の決め方は PRESETS.multicam のコメント)。緑は「Multicam example.jpg」Public domain (AlecMoody) の実測値と平均。公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "multicam-darkbrown",
+    "name": "マルチカム ダークブラウン",
+    "nameEn": "MultiCam Dark Brown",
+    "std": "マルチカム (実測)",
+    "stdEn": "MultiCam (measured)",
+    "code": "multicam-6",
+    "hex": "#4b3f36",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-multicam", "uniform"],
+      "country": ["us"]
+    },
+    "note": "前景の横長の斑。最も暗い色",
+    "noteEn": "Horizontal foreground shapes. Darkest color",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値 (係数の決め方は PRESETS.multicam のコメント)。この色は補正の基準に使った判断値 (実測から逆算した色ではない)。公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "multicam-cream",
+    "name": "マルチカム クリーム",
+    "nameEn": "MultiCam Cream",
+    "std": "マルチカム (実測)",
+    "stdEn": "MultiCam (measured)",
+    "code": "multicam-7",
+    "hex": "#d5d0be",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-multicam", "uniform"],
+      "country": ["us"]
+    },
+    "note": "前景の斑と丸い点。最も明るい色",
+    "noteEn": "Foreground shapes and dots. Lightest color",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値 (係数の決め方は PRESETS.multicam のコメント)。この色は補正の基準に使った判断値 (実測から逆算した色ではない)。公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
     "id": "erdl-lightgreen",
     "name": "ERDL ライトグリーン",
     "nameEn": "ERDL Light Green",

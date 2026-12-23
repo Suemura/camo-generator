@@ -17,7 +17,9 @@ describe("generate() は決定的", () => {
       const b = generate(key, 256, 256, 1234, 1.0);
       expect(a.index).toEqual(b.index);
       expect(a.index.length).toBe(256 * 256);
-      expect(Math.max(...a.index)).toBeLessThan(PRESETS[key].colors.length);
+      // layered だけは n 以上を 2 色の中間に使う (上限は tests/layered.test.ts)
+      if (PRESETS[key].kind !== "layered")
+        expect(Math.max(...a.index)).toBeLessThan(PRESETS[key].colors.length);
     });
     it(`${key}: 異なるシードで異なる出力`, () => {
       expect(sha(generate(key, 256, 256, 1234, 1.0).index)).not.toBe(

@@ -52,6 +52,7 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   ミッドグレー: "Mid Grey",
   ダークグレー: "Dark Grey",
   チャコールグレー: "Charcoal Grey",
+  オリーブ: "Olive",
 };
 
 /** 色役割名の表示。en で未定義なら ja 名をそのまま返す (URL 由来のカスタム名など) */

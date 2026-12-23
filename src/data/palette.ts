@@ -56,6 +56,7 @@ export const USE_LABEL: Record<string, L10n> = {
   "camo-aor": { ja: "AOR 系", en: "AOR family" },
   "camo-ucp": { ja: "UCP", en: "UCP" },
   "camo-multicam": { ja: "MultiCam 系", en: "MultiCam family" },
+  "camo-ocp": { ja: "OCP (スコーピオン W2)", en: "OCP (Scorpion W2)" },
   "camo-flecktarn": { ja: "フレックターン", en: "Flecktarn" },
   "camo-wuestentarn": { ja: "ヴュステンターン (3 色デザート)", en: "Wüstentarn (3-color desert)" },
   "camo-tibetarn": { ja: "Tibetarn (中国 高原)", en: "Tibetarn (China, plateau)" },

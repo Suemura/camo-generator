@@ -77,7 +77,6 @@ export const ja = {
   "picker.count": "{n} 種",
   "picker.info": "{name}の説明",
 
-  "detail.title": "迷彩の説明",
   "detail.back": "← 一覧",
   "detail.more": "詳しく",
   "detail.country": "国",

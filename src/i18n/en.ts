@@ -78,7 +78,6 @@ export const en: Record<MessageKey, string> = {
   "picker.count": "{n} presets",
   "picker.info": "About {name}",
 
-  "detail.title": "About this camouflage",
   "detail.back": "← All presets",
   "detail.more": "Read more",
   "detail.country": "Country",

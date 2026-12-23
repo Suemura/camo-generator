@@ -17,4 +17,4 @@
   &:hover { border-color: var(--color-fg-subtle); }
   img { width: var(--space-5); height: var(--space-5); flex: none; object-fit: cover; border-radius: var(--radius-sm); } }
 .sources { margin: 0; padding: 0; list-style: none; font-size: var(--text-sm);
-  a { display: inline-flex; align-items: center; min-height: var(--space-4); overflow-wrap: anywhere; } }
+  a { display: inline-flex; align-items: center; min-height: var(--touch-target); color: var(--color-fg); overflow-wrap: anywhere; } }

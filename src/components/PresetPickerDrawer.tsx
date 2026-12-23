@@ -77,7 +77,9 @@ export function PresetPickerDrawer({ open, current, initialDetail, onPick, onClo
   const [tag, setTag] = useState<string | null>(null);
   const [detail, setDetail] = useState<PresetKey | null>(null);
   const first = useRef<HTMLInputElement>(null);
-  const back = useRef<HTMLButtonElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  // 説明から開くとき、切り替わる前の一覧の検索欄にフォーカスしない (モバイルでキーボードが出るため)
+  const openingDetail = useRef(false);
   const list = useRef<HTMLDivElement>(null);
   // 一覧に戻ったとき、元のスクロール位置と ⓘ ボタンへ復帰するための控え
   const returnTo = useRef<{ top: number; infoId: string } | null>(null);
@@ -85,15 +87,18 @@ export function PresetPickerDrawer({ open, current, initialDetail, onPick, onClo
   // 描画前に切り替え、一覧が一瞬見えてから説明に変わるのを防ぐ
   useLayoutEffect(() => {
     returnTo.current = null;
+    openingDetail.current = open && initialDetail !== null;
     setDetail(open ? initialDetail : null);
   }, [open, initialDetail]);
 
   useLayoutEffect(() => {
     if (!open) return;
     if (detail) {
-      back.current?.focus();
+      openingDetail.current = false;
+      heading.current?.focus({ preventScroll: true });
       return;
     }
+    if (openingDetail.current) return;
     const from = returnTo.current;
     returnTo.current = null;
     if (from && list.current) {
@@ -146,11 +151,13 @@ export function PresetPickerDrawer({ open, current, initialDetail, onPick, onClo
         className={styles.drawer}
         role="dialog"
         aria-modal="true"
-        aria-label={t(detail ? "detail.title" : "picker.title")}
+        aria-label={
+          detail ? t("picker.info", { name: pick(PRESET_META[detail].label) }) : t("picker.title")
+        }
       >
         <header className={styles.head}>
           {detail ? (
-            <button ref={back} type="button" className="btn ghost" onClick={() => setDetail(null)}>
+            <button type="button" className="btn ghost" onClick={() => setDetail(null)}>
               {t("detail.back")}
             </button>
           ) : (
@@ -166,7 +173,13 @@ export function PresetPickerDrawer({ open, current, initialDetail, onPick, onClo
           </button>
         </header>
         {detail ? (
-          <PresetDetail preset={detail} current={current} onPick={onPick} onShow={setDetail} />
+          <PresetDetail
+            preset={detail}
+            current={current}
+            headingRef={heading}
+            onPick={onPick}
+            onShow={setDetail}
+          />
         ) : (
           <>
             <input

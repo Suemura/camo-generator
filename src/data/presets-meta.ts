@@ -272,7 +272,7 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     country: "us",
     group: "digital",
     env: ["arid"],
-    era: "2000s",
+    era: "2010s",
     svg: false,
   },
   aor2: {
@@ -281,7 +281,7 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     country: "us",
     group: "digital",
     env: ["forest", "jungle"],
-    era: "2000s",
+    era: "2010s",
     svg: false,
   },
   ucp: {
@@ -452,7 +452,7 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     country: "de",
     group: "desert",
     env: ["arid", "transitional"],
-    era: "2000s",
+    era: "2010s",
     svg: false,
   },
   // ---- M/84 系 (独 5 版を 3 群に統合した配色替え) ----

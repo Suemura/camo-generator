@@ -1,5 +1,6 @@
 // 迷彩 1 種の由来を読む画面。PresetPickerDrawer の中で一覧と入れ替えて表示する。
 // ホバーに頼らないので、マウス / タッチ / キーボードで同じ操作になる。
+import type { RefObject } from "react";
 import type { PresetKey } from "@/core/camo.js";
 import { COUNTRY_LABEL } from "@/data/countries";
 import { PRESET_STORIES, relatedPresets } from "@/data/preset-stories";
@@ -10,12 +11,14 @@ import styles from "./PresetDetail.module.scss";
 interface Props {
   preset: PresetKey;
   current: PresetKey;
+  /** 開いた迷彩の名前が読み上げられるよう、表示時に呼び出し側がフォーカスする見出し */
+  headingRef: RefObject<HTMLHeadingElement | null>;
   onPick: (key: PresetKey) => void;
   /** 関連する迷彩の詳細へ移る */
   onShow: (key: PresetKey) => void;
 }
 
-export function PresetDetail({ preset, current, onPick, onShow }: Props) {
+export function PresetDetail({ preset, current, headingRef, onPick, onShow }: Props) {
   const { t, lang, pick } = useI18n();
   const meta = PRESET_META[preset];
   const story = PRESET_STORIES[preset];
@@ -34,7 +37,9 @@ export function PresetDetail({ preset, current, onPick, onShow }: Props) {
           decoding="async"
         />
         <div className={styles.heading}>
-          <h3 className={styles.name}>{pick(meta.label)}</h3>
+          <h3 ref={headingRef} tabIndex={-1} className={styles.name}>
+            {pick(meta.label)}
+          </h3>
           <p className={styles.note}>{pick(meta.note)}</p>
         </div>
         <dl className={styles.facts}>

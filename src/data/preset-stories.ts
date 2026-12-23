@@ -135,8 +135,8 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       en: "The reverse side of the reversible camouflage the US introduced in 1942. Its brown tones were meant for beaches rather than jungle.",
     },
     trivia: {
-      ja: "服を裏返すだけで緑のジャングル面と切り替えられた。迷彩服の両面化は、この後も各国で使われる工夫になった。",
-      en: "Turning the garment inside out switched it to the green jungle side, an idea other countries' camouflage clothing also used.",
+      ja: "服を裏返すだけで緑のジャングル面と切り替えられた。同じ柄は、両面仕様のポンチョ兼簡易テントにも使われた。",
+      en: "Turning the garment inside out switched it to the green jungle side. The same print was used on a reversible poncho that doubled as a shelter.",
     },
     sources: [camopedia("USA")],
   },
@@ -164,8 +164,8 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
   },
   tigerstripe: {
     summary: {
-      ja: "ベトナム戦争期に南ベトナム軍の精鋭部隊が着たジャングル迷彩。フランス軍のリザード迷彩を基に、1957 年に海兵隊用として作られたのが始まり。",
-      en: "A jungle pattern worn by elite South Vietnamese units during the Vietnam War. It began in 1957 as a marine corps pattern based on French lizard camouflage.",
+      ja: "1960 年代、ベトナム戦争で南ベトナム軍の精鋭部隊が着て広まったジャングル迷彩。原型は、フランス軍のリザード迷彩を基に 1957 年に作られた海兵隊用の柄。",
+      en: "A jungle pattern spread in the 1960s by elite South Vietnamese units in the Vietnam War. Its forerunner was a 1957 marine corps pattern based on French lizard camouflage.",
     },
     trivia: {
       ja: "名前の由来は虎の毛皮に似た縞。生地の多くは日本 (沖縄を含む) や韓国、台湾、タイで作られていた。",
@@ -344,8 +344,8 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       en: "The US Navy's working uniform pattern from late 2008 to 2019. It was not meant to hide anyone, but to mask paint and oil stains and give the Navy its own look.",
     },
     trivia: {
-      ja: "愛称は「ブルーベリー」。艦上で着るには燃えにくさが足りず、より緑の多い AOR2 柄の作業服に置き換えられた。",
-      en: "Nicknamed “blueberries”, it lacked the flame resistance needed aboard ship and gave way to the greener AOR2 uniform.",
+      ja: "愛称は「ブルーベリー」。艦上で着るには燃えにくさが足りず、青い柄は陸上の戦術的な環境にも向かないため、陸上用は緑の AOR2 柄に統一された。",
+      en: "Nicknamed “blueberries”, it lacked the flame resistance needed aboard ship, and its blue pattern did not suit tactical settings ashore, where the green AOR2 uniform took over.",
     },
     sources: [wikipedia("Navy_Working_Uniform"), camopedia("USA")],
   },
@@ -362,8 +362,8 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
   },
   wuestentarn: {
     summary: {
-      ja: "ドイツ軍がフレックターンを砂漠向けの 3 色にした迷彩。ソマリア派遣などを見すえて 1993 年に登場し、のちにアフガニスタンでも使われた。",
-      en: "The German military's three-color desert version of Flecktarn. It appeared in 1993 ahead of deployments such as Somalia and later served in Afghanistan.",
+      ja: "ドイツ軍がフレックターンを砂漠向けの 3 色にした迷彩。ソマリア派遣などを見すえて 1993 年に試験が始まり、1990 年代末に正式版となった。",
+      en: "The German military's three-color desert version of Flecktarn. Trials began in 1993 ahead of deployments such as Somalia, and the official version followed in the late 1990s.",
     },
     trivia: {
       ja: "ドイツ語で「砂漠迷彩」の意味。初期には「トロペンターン (熱帯迷彩)」とも呼ばれたが、これは別の熱帯用フレックターンの愛称でもある。",
@@ -443,8 +443,8 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       en: "A commercial snow pattern sold by the German company TacGear. Based on the Danish M/84, it sets black and olive spots on white.",
     },
     trivia: {
-      ja: "民生品だが、フランス陸軍の第 13 竜騎兵落下傘連隊が雪中で使うとされる。名前はドイツ語で「雪迷彩」。",
-      en: "Though a commercial product, it is reportedly used in snow by France's 13th Parachute Dragoon Regiment. The name is German for “snow camouflage”.",
+      ja: "民生品だが、フランス陸軍の第 13 竜騎兵落下傘連隊が雪中で使うとされる。登場時期は確認できておらず、年代は仮の分類。",
+      en: "Though a commercial product, it is reportedly used in snow by France's 13th Parachute Dragoon Regiment. Its release date is unconfirmed, so the era shown here is provisional.",
     },
     sources: [wikipedia("Flecktarn"), wikipedia("M84_camouflage_pattern")],
   },
@@ -454,8 +454,8 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       en: "A commercial colorway that turns the Danish M/84 into urban greys. It was made for the civilian market, not as military issue.",
     },
     trivia: {
-      ja: "発売元や登場時期を示す確かな資料は見つかっていない。",
-      en: "We found no reliable source for who first sold it or when.",
+      ja: "発売元や登場時期を示す確かな資料は見つかっておらず、このアプリでの年代は仮の分類。",
+      en: "We found no reliable source for who first sold it or when, so the era shown here is provisional.",
     },
     sources: [wikipedia("M84_camouflage_pattern")],
   },

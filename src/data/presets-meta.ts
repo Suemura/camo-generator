@@ -33,7 +33,15 @@ export const ENV_LABEL: Record<PresetEnv, L10n> = {
 export const ALL_ENVS = Object.keys(ENV_LABEL) as PresetEnv[];
 
 /** 制式採用年代 (10 年刻み)。note 冒頭の年代表記と一致させる */
-export type PresetEra = "1930s" | "1940s" | "1950s" | "1960s" | "1980s" | "1990s" | "2000s";
+export type PresetEra =
+  | "1930s"
+  | "1940s"
+  | "1950s"
+  | "1960s"
+  | "1980s"
+  | "1990s"
+  | "2000s"
+  | "2010s";
 
 export const ERA_LABEL: Record<PresetEra, L10n> = {
   "1930s": { ja: "1930 年代", en: "1930s" },
@@ -43,6 +51,7 @@ export const ERA_LABEL: Record<PresetEra, L10n> = {
   "1980s": { ja: "1980 年代", en: "1980s" },
   "1990s": { ja: "1990 年代", en: "1990s" },
   "2000s": { ja: "2000 年代", en: "2000s" },
+  "2010s": { ja: "2010 年代", en: "2010s" },
 };
 export const ALL_ERAS = Object.keys(ERA_LABEL) as PresetEra[];
 
@@ -83,6 +92,32 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     group: "woodland",
     env: ["forest"],
     era: "1990s",
+    svg: false,
+  },
+  erdl: {
+    // 南ベトナムで配備された緑優勢版。M81 の原型
+    label: { ja: "ERDL 風 (米国 lowland)", en: "ERDL-inspired (US, lowland)" },
+    note: {
+      ja: "1967〜 4 色。M81 の原型、緑優勢で細かい",
+      en: "1967– 4 colors. M81 predecessor, green-dominant and finer",
+    },
+    country: "us",
+    group: "woodland",
+    env: ["jungle"],
+    era: "1960s",
+    svg: false,
+  },
+  erdl_highland: {
+    // 緑優勢版に続いて配備された褐色優勢版。形状は erdl と同一で刷り色だけが違う
+    label: { ja: "ERDL 風 (米国 highland)", en: "ERDL-inspired (US, highland)" },
+    note: {
+      ja: "1968〜 4 色。ERDL の褐色優勢版",
+      en: "1968– 4 colors. Brown-dominant ERDL",
+    },
+    country: "us",
+    group: "woodland",
+    env: ["jungle"],
+    era: "1960s",
     svg: false,
   },
   dcu: {
@@ -521,6 +556,18 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     group: "other",
     env: ["transitional", "arid"],
     era: "2000s",
+    svg: false,
+  },
+  ocp: {
+    label: { ja: "OCP 風 (スコーピオン W2)", en: "OCP-inspired (Scorpion W2)" },
+    note: {
+      ja: "2015 年〜 7 色。緑の縦縞と茶の横縞が直交して移ろう地に、焦茶・クリームの斑。縦の茎は無い",
+      en: "2015– 7 colors. Green shades in vertical bands and brown in horizontal bands under dark brown / cream shapes. No vertical stems",
+    },
+    country: "us",
+    group: "other",
+    env: ["transitional", "arid"],
+    era: "2010s",
     svg: false,
   },
 };

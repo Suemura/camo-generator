@@ -9,8 +9,9 @@ import { AUSCAM_SRC_W, AUSCAM_SRC_H, AUSCAM_SRC_BITS, AUSCAM_SRC_RLE } from './a
 import { TIGERSTRIPE_SRC_W, TIGERSTRIPE_SRC_H, TIGERSTRIPE_SRC_RLE } from './tigerstripesrc.js';
 import { BRUSHSTROKE_SRC_W, BRUSHSTROKE_SRC_H, BRUSHSTROKE_SRC_RLE } from './brushstrokesrc.js';
 import { LIZARD_SRC_W, LIZARD_SRC_H, LIZARD_SRC_RLE } from './lizardsrc.js';
+import { ERDL_SRC_W, ERDL_SRC_H, ERDL_SRC_RLE } from './erdlsrc.js';
 // 静的 import の目安: m81src (24KB) / dcusrc (18KB) / jgsdf2src (24KB) / dpmsrc (22KB) /
-// auscamsrc (20KB) / tigerstripesrc (45KB) / brushstrokesrc (46KB) / lizardsrc (47KB) は
+// auscamsrc (20KB) / tigerstripesrc (45KB) / brushstrokesrc (46KB) / lizardsrc (47KB) / erdlsrc (52KB) は
 // 数十 KB オーダーで初期バンドルへの影響が小さいため静的 import する。
 // AOR1/AOR2 の実物マップ (digsrc.js, 約 280KB) は 1 桁大きく初期バンドルを膨らませるため、
 // 利用側が動的 import して registerSources() で渡す (ブラウザ: src/lib/generate.ts、Node: tools/render.mjs)。
@@ -725,6 +726,7 @@ const SRCS = {
   tigerstripe: () => decodeSrc('tigerstripe', TIGERSTRIPE_SRC_RLE, TIGERSTRIPE_SRC_W, TIGERSTRIPE_SRC_H), // 45KB なので静的 import で足りる
   brushstroke: () => decodeSrc('brushstroke', BRUSHSTROKE_SRC_RLE, BRUSHSTROKE_SRC_W, BRUSHSTROKE_SRC_H), // 46KB
   lizard: () => decodeSrc('lizard', LIZARD_SRC_RLE, LIZARD_SRC_W, LIZARD_SRC_H), // 47KB
+  erdl: () => decodeSrc('erdl', ERDL_SRC_RLE, ERDL_SRC_W, ERDL_SRC_H), // 52KB
 };
 // 外部ソースマップの登録: registerSources(await import('./digsrc.js'))
 export function registerSources(mod){
@@ -2276,6 +2278,29 @@ const INK = {
     }
     return out;
   },
+  // 段違いの塊: 短い太筆を少しずつ横へずらして積む。段差と入隅のある輪郭になる。周りに点が散る
+  clod(r, L){
+    const out = [], n = L.k[0] + Math.floor(r()*(L.k[1]-L.k[0]+1)), dir = r()<.5 ? -1 : 1;
+    let x = 0, y = 0, x0 = 0, x1 = 0, y1 = 0;
+    for(let i=0;i<n;i++){
+      const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), tilt = randRange(r, -.22, .22), pts = [], rad = [];
+      const m = Math.max(2, Math.round(len/34));
+      for(let j=0;j<=m;j++){
+        const t = j/m - .5;
+        pts.push([x + t*len, y + t*len*tilt + randRange(r, -.35, .35)*th]);
+        rad.push(th*(j===0 || j===m ? randRange(r, .45, .8) : randRange(r, .6, 1.2)));
+      }
+      inkLine(pts, rad, out);
+      x0 = Math.min(x0, x-len/2); x1 = Math.max(x1, x+len/2); y1 = y;
+      x += (r()<.75 ? dir : -dir)*len*randRange(r, .3, .8); y += th*randRange(r, 1.1, 1.9);
+    }
+    const sat = Math.floor(randRange(r, L.sat[0], L.sat[1]+1));
+    for(let i=0;i<sat;i++){
+      const side = r()<.5 ? x0 - randRange(r, 18, 70) : x1 + randRange(r, 18, 70);
+      INK.dot(r, {r: [L.r[0]*.45, L.r[0]*.95]}, r()<.6 ? side : randRange(r, x0, x1), r()<.6 ? randRange(r, -20, y1+20) : (r()<.5 ? -1 : 1)*randRange(r, 34, 52) + y1/2, out);
+    }
+    return out;
+  },
   // 横長の丸い点
   dot(r, L, ox=0, oy=0, out=[]){
     const R = randRange(r, L.r[0], L.r[1]), an = randRange(r, -.25, .5), e = R*randRange(r, .1, .5), q = randRange(r, .054, .108);
@@ -2384,22 +2409,63 @@ export function genLayered(w, h, seed, scale, P, opt={}){
 
   /* --- 地: 大きな場 zone を共有し、茶の領域と淡色・緑の領域が大きく分かれるようにする --- */
   const zone = noise(760, 400, 0x21);
-  const warp = { x: noise(170, 120, 0x11), y: noise(210, 150, 0x12), ax: 70, ay: 46 };
+  const warp = { x: noise(170, 120, 0x11), y: noise(210, 150, 0x12), ax: P.warp?.[0] ?? 70, ay: P.warp?.[1] ?? 46 };
+  // comb: 行ごとに横へずらす細かい歪み。輪郭が横向きの炎状にほつれる (スコーピオン系の地)
+  if(P.comb){
+    const c = noise(P.comb[1], P.comb[2], 0x14, 2, .6);
+    for(let k=0;k<N;k++) warp.x[k] += c[k]*P.comb[0]/warp.ax;
+  }
   const iSoft = keep(noise(300, 220, 0x41), 1);
   const iTone = [keep(noise(330, 230, 0x42), 1), keep(noise(420, 200, 0x43), 1)];
+  // 布を貫く帯状の階調 (bands)。axis 'x' は縦縞、'y' は横縞。蛇行 sway つきの波を順位で 0..1 にそろえ、
+  // どのシード・スケールでも両端の色が同じ割合で出るようにする。tone は 2 始まりでこの帯を指す
+  // (0 と 1 は iTone の等方な場)。patches の band: [番号, 強さ] は 0 始まりで、版を帯に寄せる
+  const bands = (P.bands ?? []).map((B, bi) => {
+    const horiz = B.axis === 'x', lng = horiz ? W : H, ls = B.sway[0];
+    const f = noise(ls, ls, 0x71+bi*2), fadeN = noise(ls*1.3, ls*1.3, 0x81+bi*2);
+    // タイルを閉じるときだけ本数を整数に丸める。非タイルで丸めると、短い辺に 1 周期が圧縮されて細い帯になる
+    const n = wrap ? Math.max(1, Math.round(lng/B.len)) : lng/B.len, ph = hash2(bi, 7, seed ^ 0x73);
+    const dn = wrap ? Math.max(1, Math.round(lng/(B.len*1.7))) : lng/(B.len*1.7), dw = wrap ? dn : 1<<30;
+    // 小さなタイルでは周期化でうねりの波長が縮むぶん振幅を落とす (帯が曲がって見えないように)
+    const k0 = wrap ? Math.min(1, Math.min(W, H)/2/ls) : 1;
+    const phase = Float64Array.from({length: horiz ? gw : gh}, (_, i) => {
+      const t = i*(horiz ? sx : sy)/lng;
+      return t*n + ph + pgnoise(t*dn, .5, dw, 1, seed ^ (0x72+bi*2))*.7;
+    });
+    for(let k=0;k<N;k++){
+      f[k] = Math.cos(2*Math.PI*(phase[horiz ? k%gw : (k/gw)|0] + f[k]*B.sway[1]*k0))
+           + fadeN[k]*B.sway[2]*k0;   // 帯を所々で弱める (広く敷いたときのチェック柄を防ぐ)
+    }
+    if(!wrap){   // 縞の一部だけが写ることがあるので、画面内の順位でなく波そのものの位置で 0..1 にする
+      for(let k=0;k<N;k++) f[k] = 1 - Math.acos(Math.max(-1, Math.min(1, f[k])))/Math.PI;
+      iTone.push(keep(f, 1));
+      return f;
+    }
+    // 標本は黄金比の列で散らす (等間隔だと列に揃って値が偏り、帯に段が出る)
+    const q = Array.from({length: 4096}, (_, i) => f[Math.floor(((i+.5)*.6180339887498949 % 1)*N)]);
+    q.sort((a, b) => a-b);
+    for(let k=0;k<N;k++){
+      let lo = 0, hi = q.length-1;
+      while(hi-lo > 1){ const m = (lo+hi)>>1; if(q[m] <= f[k]) lo = m; else hi = m; }
+      f[k] = Math.max(0, Math.min(1, (lo + (q[hi] > q[lo] ? (f[k]-q[lo])/(q[hi]-q[lo]) : 0))/(q.length-1)));
+    }
+    iTone.push(keep(f, 1));
+    return f;
+  });
   const layers = [];
   let onBrown = null;
   P.patches.forEach((L, li) => {
-    const f = noise(L.size[0], L.size[1], 0x31+li, 4, L.rough ?? .5, warp);
+    const f = noise(L.size[0], L.size[1], 0x31+li, P.oct ?? 4, L.rough ?? .5, warp);
     for(let k=0;k<N;k++) f[k] += zone[k]*L.zone;
+    if(L.band) for(let k=0;k<N;k++) f[k] += (bands[L.band[0]][k]-.5)*L.band[1];
     toDist(f, L.cover);
     if(li === 0) onBrown = f;
-    layers.push({ ...L, iWide: keep(f, 256), iEdge: keep(rounded(f, 12, 5), 16) });
+    layers.push({ ...L, iWide: keep(f, 256), iEdge: keep(rounded(f, 12, P.round ?? 5), 16) });
     tick();
   });
 
   /* --- 図形: 版ごとに散らして描く --- */
-  const ripple = noise(58, 44, 0x13, 2, .45);      // 輪郭の細かい揺れ
+  const ripple = noise(P.rippleSize?.[0] ?? 58, P.rippleSize?.[1] ?? 44, 0x13, 2, .45);      // 輪郭の細かい揺れ
   const dens = noise(520, 380, 0x61);              // 前景の粗密
   const area = W*H/(1024*1024);
   const inks = P.marks.map(() => new Float32Array(N).fill(-40));
@@ -2485,7 +2551,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   });
 
   /* --- 重ね合わせ: 画素ごとに各色の重みを積み、2 色の中間 index に落とす --- */
-  const n = P.colors.length, out = new Uint8Array(w*h), wt = new Float64Array(n), bn = blueNoise();
+  const n = P.colors.length, out = new Uint8Array(w*h), wt = new Float64Array(n), bn = blueNoise(), base = P.base;
   const nf = fields.length, rows = fields.map(() => new Float32Array(gw+3)), v = new Float32Array(nf);
   const spline = t => [(1-t)*(1-t)*(1-t)/6, (3*t*t*t-6*t*t+4)/6, (-3*t*t*t+3*t*t+3*t+1)/6, t*t*t/6];
   const colI = new Int32Array(w), colB = new Float32Array(w*4);
@@ -2504,6 +2570,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
       const i = colI[x], c0 = colB[x*4], c1 = colB[x*4+1], c2 = colB[x*4+2], c3 = colB[x*4+3];
       for(let f=0;f<nf;f++){ const R = rows[f]; v[f] = R[i]*c0 + R[i+1]*c1 + R[i+2]*c2 + R[i+3]*c3; }
       wt.fill(0); wt[0] = 1;
+      if(base){ const t = sstep(base.ramp[0], base.ramp[1], v[iTone[base.tone]])*base.ramp[2]; wt[0] = 1-t; wt[base.to] = t; }
       for(const L of layers){
         // 硬い縁 (出力 1 画素の幅で中間色にして階段を消す) と、溶ける縁を場所によって切り替える
         let al = Math.min(1, Math.max(0, .5 + v[L.iEdge]*u)), melt = 0;
@@ -2515,6 +2582,12 @@ export function genLayered(w, h, seed, scale, P, opt={}){
           // 下が既に混色なら縁を締める。3 色の混合は index で表せず、色が濁るため
           let mx = 0;
           for(let q=0;q<n;q++) if(wt[q] > mx) mx = wt[q];
+          // 帯の階調は面の縁まで続くので、載せる側が混色のときも締める (しないと縁に 1px の明るい線が出る)。
+          // base を持たないマルチカム風には効かせない (既存の共有 URL の出力を変えないため)
+          if(base && L.to != null){
+            const t = sstep(L.ramp[0], L.ramp[1], v[iTone[L.tone]])*L.ramp[2];
+            mx = Math.min(mx, Math.max(t, 1-t));
+          }
           if(mx < .98) al = Math.min(1, Math.max(0, .5 + (al-.5)/Math.max(.04, 5*mx-4)));
         }
         if(al <= 0) continue;
@@ -2599,6 +2672,52 @@ export const PRESETS = {
       {name:'グリーン',   hex:'#4f5c40'},
       {name:'ブラウン',    hex:'#614f3d'},
       {name:'ブラック',    hex:'#2d2d2d'},
+    ],
+  },
+  erdl: {
+    // ERDL (米陸軍工兵研究開発研究所が 1948 年に設計、ベトナム戦期に採用)。M81 の原型。実物の特徴:
+    //   - M81 は ERDL を拡大した図案 (倍率 1.6 は二次資料による値)。4 色の役割は同じで、ERDL は
+    //     パッチが小さく密
+    //   - 最後に刷る黒が細い枝状で、幹から短い小枝が何本も出る。これが識別の核
+    //   - 最初に配備された緑優勢 (lowland) は、葉のハイライトが黄緑
+    // 専用ソースを持つ理由: m81src は同じ図案 (180° 回転) の横幅 1/3 しか含まない。縮小参照
+    // (kBase 1.52 = 0.95 × 1.6) では同じ黒枝が画面内で反復し、小枝も潰れて太く見えた
+    name: 'ERDL 風 (lowland)', kind: 'quilt', src: 'erdl', ref: 'erdl',
+    // ソース図案の生成:
+    //   node tools/gen-src.mjs refs/private/erdl.png src/core/erdlsrc.js 4 ERDL
+    //   参照はベタ塗り 4 色の SVG スウォッチを幅 1608px の PNG にし、左上 (4,4) から 1600×700 を
+    //   切り出したもの。図案は縦に約 445px 周期で反復するので 700px で 1 リピート以上ある。
+    //   端の画素は背景と混色するため必ず落とす (残すと縁で切れた黒が「縁に接しない成分」と判定され、
+    //   topLayer が直線の断面を持つ黒を刷る)
+    // kBase 1.0: M81 との大きさの比を 1.6 倍 (二次資料による値) に合わせる倍率。m81src を 180° 回転して
+    //   重ねると、この図案の幅 1600px 換算で横約 1.45 倍・縦約 1.60 倍に写っている (4 値の一致率 78%
+    //   前後。縦横同じ倍率では 6 割台までしか合わない)。その幾何平均 1.52 を採り、0.95 / 1.52 × 1.6 = 1.0
+    // patchR 155: 512px に貼る枚数が M81 と同値 (185) より増えて面積比の偏差が減り、
+    //   輪状のハイライトなどのモチーフもまだパッチに収まる
+    // topLayer 3: 黒は M81 と同じく最後に刷る版。枝を丸ごと乗せる
+    kBase: 1.0, patchR: 155, organic: true, topLayer: 3,
+    // frac はソース図案の実測面積比 (tools/gen-src.mjs の出力)
+    frac: [0.210, 0.321, 0.302, 0.167], divw: [1, 1, 1, 2.4],
+    // 実測: node tools/extract-palette.mjs refs/private/erdl.png 4 --max-edge=1100 --core=2
+    colors: [
+      {name:'ライトグリーン', hex:'#778a5d'},
+      {name:'ブラウン',       hex:'#5c5946'},
+      {name:'グリーン',       hex:'#4b5e48'},
+      {name:'ブラック',       hex:'#393d3c'},
+    ],
+  },
+  erdl_highland: {
+    // ERDL の褐色優勢 (highland) 版。lowland と同じ版を刷り色だけ替えたもの (黄緑 → ライトタン、
+    // 茶は赤みが強い) で輪郭は一致する。形状パラメータは erdl と同値に保つこと
+    name: 'ERDL 風 (highland)', kind: 'quilt', src: 'erdl', ref: 'erdl_highland',
+    kBase: 1.0, patchR: 155, organic: true, topLayer: 3,
+    frac: [0.210, 0.321, 0.302, 0.167], divw: [1, 1, 1, 2.4],
+    // 実測: node tools/extract-palette.mjs refs/private/erdl_highland.png 4 --max-edge=1100 --core=2
+    colors: [
+      {name:'ライトタン', hex:'#9c8f6f'},
+      {name:'ブラウン',   hex:'#5f5345'},
+      {name:'グリーン',   hex:'#4c5f49'},
+      {name:'ブラック',   hex:'#393d3c'},
     ],
   },
   marpat: {
@@ -3618,6 +3737,53 @@ export const PRESETS = {
         {ink:'brush', n:2.3, len:[200,300], r:[21,30], branch:1.5, bow:.13, lobes:1.6, gap:480},
         {ink:'brush', n:5, len:[70,130], r:[15,22], branch:.3, slope:[-.2,.45], lobes:1.3, gap:240, clump:.9},
         {ink:'dot', n:9, r:[10,17], gap:120, clump:.9}]},
+    ],
+  },
+  // OCP 風 (Scorpion W2、米陸軍 2015〜)。マルチカムの兄弟図案で、縦の茎を持たず、階調が布を貫く縞になる。
+  // 緑の面は縦縞 (オリーブ↔緑)、茶の面は横縞 (茶↔セージ) に移り、2 方向の階調が硬い輪郭で切り替わるのが識別点。
+  // 寸法は du で、縦リピート 25.25in ≒ 1710 du の実寸合わせ (1 du = 0.375mm)。縞の周期・版の面積比・斑の寸法は
+  // Commons の全幅スウォッチの実測。このスウォッチは横に約 1.37 倍伸びた画像なので、布写真と重ねて縦横比を戻した
+  ocp: {
+    name:'OCP 風 (スコーピオン W2)', kind:'layered', ref:'ocp',
+    // 布の写真 2 枚 (Commons「OCP Pattern (SECAF visit (cropped)).jpeg」「OCP SW2.jpg」) の、階調の途中を除いた
+    // 平坦部の中央値の平均。後者は黒浮きがあるため、焦茶とクリームの 2 点で前者に合わせてから平均した。
+    // 全幅スウォッチは配色が様式化されていてセージの版を欠くので、色には使わない
+    colors:[
+      {name:'オリーブ', hex:'#99946f'}, {name:'ブラウン', hex:'#775944'}, {name:'ライトセージ', hex:'#aca996'},
+      {name:'タン', hex:'#c6b4a2'}, {name:'ダークグリーン', hex:'#5b644b'}, {name:'バークブラウン', hex:'#342b2c'},
+      {name:'ダーククリーム', hex:'#c0baad'}],
+    // 縞。len: 間隔、sway: [うねりの波長, 蛇行の強さ, 所々で弱める強さ]。tone 2 から順にこの縞を指す
+    bands:[
+      {axis:'x', len:900, sway:[1500,.45,1.8]},
+      {axis:'x', len:620, sway:[1300,.45,1.8]},
+      {axis:'y', len:860, sway:[1700,.35,1.5]},
+      {axis:'y', len:480, sway:[1300,.35,1.5]},
+    ],
+    // 細かい輪郭 (oct / round) と横向きのほつれ (comb: [ずらし幅, 横, 縦の波長])。warp を小さくしマーブル状の巻きを避ける
+    oct:6, round:3, warp:[34,26],
+    comb:[70,110,24],
+    base:{to:4, tone:2, ramp:[.45,.75,1]},
+    // 下から: 緑 / 茶 (→セージ) / タン (→茶、淡い帯に寄せる) / 茶の欠片 / オリーブの欠片 / 緑の欠片。
+    // 同じ系統を別の縞で 2 度重ね、階調どうしが硬い縁で隣り合う所を作る
+    patches:[
+      {color:4, size:[330,200], cover:.27, zone:0, rough:.64, to:0, tone:3, ramp:[.55,.9,1]},
+      {color:1, size:[420,190], cover:.46, zone:.7, rough:.64, to:2, tone:4, ramp:[.5,.85,1]},
+      {color:3, size:[230,95],  cover:.12, zone:.4, rough:.66, band:[2,.6], to:1, tone:5, ramp:[.3,.8,.9]},
+      {color:1, size:[180,80],  cover:.05, zone:0, rough:.66, to:2, tone:5, ramp:[.5,.9,.8]},
+      {color:0, size:[170,80],  cover:.09, zone:0, rough:.66, to:4, tone:2, ramp:[.6,.95,.8]},
+      {color:4, size:[170,80],  cover:.09, zone:0, rough:.66, to:0, tone:3, ramp:[.5,.9,1]},
+    ],
+    rippleSize:[36,26],
+    // 焦茶とクリームは短い太筆を段違いに積んだ塊 + 散る点。同じ粗密の場に寄せ、2 色が近くに集まる
+    marks:[
+      {color:5, ripple:10, draw:[
+        {ink:'clod', n:5, k:[1,3], len:[70,135], r:[16,26], sat:[1,5], gap:290, clump:1.7},
+        {ink:'clod', n:14, k:[1,2], len:[36,80], r:[11,19], sat:[0,3], gap:150, clump:1.7},
+        {ink:'dot', n:9, r:[6,11], gap:80, clump:2}]},
+      {color:6, ripple:10, avoid:0, draw:[
+        {ink:'clod', n:3.8, k:[2,3], len:[85,150], r:[18,28], sat:[1,5], gap:380, clump:1.7},
+        {ink:'clod', n:7, k:[1,2], len:[38,85], r:[13,20], sat:[1,3], gap:190, clump:1.7},
+        {ink:'dot', n:8, r:[6,11], gap:80, clump:2}]},
     ],
   },
 };

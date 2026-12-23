@@ -21,7 +21,7 @@ Issue（#21 のサブ Issue）
 ## 1. 着手前に確認すること
 
 - **リファレンス画像が用意できるか**。リファレンス無しの実装は不可（Issue #21 共通ルール）。画像はライセンスによらず `refs/private/<key>.<ext>` に置いて手元だけで使う。リポジトリには入れない（`refs/README.md`）
-- **ライセンスが派生物に及ぶか**。参照画像そのものはリポジトリに入れないが、量子化したソースマップをアプリに同梱すると派生物になる（CC BY-SA なら share-alike、CC BY / OGL なら帰属表示）。DBDU・ベリョースカは参照画像が CC BY-SA / CC BY-SA 4.0 であり、インデックスマップを同梱する派生物扱いを避けるため、参照画像を目視比較とパレット実測にのみ使い、ソースマップを作らない選択をした。代わりに `genGrowth` など既存手法のパラメータのみで生成する。同梱する派生データが出る場合は README「クレジット・ライセンス注記」と `src/app/About.tsx` に帰属を書く。同じ判断が要る迷彩は Issue の段階で方針を決める
+- **ライセンスが派生物に及ぶか**。参照画像そのものはリポジトリに入れないが、量子化したソースマップをアプリに同梱すると派生物になる（CC BY-SA なら share-alike、CC BY / OGL なら帰属表示）。DBDU・ベリョースカは参照画像が CC BY-SA / CC BY-SA 4.0 であり、インデックスマップを同梱する派生物扱いを避けるため、参照画像を目視比較とパレット実測にのみ使い、ソースマップを作らない選択をした。代わりに `genGrowth` など既存手法のパラメータのみで生成する。同梱する派生データが出る場合は README（日英両方）の「クレジット」と `src/app/About.tsx` に帰属を書く。同じ判断が要る迷彩は Issue の段階で方針を決める
 - **商標・意匠**。MultiCam / CADPAT / M05 などは図案の複製ではなく特徴の再現にとどめ、名称は「〜風」表記にする（`src/data/presets-meta.ts` の方針、Issue #21「知的財産の注意」）
 - **既存手法で作れるか**。`genQuilt`（ブロブ系）/ `genGrowth`（デジタル系）の流用で足りるなら A 群、新手法なら B 群。`docs/01-tech-verification.md`「手法の選び方」で手法を決め、「既知アーティファクト」を再発させない
 
@@ -30,7 +30,7 @@ Issue（#21 のサブ Issue）
 | # | 何を | どこに | 備考 |
 |---|------|--------|------|
 | 1 | 生成パラメータ | `src/core/camo.js` の `PRESETS[key]` | `kind` で生成関数にディスパッチ。`ref` は参照画像のキー（= `key`）。コメントには「実物のどの特徴を再現する意図か」を書く。`kind: 'layered'` だけは色数 n 以上の index を 2 色の中間に使うため（復号は `toRGBA`、Uint8 に収まるよう色数 7 以下）、index を色とみなす後処理は掛けられない |
-| 2 | 表示メタ | `src/data/presets-meta.ts` の `PRESET_META[key]` | `label`（`{ ja, en }` 型。ja は「〜風」表記、en は `"<Name>-inspired (<designation>)"`）/ `note`（`{ ja, en }` 型。年代・色数・形状など）/ `country`（国コード: `us`, `fr`, `jp` など）/ `group`（系統: `woodland`/`desert`/`digital`/`stroke`/`geometric`/`other`）/ `env`（配備地域: 配列、1 件以上。`forest`/`jungle`/`arid`/`urban`/`marine`/`snow`/`transitional` から選択）/ `era`（採用年代: `1930s`/`1940s`/`1950s`/`1960s`/`1980s`/`1990s`/`2000s` から選択）/ `svg` |
+| 2 | 表示メタ | `src/data/presets-meta.ts` の `PRESET_META[key]` | `label`（`{ ja, en }` 型。ja は「〜風」表記、en は `"<Name>-inspired (<designation>)"`）/ `note`（`{ ja, en }` 型。年代・色数・形状など）/ `country`（国コード: `us`, `fr`, `jp` など）/ `group`（系統: `woodland`/`desert`/`digital`/`stroke`/`geometric`/`other`）/ `env`（配備地域: 配列、1 件以上。`forest`/`jungle`/`arid`/`urban`/`marine`/`snow`/`transitional` から選択）/ `era`（採用年代: `1930s`/`1940s`/`1950s`/`1960s`/`1980s`/`1990s`/`2000s`/`2010s` から選択）/ `svg` |
 | 3 | 参照画像 | `refs/private/<key>.<ext>`（手元のみ・非コミット） | ファイル名は `PRESETS` のキーに一致させる |
 | 4 | パレット既定値 | `PRESETS[key].colors` | `node tools/extract-palette.mjs refs/private/<key>.<ext> <k>` の実測値。感覚で決めない。`k` は色数と一致させるのが基本だが、小面積の色が分離しないときは大きめの `k` で測って選ぶ（DBDU は k=8） |
 | 5 | **カラーライブラリ登録** | `src/data/palette-library.json` + `src/data/palette.ts` | §3 参照。**PR に含める**（後追いにしない） |
@@ -43,7 +43,7 @@ Issue（#21 のサブ Issue）
 - **ソース図案**（クイルト系で実物図案を使う場合）: `node tools/gen-src.mjs refs/private/<key>.<ext> src/core/<key>src.js <k> <PREFIX>`。`k` は値数（2..8）で、RLE ビット幅は自動選択（k≤4 なら 2bit、k>4 なら 3bit）。サイズが大きければ `digsrc.js` と同じく動的 import + `registerSources()` にする（目安: 数十 KB なら静的 import、100KB 超なら動的）。既存図案の流用（CCE は M81 を `srcAspect: 1.5` で横伸長、DBDU は DCU 図案を `src: 'dcu'` で共有）も選択肢
 - **色役割名**: 新しい色役割名（`PRESETS[key].colors` のインデックスに対応する名称）を `src/core/camo.js` で定義したら、`src/i18n/color-roles.ts` にも `ja → en` 対応を追加（テストが検出する）
 - **専用テスト**: 新しい層や後処理を足したら、既存プリセットに波及しないことをテストで固定する（DBDU の `tests/chips.test.ts` は「`chips` を持つのは `dbdu` だけ」を検証している）
-- **README**: 冒頭の対応迷彩一覧、「生成手法」表の対象列（同梱する派生データが出る場合はクレジット節も）
+- **README**: `README.md` と `README.en.md` の両方で、「対応する迷彩」表に追加する。新しい手法なら「生成の仕組み」表にも 1 行足す（同梱する派生データが出る場合はクレジット節も）
 
 ## 3. カラーライブラリへの登録（忘れやすい）
 
@@ -203,7 +203,7 @@ PR を作ったら終わりではない。ユーザーがローカル Camo Lab�
 | `prototype/index.html` | `merge=ours`（自動）。**マージ後に必ず `node prototype/build.mjs` で再生成する**（`tests/prototype-sync.test.ts` が忘れを検出する） |
 | `src/core/camo.js` / `presets-meta.ts` / `palette.ts` / `camo.d.ts` | 手で解く。**両側を残す**（DBDU の `applyChips` と CCE の `cleanupSlivers`、`PRESETS` の両エントリなど） |
 | `docs/01-tech-verification.md` | 手で解く。同じ節に両側の箇条書きを残し、重複する知見は 1 つに統合する |
-| `README.md` / `AGENTS.md` / その他 docs | 手で解く。両側の記述を統合する |
+| `README.md` / `README.en.md` / `AGENTS.md` / その他 docs | 手で解く。両側の記述を統合する |
 
 `merge=ours` は git 組み込みではないため `git config merge.ours.driver true` が要る。`pnpm install` の
 `prepare` が設定するので、worktree を作ったら一度 `pnpm install` すること。
@@ -228,7 +228,7 @@ PR を作ったら終わりではない。ユーザーがローカル Camo Lab�
 - [ ] 既存プリセットのスナップショットが不変（差分は新プリセットの 1 行のみ）。共通ロジックを変えた場合はその旨を明記
 - [ ] 目視確認してから pnpm test -u。新しい知見があれば docs/01-tech-verification.md の該当節へ（作業報告は書かない）
 - [ ] node prototype/build.mjs → ローカル Camo Lab 確認（refs.js は空、Artifact 追加更新の実施有無を記録）
-- [ ] README の対応迷彩一覧・生成手法表を更新（派生データを同梱するならクレジット節と About.tsx も）
+- [ ] README（日英両方）の対応迷彩一覧、新しい手法なら生成の仕組みの表も更新（派生データを同梱するならクレジット節と About.tsx も）
 - [ ] PR 本文: 生成結果への影響 / ライセンス判断 / カラーライブラリ登録 / 生成のみの検証画像（verify-assets）/ ローカル確認方法と Artifact 更新有無
 - [ ] pnpm check / typecheck / test 成功
 ```

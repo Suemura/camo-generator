@@ -28,7 +28,7 @@ Claude Code / Codex 共通の作業規約。実装・コミット・PR の文書
 
 | 作業 | 参照先 |
 | --- | --- |
-| 概要・コマンド・進捗 | `README.md` |
+| 概要・コマンド | `README.md`（英語版 `README.en.md` と内容を揃える） |
 | アーキテクチャ・モジュール境界 | `docs/architecture.md` |
 | 仕様・URL 状態・技術選定 | `docs/02-spec.md` |
 | UI | `.agents/skills/design-system/SKILL.md` |

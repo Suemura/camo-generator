@@ -4004,5 +4004,243 @@
     "note": "前景の斑と丸い点。最も明るい色",
     "noteEn": "Foreground shapes and dots. Lightest color",
     "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値 (係数の決め方は PRESETS.multicam のコメント)。この色は補正の基準に使った判断値 (実測から逆算した色ではない)。公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "erdl-lightgreen",
+    "name": "ERDL ライトグリーン",
+    "nameEn": "ERDL Light Green",
+    "std": "ERDL lowland (実測)",
+    "stdEn": "ERDL lowland (measured)",
+    "code": "erdl-1",
+    "hex": "#778a5d",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-erdl", "uniform"],
+      "country": ["us"]
+    },
+    "note": "緑優勢版 (lowland) の葉のハイライト (約 21%)",
+    "noteEn": "Leaf highlights of the green-dominant (lowland) version (about 21%)",
+    "source": "app プリセット実測値 (src/core/camo.js、`node tools/extract-palette.mjs refs/private/erdl.png 4 --max-edge=1100 --core=2`。参照画像は Wikimedia Commons「Green-dominant \"lowland\" ERDL camouflage pattern swatch.svg」パブリックドメイン (Illegitimate Barrister) を幅 1608px の PNG にし 1600×700 を切り出したもの。画像はリポジトリに含めない)"
+  },
+  {
+    "id": "erdl-brown",
+    "name": "ERDL ブラウン (lowland)",
+    "nameEn": "ERDL Brown (lowland)",
+    "std": "ERDL lowland (実測)",
+    "stdEn": "ERDL lowland (measured)",
+    "code": "erdl-2",
+    "hex": "#5c5946",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-erdl", "uniform"],
+      "country": ["us"]
+    },
+    "note": "緑優勢版 (lowland) の茶 (約 32%)",
+    "noteEn": "Brown of the green-dominant (lowland) version (about 32%)",
+    "source": "app プリセット実測値 (src/core/camo.js、`node tools/extract-palette.mjs refs/private/erdl.png 4 --max-edge=1100 --core=2`。参照画像は Wikimedia Commons「Green-dominant \"lowland\" ERDL camouflage pattern swatch.svg」パブリックドメイン (Illegitimate Barrister) を幅 1608px の PNG にし 1600×700 を切り出したもの。画像はリポジトリに含めない)"
+  },
+  {
+    "id": "erdl-green",
+    "name": "ERDL グリーン (lowland)",
+    "nameEn": "ERDL Green (lowland)",
+    "std": "ERDL lowland (実測)",
+    "stdEn": "ERDL lowland (measured)",
+    "code": "erdl-3",
+    "hex": "#4b5e48",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-erdl", "uniform"],
+      "country": ["us"]
+    },
+    "note": "緑優勢版 (lowland) の濃緑 (約 30%)",
+    "noteEn": "Dark green of the green-dominant (lowland) version (about 30%)",
+    "source": "app プリセット実測値 (src/core/camo.js、`node tools/extract-palette.mjs refs/private/erdl.png 4 --max-edge=1100 --core=2`。参照画像は Wikimedia Commons「Green-dominant \"lowland\" ERDL camouflage pattern swatch.svg」パブリックドメイン (Illegitimate Barrister) を幅 1608px の PNG にし 1600×700 を切り出したもの。画像はリポジトリに含めない)"
+  },
+  {
+    "id": "erdl-black",
+    "name": "ERDL ブラック",
+    "nameEn": "ERDL Black",
+    "std": "ERDL lowland / highland (実測)",
+    "stdEn": "ERDL lowland / highland (measured)",
+    "code": "erdl-4",
+    "hex": "#393d3c",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-erdl", "uniform"],
+      "country": ["us"]
+    },
+    "note": "枝状の黒 (約 17%)。両版で共通",
+    "noteEn": "Branch-like black (about 17%). Shared by both versions",
+    "source": "app プリセット実測値 (src/core/camo.js、`node tools/extract-palette.mjs refs/private/erdl.png 4 --max-edge=1100 --core=2`。参照画像は Wikimedia Commons「Green-dominant \"lowland\" ERDL camouflage pattern swatch.svg」パブリックドメイン (Illegitimate Barrister) を幅 1608px の PNG にし 1600×700 を切り出したもの。画像はリポジトリに含めない)"
+  },
+  {
+    "id": "erdl_highland-tan",
+    "name": "M81 / ERDL ライトタン",
+    "nameEn": "M81 / ERDL Light Tan",
+    "std": "M81 / ERDL (実測)",
+    "stdEn": "M81 / ERDL (measured)",
+    "code": "erdl_highland-1",
+    "hex": "#9c8f6f",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-erdl", "camo-m81", "uniform"],
+      "country": ["us"]
+    },
+    "note": "M81 ウッドランドと ERDL highland で共通の明るいタン (葉のハイライト)",
+    "noteEn": "Light tan of the leaf highlights, shared by M81 woodland and ERDL highland",
+    "source": "app プリセット実測値 (src/core/camo.js、`node tools/extract-palette.mjs refs/private/erdl_highland.png 4 --max-edge=1100 --core=2`。参照画像は Wikimedia Commons「Brown-dominant \"highland\" ERDL camouflage pattern swatch.svg」パブリックドメイン (Illegitimate Barrister) を幅 1608px の PNG にし 1600×700 を切り出したもの。画像はリポジトリに含めない)"
+  },
+  {
+    "id": "erdl_highland-brown",
+    "name": "M81 / ERDL ブラウン",
+    "nameEn": "M81 / ERDL Brown",
+    "std": "M81 / ERDL (実測)",
+    "stdEn": "M81 / ERDL (measured)",
+    "code": "erdl_highland-2",
+    "hex": "#5f5345",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-erdl", "camo-m81", "uniform"],
+      "country": ["us"]
+    },
+    "note": "M81 ウッドランドと ERDL highland で共通の茶",
+    "noteEn": "Brown, shared by M81 woodland and ERDL highland",
+    "source": "app プリセット実測値 (src/core/camo.js、`node tools/extract-palette.mjs refs/private/erdl_highland.png 4 --max-edge=1100 --core=2`。参照画像は Wikimedia Commons「Brown-dominant \"highland\" ERDL camouflage pattern swatch.svg」パブリックドメイン (Illegitimate Barrister) を幅 1608px の PNG にし 1600×700 を切り出したもの。画像はリポジトリに含めない)"
+  },
+  {
+    "id": "erdl_highland-green",
+    "name": "M81 / ERDL グリーン",
+    "nameEn": "M81 / ERDL Green",
+    "std": "M81 / ERDL (実測)",
+    "stdEn": "M81 / ERDL (measured)",
+    "code": "erdl_highland-3",
+    "hex": "#4c5f49",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-erdl", "camo-m81", "uniform"],
+      "country": ["us"]
+    },
+    "note": "M81 ウッドランドと ERDL highland で共通の濃緑",
+    "noteEn": "Dark green, shared by M81 woodland and ERDL highland",
+    "source": "app プリセット実測値 (src/core/camo.js、`node tools/extract-palette.mjs refs/private/erdl_highland.png 4 --max-edge=1100 --core=2`。参照画像は Wikimedia Commons「Brown-dominant \"highland\" ERDL camouflage pattern swatch.svg」パブリックドメイン (Illegitimate Barrister) を幅 1608px の PNG にし 1600×700 を切り出したもの。画像はリポジトリに含めない)"
+  },
+  {
+    "id": "ocp-olive",
+    "name": "OCP オリーブ",
+    "nameEn": "OCP Olive",
+    "std": "OCP (実測)",
+    "stdEn": "OCP (measured)",
+    "code": "ocp-1",
+    "hex": "#99946f",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-ocp", "uniform"],
+      "country": ["us"]
+    },
+    "note": "地色。縦縞でダークグリーンへ移る",
+    "noteEn": "Ground color. Shades into dark green in vertical bands",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の布写真 2 枚「OCP Pattern (SECAF visit (cropped)).jpeg」Public domain と「OCP SW2.jpg」CC BY-SA 4.0 (.RUAAC) の平坦部の中央値を平均した値 (測り方は PRESETS.ocp のコメント)。公的な測色値ではない。色呼称は Olive 527 とされるが二次資料のみ (https://sq153.cap.gov/cadet-corner/uniforms/cadet-ocps/ocp-notes)。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ocp-brown",
+    "name": "OCP ブラウン",
+    "nameEn": "OCP Brown",
+    "std": "OCP (実測)",
+    "stdEn": "OCP (measured)",
+    "code": "ocp-2",
+    "hex": "#775944",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-ocp", "uniform"],
+      "country": ["us"]
+    },
+    "note": "地の広い面。横縞でライトセージへ移る",
+    "noteEn": "Broad ground areas. Shades into light sage in horizontal bands",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の布写真 2 枚「OCP Pattern (SECAF visit (cropped)).jpeg」Public domain と「OCP SW2.jpg」CC BY-SA 4.0 (.RUAAC) の平坦部の中央値を平均した値 (測り方は PRESETS.ocp のコメント)。公的な測色値ではない。色呼称は Brown 529 とされるが二次資料のみ (https://sq153.cap.gov/cadet-corner/uniforms/cadet-ocps/ocp-notes)。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ocp-lightsage",
+    "name": "OCP ライトセージ",
+    "nameEn": "OCP Light Sage",
+    "std": "OCP (実測)",
+    "stdEn": "OCP (measured)",
+    "code": "ocp-3",
+    "hex": "#aca996",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-ocp", "uniform"],
+      "country": ["us"]
+    },
+    "note": "茶の面を横切る淡い帯。マルチカムのペールグリーンに当たる",
+    "noteEn": "Pale band across the brown areas. Counterpart of MultiCam's pale green",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の布写真 2 枚「OCP Pattern (SECAF visit (cropped)).jpeg」Public domain と「OCP SW2.jpg」CC BY-SA 4.0 (.RUAAC) の平坦部の中央値を平均した値 (測り方は PRESETS.ocp のコメント)。公的な測色値ではない。色呼称は Light Sage 560 とされるが二次資料のみ (https://sq153.cap.gov/cadet-corner/uniforms/cadet-ocps/ocp-notes)。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ocp-tan",
+    "name": "OCP タン",
+    "nameEn": "OCP Tan",
+    "std": "OCP (実測)",
+    "stdEn": "OCP (measured)",
+    "code": "ocp-4",
+    "hex": "#c6b4a2",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-ocp", "uniform"],
+      "country": ["us"]
+    },
+    "note": "淡い帯の周りの小さな面",
+    "noteEn": "Small patches around the pale bands",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の布写真 2 枚「OCP Pattern (SECAF visit (cropped)).jpeg」Public domain と「OCP SW2.jpg」CC BY-SA 4.0 (.RUAAC) の平坦部の中央値を平均した値 (測り方は PRESETS.ocp のコメント)。公的な測色値ではない。色呼称は Tan 525 とされるが二次資料のみ (https://sq153.cap.gov/cadet-corner/uniforms/cadet-ocps/ocp-notes)。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ocp-darkgreen",
+    "name": "OCP ダークグリーン",
+    "nameEn": "OCP Dark Green",
+    "std": "OCP (実測)",
+    "stdEn": "OCP (measured)",
+    "code": "ocp-5",
+    "hex": "#5b644b",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-ocp", "uniform"],
+      "country": ["us"]
+    },
+    "note": "縦縞の暗い側と硬い輪郭の斑",
+    "noteEn": "Dark side of the vertical bands and hard-edged patches",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の布写真 2 枚「OCP Pattern (SECAF visit (cropped)).jpeg」Public domain と「OCP SW2.jpg」CC BY-SA 4.0 (.RUAAC) の平坦部の中央値を平均した値 (測り方は PRESETS.ocp のコメント)。公的な測色値ではない。色呼称は Dark Green 528 とされるが二次資料のみ (https://sq153.cap.gov/cadet-corner/uniforms/cadet-ocps/ocp-notes)。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ocp-barkbrown",
+    "name": "OCP バークブラウン",
+    "nameEn": "OCP Bark Brown",
+    "std": "OCP (実測)",
+    "stdEn": "OCP (measured)",
+    "code": "ocp-6",
+    "hex": "#342b2c",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-ocp", "uniform"],
+      "country": ["us"]
+    },
+    "note": "前景の横長の斑。最も暗い色",
+    "noteEn": "Horizontal foreground shapes. Darkest color",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の布写真 2 枚「OCP Pattern (SECAF visit (cropped)).jpeg」Public domain と「OCP SW2.jpg」CC BY-SA 4.0 (.RUAAC) の平坦部の中央値を平均した値 (測り方は PRESETS.ocp のコメント)。公的な測色値ではない。色呼称は Bark Brown 561 とされるが二次資料のみ (https://sq153.cap.gov/cadet-corner/uniforms/cadet-ocps/ocp-notes)。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ocp-darkcream",
+    "name": "OCP ダーククリーム",
+    "nameEn": "OCP Dark Cream",
+    "std": "OCP (実測)",
+    "stdEn": "OCP (measured)",
+    "code": "ocp-7",
+    "hex": "#c0baad",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-ocp", "uniform"],
+      "country": ["us"]
+    },
+    "note": "前景の斑と丸い点。最も明るい色",
+    "noteEn": "Foreground shapes and dots. Lightest color",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の布写真 2 枚「OCP Pattern (SECAF visit (cropped)).jpeg」Public domain と「OCP SW2.jpg」CC BY-SA 4.0 (.RUAAC) の平坦部の中央値を平均した値 (測り方は PRESETS.ocp のコメント)。公的な測色値ではない。色呼称は Dark Cream 559 とされるが二次資料のみ (https://sq153.cap.gov/cadet-corner/uniforms/cadet-ocps/ocp-notes)。画像はリポジトリに含めない"
   }
 ]

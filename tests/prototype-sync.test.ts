@@ -10,4 +10,20 @@ describe("検証プロトタイプの同期", () => {
   it("prototype/index.html が src/core/* の現状と一致する (node prototype/build.mjs で再ビルドする)", () => {
     expect(readFileSync(indexPath, "utf8")).toBe(buildIndexHtml());
   });
+
+  // 上の比較は buildIndexHtml() の出力どうしなので、ソース図案の埋め込み漏れは検出できない。
+  // 埋め込んだ生成コアを単体で評価し、漏れがあれば ReferenceError になることを利用する
+  it("埋め込んだ生成コアだけで全プリセットを generate() できる", () => {
+    const html = buildIndexHtml("");
+    const start = html.indexOf("<script>") + "<script>".length;
+    // REFS より後ろは DOM を触る UI コードなので、生成コアの末尾 (registerSources の呼び出し) で切る
+    const end = html.indexOf("\n", html.lastIndexOf("registerSources({"));
+    const { PRESETS, generate } = new Function(
+      `${html.slice(start, end)}\nreturn { PRESETS, generate };`,
+    )() as typeof import("../src/core/camo.js");
+
+    for (const key of Object.keys(PRESETS) as (keyof typeof PRESETS)[]) {
+      expect(() => generate(key, 64, 64, 1234, 1.0), key).not.toThrow();
+    }
+  });
 });

@@ -556,6 +556,21 @@ function growCluster(grid, gw, gh, rng, sx, sy, o){
   grid[sy*gw+sx] = o.color;
   let placed = 1;
   push(sx+1,sy); push(sx-1,sy); push(sx,sy+1); push(sx,sy-1);
+  // brush: 1 回の成長で刷る角片の一辺 (セル)。輪郭の段はセル 1 つ、形の最小単位は brush セルの角片になる
+  // (MM-14: 段は細かいのに、穴や孤立点は 2 セル角の正方形が中心)。既定 1 は従来の 1 セル成長のまま
+  const brush = o.brush ?? 1;
+  const thicken = (x,y)=>{
+    for(let by=0;by<brush;by++) for(let bx=0;bx<brush;bx++){
+      let qx = x+bx, qy = y+by;
+      if(wrap){ qx = wrapI(qx, gw); qy = wrapI(qy, gh); }
+      else if(qx>=gw || qy>=gh) continue;
+      const q = qy*gw+qx;
+      if(!eat.has(grid[q])) continue;
+      grid[q] = o.color; placed++;
+      push(qx+1,qy); push(qx-1,qy); push(qx,qy+1); push(qx,qy-1);
+    }
+  };
+  if(brush > 1) thicken(sx, sy);
   let drift = randRange(rng, 0, Math.PI*2);
   let cx = sx, cy = sy;
   while(placed < o.target && frontier.length){
@@ -586,6 +601,28 @@ function growCluster(grid, gw, gh, rng, sx, sy, o){
     cy += dY(y)/Math.min(placed, 30);
     if(wrap){ cx = ((cx % gw) + gw) % gw; cy = ((cy % gh) + gh) % gh; }
     push(x+1,y); push(x-1,y); push(x,y+1); push(x,y-1);
+    if(brush > 1) thicken(x, y);
+  }
+  return placed;
+}
+// 対角に伸びる階段状の鎖 (MM-14 のダークグレー)。growCluster は重心からの方位で伸びる先を選ぶため、
+// drift を上げても楔形に太り細長い鎖にならない。向きを決めて 2×2 の角片を進行方向へ刷り、左右の振れで縁を歯状にする
+function growChain(grid, gw, gh, rng, sx, sy, o){
+  let placed = 0;
+  // 傾きは水平から 25〜50 度、右上がり / 右下がりは半々 (実物の鎖の向き)
+  const ang = randRange(rng, 0.44, 0.87) * (rng() < 0.5 ? 1 : -1);
+  const ux = Math.cos(ang), uy = Math.sin(ang);
+  for(let t=0; placed < o.target && t < o.target; t++){
+    const off = (rng()-0.5)*4;
+    const x = Math.round(sx + ux*t - uy*off), y = Math.round(sy + uy*t + ux*off);
+    for(let by=0;by<2;by++) for(let bx=0;bx<2;bx++){
+      let qx = x+bx, qy = y+by;
+      if(o.wrap){ qx = wrapI(qx, gw); qy = wrapI(qy, gh); }
+      else if(qx<0 || qx>=gw || qy<0 || qy>=gh) continue;
+      const i = qy*gw+qx;
+      if(!o.canEat.has(grid[i])) continue;
+      grid[i] = o.color; placed++;
+    }
   }
   return placed;
 }
@@ -623,10 +660,10 @@ function growLayer(grid, gw, gh, rng, o){
     }
     if(!o.canEat.has(grid[sy*gw+sx])) continue;
     const size = Math.min(budget, Math.round(randRange(rng, o.minSize, o.maxSize)));
-    budget -= growCluster(grid, gw, gh, rng, sx, sy, {
+    budget -= (o.chain ? growChain : growCluster)(grid, gw, gh, rng, sx, sy, {
       color: o.color, target: size, canEat: o.canEat,
       compact: o.compact, drift: o.drift, jitter: o.jitter,
-      wander: o.wander, elongX: o.elongX, elongY: o.elongY, wrap: o.wrap,
+      wander: o.wander, elongX: o.elongX, elongY: o.elongY, wrap: o.wrap, brush: o.brush,
     });
   }
 }
@@ -662,12 +699,13 @@ export function genGrowth(w, h, seed, scale, P, opt={}){
   let li = 0;
   for(const L of P.layers){
     if(progress) progress(0.8 * (li++) / P.layers.length);
+    const kl = L.chain ? scale : k; // 鎖は太さが一定なので、セル数は面積でなく長さとしてスケールに追従させる
     growLayer(grid, gw, gh, rng, {
       color: L.color, ratio: L.ratio, canEat: new Set(L.eat),
       seedNear: L.seedNear, stratify: L.stratify,
-      minSize: A*L.min/k, maxSize: A*L.max/k,
+      minSize: A*L.min/kl, maxSize: A*L.max/kl,
       compact: L.compact, drift: L.drift, jitter: L.jitter,
-      wander: L.wander, elongX: L.elongX, elongY: L.elongY, wrap,
+      wander: L.wander, elongX: L.elongX, elongY: L.elongY, wrap, brush: L.brush, chain: L.chain,
     });
   }
   const lo = wrap ? 0 : 1;
@@ -682,6 +720,18 @@ export function genGrowth(w, h, seed, scale, P, opt={}){
       }
     }
     grid.set(next);
+  }
+  // growClean: 上下左右が全て別の色の 1 セル点を周囲の多数色へ戻す。輪郭を粗く成長させたときに残る針穴を消す
+  // (MM-14 の実物に 1 セルの点描は無い)。乱数は使わない
+  if(P.growClean){
+    const src = new Uint8Array(grid);
+    for(let y=lo;y<gh-lo;y++){
+      for(let x=lo;x<gw-lo;x++){
+        const nb = nbr4(src, gw, gh, x, y);
+        if(nb.includes(src[y*gw+x])) continue;
+        grid[y*gw+x] = nb.find((c, i)=> nb.indexOf(c) !== i) ?? nb[0];
+      }
+    }
   }
   for(const sp of (P.growSpeckle ?? [])) speckleGrow(grid, gw, gh, rng, sp, wrap);
   const index = new Uint8Array(w*h);
@@ -2941,6 +2991,42 @@ export const PRESETS = {
       {name:'グレー',         hex:'#7f919a'},
       {name:'ライトブルー',     hex:'#c2d6dd'},
       {name:'ダークネイビー',   hex:'#333f46'},
+    ],
+  },
+  mm14: {
+    // MM-14 (ウクライナ、2014〜)。5 色のピクセル迷彩。参照は布地写真 (refs/private/mm14.jpg)。再現する特徴:
+    //   - 褐色寄りの緑が地 (約 45%)。その上にライトベージュとライトグリーンの大きな塊 (各約 20%) と、
+    //     青みのスワンプグリーンの塊 (約 10%) が独立に載り、どの塊も地に直接触れる。
+    //     明度順の入れ子ではない: ぼけた写真を画素単位で隣接集計するとベージュと地の間に中間色が挟まって見えるが、
+    //     境界から離れた画素どうしで比べるとベージュの隣の 3 割以上は地
+    //   - 輪郭の段は写真幅 736px に対し約 7px (→ cell 5) と細かいが、穴や孤立点は 2〜3 セル角の正方形で、
+    //     1 セルの点描は無い → brush: 2 と growClean、ディザ・スペックル無し
+    //   - 塊は横に広がり縁がぎざつく → compact を低く、elongX。ベージュは塊のほかに横に走る細い筋を持つ (elongX 2.5 の層)
+    //   - 塊の中に地色の角穴、ベージュの中にライトグリーンの角片が入る → 後から小さい層で刷り戻す
+    //   - ダークグレーは約 3% と少なく、対角に伸びる階段状の鎖と孤立した角片に分かれ、下の色を選ばず載る
+    //     → chain の層と、2 セル角の小片の層
+    name: 'MM-14 (ウクライナ)', kind: 'growth', ref: 'mm14',
+    cell: 5, growDither: 0, growClean: true,
+    layers: [
+      {color: 3, ratio: 0.210, eat: [0], brush: 2, min: 0.006, max: 0.040, compact: 0.45, drift: 0.8, elongX: 0.8, jitter: 1.2, wander: 0.5, stratify: 3},
+      {color: 2, ratio: 0.235, eat: [0,3], brush: 2, min: 0.004, max: 0.040, compact: 0.45, drift: 0.8, elongX: 0.8, jitter: 1.2, wander: 0.5, stratify: 4},
+      {color: 2, ratio: 0.030, eat: [0], brush: 2, min: 0.0004, max: 0.003, compact: 0.45, drift: 0.8, elongX: 0.8, jitter: 1.2, wander: 0.5},
+      {color: 1, ratio: 0.205, eat: [0,2,3], brush: 2, min: 0.004, max: 0.040, compact: 0.45, drift: 0.8, elongX: 0.8, jitter: 1.2, wander: 0.5, stratify: 4},
+      {color: 1, ratio: 0.035, eat: [0,2,3], brush: 2, min: 0.0004, max: 0.004, compact: 0.45, drift: 0.8, elongX: 2.5, jitter: 1.2, wander: 0.5},
+      {color: 2, ratio: 0.020, eat: [1], brush: 2, min: 0.0004, max: 0.002, compact: 0.45, drift: 0.8, elongX: 0.8, jitter: 1.2, wander: 0.5},
+      {color: 0, ratio: 0.035, eat: [1,2,3], brush: 2, min: 0.0004, max: 0.002, compact: 0.45, drift: 0.8, elongX: 0.8, jitter: 1.2, wander: 0.5},
+      {color: 4, ratio: 0.024, eat: [0,1,2,3], chain: true, min: 0.003, max: 0.006},
+      {color: 4, ratio: 0.005, eat: [0,1,2,3], brush: 2, min: 0.0004, max: 0.0007},
+    ],
+    // 色は参照写真の実測: node tools/extract-palette.mjs refs/private/mm14.jpg 8 --chroma=2.5 --median=5 --core=2 --max-edge=992
+    // (明るい方から 1・2・3 番目と、内部画素が最も多い地色)。ダークグレーだけは折り目の影に沈んだ地色と混ざるので、
+    // --flatten=150 を足して影を分けた最暗色を採る。色名は規格の Pantone 5 色の呼称を明度順に対応させた
+    colors: [
+      {name:'グレーグリーン',   hex:'#656a52'},
+      {name:'ライトベージュ',   hex:'#b0b090'},
+      {name:'ライトグリーン',   hex:'#959976'},
+      {name:'スワンプグリーン', hex:'#7c886f'},
+      {name:'ダークグレー',     hex:'#474d3c'},
     ],
   },
   dcu: {

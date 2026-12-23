@@ -27,9 +27,10 @@ export function findRef(key, root = path.resolve(import.meta.dirname, "..")) {
 /**
  * 画像を RGBA (Uint8ClampedArray) で読む。
  * @param {string} file
- * @param {{ maxEdge?: number, width?: number, height?: number, blur?: number, flatten?: number }} [opt]
+ * @param {{ maxEdge?: number, width?: number, height?: number, blur?: number, flatten?: number, median?: number }} [opt]
  *   maxEdge: 長辺をこれ以下に縮小 (比率維持)。width/height: その寸法に cover でリサイズ。
  *   blur: リサイズ後にガウシアンぼかし (布地の織り目を落として量子化を設計色へ収束させる)。
+ *   median: リサイズ後に N×N のメディアンフィルタ (輪郭を保って織り目を落とす)。
  *   flatten: 照明ムラ・周辺減光の平坦化 (フラットフィールド補正)。値は照明成分とみなす sigma
  * @returns {Promise<{ data: Uint8ClampedArray, w: number, h: number }>}
  */
@@ -42,6 +43,8 @@ export async function loadRgba(file, opt = {}) {
     img = img.resize(opt.maxEdge, opt.maxEdge, { fit: "inside", withoutEnlargement: true });
   }
   if (opt.flatten) img = sharp(await flatten(await img.png().toBuffer(), opt.flatten));
+  // sharp は同一パイプライン内の median を resize より先に適用するため、いったん確定させる
+  if (opt.median) img = sharp(await img.png().toBuffer()).median(opt.median);
   if (opt.blur) img = img.blur(opt.blur);
   const { data, info } = await img.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   return {
@@ -82,4 +85,34 @@ async function flatten(png, sigma) {
   return sharp(out, { raw: { width: info.width, height: info.height, channels: ch } })
     .png()
     .toBuffer();
+}
+
+/**
+ * 量子化用の特徴量: sRGB を Lab (D65) に変換し、[L, 128 + a×weight, 128 + b×weight, 255] を
+ * 1 バイトずつに詰めて返す。RGBA と同じ並びなので kmeans にそのまま渡せる。
+ * 1 バイトに収まらない高彩度は飽和するので、weight は 128 / (図案の最大 |a|, |b|) 未満にする。
+ * @param {Uint8ClampedArray} rgba
+ * @param {number} weight 明度に対する色度の重み
+ * @returns {Uint8ClampedArray}
+ */
+export function toLabFeature(rgba, weight) {
+  const lin = Array.from({ length: 256 }, (_, v) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  const f = (t) => (t > 216 / 24389 ? Math.cbrt(t) : (t * 24389) / 27 / 116 + 16 / 116);
+  const res = new Uint8ClampedArray(rgba.length);
+  for (let i = 0; i < rgba.length; i += 4) {
+    const r = lin[rgba[i]];
+    const g = lin[rgba[i + 1]];
+    const b = lin[rgba[i + 2]];
+    const fx = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.9505);
+    const fy = f(0.2126 * r + 0.7152 * g + 0.0722 * b);
+    const fz = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.089);
+    res[i] = 116 * fy - 16;
+    res[i + 1] = 128 + 500 * (fx - fy) * weight;
+    res[i + 2] = 128 + 200 * (fy - fz) * weight;
+    res[i + 3] = 255;
+  }
+  return res;
 }

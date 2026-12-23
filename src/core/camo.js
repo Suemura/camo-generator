@@ -1850,8 +1850,15 @@ export function genSpots(w, h, seed, scale, P, opt={}){
     const dx = wrap ? wrapD(ax-bx, w) : ax-bx, dy = wrap ? wrapD(ay-by, h) : ay-by;
     return dx*dx + dy*dy;
   };
-  const placed = [];                          // {cx, cy, R, li, patch}
   const layers = P.layers;
+  // 配置済みの斑点 {cx, cy, R, li, patch} は升目に入れ、候補の近くから外へ順に調べる。
+  // 総当たりだと scale の 4 乗で遅くなる (斑点数が scale² で増えるため)
+  const cellPx = Math.min(...layers.map(L => L.r[0] + L.r[1])) * u;
+  const gnx = Math.max(1, Math.min(512, Math.floor(w/cellPx))), gny = Math.max(1, Math.min(512, Math.floor(h/cellPx)));
+  const cells = Array.from({length: gnx*gny}, () => []);
+  const cellMin = Math.min(w/gnx, h/gny), ringMax = wrap ? Math.max(gnx, gny) >> 1 : Math.max(gnx, gny) - 1;
+  const cellX = (x) => Math.min(gnx-1, Math.floor(x/w*gnx)), cellY = (y) => Math.min(gny-1, Math.floor(y/h*gny));
+  let maxR = 0;
   for(let li=0; li<layers.length; li++){
     const L = layers[li];
     if(progress) progress(li / layers.length);
@@ -1874,14 +1881,31 @@ export function genSpots(w, h, seed, scale, P, opt={}){
         const cx = rng()*w, cy = rng()*h;
         if(L.clump && !clumpAccept(cx, cy, w, h, u, L.clump, clumpSeed)) continue;
         let ok = true, minD = Infinity;
-        for(const q of placed){
-          const d2 = dist2(cx, cy, q.cx, q.cy), lim = R + q.R;
-          let need;
-          if(q.li === li) need = lim*(1+gap);
-          else if(L.patch || q.patch) continue;    // 地の色むら層は間隔制約に参加しない
-          else need = lim*(1-over);
-          if(need > 0 && d2 < need*need){ ok = false; break; }
-          if(d2 < minD) minD = d2;
+        const visit = (list) => {
+          for(const q of list){
+            const d2 = dist2(cx, cy, q.cx, q.cy), lim = R + q.R;
+            let need;
+            if(q.li === li) need = lim*(1+gap);
+            else if(L.patch || q.patch) continue;    // 地の色むら層は間隔制約に参加しない
+            else need = lim*(1-over);
+            if(need > 0 && d2 < need*need){ ok = false; return; }
+            if(d2 < minD) minD = d2;
+          }
+        };
+        const gx = cellX(cx), gy = cellY(cy), reach = (R + maxR) * Math.max(1+gap, 1-over);
+        for(let k=0; k<=ringMax && ok; k++){
+          // k 周目の升にある斑点は (k-1) 升ぶん以上離れている。間隔制約にも最短距離にも効かなければ終わり
+          const far = (k-1)*cellMin - 1e-6;
+          if(far > reach && far*far > minD) break;
+          for(let j=-k; j<=k && ok; j++){
+            let y = gy+j;
+            if(wrap) y = wrapI(y, gny); else if(y < 0 || y >= gny) continue;
+            for(let i=-k; i<=k && ok; i += (j === -k || j === k) ? 1 : 2*k){
+              let x = gx+i;
+              if(wrap) x = wrapI(x, gnx); else if(x < 0 || x >= gnx) continue;
+              visit(cells[y*gnx + x]);
+            }
+          }
         }
         if(ok && minD > bestD){ bestD = minD; best = {cx, cy}; }
       }
@@ -1891,7 +1915,9 @@ export function genSpots(w, h, seed, scale, P, opt={}){
       if(L.halo) stampSpot(out, w, h, s, L.halo.color, wrap, L.halo.grow);
       painted += stampSpot(out, w, h, s, L.color, wrap);
       // 間隔判定は halo を含んだ外形で行う (縁まで含めて他の斑と離す)
-      placed.push({cx: s.cx, cy: s.cy, R: R * (1 + (L.halo?.grow ?? 0)), li, patch: !!L.patch});
+      const q = {cx: s.cx, cy: s.cy, R: R * (1 + (L.halo?.grow ?? 0)), li, patch: !!L.patch};
+      cells[cellY(q.cy)*gnx + cellX(q.cx)].push(q);
+      maxR = Math.max(maxR, q.R);
     }
   }
   // 後の版の斑点 2 個が前の版の斑点を挟むと、前の色が細い三日月や微小片として残る

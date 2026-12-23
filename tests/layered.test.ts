@@ -1,0 +1,97 @@
+// 多層グラデーション (genLayered): 2 色の中間 index の符号化・復号と、階調を含む継ぎ目
+import { describe, expect, it } from "vitest";
+import {
+  blendIndex,
+  type GenResult,
+  generate,
+  hexToRgb,
+  PRESETS,
+  type PresetKey,
+  toRGBA,
+} from "../src/core/camo.js";
+
+const keys = (Object.keys(PRESETS) as PresetKey[]).filter((k) => PRESETS[k].kind === "layered");
+const res1 = (index: number): GenResult => ({ w: 1, h: 1, index: new Uint8Array([index]) });
+
+describe("中間 index", () => {
+  const pal = ["#000000", "#ff0000", "#00ff00", "#0000ff", "#ffffff", "#808080", "#102030"];
+  it("7 色の全組 × 11 段が 7..237 に重複なく並ぶ", () => {
+    const seen = new Set<number>();
+    for (let lo = 0; lo < 7; lo++)
+      for (let hi = lo + 1; hi < 7; hi++)
+        for (let s = 1; s <= 11; s++) seen.add(blendIndex(7, lo, hi, s));
+    expect(seen.size).toBe(231);
+    expect(Math.min(...seen)).toBe(7);
+    expect(Math.max(...seen)).toBe(237);
+  });
+  it("toRGBA は素の index をそのまま、中間 index を 2 色の按分で塗る", () => {
+    expect([...toRGBA(res1(1), pal)]).toEqual([255, 0, 0, 255]);
+    for (const [lo, hi, s] of [
+      [0, 4, 3],
+      [2, 6, 11],
+      [5, 6, 1],
+    ]) {
+      const a = hexToRgb(pal[lo]);
+      const b = hexToRgb(pal[hi]);
+      const want = a.map((c, k) => Math.round(c + (b[k] - c) * (s / 12)));
+      expect([...toRGBA(res1(blendIndex(7, lo, hi, s)), pal)].slice(0, 3)).toEqual(want);
+    }
+  });
+  it("範囲外の index は黙って塗らずに例外になる", () => {
+    expect(() => toRGBA(res1(238), pal)).toThrow();
+    expect(() => toRGBA(res1(255), pal.slice(0, 4))).toThrow();
+  });
+});
+
+for (const key of keys) {
+  describe(key, () => {
+    const P = PRESETS[key];
+    const n = P.colors.length;
+    it("3 シードで全色と中間色が現れ、index は範囲内", () => {
+      expect(n).toBeLessThanOrEqual(7);
+      for (const seed of [1234, 777, 211025]) {
+        const r = generate(key, 512, 512, seed, 1);
+        const seen = new Set(r.index);
+        for (let c = 0; c < n; c++) expect(seen.has(c), `色 ${c}`).toBe(true);
+        expect([...seen].some((v) => v >= n)).toBe(true);
+        expect(Math.max(...seen)).toBeLessThan(n + ((n * (n - 1)) / 2) * 11);
+        expect(r.grid).toBeUndefined();
+      }
+    });
+    it("RGB で測っても継ぎ目の段差が内部の隣接差と同程度", () => {
+      const w = 384;
+      const pal = P.colors.map((c) => c.hex);
+      const px = toRGBA(generate(key, w, w, 777, 1), pal);
+      const d = (a: number, b: number) =>
+        Math.abs(px[a] - px[b]) + Math.abs(px[a + 1] - px[b + 1]) + Math.abs(px[a + 2] - px[b + 2]);
+      const cols = Array.from({ length: w }, (_, x) => {
+        let s = 0;
+        for (let y = 0; y < w; y++) s += d((y * w + x) * 4, (y * w + ((x + 1) % w)) * 4);
+        return s;
+      });
+      const rows = Array.from({ length: w }, (_, y) => {
+        let s = 0;
+        for (let x = 0; x < w; x++) s += d((y * w + x) * 4, (((y + 1) % w) * w + x) * 4);
+        return s;
+      });
+      const p90 = (a: number[]) => [...a].sort((p, q) => p - q)[Math.floor(a.length * 0.9)];
+      expect(cols[w - 1]).toBeLessThan(p90(cols) * 2);
+      expect(rows[w - 1]).toBeLessThan(p90(rows) * 2);
+    });
+    it("tileable:false・両端のスケール・極端な縦横比で完走する", () => {
+      const a = generate(key, 256, 256, 5, 1);
+      const b = generate(key, 256, 256, 5, 1, { tileable: false });
+      expect(b.index).not.toEqual(a.index);
+      expect(generate(key, 256, 256, 5, 0.4).index.length).toBe(256 * 256);
+      expect(generate(key, 256, 256, 5, 10).index.length).toBe(256 * 256);
+      expect(generate(key, 1024, 48, 5, 1).index.length).toBe(1024 * 48);
+      expect(generate(key, 48, 1024, 5, 1).index.length).toBe(1024 * 48);
+    });
+    it("progress は単調増加で最後に 1", () => {
+      const seen: number[] = [];
+      generate(key, 256, 256, 5, 1, { progress: (f) => seen.push(f) });
+      for (let i = 1; i < seen.length; i++) expect(seen[i]).toBeGreaterThanOrEqual(seen[i - 1]);
+      expect(seen.at(-1)).toBe(1);
+    });
+  });
+}

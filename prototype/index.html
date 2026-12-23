@@ -1200,7 +1200,44 @@ function applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, top, targetFrac, see
     comps.push({id, u0, u1, v0, v1, area, ring: rc});
   }
   if(!comps.length) return;
-  // --- 2. 下刷り: 黒を消して周囲の色で埋める。
+  // --- 2. 刷れる成分を選ぶ。
+  // キャンバス上の footprint (半径) と、トーラスで自分自身と重ならない大きさに絞る
+  const target = Math.round(targetFrac * w * h);
+  const usable = [];
+  let wsum = 0;
+  for(const c of comps){
+    // ソース画像の縁に接する成分はそこで切れている (図案ではなくスキャンの縁) ので使わない。
+    // 丸ごと刷ると直線的な断面がそのまま出る
+    if(c.u0 === 0 || c.v0 === 0 || c.u1 === SWm-1 || c.v1 === SHm-1) continue;
+    const hx = ((c.u1 - c.u0)/2 + 1) / kmX, hy = ((c.v1 - c.v0)/2 + 1) / kmY;
+    if(2*hx > 0.9*w || 2*hy > 0.9*h) continue;                 // 大きすぎる枝 (キャンバスに収まらない)
+    const canvasArea = c.area / (kmX*kmY);
+    if(canvasArea < 12) continue;                              // 点になる欠片は刷らない
+    // 1 枚で目標面積の 6 割を超える成分は使わない (残りが素抜けになる)。
+    // M81 の黒は bbox 充填率 0.25 程度の枝分かれ形状で、大きい成分ほど画面に広く散るため
+    // 面積の上限は緩めでよい (固まりの抑制は密度ペナルティと使用回数の平準化が担う)
+    if(canvasArea > target * 0.6) continue;
+    wsum += canvasArea;
+    usable.push({c, hx, hy, canvasArea, acc: wsum, used: 0});
+  }
+  // 1 つも残らないとき (大きな塊しか無い wz93 の低スケール・横長キャンバス) は、上の 2 つの上限を緩めて選び直す。
+  // 刷るものが無いまま下刷りの黒だけ消すと、黒が丸ごと失われるため。
+  //   - はみ出しは許す: トーラス上で成分が自分自身と重なっても同じ色なので、断面は出ない
+  //   - 最小の成分でも目標面積を超えるなら、黒の版だけを目標に収まる大きさまで縮める
+  //     (パッチ合成の黒を残す案は、塊が継ぎ目で切れるうえ、面積が 0〜7 割まで振れた)
+  if(!usable.length){
+    const whole = comps.filter(c => !(c.u0 === 0 || c.v0 === 0 || c.u1 === SWm-1 || c.v1 === SHm-1));
+    if(!whole.length) return;
+    const zoom = Math.sqrt(Math.max(1, Math.min(...whole.map(c => c.area)) / (kmX*kmY) / target));
+    kmX *= zoom; kmY *= zoom;
+    for(const c of whole){
+      const canvasArea = c.area / (kmX*kmY);
+      if(canvasArea > target * 1.6) continue;                  // 下の抽選が許す行き過ぎと同じ
+      wsum += canvasArea;
+      usable.push({c, hx: ((c.u1 - c.u0)/2 + 1) / kmX, hy: ((c.v1 - c.v0)/2 + 1) / kmY, canvasArea, acc: wsum, used: 0});
+    }
+  }
+  // --- 3. 下刷り: 黒を消して周囲の色で埋める。
   // 「最近傍の色を BFS で伝播」だと細い黒枝が回廊になり、遠くの色が領域の内部へ幅 1〜2px の筋として
   // 引き込まれる (平行に走る細線として見える。実際にユーザー指摘で出た)。
   // → 8 近傍の多数決で 1 層ずつ膨張させる。回廊の壁は領域自身の色なので多数決では筋が生き残らない。
@@ -1237,28 +1274,8 @@ function applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, top, targetFrac, see
     if(!ft) break;
     for(let k=0;k<ft;k++) out[fill[k] & 0x0fffffff] = fill[k] >>> 28;
   }
-  // --- 3. 黒成分を丸ごと刷る。面積比が目標に達するまで
+  // --- 4. 黒成分を丸ごと刷る。面積比が目標に達するまで
   const rng = mulberry32(seed ^ 0x51ed);
-  // キャンバス上の footprint (半径) と、トーラスで自分自身と重ならない大きさに絞る
-  const target = Math.round(targetFrac * w * h);
-  const usable = [];
-  let wsum = 0;
-  for(const c of comps){
-    // ソース画像の縁に接する成分はそこで切れている (図案ではなくスキャンの縁) ので使わない。
-    // 丸ごと刷ると直線的な断面がそのまま出る
-    if(c.u0 === 0 || c.v0 === 0 || c.u1 === SWm-1 || c.v1 === SHm-1) continue;
-    const hx = ((c.u1 - c.u0)/2 + 1) / kmX, hy = ((c.v1 - c.v0)/2 + 1) / kmY;
-    if(2*hx > 0.9*w || 2*hy > 0.9*h) continue;                 // 大きすぎる枝 (キャンバスに収まらない)
-    const canvasArea = c.area / (kmX*kmY);
-    if(canvasArea < 12) continue;                              // 点になる欠片は刷らない
-    // 1 枚で目標面積の 6 割を超える成分は使わない (残りが素抜けになる)。
-    // M81 の黒は bbox 充填率 0.25 程度の枝分かれ形状で、大きい成分ほど画面に広く散るため
-    // 面積の上限は緩めでよい (固まりの抑制は密度ペナルティと使用回数の平準化が担う)
-    if(canvasArea > target * 0.6) continue;
-    wsum += canvasArea;
-    usable.push({c, hx, hy, canvasArea, acc: wsum, used: 0});
-  }
-  if(!usable.length) return;
   let painted = 0;
   for(let i=0;i<w*h;i++) if(out[i] === top) painted++;
   // 黒の分布を粗い格子で数え、密な場所への重ね置きを避ける (実物の黒は画面全体に散る)

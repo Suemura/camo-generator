@@ -939,11 +939,13 @@ function genGrowth(w, h, seed, scale, P, opt={}){
   let li = 0;
   for(const L of P.layers){
     if(progress) progress(0.8 * (li++) / P.layers.length);
-    const kl = L.chain ? scale : k; // 鎖は太さが一定なので、セル数は面積でなく長さとしてスケールに追従させる
+    // 鎖は太さが一定なので、min / max のセル数は面積でなく長さとして扱う。スケールには 1 乗で追従させ、
+    // 基準は gw だけで決める (面積 gw*gh だと縦横比が長さに掛かり、横長で消え、縦長で画面を横切る)
+    const base = L.chain ? gw*gw/scale : A/k;
     growLayer(grid, gw, gh, rng, {
       color: L.color, ratio: L.ratio, canEat: new Set(L.eat),
       seedNear: L.seedNear, stratify: L.stratify,
-      minSize: A*L.min/kl, maxSize: A*L.max/kl,
+      minSize: base*L.min, maxSize: base*L.max,
       compact: L.compact, drift: L.drift, jitter: L.jitter,
       wander: L.wander, elongX: L.elongX, elongY: L.elongY, wrap, brush: L.brush, chain: L.chain,
     });
@@ -3259,7 +3261,7 @@ const PRESETS = {
       {color: 4, ratio: 0.005, eat: [0,1,2,3], brush: 2, min: 0.0004, max: 0.0007},
     ],
     // 色は参照写真の実測: node tools/extract-palette.mjs refs/private/mm14.jpg 8 --chroma=2.5 --median=5 --core=2 --max-edge=992
-    // (明るい方から 1・2・3 番目と、内部画素が最も多い地色)。ダークグレーだけは折り目の影に沈んだ地色と混ざるので、
+    // 明るい方から 3 色と、地の緑が割れたクラスタのうち内部画素が最も多いものを採る。ダークグレーだけは折り目の影に沈んだ地色と混ざるので、
     // --flatten=150 を足して影を分けた最暗色を採る。色名は規格の Pantone 5 色の呼称を明度順に対応させた
     colors: [
       {name:'グレーグリーン',   hex:'#656a52'},

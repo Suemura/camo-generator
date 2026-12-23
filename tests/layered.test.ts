@@ -47,13 +47,13 @@ for (const key of keys) {
   describe(key, () => {
     const P = PRESETS[key];
     const n = P.colors.length;
-    it("3 シードで全色と中間色が現れ、index は範囲内", () => {
+    it("3 シードで全色が現れ、中間色は flat でないときだけ出る。index は範囲内", () => {
       expect(n).toBeLessThanOrEqual(7);
       for (const seed of [1234, 777, 211025]) {
         const r = generate(key, 512, 512, seed, 1);
         const seen = new Set(r.index);
         for (let c = 0; c < n; c++) expect(seen.has(c), `色 ${c}`).toBe(true);
-        expect([...seen].some((v) => v >= n)).toBe(true);
+        expect([...seen].some((v) => v >= n)).toBe(!P.flat);
         expect(Math.max(...seen)).toBeLessThan(n + ((n * (n - 1)) / 2) * 11);
         expect(r.grid).toBeUndefined();
       }
@@ -95,3 +95,18 @@ for (const key of keys) {
     });
   });
 }
+
+// 大きな図形が数個しか入らない図案なので、被覆率の補正 (cover) が外れると面積比がシードと低スケールで崩れる
+it("telo_mimetico の面積比が参照の実測 (茶 0.37 / 緑 0.50 / サンド 0.13) から外れない", () => {
+  for (const seed of [1234, 777, 211025]) {
+    for (const scale of [0.7, 1, 2]) {
+      const { index } = generate("telo_mimetico", 512, 512, seed, scale);
+      const n = [0, 0, 0];
+      for (const v of index) n[v]++;
+      for (const [c, want] of [0.37, 0.5, 0.13].entries())
+        expect(Math.abs(n[c] / index.length - want), `${seed} x${scale} 色 ${c}`).toBeLessThan(
+          0.05,
+        );
+    }
+  }
+});

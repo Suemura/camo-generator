@@ -42,7 +42,8 @@ export type PresetKey =
   | "m05"
   | "m05_snow"
   | "multicam"
-  | "ocp";
+  | "ocp"
+  | "telo_mimetico";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
@@ -64,7 +65,7 @@ export interface GenResult {
   h: number;
   /**
    * 色インデックス。形状と色を分離するための正本。0..n-1 (n = colors.length) は色そのもの。
-   * kind: "layered" だけは n 以上も使い、2 色の中間を表す (blendIndex、復号は toRGBA)
+   * kind: "layered" (flat 指定を除く) だけは n 以上も使い、2 色の中間を表す (blendIndex、復号は toRGBA)
    */
   index: Uint8Array;
   /** セルグリッド系 (クラスタ成長 / 格子) のみ: セルグリッド (SVG 出力用) */

@@ -32,7 +32,7 @@ Every preset is *inspired by* the characteristics of a real pattern. None is a r
 
 | Family | Presets |
 | --- | --- |
-| Woodland | Woodland (M81) / ERDL (US, lowland and highland) / CCE (France) / Australian DPCU (Auscam) / JGSDF Type 2 (Japan) / Frog Skin (jungle side) / DPM (UK) / Flecktarn (Germany) / M/84 (Denmark) / Flectar-D (Russia) / M05 woodland (Finland) |
+| Woodland | Woodland (M81) / ERDL (US, lowland and highland) / CCE (France) / Australian DPCU (Auscam) / JGSDF Type 2 (Japan) / Frog Skin (jungle side) / DPM (UK) / Flecktarn (Germany) / M/84 (Denmark) / Flectar-D (Russia) / M05 woodland (Finland) / Telo mimetico (Italy) |
 | Desert | 3-Color Desert (DCU) / 6-Color Desert (DBDU) / Frog Skin (beach side) / Desert DPM (UK) / Wüstentarn (Germany) / Tibetarn (China) / Arid Flecktarn / M/01 and T/99 (Denmark) |
 | Digital | MARPAT (woodland and desert) / AOR1 / AOR2 / UCP / CADPAT (Canada) / Type 07 Universal and Ocean (China) / EMR (Russia) / NWU Type I (US Navy) |
 | Stroke | Tigerstripe / Rhodesian Brushstroke / Lizard TAP47 (France) / Strichtarn (East Germany) |
@@ -51,7 +51,7 @@ The generator uses a different method depending on what characterizes each patte
 | Geometric partition | Divides the plane into straight-edged polygons | Splinter |
 | Rain strokes | Scatters short, thin vertical dashes along columns | Strichtarn |
 | Grid with dropouts | Breaks up a uniform grid with dark blotches | Desert Night Camouflage |
-| Layered gradients | Places brushstroke-like shapes over a smoothly shifting ground | MultiCam, OCP |
+| Layered gradients | Places brushstroke-like shapes over a smoothly shifting ground | MultiCam, OCP, Telo mimetico (flat colors) |
 
 For how methods are chosen and what was tried along the way, see the [method catalog](docs/01-tech-verification.md) (in Japanese).
 

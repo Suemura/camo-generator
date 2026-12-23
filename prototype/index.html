@@ -2781,12 +2781,20 @@ function genLayered(w, h, seed, scale, P, opt={}){
       const own = place(rng, F, D, list, avoid);
       if(D.beaded) beads.push(...own);
     }
+    // 低スケールでは個数の端数切りで図形が足りなくなる。後段のずらし幅で届かない分だけ描き足す
+    if(M.cover) for(let k=0;k<6 && quantile(F, 1-M.cover) < -12;k++) place(rng, F, {...M.draw[0], n:0}, list, avoid);
     tick();
   });
   P.marks.forEach((M, mi) => {
     const F = inks[mi];
     for(let k=0;k<N;k++) F[k] += ripple[k]*M.ripple*2;
-    layers.push({ ...M, iEdge: keep(rounded(F, 14, 3), 16) });
+    // cover: 輪郭を等距離に太らせる / 細らせて被覆率を寄せる。大きな図形が数個しか入らない図案は、
+    // 個数だけで決めると面積比がシードごとに大きく振れる。形が崩れないようずらし幅は ±12 du まで
+    if(M.cover){
+      const d = Math.max(-12, Math.min(12, -quantile(F, 1-M.cover)));
+      for(let k=0;k<N;k++) F[k] += d;
+    }
+    layers.push({ ...M, iEdge: keep(rounded(F, M.round ? 18 : 14, M.round ?? 3), 16) });   // round: 尖った入隅・先端を丸める強さ (du)
     inks[mi] = null;
   });
 
@@ -2830,6 +2838,7 @@ function genLayered(w, h, seed, scale, P, opt={}){
           }
           if(mx < .98) al = Math.min(1, Math.max(0, .5 + (al-.5)/Math.max(.04, 5*mx-4)));
         }
+        if(P.flat) al = al >= .5 ? 1 : 0;
         if(al <= 0) continue;
         for(let q=0;q<n;q++) wt[q] *= 1-al;
         const t = L.to == null ? 0 : sstep(L.ramp[0], L.ramp[1], v[iTone[L.tone]])*L.ramp[2]*(1-melt);
@@ -2854,6 +2863,8 @@ function genLayered(w, h, seed, scale, P, opt={}){
     }
     if(progress && (y&63) === 63) progress(.6 + .4*(y+1)/h*.999);
   }
+  // flat: 階調の無い平塗りの図案。index は色そのものだけになるので、欠片除去 (minFrag、512px・scale 1 基準の px²) も掛けられる
+  if(P.flat && P.minFrag) for(let p=0;p<8;p++) if(!cleanupFragments(out, w, h, P.minFrag*4*u*u, wrap, n)) break;
   if(progress) progress(1);
   return { w, h, index: out };
 }
@@ -4024,6 +4035,28 @@ const PRESETS = {
         {ink:'clod', n:3.8, k:[2,3], len:[85,150], r:[18,28], sat:[1,5], gap:380, clump:1.7},
         {ink:'clod', n:7, k:[1,2], len:[38,85], r:[13,20], sat:[1,3], gap:190, clump:1.7},
         {ink:'dot', n:8, r:[6,11], gap:80, clump:2}]},
+    ],
+  },
+  // テロ・ミメティコ風 (イタリア M1929)。階調の無い 3 色で、輪郭が滑らかな大きい塊が右上がりに流れる。
+  // 識別点: 枝先・舌先が丸く、M81 のような細かいギザギザが無い / 緑の大面積へ茶の細い腕が伸びる /
+  // サンドは大きな島としてほぼ茶の側に乗る。寸法は du で、参照 1 辺 (1000px) = 約 700 du (画面に約 1.5 倍の範囲) に合わせた
+  telo_mimetico: {
+    name:'テロ・ミメティコ風 (イタリア)', kind:'layered', ref:'telo_mimetico',
+    // 実測: node tools/extract-palette.mjs refs/private/telo_mimetico.jpg 3 --core --max-edge=1000
+    // 参照は戦時型の布から描き起こした平塗りのスウォッチ。面積比は茶 0.37 / 緑 0.50 / サンド 0.13
+    colors:[{name:'ブラウン', hex:'#7d5a46'}, {name:'グリーン', hex:'#8d8970'}, {name:'サンド', hex:'#9c8448'}],
+    flat:true, minFrag:900,
+    patches:[],
+    // 茶の地に緑とサンドを置き、最後に茶の腕を刷る。緑とサンドを同じ茶の上で互いに避けさせると、
+    // 「サンドの島を茶が囲む」配置になる。cover は後の版に覆われる分を含む
+    marks:[
+      {color:1, ripple:3, round:16, cover:.61, draw:[
+        {ink:'brush', n:2.8, len:[560,860], r:[70,110], slope:[-.4,-.1], branch:1, lobes:.5, gap:480},
+        {ink:'brush', n:1.4, len:[260,420], r:[34,56], slope:[-.5,-.1], lobes:.5, gap:330}]},
+      {color:2, ripple:3, round:10, cover:.135, avoid:0, draw:[
+        {ink:'brush', n:3.5, len:[240,360], r:[50,70], slope:[-.5,-.05], lobes:.45, gap:460}]},
+      {color:0, ripple:3, round:10, cover:.13, avoid:1, draw:[
+        {ink:'brush', n:3.6, len:[280,480], r:[19,40], slope:[-.6,-.1], branch:.9, lobes:.4, gap:480}]},
     ],
   },
 };

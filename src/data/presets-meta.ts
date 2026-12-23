@@ -34,6 +34,7 @@ export const ALL_ENVS = Object.keys(ENV_LABEL) as PresetEnv[];
 
 /** 制式採用年代 (10 年刻み)。note 冒頭の年代表記と一致させる */
 export type PresetEra =
+  | "1920s"
   | "1930s"
   | "1940s"
   | "1950s"
@@ -44,6 +45,7 @@ export type PresetEra =
   | "2010s";
 
 export const ERA_LABEL: Record<PresetEra, L10n> = {
+  "1920s": { ja: "1920 年代", en: "1920s" },
   "1930s": { ja: "1930 年代", en: "1930s" },
   "1940s": { ja: "1940 年代", en: "1940s" },
   "1950s": { ja: "1950 年代", en: "1950s" },
@@ -568,6 +570,18 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     group: "other",
     env: ["transitional", "arid"],
     era: "2010s",
+    svg: false,
+  },
+  telo_mimetico: {
+    label: { ja: "テロ・ミメティコ風 (イタリア)", en: "Telo mimetico-inspired (Italy)" },
+    note: {
+      ja: "1929 年〜 3 色。滑らかな大きい塊が右上がりに流れ、先の丸い腕が伸びる。テント布が起源",
+      en: "1929– 3 colors. Large smooth shapes slant up to the right with round-tipped arms. First issued as tent cloth",
+    },
+    country: "it",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1920s",
     svg: false,
   },
 };

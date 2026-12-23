@@ -4250,7 +4250,7 @@
     "std": "MTP (実測)",
     "stdEn": "MTP (measured)",
     "code": "mtp-1",
-    "hex": "#907a5e",
+    "hex": "#9b8368",
     "tags": {
       "hue": "brown",
       "use": ["camo-mtp", "uniform"],
@@ -4258,7 +4258,7 @@
     },
     "note": "地色。斜めの筆としても現れる",
     "noteEn": "Ground color. Also appears as slanted strokes",
-    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の写真「Steve Dainton.jpg」Public domain (U.S. Navy)、「British Armed Forces Multi Terrain Pattern camouflage.jpg」OGL v1.0 (Amanda Reynolds, UK MOD)、「Chief of the Defence Staff General Sir Nicholas Houghton in Afghanistan MOD 45156506.jpg」OGL v1.0 (Sergeant Dan Bardsley, UK MOD) から採った版ごとの中央値の平均 (測り方は PRESETS.mtp のコメント)。公的な測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の写真「Steve Dainton.jpg」Public domain (U.S. Navy)、「British Armed Forces Multi Terrain Pattern camouflage.jpg」OGL v1.0 (Amanda Reynolds, UK MOD)、「Chief of the Defence Staff General Sir Nicholas Houghton in Afghanistan MOD 45156506.jpg」OGL v1.0 (Sergeant Dan Bardsley, UK MOD) の平坦部から採った版ごとの中央値の平均 (測り方は PRESETS.mtp のコメント)。公的な測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "mtp-khaki",
@@ -4267,7 +4267,7 @@
     "std": "MTP (実測)",
     "stdEn": "MTP (measured)",
     "code": "mtp-2",
-    "hex": "#b7b17e",
+    "hex": "#bab27e",
     "tags": {
       "hue": "tan",
       "use": ["camo-mtp", "uniform"],
@@ -4275,7 +4275,7 @@
     },
     "note": "最大面積。グリーンへ無段階に溶ける",
     "noteEn": "Largest area. Melts continuously into the green",
-    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の写真「Steve Dainton.jpg」Public domain (U.S. Navy)、「British Armed Forces Multi Terrain Pattern camouflage.jpg」OGL v1.0 (Amanda Reynolds, UK MOD)、「Chief of the Defence Staff General Sir Nicholas Houghton in Afghanistan MOD 45156506.jpg」OGL v1.0 (Sergeant Dan Bardsley, UK MOD) から採った版ごとの中央値の平均 (測り方は PRESETS.mtp のコメント)。公的な測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の写真「Steve Dainton.jpg」Public domain (U.S. Navy)、「British Armed Forces Multi Terrain Pattern camouflage.jpg」OGL v1.0 (Amanda Reynolds, UK MOD)、「Chief of the Defence Staff General Sir Nicholas Houghton in Afghanistan MOD 45156506.jpg」OGL v1.0 (Sergeant Dan Bardsley, UK MOD) の平坦部から採った版ごとの中央値の平均 (測り方は PRESETS.mtp のコメント)。公的な測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "mtp-green",
@@ -4284,7 +4284,7 @@
     "std": "MTP (実測)",
     "stdEn": "MTP (measured)",
     "code": "mtp-3",
-    "hex": "#7c8053",
+    "hex": "#7f865b",
     "tags": {
       "hue": "green",
       "use": ["camo-mtp", "uniform"],
@@ -4292,7 +4292,7 @@
     },
     "note": "カーキと溶け合う筆と細い葉",
     "noteEn": "Strokes and thin blades that melt into the khaki",
-    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の写真「Steve Dainton.jpg」Public domain (U.S. Navy)、「British Armed Forces Multi Terrain Pattern camouflage.jpg」OGL v1.0 (Amanda Reynolds, UK MOD)、「Chief of the Defence Staff General Sir Nicholas Houghton in Afghanistan MOD 45156506.jpg」OGL v1.0 (Sergeant Dan Bardsley, UK MOD) から採った版ごとの中央値の平均 (測り方は PRESETS.mtp のコメント)。公的な測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の写真「Steve Dainton.jpg」Public domain (U.S. Navy)、「British Armed Forces Multi Terrain Pattern camouflage.jpg」OGL v1.0 (Amanda Reynolds, UK MOD)、「Chief of the Defence Staff General Sir Nicholas Houghton in Afghanistan MOD 45156506.jpg」OGL v1.0 (Sergeant Dan Bardsley, UK MOD) の平坦部から採った版ごとの中央値の平均 (測り方は PRESETS.mtp のコメント)。公的な測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "mtp-tan",
@@ -4301,7 +4301,7 @@
     "std": "MTP (実測)",
     "stdEn": "MTP (measured)",
     "code": "mtp-4",
-    "hex": "#b4a48e",
+    "hex": "#d6c5ab",
     "tags": {
       "hue": "tan",
       "use": ["camo-mtp", "uniform"],
@@ -4309,7 +4309,7 @@
     },
     "note": "小面積の淡い筆",
     "noteEn": "Pale strokes covering a small area",
-    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の写真「Steve Dainton.jpg」Public domain (U.S. Navy)、「British Armed Forces Multi Terrain Pattern camouflage.jpg」OGL v1.0 (Amanda Reynolds, UK MOD)、「Chief of the Defence Staff General Sir Nicholas Houghton in Afghanistan MOD 45156506.jpg」OGL v1.0 (Sergeant Dan Bardsley, UK MOD) から採った版ごとの中央値の平均 (測り方は PRESETS.mtp のコメント)。公的な測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の写真「Steve Dainton.jpg」Public domain (U.S. Navy)、「British Armed Forces Multi Terrain Pattern camouflage.jpg」OGL v1.0 (Amanda Reynolds, UK MOD)、「Chief of the Defence Staff General Sir Nicholas Houghton in Afghanistan MOD 45156506.jpg」OGL v1.0 (Sergeant Dan Bardsley, UK MOD) の平坦部から採った版ごとの中央値の平均 (測り方は PRESETS.mtp のコメント)。公的な測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "mtp-darkbrown",
@@ -4318,7 +4318,7 @@
     "std": "MTP (実測)",
     "stdEn": "MTP (measured)",
     "code": "mtp-5",
-    "hex": "#523e35",
+    "hex": "#5a463e",
     "tags": {
       "hue": "brown",
       "use": ["camo-mtp", "uniform"],
@@ -4326,7 +4326,7 @@
     },
     "note": "枝分かれした筆と点。最も暗い色",
     "noteEn": "Branching strokes and dots. Darkest color",
-    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の写真「Steve Dainton.jpg」Public domain (U.S. Navy)、「British Armed Forces Multi Terrain Pattern camouflage.jpg」OGL v1.0 (Amanda Reynolds, UK MOD)、「Chief of the Defence Staff General Sir Nicholas Houghton in Afghanistan MOD 45156506.jpg」OGL v1.0 (Sergeant Dan Bardsley, UK MOD) から採った版ごとの中央値の平均 (測り方は PRESETS.mtp のコメント)。公的な測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の写真「Steve Dainton.jpg」Public domain (U.S. Navy)、「British Armed Forces Multi Terrain Pattern camouflage.jpg」OGL v1.0 (Amanda Reynolds, UK MOD)、「Chief of the Defence Staff General Sir Nicholas Houghton in Afghanistan MOD 45156506.jpg」OGL v1.0 (Sergeant Dan Bardsley, UK MOD) の平坦部から採った版ごとの中央値の平均 (測り方は PRESETS.mtp のコメント)。公的な測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "mtp-cream",
@@ -4335,7 +4335,7 @@
     "std": "MTP (実測)",
     "stdEn": "MTP (measured)",
     "code": "mtp-6",
-    "hex": "#e6e5c4",
+    "hex": "#eae9c9",
     "tags": {
       "hue": "tan",
       "use": ["camo-mtp", "uniform"],
@@ -4343,6 +4343,6 @@
     },
     "note": "枝分かれした筆と丸い点。最も明るい色",
     "noteEn": "Branching strokes and round dots. Lightest color",
-    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の写真「Steve Dainton.jpg」Public domain (U.S. Navy)、「British Armed Forces Multi Terrain Pattern camouflage.jpg」OGL v1.0 (Amanda Reynolds, UK MOD)、「Chief of the Defence Staff General Sir Nicholas Houghton in Afghanistan MOD 45156506.jpg」OGL v1.0 (Sergeant Dan Bardsley, UK MOD) から採った版ごとの中央値の平均 (測り方は PRESETS.mtp のコメント)。公的な測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の写真「Steve Dainton.jpg」Public domain (U.S. Navy)、「British Armed Forces Multi Terrain Pattern camouflage.jpg」OGL v1.0 (Amanda Reynolds, UK MOD)、「Chief of the Defence Staff General Sir Nicholas Houghton in Afghanistan MOD 45156506.jpg」OGL v1.0 (Sergeant Dan Bardsley, UK MOD) の平坦部から採った版ごとの中央値の平均 (測り方は PRESETS.mtp のコメント)。公的な測色値ではない。画像はリポジトリに含めない"
   }
 ]

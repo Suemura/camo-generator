@@ -349,6 +349,18 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "1930s",
     svg: false,
   },
+  m90: {
+    label: { ja: "M90 風 (スウェーデン)", en: "M90-inspired (Sweden)" },
+    note: {
+      ja: "1990〜 4 色。折れた帯と大きな緑の多角形",
+      en: "1990– 4 colors. Bent angular bands between large green polygons",
+    },
+    country: "se",
+    group: "geometric",
+    env: ["forest"],
+    era: "1990s",
+    svg: false,
+  },
   strichtarn: {
     // NVA (東ドイツ国家人民軍) の Strichtarn。2 色の縦ダッシュのみの図案。
     // ストロークで構成される図案なので group は stroke (ブラッシュストロークと同じ軸)

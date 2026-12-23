@@ -27,6 +27,7 @@ export type PresetKey =
   | "lizard"
   | "berezka"
   | "splinter"
+  | "m90"
   | "strichtarn"
   | "desert_night"
   | "flecktarn"
@@ -46,7 +47,7 @@ export type PresetKey =
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "rain" | "grid" | "layered";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "rain" | "grid" | "layered";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;

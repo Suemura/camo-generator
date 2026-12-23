@@ -3853,6 +3853,74 @@
     "source": "app プリセット実測値 (src/core/camo.js、`node tools/extract-palette.mjs refs/private/m05_snow.jpg 2 --core=2 --max-edge=913 --blur=1.5`。参照画像は Wikimedia Commons「M05 snow pattern.jpg」Public domain (Pekka Vilhunen) の布地写真。k=4 でも中間グレーの内部画素は 0 で版は 1 つ。画像はリポジトリに含めない)"
   },
   {
+    "id": "m90-beige",
+    "name": "M90 グレーベージュ",
+    "nameEn": "M90 Grey Beige",
+    "std": "M90 (実測)",
+    "stdEn": "M90 (measured)",
+    "code": "m90-1",
+    "hex": "#a0a290",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-m90", "uniform"],
+      "country": ["se"]
+    },
+    "note": "折れた帯の明色 (約 14%)",
+    "noteEn": "Light bent bands (about 14%)",
+    "source": "app プリセット実測値 (src/core/camo.js。参照画像は Wikimedia Commons「Node operations in Sweden (8388321).jpg」Public domain (米陸軍) の着用写真。影と皺を避けて色ごとに 3 か所を選び、画素の中央値を平均した。画像はリポジトリに含めない)"
+  },
+  {
+    "id": "m90-green",
+    "name": "M90 グリーン",
+    "nameEn": "M90 Green",
+    "std": "M90 (実測)",
+    "stdEn": "M90 (measured)",
+    "code": "m90-2",
+    "hex": "#6f8151",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-m90", "uniform"],
+      "country": ["se"]
+    },
+    "note": "大きな塊の緑 (約 40%)",
+    "noteEn": "Large green patches (about 40%)",
+    "source": "app プリセット実測値 (src/core/camo.js。参照画像は Wikimedia Commons「Node operations in Sweden (8388321).jpg」Public domain (米陸軍) の着用写真。影と皺を避けて色ごとに 3 か所を選び、画素の中央値を平均した。画像はリポジトリに含めない)"
+  },
+  {
+    "id": "m90-darkgreen",
+    "name": "M90 ダークグリーン",
+    "nameEn": "M90 Dark Green",
+    "std": "M90 (実測)",
+    "stdEn": "M90 (measured)",
+    "code": "m90-3",
+    "hex": "#525a4e",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-m90", "uniform"],
+      "country": ["se"]
+    },
+    "note": "大きな塊の暗い緑 (約 30%)",
+    "noteEn": "Large dark green patches (about 30%)",
+    "source": "app プリセット実測値 (src/core/camo.js。参照画像は Wikimedia Commons「Node operations in Sweden (8388321).jpg」Public domain (米陸軍) の着用写真。影と皺を避けて色ごとに 3 か所を選び、画素の中央値を平均した。画像はリポジトリに含めない)"
+  },
+  {
+    "id": "m90-darknavy",
+    "name": "M90 ダークネイビー",
+    "nameEn": "M90 Dark Navy",
+    "std": "M90 (実測)",
+    "stdEn": "M90 (measured)",
+    "code": "m90-4",
+    "hex": "#41404d",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-m90", "uniform"],
+      "country": ["se"]
+    },
+    "note": "折れた帯の暗色 (約 16%)",
+    "noteEn": "Dark bent bands (about 16%)",
+    "source": "app プリセット実測値 (src/core/camo.js。参照画像は Wikimedia Commons「Node operations in Sweden (8388321).jpg」Public domain (米陸軍) の着用写真。影と皺を避けて色ごとに 3 か所を選び、画素の中央値を平均した。画像はリポジトリに含めない)"
+  },
+  {
     "id": "desert_night-darkolive",
     "name": "デザートナイト ダークオリーブ",
     "nameEn": "Desert Night Dark Olive",

@@ -1,31 +1,49 @@
-// 3D プレビュー: 生成結果を実寸相当のモデルに貼って表示。three.js は選択時に動的ロードする
+// 3D プレビュー: 生成結果で仕立てたモデルを表示。three.js とモデルは選択時に動的ロードする
 import { useEffect, useRef, useState } from "react";
 import type { GenResult } from "@/core/camo.js";
-import { useI18n } from "@/i18n";
-import { drawToCanvas } from "@/lib/export";
-import type { Model3D } from "@/lib/preview3d-math";
+import { type MessageKey, useI18n } from "@/i18n";
+import { downloadBlob, drawToCanvas } from "@/lib/export";
+import { type Model3D, STAGES_3D, type Stage3D } from "@/lib/preview3d-math";
 import type { Scene3D } from "@/lib/scene3d";
 import { hasWebGL } from "@/lib/webgl";
-import styles from "./Preview.module.scss";
+import styles from "./Preview3D.module.scss";
+import { useToast } from "./Toast";
 
 type Status = "loading" | "ready" | "unsupported" | "error";
+
+const STAGE_LABEL: Record<Stage3D, MessageKey> = {
+  studio: "preview3d.stage.studio",
+  forest: "preview3d.stage.forest",
+  desert: "preview3d.stage.desert",
+};
+const CAPTURE_EDGE = 2400;
 
 interface Props {
   res: GenResult | null;
   palette: string[];
   model: Model3D;
   repeat: { x: number; y: number };
+  /** 保存画像のファイル名 (拡張子なし) */
+  fileName: string;
 }
 
-export function Preview3D({ res, palette, model, repeat }: Props) {
+export function Preview3D({ res, palette, model, repeat, fileName }: Props) {
   const { t } = useI18n();
+  const toast = useToast();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<Scene3D | null>(null);
   // テクスチャ元。DOM に挿入しない作業用 canvas
   const srcRef = useRef<HTMLCanvasElement | null>(null);
   const [status, setStatus] = useState<Status>("loading");
   const [attempt, setAttempt] = useState(0);
-  const [envFailed, setEnvFailed] = useState(false);
+  const [modelState, setModelState] = useState<"loading" | "ready" | "error">("loading");
+  const [modelAttempt, setModelAttempt] = useState(0);
+  const [stageState, setStageState] = useState<"loading" | "ready" | "error">("ready");
+  const [stageAttempt, setStageAttempt] = useState(0);
+  const [stage, setStage] = useState<Stage3D>("studio");
+  const [spin, setSpin] = useState(false);
   const lastResRef = useRef<GenResult | null>(null);
 
   // three の読み込みとシーン構築。unmount で dispose
@@ -38,16 +56,19 @@ export function Preview3D({ res, palette, model, repeat }: Props) {
     }
     let alive = true;
     setStatus("loading");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     import("@/lib/scene3d")
       .then((m) => {
         if (!alive) return;
         const scene = new m.Scene3D(canvas, {
-          onEnvError: () => alive && setEnvFailed(true),
+          reducedMotion,
+          onSpinChange: (on) => alive && setSpin(on),
         });
         sceneRef.current = scene;
         const parent = canvas.parentElement;
         if (parent) scene.resize(parent.clientWidth, parent.clientHeight);
         scene.start();
+        setSpin(!reducedMotion);
         setStatus("ready");
       })
       .catch((e) => {
@@ -64,8 +85,7 @@ export function Preview3D({ res, palette, model, repeat }: Props) {
 
   // 親サイズに追従
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const parent = canvas?.parentElement;
+    const parent = viewRef.current;
     if (!parent || status !== "ready") return;
     const ro = new ResizeObserver(() => {
       sceneRef.current?.resize(parent.clientWidth, parent.clientHeight);
@@ -89,33 +109,150 @@ export function Preview3D({ res, palette, model, repeat }: Props) {
   }, [res, palette, status]);
 
   useEffect(() => {
-    if (status === "ready") sceneRef.current?.setModel(model);
-  }, [model, status]);
+    const scene = sceneRef.current;
+    if (status !== "ready" || !scene) return;
+    let alive = true;
+    // 読み込み済みのモデルではバッジを点滅させない
+    const timer = setTimeout(() => alive && setModelState("loading"), 120);
+    scene
+      .setModel(model)
+      .then(() => alive && setModelState("ready"))
+      .catch((e) => {
+        console.error(e);
+        if (alive) setModelState("error");
+      })
+      .finally(() => clearTimeout(timer));
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [model, status, modelAttempt]);
+
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (status !== "ready" || !scene) return;
+    let alive = true;
+    const timer = setTimeout(() => alive && setStageState("loading"), 120);
+    scene
+      .setStage(stage)
+      .then(() => alive && setStageState("ready"))
+      .catch((e) => {
+        console.error(e);
+        if (alive) setStageState("error");
+      })
+      .finally(() => clearTimeout(timer));
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [stage, status, stageAttempt]);
 
   useEffect(() => {
     if (status === "ready") sceneRef.current?.setRepeat(repeat);
-  }, [repeat, status, model]);
+  }, [repeat, status]);
 
+  const save = async () => {
+    const scene = sceneRef.current;
+    const root = rootRef.current;
+    if (!scene || !root) return;
+    try {
+      const shot = scene.capture(CAPTURE_EDGE);
+      const out = document.createElement("canvas");
+      out.width = shot.width;
+      out.height = shot.height;
+      const g = out.getContext("2d");
+      if (!g) throw new Error("2D context unavailable");
+      paintStudio(g, getComputedStyle(root));
+      g.drawImage(shot, 0, 0);
+      const blob = await new Promise<Blob | null>((r) => out.toBlob(r, "image/png"));
+      if (!blob) throw new Error("toBlob failed");
+      const name = `${fileName}-3d-${model}.png`;
+      downloadBlob(blob, name);
+      toast(t("app.toast.exported", { name }), "success");
+    } catch (e) {
+      toast(t("app.toast.exportFailed", { message: (e as Error).message }), "error");
+    }
+  };
+
+  const loading =
+    status === "loading" ||
+    (status === "ready" && (modelState === "loading" || stageState === "loading"));
+  const failed = status === "unsupported" || status === "error";
   return (
-    <>
-      <canvas
-        ref={canvasRef}
-        className={styles.canvas3d}
-        aria-label={t("preview3d.aria")}
-        hidden={status === "unsupported" || status === "error"}
-      />
-      {status === "loading" && (
+    <div ref={rootRef} className={styles.root}>
+      <div ref={viewRef} className={styles.view}>
+        <canvas
+          ref={canvasRef}
+          className={styles.canvas}
+          aria-label={t("preview3d.aria")}
+          hidden={failed}
+        />
+      </div>
+      {loading && (
         <div className={styles.badge} role="status" aria-live="polite">
           <span className={styles.spinner} aria-hidden="true" />
           <span>{t("preview3d.loading")}</span>
         </div>
       )}
-      {status === "ready" && envFailed && (
-        <p className={`${styles.badge} hint`} role="status">
-          {t("preview3d.envFailed")}
-        </p>
+      {!loading && status === "ready" && (modelState === "error" || stageState === "error") && (
+        <div className={styles.badge} role="status">
+          <span>
+            {t(modelState === "error" ? "preview3d.modelFailed" : "preview3d.stageFailed")}
+          </span>
+          <button
+            type="button"
+            className="btn ghost sm"
+            onClick={() => {
+              if (modelState === "error") setModelAttempt((n) => n + 1);
+              if (stageState === "error") setStageAttempt((n) => n + 1);
+            }}
+          >
+            {t("preview3d.retry")}
+          </button>
+        </div>
       )}
-      {(status === "unsupported" || status === "error") && (
+      {status === "ready" && (
+        <div className={styles.controls}>
+          <div className={`seg ${styles.plate}`} role="group" aria-label={t("preview3d.stage")}>
+            {STAGES_3D.map((s) => (
+              <button key={s} type="button" aria-pressed={stage === s} onClick={() => setStage(s)}>
+                {t(STAGE_LABEL[s])}
+              </button>
+            ))}
+          </div>
+          <div className={`seg ${styles.plate}`} role="group" aria-label={t("preview3d.view")}>
+            <button
+              type="button"
+              aria-pressed={spin}
+              aria-label={t("preview3d.spinLong")}
+              title={t("preview3d.spinLong")}
+              onClick={() => {
+                sceneRef.current?.setSpin(!spin);
+              }}
+            >
+              {t("preview3d.spin")}
+            </button>
+            <button
+              type="button"
+              aria-label={t("preview3d.resetLong")}
+              title={t("preview3d.resetLong")}
+              onClick={() => sceneRef.current?.resetView()}
+            >
+              {t("preview3d.reset")}
+            </button>
+            <button
+              type="button"
+              aria-label={t("preview3d.saveLong")}
+              title={t("preview3d.saveLong")}
+              onClick={save}
+              disabled={modelState !== "ready" || !res}
+            >
+              {t("preview3d.save")}
+            </button>
+          </div>
+        </div>
+      )}
+      {failed && (
         <div className={styles.fallback} role="status">
           <p>
             {t("preview3d.unavailable")}
@@ -128,6 +265,20 @@ export function Preview3D({ res, palette, model, repeat }: Props) {
           )}
         </div>
       )}
-    </>
+    </div>
   );
+}
+
+/** 保存画像にスタジオ背景 (Preview3D.module.scss の .root と同じグラデーション) を描く */
+function paintStudio(g: CanvasRenderingContext2D, css: CSSStyleDeclaration) {
+  const { width: w, height: h } = g.canvas;
+  g.save();
+  g.translate(w * 0.5, h * 0.42);
+  g.scale(w * 0.75, h * 0.8);
+  const l = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+  l.addColorStop(0, css.getPropertyValue("--color-stage-center").trim());
+  l.addColorStop(1, css.getPropertyValue("--color-stage-edge").trim());
+  g.fillStyle = l;
+  g.fillRect(-1, -1, 3, 3);
+  g.restore();
 }

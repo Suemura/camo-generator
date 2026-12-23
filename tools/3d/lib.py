@@ -281,7 +281,6 @@ class Build:
         with open(path, "wb") as fp:
             fp.write(struct.pack("<4sIIII", b"glTF", 2, 28 + len(j) + len(blob), len(j), 0x4E4F534A) + j)
             fp.write(struct.pack("<II", len(blob), 0x004E4942) + blob)
-        print({m: sum(len(p[0]) for p in ps) for m, ps in self.parts.items()})
         print(f"{path}: {len(allv)} 頂点 / {tris} 三角形 / {(28 + len(j) + len(blob)) / 1024:.0f} KB")
 
 

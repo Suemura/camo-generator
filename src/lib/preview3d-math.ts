@@ -86,7 +86,7 @@ export function scale2x(src: { w: number; h: number; index: Uint8Array }) {
   return { w: w * 2, h: h * 2, index: out };
 }
 
-/** 決定的な擬似乱数 (mulberry32)。背景・しわ模様の描画用で、迷彩の生成には使わない */
+/** 決定的な擬似乱数 (mulberry32)。しわ模様の描画用で、迷彩の生成には使わない */
 export function rng(seed: number): () => number {
   let a = seed >>> 0;
   return () => {

@@ -333,7 +333,7 @@ def backpack(out):
     mid = np.array([0, 0, H * 0.5])
     for lp, y in zip(body.loop, (-0.4, 0.3)):
         body.seam(B, lp, (0, y, H / 2))
-        body.seam(B, lp, (0, -0.08, H / 2) * np.array([1, 1, 1]) + (np.array(body.X[body.w[lp]]) - mid) * [1.2, 0, 1.2])
+        body.seam(B, lp, (0, -0.08, H / 2) + (np.array(body.X[body.w[lp]]) - mid) * [1.2, 0, 1.2])
     pock.seam(B, pock.loop, (0, -0.6, 0.15))
     hood.seam(B, hood.ridge, (0, front_y(0.3) - 0.05, 0.5))
 
@@ -395,7 +395,6 @@ def backpack(out):
             N = np.repeat(np.array([[sg, 0, 0.0]]), 60, 0)
             N[:, 1] = np.gradient(P[:, 0] * sg, ys) * -1
             N /= np.linalg.norm(N, axis=1, keepdims=True)
-            keep = (ys > yb + 0.024) | (ys < yb - 0.024)
             for part in (ys > yb + 0.02, ys < yb - 0.02):
                 p, q = P[part], N[part]
                 if sg > 0:
@@ -403,7 +402,6 @@ def backpack(out):
                 ribbon(B, p, q, 0.0254, 0.0016, shift=(0.1, z))
             j = int(np.argmin(np.abs(ys - yb)))
             buckle(B, P[j], P[j - 1] - P[j + 1], N[j])
-            assert keep.any()
             # 余ったテープの折り返し
             j0 = int(np.argmin(np.abs(ys - (yb + 0.03))))
             c = P[j0]
@@ -489,7 +487,7 @@ def backpack(out):
         n /= np.linalg.norm(n, axis=1, keepdims=True)
         pad(B, c, n, 0.076, 0.012)
         # 縦のテープと、それを横切る PALS
-        ribbon(B, (c + n * 0.0078)[4:] if sg < 0 else (c + n * 0.0078)[4:], n[4:], 0.0254, 0.0014)
+        ribbon(B, (c + n * 0.0078)[4:], n[4:], 0.0254, 0.0014)
         for j in (18, 28, 38):
             side = np.cross(n[j], t[j] / np.linalg.norm(t[j]))
             x = np.linspace(-1, 1, 24)[:, None]

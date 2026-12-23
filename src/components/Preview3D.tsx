@@ -174,6 +174,9 @@ export function Preview3D({ res, palette, model, repeat, fileName }: Props) {
     }
   };
 
+  const loading =
+    status === "loading" ||
+    (status === "ready" && (modelState === "loading" || stageState === "loading"));
   const failed = status === "unsupported" || status === "error";
   return (
     <div ref={rootRef} className={styles.root}>
@@ -185,14 +188,13 @@ export function Preview3D({ res, palette, model, repeat, fileName }: Props) {
           hidden={failed}
         />
       </div>
-      {(status === "loading" ||
-        (status === "ready" && (modelState === "loading" || stageState === "loading"))) && (
+      {loading && (
         <div className={styles.badge} role="status" aria-live="polite">
           <span className={styles.spinner} aria-hidden="true" />
           <span>{t("preview3d.loading")}</span>
         </div>
       )}
-      {status === "ready" && (modelState === "error" || stageState === "error") && (
+      {!loading && status === "ready" && (modelState === "error" || stageState === "error") && (
         <div className={styles.badge} role="status">
           <span>
             {t(modelState === "error" ? "preview3d.modelFailed" : "preview3d.stageFailed")}

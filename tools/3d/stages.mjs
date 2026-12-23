@@ -2,7 +2,7 @@
 //   node tools/3d/stages.mjs <元画像のフォルダ>
 // フォルダには <名前>.jpg (Tonemapped JPG、8192×4096) と <名前>.hdr (1k) を置く。名前は下の STAGES。
 // 太陽がカメラから見て左手前 (方位 SUN_AZ) に来るよう横に回してから書き出す。
-// 出力: public/3d/<舞台>.webp  見える背景。カメラは水平より下を向かないので仰角 22.5° より上は切り落とす
+// 出力: public/3d/<舞台>.webp  見える背景。カメラはほとんど見上げないので仰角 22.5° より上は切り落とす
 //       public/3d/<舞台>.hdr   環境光。太陽は影を落とす光源として別に置くので、二重にならないよう抑える
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

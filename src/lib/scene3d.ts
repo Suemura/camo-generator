@@ -47,7 +47,14 @@ import {
   type Stage3D,
   UV_UNIT_MM,
 } from "./preview3d-math";
-import { loadOutdoor, type Outdoor, releaseSky, STAGE_LIGHT, studioScene } from "./scene3d-stage";
+import {
+  disposeOutdoor,
+  loadOutdoor,
+  type Outdoor,
+  releaseSky,
+  STAGE_LIGHT,
+  studioScene,
+} from "./scene3d-stage";
 
 const FABRIC = { normal: "/3d/fabric_normal.jpg", rough: "/3d/fabric_rough.jpg" };
 
@@ -661,10 +668,7 @@ normal = normalize(tbn * mapN);
     for (const t of this.textures.values()) t.dispose();
     for (const e of this.envs.values()) e.dispose();
     for (const p of this.outdoors.values()) {
-      p.then((o) => {
-        o.light.dispose();
-        releaseSky(o);
-      }).catch(() => {});
+      p.then(disposeOutdoor).catch(() => {});
     }
     this.key.dispose();
     this.renderer.dispose();

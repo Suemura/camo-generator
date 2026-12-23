@@ -106,21 +106,19 @@ export async function loadOutdoor(
   const photo = async () => {
     const r = await fetch(`/3d/${stage}.webp`);
     if (!r.ok) throw new Error(`${stage}: ${r.status}`);
-    // 大きいので、画面を止めないよう別スレッドで展開する
-    const full = await createImageBitmap(await r.blob(), { imageOrientation: "flipY" });
-    if (full.width <= maxWidth) return full;
-    const small = await createImageBitmap(full, {
+    return r.blob();
+  };
+  const [light, blob] = await Promise.all([new HDRLoader().loadAsync(`/3d/${stage}.hdr`), photo()]);
+  // 大きいので、画面を止めないよう別スレッドで展開する
+  let image = await createImageBitmap(blob, { imageOrientation: "flipY" });
+  if (image.width > maxWidth) {
+    const full = image;
+    image = await createImageBitmap(full, {
       resizeWidth: maxWidth,
       resizeHeight: Math.round((full.height * maxWidth) / full.width),
       resizeQuality: "high",
-    });
-    full.close();
-    return small;
-  };
-  const [light, image] = await Promise.all([
-    new HDRLoader().loadAsync(`/3d/${stage}.hdr`),
-    photo(),
-  ]);
+    }).finally(() => full.close());
+  }
   light.mapping = EquirectangularReflectionMapping;
   const map = new Texture(image);
   map.flipY = false;
@@ -148,4 +146,12 @@ export function releaseSky(o: Outdoor) {
       c.material.dispose();
       c.geometry.dispose();
     }
+}
+
+/** 二度と使わないとき。展開済みの画像は大きいので GC を待たずに解放する */
+export function disposeOutdoor(o: Outdoor) {
+  o.light.dispose();
+  for (const c of o.sky.children)
+    if (c instanceof GroundedSkybox) (c.material.map?.image as ImageBitmap | undefined)?.close();
+  releaseSky(o);
 }

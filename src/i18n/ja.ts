@@ -75,6 +75,20 @@ export const ja = {
   "picker.title": "迷彩プリセット",
   "picker.search": "検索 (名称 / 国 / 用途…)",
   "picker.count": "{n} 種",
+  "picker.info": "{name}の説明",
+
+  "detail.title": "迷彩の説明",
+  "detail.back": "← 一覧",
+  "detail.more": "詳しく",
+  "detail.country": "国",
+  "detail.era": "年代",
+  "detail.env": "環境",
+  "detail.related": "関連する迷彩",
+  "detail.sources": "出典",
+  "detail.disclaimer":
+    "説明は実物の迷彩についてのものです。このアプリが生成する柄は特徴を再現したもので、複製ではありません。",
+  "detail.use": "この迷彩を使う",
+  "detail.inUse": "使用中",
 
   "extract.title": "画像からパレットを抽出",
   "extract.sourceAlt": "抽出元",

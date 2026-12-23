@@ -70,7 +70,7 @@ GitHub Issues が正本。実装済み / 未着手の状態はここに写さな
 上から下へ「何を → どう見せる → どう出す」の順。
 
 1. **パターン**
-   - プリセット選択（ドロワー型ピッカー。4 軸タブで絞り込み: 「すべて」「用途別」「国別」「系統別」「年代別」。タグチップ + 検索で複合絞り込み。各プリセットに 256px サムネイル JPG を表示。選択中プリセットはカード 1 枚で表示、ドロワー開閉から選び直し可。名称は「〜風」表記）
+   - プリセット選択（ドロワー型ピッカー。4 軸タブで絞り込み: 「すべて」「用途別」「国別」「系統別」「年代別」。タグチップ + 検索で複合絞り込み。各プリセットに 256px サムネイル JPG を表示。選択中プリセットはカード 1 枚で表示し、その下に由来の要約（1〜2 文）と「詳しく」を出す。各カードの ⓘ から由来の説明画面（国・時期・目的、豆知識、出典、関連迷彩への移動）を開け、「この迷彩を使う」で選択できる。説明画面は一覧と入れ替わり、戻ると元のスクロール位置とフォーカスに復帰する。操作はタッチでも同じでホバーに依存しない。ドロワー開閉から選び直し可。名称は「〜風」表記）
    - シード（数値入力 + ランダム + 前後ステップ）
    - 模様スケール（スライダー 0.4〜10。×4 以上はドラッグ中は反映せず離した時に確定し、4 未満から跨ぐときは生成時間の確認モーダルを表示）
    - 「シームレス」トグル（A6。既定 ON。OFF で継ぎ目検証）
@@ -227,7 +227,7 @@ src/
   workers/         palette-extract.worker.ts, generate.worker.ts
   lib/             url-state.ts, png-phys.ts, share.ts, kmeans.ts, scene3d.ts, scene3d-stage.ts, preview3d-math.ts, webgl.ts
   components/      ControlPanel/, Preview/, Preview3D/, PaletteLibrary/, ExportPanel/ ...
-  data/            palette-library.json, presets-meta.ts (サムネ・表記名)
+  data/            palette-library.json, presets-meta.ts (サムネ・表記名), preset-stories.ts (由来の説明・関連迷彩)
   i18n/            types.ts, ja.ts, en.ts, t.ts, index.tsx, color-roles.ts (UI 国際化)
   styles/          tokens/ (§6), base/, themes/
   app/             App.tsx, About.tsx

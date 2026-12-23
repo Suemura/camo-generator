@@ -30,7 +30,7 @@ Issue（#21 のサブ Issue）
 | # | 何を | どこに | 備考 |
 |---|------|--------|------|
 | 1 | 生成パラメータ | `src/core/camo.js` の `PRESETS[key]` | `kind` で生成関数にディスパッチ。`ref` は参照画像のキー（= `key`）。コメントには「実物のどの特徴を再現する意図か」を書く。`kind: 'layered'` だけは色数 n 以上の index を 2 色の中間に使うため（復号は `toRGBA`、Uint8 に収まるよう色数 7 以下）、index を色とみなす後処理は掛けられない |
-| 2 | 表示メタ | `src/data/presets-meta.ts` の `PRESET_META[key]` | `label`（`{ ja, en }` 型。ja は「〜風」表記、en は `"<Name>-inspired (<designation>)"`）/ `note`（`{ ja, en }` 型。年代・色数・形状など）/ `country`（国コード: `us`, `fr`, `jp` など）/ `group`（系統: `woodland`/`desert`/`digital`/`stroke`/`geometric`/`other`）/ `env`（配備地域: 配列、1 件以上。`forest`/`jungle`/`arid`/`urban`/`marine`/`snow`/`transitional` から選択）/ `era`（採用年代: `1930s`/`1940s`/`1950s`/`1960s`/`1980s`/`1990s`/`2000s`/`2010s` から選択）/ `svg` |
+| 2 | 表示メタ | `src/data/presets-meta.ts` の `PRESET_META[key]`、`src/data/preset-stories.ts` の `PRESET_STORIES[key]` | `label`（`{ ja, en }` 型。ja は「〜風」表記、en は `"<Name>-inspired (<designation>)"`）/ `note`（`{ ja, en }` 型。年代・色数・形状など）/ `country`（国コード: `us`, `fr`, `jp` など）/ `group`（系統: `woodland`/`desert`/`digital`/`stroke`/`geometric`/`other`）/ `env`（配備地域: 配列、1 件以上。`forest`/`jungle`/`arid`/`urban`/`marine`/`snow`/`transitional` から選択）/ `era`（採用年代: `1930s`/`1940s`/`1950s`/`1960s`/`1980s`/`1990s`/`2000s`/`2010s` から選択）/ `svg`。`PRESET_STORIES[key]` は由来の説明で、`summary`（国・時期・目的、1〜2 文）/ `trivia`（1 つ）が `{ ja, en }`、`sources`（1 件以上の `{ label, url }`）。史実は出典で確認できることだけを書き、資料で割れる点・推測はその旨を本文に明記する。商用図案（権利を持つ企業の製品）は、その旨を本文に明記する |
 | 3 | 参照画像 | `refs/private/<key>.<ext>`（手元のみ・非コミット） | ファイル名は `PRESETS` のキーに一致させる |
 | 4 | パレット既定値 | `PRESETS[key].colors` | `node tools/extract-palette.mjs refs/private/<key>.<ext> <k>` の実測値。感覚で決めない。`k` は色数と一致させるのが基本だが、小面積の色が分離しないときは大きめの `k` で測って選ぶ（DBDU は k=8） |
 | 5 | **カラーライブラリ登録** | `src/data/palette-library.json` + `src/data/palette.ts` | §3 参照。**PR に含める**（後追いにしない） |
@@ -218,7 +218,7 @@ PR を作ったら終わりではない。ユーザーがローカル Camo Lab�
 
 ```
 - [ ] リファレンス画像を refs/private/ に用意し（コミットしない）、同梱する派生データのライセンスを判断した
-- [ ] PRESETS / PRESET_META を追加し、env / era / country（国コード）を付与、label / note は `{ ja, en }`（ja は「〜風」、en は「-inspired」表記）。新しい色役割名は src/i18n/color-roles.ts にも追加
+- [ ] PRESETS / PRESET_META を追加し、env / era / country（国コード）を付与、label / note は `{ ja, en }`（ja は「〜風」、en は「-inspired」表記）。`PRESET_STORIES` に同じキーの由来説明（summary / trivia / sources）も書く（欠けると typecheck と `tests/presets-meta.test.ts` が落ちる）。新しい色役割名は src/i18n/color-roles.ts にも追加
 - [ ] colors は extract-palette.mjs の実測値
 2. `src/data/palette.ts` の `USE_LABEL` に `camo-<key>` の `{ ja, en }` ラベルを追加（用途タブの見出しになる。無いとタグ名がそのまま表示される）。国タグが新しければ `COUNTRY_LABEL` にも追加
 3. 日本語を含む `name` / `std` / `code` / `note` には `*En` を付ける（`tests/i18n-data.test.ts` が検証する）

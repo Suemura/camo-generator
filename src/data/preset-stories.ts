@@ -1,0 +1,553 @@
+// 迷彩の由来の説明 (どの国が・いつ・何のために)。選択中カードと PresetPickerDrawer の詳細画面で表示する。
+// summary は選択中カードに常時出すので 1〜2 文に収め、豆知識は trivia に 1 つだけ書く。
+// 史実は sources で裏が取れることだけを書く。資料で割れる点・推測・商用図案はその旨を本文に明記する。
+// ここで説明するのは実物の迷彩であり、アプリが生成する図案 (「〜風」) は複製ではない。
+
+import type { PresetKey } from "@/core/camo.js";
+import type { L10n } from "@/i18n/types";
+
+export interface StorySource {
+  label: string;
+  url: string;
+}
+
+export interface PresetStory {
+  /** 国・時期・目的 (1〜2 文) */
+  summary: L10n;
+  /** 豆知識 (1 つ) */
+  trivia: L10n;
+  /** 出典 (1 件以上) */
+  sources: StorySource[];
+}
+
+const camopedia = (page: string, label = page.replaceAll("_", " ")): StorySource => ({
+  label: `Camopedia: ${label}`,
+  url: `https://camopedia.org/index.php/${page}`,
+});
+const wikipedia = (page: string): StorySource => ({
+  label: `Wikipedia: ${page.replaceAll("_", " ")}`,
+  url: `https://en.wikipedia.org/wiki/${page}`,
+});
+
+export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
+  woodland: {
+    summary: {
+      ja: "米軍が 1981 年から量産した、温帯の森林向けの標準迷彩。ベトナム戦争期の ERDL 迷彩の柄を約 60% 拡大して作られた。",
+      en: "The US military's standard camouflage for temperate woodland, mass-produced from 1981. It enlarges the Vietnam-era ERDL pattern by about 60%.",
+    },
+    trivia: {
+      ja: "世界で最も多く模倣・改変された迷彩の一つで、「迷彩柄」と聞いて多くの人が思い浮かべる姿の原型。",
+      en: "It is one of the most copied and modified camouflage patterns ever made, and what many people picture when they hear the word “camo”.",
+    },
+    sources: [camopedia("USA")],
+  },
+  cce: {
+    summary: {
+      ja: "フランス軍が 1990 年代初めに採用した、ヨーロッパの森林向け迷彩。CCE は「中央ヨーロッパ迷彩」の略。",
+      en: "Adopted by the French military in the early 1990s for European woodland. CCE stands for “Camouflage Centre Europe”.",
+    },
+    trivia: {
+      ja: "配色は米軍の M81 ウッドランドに近いが、柄はフランスらしい太い横縞ぎみに作られている。",
+      en: "Its colors are close to the US M81 Woodland, but the shapes keep a heavier, more striped French look.",
+    },
+    sources: [camopedia("France"), wikipedia("Lizard_(camouflage)")],
+  },
+  erdl: {
+    summary: {
+      ja: "米陸軍の工兵研究開発所 (ERDL) が 1948 年に設計したジャングル迷彩。長く眠っていたが、1967 年からベトナムの偵察部隊や特殊部隊で使われた。",
+      en: "A jungle pattern designed in 1948 by the US Army's Engineer Research and Development Laboratory. Shelved for years, it reached reconnaissance and Special Forces units in Vietnam from 1967.",
+    },
+    trivia: {
+      ja: "緑の濃い低地に向くことから、緑の多い版は「lowland」と呼ばれる。兵士の間では「リーフ」や「フラワーパワー」の愛称もあった。",
+      en: "The green-dominant version is called “lowland” because it suits lush low country. Troops also nicknamed it “leaf” and even “flower power”.",
+    },
+    sources: [camopedia("USA")],
+  },
+  erdl_highland: {
+    summary: {
+      ja: "1968 年に登場した ERDL 迷彩の茶色優勢版。東南アジアの岩がちな山岳地帯に向くとされ、「highland」と呼ばれる。",
+      en: "A brown-dominant version of ERDL released in 1968. It is called “highland” for its suitability to the rocky mountains of Southeast Asia.",
+    },
+    trivia: {
+      ja: "ERDL の生地は印刷ローラーのずれが多く、柄の縁に影のような輪郭が出たものが残っている。",
+      en: "Printing rollers often slipped when ERDL fabric was made, leaving shadow-like outlines around many of the shapes.",
+    },
+    sources: [camopedia("USA")],
+  },
+  dcu: {
+    summary: {
+      ja: "米軍が 1990 年代初めから本格配備した砂漠迷彩。植物の少ない砂地に合わせ、それまでの 6 色砂漠迷彩に代わって採用された。",
+      en: "A US desert pattern fielded in quantity from the early 1990s. Made for sandy, sparsely vegetated ground, it replaced the earlier six-color desert pattern.",
+    },
+    trivia: {
+      ja: "愛称は「コーヒーステイン (コーヒーのしみ)」。湾岸戦争にはほとんど間に合わず、ごく少数だけが届いた。",
+      en: "Nicknamed “coffee stain”, it came almost too late for the Gulf War: only a few examples are known to have reached troops there.",
+    },
+    sources: [camopedia("USA"), wikipedia("Desert_Camouflage_Uniform")],
+  },
+  dbdu: {
+    summary: {
+      ja: "米陸軍が中東への派兵を想定して 1960 年代半ばから研究した砂漠迷彩。主に 1981〜1991 年に生産され、湾岸戦争やソマリアで使われた。",
+      en: "A desert pattern the US Army began researching in the mid-1960s in case of deployment to the Middle East. Produced mainly from 1981 to 1991, it was worn in the Gulf War and Somalia.",
+    },
+    trivia: {
+      ja: "手本になったのは中東ではなくカリフォルニアの岩砂漠。小石を表す黒い斑点から「チョコチップ」の愛称で知られる。",
+      en: "It was modeled on California's rocky deserts, not the Middle East. The black pebble marks earned it the nickname “chocolate chip”.",
+    },
+    sources: [camopedia("USA")],
+  },
+  auscam: {
+    summary: {
+      ja: "オーストラリアが自国の地形に合わせて開発し、1980 年代半ばに採用した迷彩。乾いた大地と低木に合う、明るい黄土色が基調。",
+      en: "Developed by Australia to suit its own landscape and adopted in the mid-1980s. Its light khaki base matches dry ground and scrub.",
+    },
+    trivia: {
+      ja: "柄の一部がウサギの絵に見えることから「バニーカム」とも呼ばれる。",
+      en: "It is also called “bunny cam”, because some of the shapes look like cartoon rabbits.",
+    },
+    sources: [camopedia("Australia")],
+  },
+  jgsdf2: {
+    summary: {
+      ja: "陸上自衛隊が 1991 年から導入した迷彩。それまで主に空挺部隊などに限られていた迷彩服が、これを機に部隊全体へ広まった。",
+      en: "Introduced by the Japan Ground Self-Defense Force in 1991. Camouflage uniforms, first issued only to airborne troops, became standard across most of the force at this point.",
+    },
+    trivia: {
+      ja: "丸い斑点を重ねる作りはドイツのフレックターンを基にしたとされる。海外の収集家の間では「Jieitai (自衛隊)」と呼ばれる。",
+      en: "Its dotted structure is said to be based on German Flecktarn. Collectors abroad call it “Jieitai”, Japanese for “Self-Defense Forces”.",
+    },
+    sources: [camopedia("Japan")],
+  },
+  frogskin: {
+    summary: {
+      ja: "太平洋戦線のジャングル戦のため、米軍が 1942 年に急いで導入した迷彩。両面仕様の表側で、主に海兵隊が使った。",
+      en: "Rushed into US service in 1942 for jungle fighting in the Pacific. This is the front of a reversible fabric used mostly by the Marine Corps.",
+    },
+    trivia: {
+      ja: "デザインしたのは軍人ではなく、園芸家で雑誌の庭園担当編集者だったノーベル・ギレスピー。",
+      en: "It was designed not by a soldier but by Norvell Gillespie, a horticulturist and magazine garden editor.",
+    },
+    sources: [camopedia("USA")],
+  },
+  frogskin_beach: {
+    summary: {
+      ja: "1942 年に米軍が導入した両面迷彩の裏側。ジャングルに入る前の砂浜などで使えるよう、茶色を基調にしている。",
+      en: "The reverse side of the reversible camouflage the US introduced in 1942. Its brown tones were meant for beaches rather than jungle.",
+    },
+    trivia: {
+      ja: "服を裏返すだけで緑のジャングル面と切り替えられた。迷彩服の両面化は、この後も各国で使われる工夫になった。",
+      en: "Turning the garment inside out switched it to the green jungle side, an idea other countries' camouflage clothing also used.",
+    },
+    sources: [camopedia("USA")],
+  },
+  dpm: {
+    summary: {
+      ja: "英国軍が 1966 年に導入し、2010 年代まで使い続けた標準迷彩。DPM は「輪郭を分断する柄の生地」という意味。",
+      en: "The British military's standard camouflage, introduced in 1966 and used into the 2010s. DPM stands for “Disruptive Pattern Material”.",
+    },
+    trivia: {
+      ja: "40 年以上使われた長寿の迷彩で、世界各国に模倣された。後継の MTP にも DPM の形が受け継がれている。",
+      en: "In service for over 40 years, it was copied around the world. Its shapes live on in its successor, MTP.",
+    },
+    sources: [camopedia("United_Kingdom")],
+  },
+  ddpm: {
+    summary: {
+      ja: "英国軍の DPM を砂漠向けの 2 色にした迷彩。1990〜91 年の湾岸戦争に合わせて急いで支給された。",
+      en: "A two-color desert version of British DPM, issued in a hurry for the Gulf War of 1990–91.",
+    },
+    trivia: {
+      ja: "英国は 1980 年代に 4 色の砂漠版を作ったが、自軍では使わずイラクに販売していた。2 色版はその後に作られた。",
+      en: "Britain had made a four-color desert version in the 1980s, but sold it to Iraq instead of issuing it. The two-color version came later.",
+    },
+    sources: [camopedia("United_Kingdom")],
+  },
+  tigerstripe: {
+    summary: {
+      ja: "ベトナム戦争期に南ベトナム軍の精鋭部隊が着たジャングル迷彩。フランス軍のリザード迷彩を基に、1957 年に海兵隊用として作られたのが始まり。",
+      en: "A jungle pattern worn by elite South Vietnamese units during the Vietnam War. It began in 1957 as a marine corps pattern based on French lizard camouflage.",
+    },
+    trivia: {
+      ja: "名前の由来は虎の毛皮に似た縞。生地の多くは日本 (沖縄を含む) や韓国、台湾、タイで作られていた。",
+      en: "It is named for its resemblance to a tiger's coat. Much of the fabric was made in Japan (including Okinawa), South Korea, Taiwan and Thailand.",
+    },
+    sources: [camopedia("Tiger_stripe"), wikipedia("Lizard_(camouflage)")],
+  },
+  brushstroke: {
+    summary: {
+      ja: "ローデシア (現ジンバブエ) の治安部隊が 1960 年代半ばから使った迷彩。アフリカの低木地帯に合わせ、砂色の地に緑と茶の太い筆跡を重ねた。",
+      en: "Used by the security forces of Rhodesia (now Zimbabwe) from the mid-1960s. Broad green and brown strokes on a sandy base suit the African bush.",
+    },
+    trivia: {
+      ja: "デザインしたのは、現地の繊維会社に勤めていたディ・キャメロンとされる。米海兵隊が MARPAT を開発する際にも、ローデシアの迷彩が参考候補に残った。",
+      en: "It is credited to Di Cameron of a local textile company. A Rhodesian design was also among the samples shortlisted when the US Marines developed MARPAT.",
+    },
+    sources: [camopedia("Rhodesia"), wikipedia("Rhodesian_Brushstroke"), wikipedia("MARPAT")],
+  },
+  lizard: {
+    summary: {
+      ja: "フランス軍の空挺部隊が 1950 年代初めから使い、アルジェリア戦争で有名になった迷彩。横縞で、立った人の縦長の輪郭を崩す。",
+      en: "Worn by French airborne troops from the early 1950s and made famous by the Algerian War. Its horizontal strokes break up the upright shape of a standing person.",
+    },
+    trivia: {
+      ja: "フランスでの呼び名は「ヒョウ柄」。「リザード (トカゲ)」は、これを着た空挺兵のあだ名が迷彩の名前として広まったもの。",
+      en: "The French called it “leopard”. “Lizard” was a nickname for the paratroopers who wore it, and later stuck to the pattern itself.",
+    },
+    sources: [camopedia("Lizard"), wikipedia("Lizard_(camouflage)")],
+  },
+  marpat: {
+    summary: {
+      ja: "米海兵隊が 2002 年に正式導入した、森林向けのデジタル迷彩。細かな四角の集まりで、自然の中のまだらな質感や曖昧な境界をまねる。",
+      en: "A digital woodland pattern the US Marine Corps introduced in 2002. Small rectangles imitate the dappled textures and rough edges found in nature.",
+    },
+    trivia: {
+      ja: "隠れるだけでなく「海兵隊だと一目で分かる」ことも狙いだった。柄の中には海兵隊の小さな紋章が入っている。",
+      en: "Besides concealment, it was meant to make Marines instantly recognizable. A tiny Marine Corps emblem is hidden in the pattern.",
+    },
+    sources: [wikipedia("MARPAT"), camopedia("USA")],
+  },
+  marpat_desert: {
+    summary: {
+      ja: "米海兵隊が森林版とあわせて導入した、砂漠向けのデジタル迷彩。それまでの 3 色砂漠迷彩を置き換えた。",
+      en: "The desert counterpart of the US Marine Corps' digital woodland pattern. It replaced the three-color desert uniform.",
+    },
+    trivia: {
+      ja: "2001 年ごろの試作品には灰色が混ざっていたが、正式版では外された。",
+      en: "Prototypes from around 2001 included patches of grey, which were dropped from the final version.",
+    },
+    sources: [wikipedia("MARPAT"), camopedia("USA")],
+  },
+  aor1: {
+    summary: {
+      ja: "米海軍の特殊部隊などが砂漠で使うデジタル迷彩。海兵隊の MARPAT を基にし、2010 年に海軍の作業服 Type II として採用された。",
+      en: "A digital desert pattern for US Navy special operations and similar units. Derived from MARPAT, it was adopted in 2010 as the Navy Working Uniform Type II.",
+    },
+    trivia: {
+      ja: "AOR は「担当区域 (Area of Responsibility)」の略。海軍全体には行き渡らず、着用は特殊部隊などに限られる。",
+      en: "AOR stands for “Area of Responsibility”. It was never issued Navy-wide; only specialized units wear it.",
+    },
+    sources: [wikipedia("Navy_Working_Uniform"), camopedia("USA")],
+  },
+  aor2: {
+    summary: {
+      ja: "米海軍が森林などの緑の多い環境向けに採用したデジタル迷彩。2010 年に特殊部隊などで使われ始め、2019 年に海軍全体の標準作業服になった。",
+      en: "A US Navy digital pattern for greener, temperate environments. First used by special operations units in 2010, it became the standard working uniform for the whole Navy in 2019.",
+    },
+    trivia: {
+      ja: "基になった海兵隊の MARPAT は柄が横向きだが、こちらは縦向きに並ぶ。",
+      en: "The MARPAT woodland pattern it derives from runs horizontally; this one runs vertically.",
+    },
+    sources: [wikipedia("Navy_Working_Uniform"), camopedia("USA")],
+  },
+  ucp: {
+    summary: {
+      ja: "米陸軍が 2004 年に採用した、市街地・砂漠・森林を 1 着でまかなうためのデジタル迷彩。多くの環境で目立つと批判され、2019 年に廃止された。",
+      en: "Adopted by the US Army in 2004 as one digital pattern for city, desert and woodland. Criticized for standing out in most of them, it was retired in 2019.",
+    },
+    trivia: {
+      ja: "事前の試験で勝ったのは別の迷彩だった。UCP は、ほかの迷彩との比較試験をしないまま採用された。",
+      en: "A different pattern had won the Army's trials. UCP was adopted without being field-tested against other patterns.",
+    },
+    sources: [wikipedia("Universal_Camouflage_Pattern"), camopedia("USA")],
+  },
+  cadpat: {
+    summary: {
+      ja: "カナダ軍が 1990 年代後半に採用した温帯林向けの迷彩。コンピューターで作られ、実戦部隊に採用された世界初のデジタル迷彩とされる。",
+      en: "Adopted by the Canadian military in the late 1990s for temperate woodland. Computer-generated, it is regarded as the first digital camouflage adopted for operational use.",
+    },
+    trivia: {
+      ja: "米海兵隊の MARPAT はこれを基に開発された。カナダの兵士の間では「レリッシュ (ピクルスの薬味)」とも呼ばれる。",
+      en: "The US Marines based MARPAT on it. Some Canadian soldiers call it “relish”.",
+    },
+    sources: [wikipedia("CADPAT"), camopedia("Canada")],
+  },
+  pla07: {
+    summary: {
+      ja: "中国人民解放軍が 2007 年に導入した、一般部隊向けの汎用デジタル迷彩。それまでの 87 式迷彩に代わって採用された。",
+      en: "A general-purpose digital pattern introduced by China's People's Liberation Army in 2007 for regular troops, replacing the older Type 87 camouflage.",
+    },
+    trivia: {
+      ja: "07 式には汎用のほか、砂漠・林地・海洋・市街地などの配色がある。2021 年に後継の「星空迷彩」が発表された。",
+      en: "The Type 07 family also has desert, woodland, ocean and urban versions. Its successor, the “Starry Sky” camouflage, was announced in 2021.",
+    },
+    sources: [camopedia("China")],
+  },
+  pla07_ocean: {
+    summary: {
+      ja: "中国海軍の艦艇乗員と海軍陸戦隊に向けた、07 式迷彩の青色版。2007 年に、それまでの青いウッドランド系の迷彩に代わって導入された。",
+      en: "The blue version of Type 07 for Chinese naval crews and marines. In 2007 it replaced an earlier blue woodland-style pattern.",
+    },
+    trivia: {
+      ja: "中国の海軍陸戦隊は 1990 年代から青い迷彩を使っており、色は 07 式でも引き継がれた。",
+      en: "Chinese marines had worn blue camouflage since the 1990s, and Type 07 kept the color.",
+    },
+    sources: [camopedia("China")],
+  },
+  emr: {
+    summary: {
+      ja: "ロシア軍が 2008 年に導入したデジタル迷彩。軍の各部門で共通に使う迷彩として作られ、2011 年から本格的に配備された。",
+      en: "A digital pattern Russia introduced in 2008 as a common camouflage for all its armed forces. Full-scale adoption began in 2011.",
+    },
+    trivia: {
+      ja: "EMR は「統一迷彩配色」を意味するロシア語の略。「デジタルフローラ」や「テトリス」の愛称もある。",
+      en: "EMR abbreviates the Russian for “Unified Camouflage Coloration”. It is also nicknamed “digital flora” and “Tetris”.",
+    },
+    sources: [camopedia("Russia")],
+  },
+  splinter: {
+    summary: {
+      ja: "ドイツ軍が 1931 年から生産した、量産型の軍用迷彩としては最初期のもの。はじめは服ではなく、携帯テントを兼ねる三角形の布に使われた。",
+      en: "One of the earliest mass-produced military camouflages, made in Germany from 1931. It was first printed not on clothing but on a triangular cloth that doubled as a tent section.",
+    },
+    trivia: {
+      ja: "三角の布は 4 枚をボタンでつなぐと 4 人用テントになった。戦後の西ドイツ軍も、1950 年代に似た柄を短期間使っている。",
+      en: "Four of the triangles buttoned together made a four-man tent. Postwar West Germany briefly used a similar pattern in the 1950s.",
+    },
+    sources: [camopedia("Germany_(Third_Reich)"), camopedia("Germany")],
+  },
+  strichtarn: {
+    summary: {
+      ja: "東ドイツ軍が 1965 年から、国がなくなる 1990 年まで使った迷彩。灰緑の地に、雨のような茶色の縦線だけを並べている。",
+      en: "Used by the East German army from 1965 until the country ceased to exist in 1990. It is nothing but rain-like brown dashes on grey-green.",
+    },
+    trivia: {
+      ja: "ポーランドやチェコスロバキアなど、当時の東側諸国では雨のような柄が好まれた。第二次大戦期のドイツ迷彩にある雨線の影響とみられている。",
+      en: "“Rain” patterns were common across the Warsaw Pact, including Poland and Czechoslovakia. The idea probably came from the rain lines in German WWII camouflage.",
+    },
+    sources: [camopedia("East_Germany")],
+  },
+  desert_night: {
+    summary: {
+      ja: "米軍が 1980 年代に支給した、夜の砂漠専用の迷彩。ソ連製の暗視装置に映りにくくするための格子柄で、防寒を兼ねて昼用の迷彩服の上に着た。",
+      en: "A US pattern issued in the 1980s solely for desert nights. The grid was meant to confuse Soviet night vision devices, and the garments were worn over daytime uniforms for warmth.",
+    },
+    trivia: {
+      ja: "暗視装置の進歩に追い越され、湾岸戦争中の海兵隊の試験では、昼用の砂漠迷彩より見つかりやすいという結果が出た。",
+      en: "Night vision soon outpaced it: in a Marine test during the Gulf War, it was less effective than the daytime desert uniform.",
+    },
+    sources: [wikipedia("Desert_Night_Camouflage"), camopedia("USA")],
+  },
+  berezka: {
+    summary: {
+      ja: "ソ連軍が 1968 年に導入した、偵察部隊や空挺部隊などが使うつなぎ服の迷彩。階段状の明るい斑で、人の輪郭を崩す。",
+      en: "Introduced by the Soviet army in 1968 on coveralls for reconnaissance, airborne and similar troops. Bright stair-stepped patches break up the human outline.",
+    },
+    trivia: {
+      ja: "「ベリョースカ」は白樺の意味で、「太陽のうさぎ (木漏れ日)」の愛称もある。初期の服は、裏面が暗視装置対策とされる格子柄だった。",
+      en: "“Berezka” means birch; another nickname is “sun bunnies”, after dappled sunlight. Early suits had a grid print on the reverse, reputedly to counter night vision.",
+    },
+    sources: [camopedia("USSR"), wikipedia("Kamuflirovannyi_Letnyi_Maskirovochnyi_Kombinezon")],
+  },
+  nwu1: {
+    summary: {
+      ja: "米海軍が 2008 年末から 2019 年まで使った作業服の柄。身を隠すためではなく、ペンキや油の汚れを目立たせず、海軍らしさを出すのが目的だった。",
+      en: "The US Navy's working uniform pattern from late 2008 to 2019. It was not meant to hide anyone, but to mask paint and oil stains and give the Navy its own look.",
+    },
+    trivia: {
+      ja: "愛称は「ブルーベリー」。艦上で着るには燃えにくさが足りず、より緑の多い AOR2 柄の作業服に置き換えられた。",
+      en: "Nicknamed “blueberries”, it lacked the flame resistance needed aboard ship and gave way to the greener AOR2 uniform.",
+    },
+    sources: [wikipedia("Navy_Working_Uniform"), camopedia("USA")],
+  },
+  flecktarn: {
+    summary: {
+      ja: "西ドイツ軍が 1976 年の試験で選び、1990 年前後に標準採用したヨーロッパの森林向け迷彩。小さな斑点の重なりで、色の境目をぼかす。",
+      en: "Selected in West German trials in 1976 and made standard around 1990 for European woodland. Overlapping small spots blur the edges between colors.",
+    },
+    trivia: {
+      ja: "名前はドイツ語の「斑点 (Fleck)」と「偽装 (Tarnung)」から。デンマークや日本など、各国の迷彩の手本にもなった。",
+      en: "The name joins the German words for “spot” (Fleck) and “camouflage” (Tarnung). It inspired patterns in Denmark, Japan and elsewhere.",
+    },
+    sources: [camopedia("Flecktarn"), camopedia("Germany")],
+  },
+  wuestentarn: {
+    summary: {
+      ja: "ドイツ軍がフレックターンを砂漠向けの 3 色にした迷彩。ソマリア派遣などを見すえて 1993 年に登場し、のちにアフガニスタンでも使われた。",
+      en: "The German military's three-color desert version of Flecktarn. It appeared in 1993 ahead of deployments such as Somalia and later served in Afghanistan.",
+    },
+    trivia: {
+      ja: "ドイツ語で「砂漠迷彩」の意味。初期には「トロペンターン (熱帯迷彩)」とも呼ばれたが、これは別の熱帯用フレックターンの愛称でもある。",
+      en: "The name means “desert camouflage”. It was first nicknamed “Tropentarn” (tropical camouflage), a name also given to a separate hot-weather Flecktarn.",
+    },
+    sources: [camopedia("Germany"), wikipedia("Flecktarn")],
+  },
+  tibetarn: {
+    summary: {
+      ja: "中国軍が 2003 年ごろに導入した高原向けの迷彩。ドイツのフレックターンの柄を茶色中心に塗り替えたもので、チベットや内モンゴルなどの部隊が使った。",
+      en: "A plateau pattern the Chinese military introduced around 2003. It recolors German Flecktarn in browns and was used by units in Tibet, Inner Mongolia and elsewhere.",
+    },
+    trivia: {
+      ja: "「Tibetarn」は収集家が付けた愛称で、中国での呼び名は「03 式高原迷彩」とされる。2007 年以降、07 式の砂漠版に置き換えられた。",
+      en: "“Tibetarn” is a collectors' nickname; the design is known as the Type 03 Plateau pattern. The Type 07 arid version replaced it from 2007.",
+    },
+    sources: [camopedia("China"), wikipedia("Flecktarn")],
+  },
+  arid_flecktarn: {
+    summary: {
+      ja: "ドイツの用品メーカー Mil-Tec が 2013 年に発売した商用迷彩。フレックターンの柄に、マルチカムに似た乾燥地向けの配色を組み合わせた。",
+      en: "A commercial pattern released in 2013 by the German brand Mil-Tec. It pairs Flecktarn shapes with dry-terrain colors resembling MultiCam.",
+    },
+    trivia: {
+      ja: "軍の採用例は知られていない。軍用迷彩を基に、民間向けに作られた配色の一つ。",
+      en: "No military is known to have adopted it. It is a civilian-market colorway of a military design.",
+    },
+    sources: [wikipedia("Flecktarn")],
+  },
+  m84: {
+    summary: {
+      ja: "デンマーク軍が 1984 年に採用した、自国の森林向け迷彩。ドイツのフレックターンの柄を使い、色を 5 色から 3 色に減らした。",
+      en: "Adopted by the Danish military in 1984 for the country's own woodland. It uses the German Flecktarn shapes but cuts the colors from five to three.",
+    },
+    trivia: {
+      ja: "本家ドイツが正式採用する前に、デンマークが先に標準の迷彩にした。後継はマルチカム系の M/11。",
+      en: "Denmark made it standard before Germany formally adopted the original. It was succeeded by M/11, the Danish version of MultiCam.",
+    },
+    sources: [wikipedia("M84_camouflage_pattern"), camopedia("M/84")],
+  },
+  m01dk: {
+    summary: {
+      ja: "デンマーク軍が 2001 年に、アフガニスタン派遣に向けて T/99 を改良した砂漠迷彩。柄は森林用の M/84 と同じで、色だけが違う。",
+      en: "A desert pattern refined from the T/99 in 2001 for Danish troops in Afghanistan. The shapes match the woodland M/84; only the colors differ.",
+    },
+    trivia: {
+      ja: "イラクでも使われたが、2010 年代に乾燥地と緑地を兼ねるマルチカム系の M/11 に置き換えられた。",
+      en: "It also served in Iraq before M/11, a MultiCam pattern covering both dry and green terrain, replaced it in the 2010s.",
+    },
+    sources: [wikipedia("M84_camouflage_pattern"), camopedia("Denmark")],
+  },
+  t99dk: {
+    summary: {
+      ja: "デンマーク軍初の砂漠版 M/84。エチオピアとエリトリアでの国連平和維持活動に派遣された部隊に支給された。",
+      en: "Denmark's first desert version of M/84, issued to troops sent on the UN peacekeeping mission in Ethiopia and Eritrea.",
+    },
+    trivia: {
+      ja: "支給の時期は資料により 1999 年と 2000 年に分かれる。改良されて 2001 年の M/01 になった。",
+      en: "Sources differ on whether it was issued in 1999 or 2000. It was refined into the M/01 in 2001.",
+    },
+    sources: [wikipedia("M84_camouflage_pattern"), camopedia("Denmark")],
+  },
+  flectar_d: {
+    summary: {
+      ja: "ロシアの民間企業が 2006 年に出した迷彩。デンマークの M/84 によく似た柄で、空挺部隊や一部の特殊部隊が使った。",
+      en: "Released in 2006 by a private Russian company. Very similar to the Danish M/84, it has been used by airborne troops and some special operations units.",
+    },
+    trivia: {
+      ja: "末尾の D はデンマークの頭文字。ロシアでは「北」や「ウキクサ」を意味する名前でも呼ばれる。",
+      en: "The D stands for Denmark. In Russia it also goes by names meaning “north” and “duckweed”.",
+    },
+    sources: [camopedia("Russia"), wikipedia("Flecktarn")],
+  },
+  schneetarn: {
+    summary: {
+      ja: "ドイツの TacGear 社が販売する、雪原向けの商用迷彩。デンマークの M/84 の柄を基に、白地へ黒とオリーブの斑を置いた。",
+      en: "A commercial snow pattern sold by the German company TacGear. Based on the Danish M/84, it sets black and olive spots on white.",
+    },
+    trivia: {
+      ja: "民生品だが、フランス陸軍の第 13 竜騎兵落下傘連隊が雪中で使うとされる。名前はドイツ語で「雪迷彩」。",
+      en: "Though a commercial product, it is reportedly used in snow by France's 13th Parachute Dragoon Regiment. The name is German for “snow camouflage”.",
+    },
+    sources: [wikipedia("Flecktarn"), wikipedia("M84_camouflage_pattern")],
+  },
+  m84urban: {
+    summary: {
+      ja: "デンマークの M/84 を白・灰・黒の市街地風にした商用の配色。軍の制式迷彩ではなく、民間向けに作られた。",
+      en: "A commercial colorway that turns the Danish M/84 into urban greys. It was made for the civilian market, not as military issue.",
+    },
+    trivia: {
+      ja: "発売元や登場時期を示す確かな資料は見つかっていない。",
+      en: "We found no reliable source for who first sold it or when.",
+    },
+    sources: [wikipedia("M84_camouflage_pattern")],
+  },
+  m05: {
+    summary: {
+      ja: "フィンランド国防軍の森林迷彩。自国の森の写真をデジタル処理して 4 色にまとめたもので、2007 年ごろから部隊に行き渡った。",
+      en: "The Finnish Defence Forces' woodland pattern. Photos of Finnish forests were digitally reduced to four colors, and troops received it from around 2007.",
+    },
+    trivia: {
+      ja: "濃い灰色は森の中の影を表す。図案は軍が権利を管理していたが、2016 年から民間でも使えるようになった。",
+      en: "The charcoal grey represents forest shadows. Once restricted by the military, the design became available to the public in 2016.",
+    },
+    sources: [wikipedia("M05"), camopedia("Finland")],
+  },
+  m05_snow: {
+    summary: {
+      ja: "フィンランド国防軍の雪原用迷彩。森林用 M05 を 2 色にした柄で、通常の戦闘服の上に重ねて着る。",
+      en: "The Finnish Defence Forces' snow pattern. A two-color version of the woodland M05, it is worn over the regular combat uniform.",
+    },
+    trivia: {
+      ja: "強い降雪の中では、数十メートル先の人にも気付きにくくなるとされる。",
+      en: "In dense snowfall it is said to make a person hard to spot from only a few dozen meters away.",
+    },
+    sources: [wikipedia("M05"), camopedia("Finland")],
+  },
+  multicam: {
+    summary: {
+      ja: "米国の Crye Precision 社が、米陸軍の研究所と協力して 2002 年に発表した迷彩。環境ごとに服を替えず、1 着で幅広い地形に対応することを目指した。",
+      en: "Unveiled in 2002 by the US company Crye Precision, working with a US Army laboratory. The aim was one uniform for many kinds of terrain.",
+    },
+    trivia: {
+      ja: "2004 年の選定では UCP に敗れたが、特殊部隊で評価され、2010 年にアフガニスタン派遣部隊向けに採用された。",
+      en: "It lost out to UCP in 2004, but won favor with special operations units and was chosen in 2010 for US troops in Afghanistan.",
+    },
+    sources: [wikipedia("MultiCam"), camopedia("Multicam", "MultiCam"), camopedia("USA")],
+  },
+  ocp: {
+    summary: {
+      ja: "米陸軍が UCP に代えて 2015 年に採用した、現行の標準迷彩。幅広い環境で使えるよう、マルチカムの前身「スコーピオン」を改良した。",
+      en: "The US Army's current standard, adopted in 2015 to replace UCP. It refines “Scorpion”, the forerunner of MultiCam, for use across many environments.",
+    },
+    trivia: {
+      ja: "マルチカムの採用は使用料の問題で見送られたとされ、軍が権利を持つこちらが選ばれた。見た目はよく似ているが、縦の茎のような柄がない。",
+      en: "MultiCam was reportedly passed over because of licensing fees, so the Army chose a design it owns. The two look alike, but OCP lacks MultiCam's vertical elements.",
+    },
+    sources: [wikipedia("Operational_Camouflage_Pattern"), camopedia("USA")],
+  },
+};
+
+/** 関連する迷彩の組 (原型と派生、配色違い、置き換え、強い影響)。どちらの詳細画面にも互いを出すので片方向だけ書く */
+const RELATED_PAIRS: [PresetKey, PresetKey][] = [
+  ["erdl", "woodland"],
+  ["erdl", "erdl_highland"],
+  ["woodland", "cce"],
+  ["dbdu", "dcu"],
+  ["dbdu", "desert_night"],
+  ["dcu", "marpat_desert"],
+  ["desert_night", "berezka"],
+  ["frogskin", "frogskin_beach"],
+  ["dpm", "ddpm"],
+  ["lizard", "cce"],
+  ["lizard", "tigerstripe"],
+  ["brushstroke", "marpat"],
+  ["tigerstripe", "marpat"],
+  ["cadpat", "marpat"],
+  ["marpat", "marpat_desert"],
+  ["marpat_desert", "aor1"],
+  ["marpat", "aor2"],
+  ["aor1", "aor2"],
+  ["marpat", "ucp"],
+  ["ucp", "nwu1"],
+  ["nwu1", "aor2"],
+  ["ucp", "ocp"],
+  ["multicam", "ocp"],
+  ["multicam", "ucp"],
+  ["pla07", "pla07_ocean"],
+  ["splinter", "strichtarn"],
+  ["flecktarn", "wuestentarn"],
+  ["flecktarn", "m84"],
+  ["flecktarn", "jgsdf2"],
+  ["flecktarn", "tibetarn"],
+  ["flecktarn", "arid_flecktarn"],
+  ["multicam", "arid_flecktarn"],
+  ["m84", "t99dk"],
+  ["t99dk", "m01dk"],
+  ["m84", "m01dk"],
+  ["m84", "flectar_d"],
+  ["m84", "schneetarn"],
+  ["m84", "m84urban"],
+  ["m05", "m05_snow"],
+];
+
+export function relatedPresets(key: PresetKey): PresetKey[] {
+  return RELATED_PAIRS.flatMap(([a, b]) => (a === key ? [b] : b === key ? [a] : []));
+}

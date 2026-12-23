@@ -5,6 +5,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { PRESETS } from "../src/core/camo.js";
 import { COUNTRY_LABEL } from "../src/data/countries";
+import { PRESET_STORIES, relatedPresets } from "../src/data/preset-stories";
 import {
   ALL_ENVS,
   ALL_ERAS,
@@ -40,6 +41,36 @@ describe("PRESET_META", () => {
     // 「〜風」規約 (商標・公式図案の複製ではない) は英語では "-inspired"
     expect(m.label.ja).toMatch(/風/);
     expect(m.label.en).toMatch(/inspired/);
+  });
+});
+
+describe("PRESET_STORIES (由来の説明)", () => {
+  it("全プリセットに過不足なく説明がある", () => {
+    // 足りないときは src/data/preset-stories.ts に追加する (docs/04-add-preset.md §2)
+    expect(Object.keys(PRESET_STORIES).sort()).toEqual([...PRESET_KEYS].sort());
+  });
+
+  it.each(PRESET_KEYS)("%s の説明が二言語で埋まり、出典がある", (key) => {
+    const s = PRESET_STORIES[key];
+    for (const lang of LANGS) {
+      expect(s.summary[lang].trim()).not.toBe("");
+      expect(s.trivia[lang].trim()).not.toBe("");
+    }
+    expect(s.sources.length).toBeGreaterThan(0);
+    for (const src of s.sources) {
+      expect(src.label.trim()).not.toBe("");
+      expect(new URL(src.url).protocol).toBe("https:");
+    }
+  });
+
+  it.each(PRESET_KEYS)("%s の関連する迷彩は重複せず、相互に参照する", (key) => {
+    const related = relatedPresets(key);
+    expect(new Set(related).size).toBe(related.length);
+    expect(related).not.toContain(key);
+    for (const r of related) {
+      expect(PRESET_KEYS).toContain(r);
+      expect(relatedPresets(r)).toContain(key);
+    }
   });
 });
 

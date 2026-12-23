@@ -2049,84 +2049,24 @@ export function genSplinter(w, h, seed, scale, P, opt={}){
 // 長さの単位は edge (平均の辺長、512px・scale 1.0 基準 px)。bands の len / seg と minH / maxL / jit は edge の倍数、
 // minA と fill の size は三角形の平均面積の倍数。メッシュは常にトーラス上で閉じるので opt.tileable は参照しない
 // (false でも周期的な図案になるだけで破綻しない)。ラスタ化は最後の 1 回だけなので opt.baseMax も参照しない。
+// メッシュ (shardMesh) とラスタ化 (rasterShards) を分けて公開するのは、全画素がちょうど 1 回塗られることをテストで見るため。
 export function genShards(w, h, seed, scale, P, opt={}){
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
   const rng = mulberry32(seed ^ 0x3c6e);
-  const u = (w/512) / scale;
-  // 厳密割り切り格子。6 の下限は、最短距離で測る周期差分 (dx / dy) が三角形の広がりに対して一意になるため
-  const nx = Math.max(6, Math.round(w / (P.edge*u)));
-  const ny = 2 * Math.max(3, Math.round(h / (P.edge*u * Math.sqrt(3))));
-  const cw = w/nx, ch = h/ny, nv = nx*ny, nt = 2*nv;
-  const s = Math.sqrt(cw*ch * 2/Math.sqrt(3));   // 正三角格子に直したときの辺長
-  const a0 = cw*ch/2;                            // 三角形の平均面積
 
   /* --- 1. メッシュ: 三角格子を頂点移動と対角線の交換で崩す --- */
-  const X = new Float64Array(nv), Y = new Float64Array(nv);
-  const T = new Int32Array(nt*3);     // 三角形の頂点 (向きは全て同じ)
-  const N = new Int32Array(nt*3);     // N[3t+e] = 頂点 e の対辺を共有する相手の 3t'+e'
-  const vid = (i, j) => wrapI(j, ny)*nx + wrapI(i, nx);
-  for(let j=0, t=0; j<ny; j++) for(let i=0; i<nx; i++){
-    const o = j & 1, v = vid(i, j);
-    X[v] = (i + o*0.5)*cw; Y[v] = j*ch;
-    T.set([v, vid(i+1, j), vid(i+o, j+1)], 3*t++);
-    T.set([v, vid(i+o, j+1), vid(i+o-1, j+1)], 3*t++);
-  }
-  const edgeOf = new Map();
-  for(let k=0; k<nt*3; k++){
-    const t = k - k%3, e = k%3;
-    edgeOf.set(T[t + (e+1)%3]*nv + T[t + (e+2)%3], k);
-  }
-  for(let k=0; k<nt*3; k++){
-    const t = k - k%3, e = k%3;
-    N[k] = edgeOf.get(T[t + (e+2)%3]*nv + T[t + (e+1)%3]);
-  }
+  const mesh = shardMesh(w, h, seed, scale, P, rng);
+  const { nt, s, a0, X, Y, T, N, dx, dy, triArea, fans } = mesh;
   const triOf = k => (k/3) | 0;
   const wrapD = (d, n) => d - n*Math.round(d/n);
-  const dx = (a, b) => wrapD(X[b]-X[a], w), dy = (a, b) => wrapD(Y[b]-Y[a], h);
-  const triArea = (a, b, c) => (dx(a, b)*dy(a, c) - dy(a, b)*dx(a, c)) / 2;
-  // 針のような三角形は、辺がほぼ重なって走る「線」に見えるので作らせない
-  const minA = P.minA*a0, minH = P.minH*s, maxL = (P.maxL ?? 2.2)*s;
-  const sound = (a, b, c) => {
-    const A = triArea(a, b, c);
-    if(A < minA) return false;
-    const L = Math.max(Math.hypot(dx(a, b), dy(a, b)), Math.hypot(dx(b, c), dy(b, c)), Math.hypot(dx(c, a), dy(c, a)));
-    return 2*A/L > minH && L < maxL;
-  };
-  const fansOf = () => {
-    const F = Array.from({length: nv}, () => []);
-    for(let k=0; k<nt*3; k++) F[T[k]].push(triOf(k));
-    return F;
-  };
-  const passes = P.passes ?? 6, jit = P.jit*s, flip = P.flip;
-  for(let pass=0; pass<passes; pass++){
-    const F = fansOf();
-    for(let v=0; v<nv; v++){
-      const ox = X[v], oy = Y[v], a = rng()*Math.PI*2, m = Math.sqrt(rng())*jit;
-      X[v] = ox + m*Math.cos(a); Y[v] = oy + m*Math.sin(a);
-      if(!F[v].every(t => sound(T[3*t], T[3*t+1], T[3*t+2]))){ X[v] = ox; Y[v] = oy; }
-    }
-    for(let k=0; k<nt*3; k++){
-      if(rng() > flip) continue;
-      // 三角形 q=(a,b,c) と r=(d,c,b) が作る四角形の対角線を bc から ad へ替える
-      const q = k - k%3, e = k%3, o = N[k], r = o - o%3, f = o%3;
-      const a = T[k], b = T[q + (e+1)%3], c = T[q + (e+2)%3], d = T[o];
-      if(!sound(a, b, d) || !sound(a, d, c)) continue;
-      const nCA = N[q + (e+1)%3], nAB = N[q + (e+2)%3], nBD = N[r + (f+1)%3], nDC = N[r + (f+2)%3];
-      T[q] = a; T[q+1] = b; T[q+2] = d;
-      T[r] = a; T[r+1] = d; T[r+2] = c;
-      const pair = (i, j) => { N[i] = j; N[j] = i; };
-      pair(q, nBD); pair(q+2, nAB); pair(q+1, r+2); pair(r, nDC); pair(r+1, nCA);
-    }
-  }
   if(progress) progress(0.2);
 
   /* --- 2. 三角形を図形へ束ねる --- */
-  const fans = fansOf();
   const cx = new Float64Array(nt), cy = new Float64Array(nt), area = new Float64Array(nt);
   for(let t=0; t<nt; t++){
-    const a = T[3*t], b = T[3*t+1], c = T[3*t+2];
-    cx[t] = X[a] + (dx(a, b) + dx(a, c))/3;
-    cy[t] = Y[a] + (dy(a, b) + dy(a, c))/3;
+    const a = 3*t, b = a+1, c = a+2;
+    cx[t] = X[T[a]] + (dx(a, b) + dx(a, c))/3;
+    cy[t] = Y[T[a]] + (dy(a, b) + dy(a, c))/3;
     area[t] = triArea(a, b, c);
   }
   const tdx = (a, b) => wrapD(cx[b]-cx[a], w), tdy = (a, b) => wrapD(cy[b]-cy[a], h);
@@ -2235,13 +2175,106 @@ export function genShards(w, h, seed, scale, P, opt={}){
   if(progress) progress(0.6);
 
   /* --- 3. ラスタ化 --- */
-  const out = new Uint8Array(w*h).fill(255);
+  const out = new Uint8Array(w*h);
+  rasterShards(mesh, w, h, (i, t) => { out[i] = col[t]; });
+  if(progress) progress(1);
+  return {type:'shards', w, h, index: out};
+}
+
+// 三角形メッシュ。w×h のトーラスを隙間も重なりも無く覆う三角形 nt 個を返す。
+// 三角形 t の頂点 e の座標は (X[T[3t+e]] + w*KX[3t+e], Y[T[3t+e]] + h*KY[3t+e])。周期番号 KX / KY を持つのは、
+// 短辺が数段しかない横長・縦長では「最も近い像」が正しい頂点とは限らず、裏返った三角形を正常と誤認するため。
+// N[3t+e] は頂点 e の対辺を共有する相手の 3t'+e'。向きは全て同じ (面積が正)
+export function shardMesh(w, h, seed, scale, P, rng = mulberry32(seed ^ 0x3c6e)){
+  const edge = P.edge * (w/512) / scale, ROW = Math.sqrt(3)/2;   // ROW: 正三角格子の段の高さ / 辺長
+  // 厳密割り切り格子。段数は偶数 (1 段ごとに半個ずらすため)
+  let nx = Math.max(6, Math.round(w / edge)), ny = 2 * Math.max(3, Math.round(h / (2*ROW*edge)));
+  // 短辺が 6 段に満たないと上の下限でセルが潰れ、図形が帯状に伸びる。1.5 倍を超えて潰れるときは 4 段まで減らし、
+  // それでも収まらない分は辺を縮めてセルを正三角形に保つ。短辺方向の周期より大きい図形はタイル可能な図案では
+  // 作れないので、縮みは避けられない。2 段にすると縮みは減るが、帯が短辺を貫いて縦縞に見える
+  const flat = (w/nx) / (h/ny) * ROW;
+  if(flat > 1.5){
+    ny = 2 * Math.max(2, Math.round(h / (2*ROW*edge)));
+    nx = Math.max(4, Math.round(w / (h/ny / ROW)));
+  } else if(flat < 1/1.5){
+    nx = Math.max(4, Math.round(w / edge));
+    ny = 2 * Math.max(2, Math.round(h / (2*ROW * w/nx)));
+  }
+  const cw = w/nx, ch = h/ny, nv = nx*ny, nt = 2*nv;
+  const s = Math.sqrt(cw*ch / ROW);              // 正三角格子に直したときの辺長
+  const a0 = cw*ch/2;                            // 三角形の平均面積
+  const X = new Float64Array(nv), Y = new Float64Array(nv);
+  const T = new Int32Array(nt*3 + 1), KX = new Int32Array(nt*3 + 1), KY = new Int32Array(nt*3 + 1);   // 末尾は作業用
+  const N = new Int32Array(nt*3);
+  const put = (k, i, j) => {
+    T[k] = wrapI(j, ny)*nx + wrapI(i, nx); KX[k] = Math.floor(i/nx); KY[k] = Math.floor(j/ny);
+  };
+  // 上向き 2v と下向き 2v+1 が格子点 v に 1 組ずつ付く
+  const tri = (i, j, down) => 3*(2*(wrapI(j, ny)*nx + wrapI(i, nx)) + down);
+  for(let j=0; j<ny; j++) for(let i=0; i<nx; i++){
+    const o = j & 1, v = j*nx + i, up = tri(i, j, 0), dn = tri(i, j, 1);
+    X[v] = (i + o*0.5)*cw; Y[v] = j*ch;
+    put(up, i, j); put(up+1, i+1, j); put(up+2, i+o, j+1);
+    put(dn, i, j); put(dn+1, i+o, j+1); put(dn+2, i+o-1, j+1);
+    N[up] = tri(i+1, j, 1) + 1; N[up+1] = dn + 2; N[up+2] = tri(i+o, j-1, 1);
+    N[dn] = tri(i+o-1, j+1, 0) + 2; N[dn+1] = tri(i-1, j, 0); N[dn+2] = up + 1;
+  }
+  const dx = (i, j) => X[T[j]] - X[T[i]] - w*(KX[i]-KX[j]);
+  const dy = (i, j) => Y[T[j]] - Y[T[i]] - h*(KY[i]-KY[j]);
+  const triArea = (a, b, c) => (dx(a, b)*dy(a, c) - dy(a, b)*dx(a, c)) / 2;
+  // 針のような三角形は、辺がほぼ重なって走る「線」に見えるので作らせない
+  const minA = P.minA*a0, minH = P.minH*s, maxL = (P.maxL ?? 2.2)*s;
+  const sound = (a, b, c) => {
+    const A = triArea(a, b, c);
+    if(A < minA) return false;
+    const L = Math.max(Math.hypot(dx(a, b), dy(a, b)), Math.hypot(dx(b, c), dy(b, c)), Math.hypot(dx(c, a), dy(c, a)));
+    return 2*A/L > minH && L < maxL;
+  };
+  const fansOf = () => {
+    const F = Array.from({length: nv}, () => []);
+    for(let k=0; k<nt*3; k++) F[T[k]].push((k/3) | 0);
+    return F;
+  };
+  const passes = P.passes ?? 6, jit = P.jit*s, flip = P.flip, D = nt*3;
+  for(let pass=0; pass<passes; pass++){
+    const F = fansOf();
+    for(let v=0; v<nv; v++){
+      const ox = X[v], oy = Y[v], a = rng()*Math.PI*2, m = Math.sqrt(rng())*jit;
+      X[v] = ox + m*Math.cos(a); Y[v] = oy + m*Math.sin(a);
+      if(!F[v].every(t => sound(3*t, 3*t+1, 3*t+2))){ X[v] = ox; Y[v] = oy; }
+    }
+    for(let k=0; k<nt*3; k++){
+      if(rng() > flip) continue;
+      // 三角形 q=(a,b,c) と r=(d,c,b) が作る四角形の対角線を bc から ad へ替える
+      const q = k - k%3, e = k%3, o = N[k], r = o - o%3, f = o%3;
+      const b = q + (e+1)%3, c = q + (e+2)%3;
+      // d を q の周期番号に合わせる (r の側の b とのずれを足す)
+      const rb = r + (f+2)%3;
+      T[D] = T[o]; KX[D] = KX[o] + KX[b] - KX[rb]; KY[D] = KY[o] + KY[b] - KY[rb];
+      if(!sound(k, b, D) || !sound(k, D, c)) continue;
+      const nCA = N[b], nAB = N[c], nBD = N[r + (f+1)%3], nDC = N[rb];
+      // 段数が少ないと q と r が 2 辺以上を共有しうる。つなぎ替えの相手が自分自身になるので見送る
+      if([nCA, nAB, nBD, nDC].some(n => n - n%3 === q || n - n%3 === r)) continue;
+      const C = [k, b, D, k, D, c].map(i => [T[i], KX[i], KY[i]]);
+      C.forEach(([v, kx, ky], i) => { const n = (i < 3 ? q : r - 3) + i; T[n] = v; KX[n] = kx; KY[n] = ky; });
+      const pair = (i, j) => { N[i] = j; N[j] = i; };
+      pair(q, nBD); pair(q+2, nAB); pair(q+1, r+2); pair(r, nDC); pair(r+1, nCA);
+    }
+  }
+  return {nx, ny, nv, nt, s, a0, X, Y, T, N, dx, dy, triArea, fans: fansOf()};
+}
+
+// 三角形ごとに、中心が内側にある画素を fill(画素番号, 三角形番号) へ渡す。
+// 画素中心がちょうど辺に乗ると、丸め誤差しだいで両側から漏れたり二重に塗られたりする。動かなかった格子の辺で
+// 実際に起きるので、判定点を丸め誤差より十分大きく画素より十分小さい量 (EX ≫ EY) だけ右下へずらして避ける
+export function rasterShards(mesh, w, h, fill){
+  const { nt, X, Y, T, dx, dy } = mesh, EX = 1e-6, EY = 1e-8;
   for(let t=0; t<nt; t++){
-    const a = T[3*t], b = T[3*t+1], c = T[3*t+2];
-    const px = [X[a], X[a]+dx(a, b), X[a]+dx(a, c)], py = [Y[a], Y[a]+dy(a, b), Y[a]+dy(a, c)];
+    const a = 3*t, x0 = X[T[a]], y0 = Y[T[a]];
+    const px = [x0, x0+dx(a, a+1), x0+dx(a, a+2)], py = [y0, y0+dy(a, a+1), y0+dy(a, a+2)];
     const y1 = Math.ceil(Math.max(...py));
     for(let y=Math.floor(Math.min(...py)); y<=y1; y++){
-      const yc = y + 0.5;
+      const yc = y + 0.5 + EY;
       let lo = Infinity, hi = -Infinity;
       for(let e=0; e<3; e++){
         const f = (e+1)%3;
@@ -2250,14 +2283,10 @@ export function genShards(w, h, seed, scale, P, opt={}){
         if(x < lo) lo = x;
         if(x > hi) hi = x;
       }
-      const row = wrapI(y, h)*w, x1 = Math.ceil(hi - 0.5);
-      for(let x=Math.ceil(lo - 0.5); x<x1; x++) out[row + wrapI(x, w)] = col[t];
+      const row = wrapI(y, h)*w, x1 = Math.ceil(hi - 0.5 - EX);
+      for(let x=Math.ceil(lo - 0.5 - EX); x<x1; x++) fill(row + wrapI(x, w), t);
     }
   }
-  // 画素中心が辺の真上に乗ると、丸め誤差で両側の三角形から漏れうる。隣の画素で埋める
-  for(let i=0; i<w*h; i++) if(out[i] === 255) out[i] = i > 0 ? out[i-1] : G[0].color;
-  if(progress) progress(1);
-  return {type:'shards', w, h, index: out};
 }
 
 /* ================= 雨線図案 (genRain、シュトリヒタルン系) ================= */
@@ -3566,8 +3595,9 @@ export const PRESETS = {
     edge: 38,
     // minH: 三角形の最小高さ。0.22 まで下げると楔だらけの破片になり、0.55 超では楔が消える
     jit: 0.6, flip: 0.3, minA: 0.12, minH: 0.48,
-    // frac は平坦な再描画図案の量子化面積比 (明 / 緑 / 暗緑 / 暗 = 0.142 / 0.400 / 0.295 / 0.163)。
-    // 着用写真は影と縫製で図案が途切れ、面積比の実測に向かない
+    // frac は Issue #75 に記録された値 (明 / 緑 / 暗緑 / 暗 = 0.142 / 0.400 / 0.295 / 0.163) をそのまま使う。
+    // 平坦な再描画図案 (再配布不可) を `node tools/gen-src.mjs refs/private/m90.webp /dev/null 4 M9` で
+    // 4 色に量子化した面積比で、この画像は手元に無く測り直していない。上の着用写真は影と縫製で図案が途切れるので使えない
     bands: [
       {color: 3, frac: 0.163, len: [1, 4],   seg: [0.8, 1.8], turn: [40, 110]},
       {color: 0, frac: 0.142, len: [1, 3.5], seg: [0.8, 1.8], turn: [40, 110]},
@@ -3576,13 +3606,18 @@ export const PRESETS = {
       {color: 1, frac: 0.400, size: [4, 10]},
       {color: 2, frac: 0.295, size: [4, 10]},
     ],
-    // 実測: 参照写真の順光で皺の無い部分を色ごとに 3 か所選び、各範囲の画素の中央値を平均した値。
-    // 着用写真は影と皺が広く、全面の k-means では同じインクが明部と暗部に割れるため領域を選んで測る
+    // 実測: 参照写真を Commons の `Special:FilePath/…?width=3840` で取得した 3840×2560 で、次の矩形 (x,y,幅,高さ) ごとに
+    // RGB 各成分の中央値を取り、色ごとに 3 か所を平均した値。補正・ぼかし・クラスタリングはしていない。
+    // 着用写真は影と皺が広く、全面の k-means では同じインクが明部と暗部に割れるため、布の無地の部分を選んで測る
+    //   ベージュ (2270,2270,70,110) (2630,1140,60,40) (2585,1620,60,35)
+    //   緑       (2455,1780,120,150) (1980,1850,100,125) (2155,1550,85,100)
+    //   暗緑     (2280,2430,80,110) (2550,2150,100,100) (2280,1750,70,100)
+    //   紺       (2370,2140,70,110) (2430,1990,110,50) (2150,2320,50,65)
     colors: [
-      {name:'グレーベージュ', hex:'#a0a290'},
+      {name:'グレーベージュ', hex:'#9fa18f'},
       {name:'グリーン',       hex:'#6f8151'},
-      {name:'ダークグリーン', hex:'#525a4e'},
-      {name:'ダークネイビー', hex:'#41404d'},
+      {name:'ダークグリーン', hex:'#51584e'},
+      {name:'ダークネイビー', hex:'#41414e'},
     ],
   },
   strichtarn: {

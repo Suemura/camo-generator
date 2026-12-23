@@ -1,10 +1,11 @@
 // 破片図案 (genShards、M90 系) の構造不変条件。決定性スナップショットが見ない性質を固定する:
 //   - 面積比が bands / fill の frac に追従する
-//   - 全画素が塗られ、タイル境界で図形がつながる (メッシュが周期で閉じている)
+//   - 横長・縦長・低スケールを含め、全画素がちょうど 1 回塗られる (メッシュに裏返りや重なりが無い)
+//   - タイル境界で図形がつながる (メッシュが周期で閉じている)
 //   - 帯の色 (bands) は緑の塊 (fill) より小さい連結成分に留まる (同色の帯を接触させない規則の回帰ガード)
 //   - opt.baseMax を参照しない (ハードエッジが拡大で階段化しないことの前提)
 import { describe, expect, it } from "vitest";
-import { generate, PRESETS } from "../src/core/camo.js";
+import { generate, PRESETS, rasterShards, shardMesh } from "../src/core/camo.js";
 
 const SEEDS = [1234, 777, 211025];
 const W = 512;
@@ -94,15 +95,60 @@ describe("genShards (m90)", () => {
     expect(b.index).toEqual(a.index);
   });
 
-  it("図形が画面より大きくなる極小サイズ・低スケールや縦横比違いでも完走する", () => {
-    for (const [w, h, scale] of [
-      [64, 64, 0.2],
-      [600, 200, 1],
-      [200, 600, 10],
-    ]) {
-      const { index } = generate("m90", w, h, 1234, scale, { tileable: false });
-      expect(index.length).toBe(w * h);
-      expect(Math.max(...new Set(index))).toBeLessThan(P.colors.length);
+  // 未塗布や二重塗りは index には残らない (後から塗った色で隠れる) ので、メッシュとラスタ化を直接見る。
+  // 短辺に数段しか入らない横長・縦長・低スケールで、裏返った三角形が残る回帰を防ぐ
+  for (const [w, h, scale] of [
+    [512, 512, 1],
+    [512, 512, 1.5],
+    [512, 512, 0.2],
+    [1024, 512, 0.4],
+    [1536, 512, 0.7],
+    [2048, 512, 0.4],
+    [3072, 512, 0.5],
+    [4096, 512, 0.7],
+    [8192, 512, 1],
+    [512, 3072, 1],
+    [512, 8192, 0.4],
+    [64, 2048, 0.1],
+  ]) {
+    it(`${w}×${h} ×${scale}: 全画素がちょうど 1 回塗られる`, () => {
+      for (const seed of [...SEEDS, 1, 2, 42]) {
+        const mesh = shardMesh(w, h, seed, scale, P);
+        let sum = 0;
+        let flipped = 0;
+        for (let t = 0; t < mesh.nt; t++) {
+          const a = mesh.triArea(3 * t, 3 * t + 1, 3 * t + 2);
+          if (!(a > 0)) flipped++;
+          sum += a;
+        }
+        const hits = new Uint8Array(w * h);
+        rasterShards(mesh, w, h, (i) => {
+          hits[i]++;
+        });
+        let empty = 0;
+        let doubled = 0;
+        for (const n of hits) {
+          if (n === 0) empty++;
+          else if (n > 1) doubled++;
+        }
+        expect({ seed, flipped, empty, doubled }).toEqual({
+          seed,
+          flipped: 0,
+          empty: 0,
+          doubled: 0,
+        });
+        expect(sum / (w * h)).toBeCloseTo(1, 9);
+      }
+    });
+  }
+
+  it("横長でも面積比が frac に ±0.08 で追従し、全色が index の範囲に収まる", () => {
+    const { index } = generate("m90", 4096, 512, 1234, 0.7, { tileable: false });
+    const cnt = new Array(P.colors.length).fill(0);
+    for (const v of index) cnt[v]++;
+    expect(cnt.reduce((a, b) => a + b, 0)).toBe(4096 * 512);
+    for (const p of [...bands, ...fill]) {
+      expect(Math.abs(cnt[p.color] / index.length - p.frac)).toBeLessThan(0.08);
     }
   });
 });

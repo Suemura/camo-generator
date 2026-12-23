@@ -60,6 +60,18 @@ export const ja = {
   "palette.library": "ライブラリ",
   "palette.extract": "画像から抽出…",
 
+  "fabric.title": "布の質感",
+  "fabric.reset": "質感をなしにする",
+  "fabric.ripstop": "リップストップ",
+  "fabric.grid": "格子の間隔",
+  "fabric.weave": "織り目",
+  "fabric.fade": "褪色",
+  "fabric.soil": "汚し",
+  "fabric.hint": "模様の形は変えずに重ねます。画像の書き出しと共有にも入ります (SVG は対象外)。",
+  "fabric.fineHint": "この寸法では糸が細かすぎて、プレビューに薄くしか写らないか、写りません。",
+  "fabric.fineExport": "書き出し画像には写ります。",
+  "fabric.fineLost": "書き出しでも同様です。写すには px 数か DPI を上げてください。",
+
   "axis.aria": "大カテゴリ",
   "axis.hue": "色味ごと",
   "axis.country": "国ごと",
@@ -99,6 +111,9 @@ export const ja = {
   "export.svgOk": "セル矩形を結合した SVG",
   "export.svgOnlyGrid": "SVG はセルグリッド系 (デジタル) プリセットのみ",
   "export.svgHint": "SVG は有機形状プリセットでは未対応 (ベクタ化は今後の課題)。",
+
+  "export.svgNoFabric":
+    "布の質感は SVG に入りません。質感つきは PNG / JPG / WebP で書き出してください。",
 
   "share.title": "共有",
   "share.copyLink": "リンクをコピー",

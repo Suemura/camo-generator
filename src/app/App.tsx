@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ExportSection } from "@/components/ExportSection";
 import { ExtractDialog } from "@/components/ExtractDialog";
+import { FabricSection } from "@/components/FabricSection";
 import { Header } from "@/components/Header";
 import { PaletteLibraryDrawer } from "@/components/PaletteLibraryDrawer";
 import { PaletteSection } from "@/components/PaletteSection";
@@ -16,6 +17,7 @@ import { I18nProvider, useI18n } from "@/i18n";
 import { colorRole } from "@/i18n/color-roles";
 import { downloadBlob, exportFilename, exportRaster, type Format, gridToSvg } from "@/lib/export";
 import { generateAsync } from "@/lib/generate";
+import { tileSizeMm } from "@/lib/preview3d-math";
 import { canShareUrl, copyLink, shareImage } from "@/lib/share";
 import { type AppState, effectivePalette } from "@/lib/state";
 import { outputPx } from "@/lib/units";
@@ -100,13 +102,18 @@ function Generator() {
         } else {
           setBusy(t("app.busy.encoding"));
           const dpi = state.unit !== "px" ? state.dpi : undefined;
-          downloadBlob(await exportRaster(res, palette, format, dpi), name);
+          const fabric = { settings: state.fabric, seed: state.seed, tile: tileSizeMm(state) };
+          downloadBlob(
+            await exportRaster(res, palette, format, dpi, fabric, setBusyProgress),
+            name,
+          );
         }
         toast(t("app.toast.exported", { name }), "success");
       } catch (e) {
         toast(t("app.toast.exportFailed", { message: (e as Error).message }), "error");
       } finally {
         setBusy(null);
+        setBusyProgress(null);
       }
     },
     [renderFull, state, palette, toast, t],
@@ -135,7 +142,11 @@ function Generator() {
         scale: state.scale,
         tileable: state.tileable,
       });
-      const blob = await exportRaster(res, palette, "png");
+      const blob = await exportRaster(res, palette, "png", undefined, {
+        settings: state.fabric,
+        seed: state.seed,
+        tile: tileSizeMm(state),
+      });
       setBusy(null);
       const ok = await shareImage(
         blob,
@@ -214,6 +225,7 @@ function Generator() {
               onOpenLibrary={setLibrarySlot}
               onOpenExtract={() => setExtractOpen(true)}
             />
+            <FabricSection state={state} onChange={update} />
           </div>
           <div data-section="export">
             <ExportSection state={state} onChange={update} onExport={onExport} busy={!!busy} />

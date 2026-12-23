@@ -1,6 +1,7 @@
 // アプリ状態と URL クエリの相互変換。URL が状態の正本 (docs/02-spec.md §2.6)。
 import { PRESETS, type PresetKey } from "@/core/camo.js";
 import { PRESET_KEYS } from "@/data/presets-meta";
+import { FABRIC_OFF, type FabricSettings, parseFabric, serializeFabric } from "./fabric";
 
 export type Unit = "px" | "mm" | "in";
 
@@ -16,6 +17,8 @@ export interface AppState {
   unit: Unit;
   dpi: number;
   tileable: boolean;
+  /** 布の質感 (着色後に重ねる。形状には影響しない) */
+  fabric: FabricSettings;
 }
 
 export const LIMITS = {
@@ -35,6 +38,7 @@ export const DEFAULT_STATE: AppState = {
   unit: "px",
   dpi: 300,
   tileable: true,
+  fabric: FABRIC_OFF,
 };
 
 export function defaultPalette(preset: PresetKey): string[] {
@@ -87,6 +91,7 @@ export function parseState(search: string, seedFallback = DEFAULT_STATE.seed): A
     unit,
     dpi: num(q.get("d"), DEFAULT_STATE.dpi, LIMITS.dpi.min, LIMITS.dpi.max, true),
     tileable: q.get("t") !== "0",
+    fabric: parseFabric(q.get("fx")),
   };
 }
 
@@ -109,6 +114,8 @@ export function serializeState(s: AppState): string {
   if (s.h !== defH) q.set("h", String(s.h));
   if (s.unit !== "px" && s.dpi !== DEFAULT_STATE.dpi) q.set("d", String(s.dpi));
   if (!s.tileable) q.set("t", "0");
+  const fabric = serializeFabric(s.fabric);
+  if (fabric) q.set("fx", fabric);
   const str = q.toString();
   return str ? `?${str}` : "";
 }

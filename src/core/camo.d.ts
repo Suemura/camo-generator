@@ -26,6 +26,7 @@ export type PresetKey =
   | "berezka"
   | "splinter"
   | "strichtarn"
+  | "desert_night"
   | "flecktarn"
   | "wuestentarn"
   | "tibetarn"
@@ -42,7 +43,7 @@ export type PresetKey =
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "rain" | "layered";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "rain" | "grid" | "layered";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;
@@ -63,7 +64,7 @@ export interface GenResult {
    * kind: "layered" だけは n 以上も使い、2 色の中間を表す (blendIndex、復号は toRGBA)
    */
   index: Uint8Array;
-  /** クラスタ成長系のみ: セルグリッド (SVG 出力用) */
+  /** セルグリッド系 (クラスタ成長 / 格子) のみ: セルグリッド (SVG 出力用) */
   grid?: { gw: number; gh: number; cellPx: number; cellColor: Uint8Array };
 }
 export const PRESETS: Record<PresetKey, Preset>;

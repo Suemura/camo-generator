@@ -3853,6 +3853,40 @@
     "source": "app プリセット実測値 (src/core/camo.js、`node tools/extract-palette.mjs refs/private/m05_snow.jpg 2 --core=2 --max-edge=913 --blur=1.5`。参照画像は Wikimedia Commons「M05 snow pattern.jpg」Public domain (Pekka Vilhunen) の布地写真。k=4 でも中間グレーの内部画素は 0 で版は 1 つ。画像はリポジトリに含めない)"
   },
   {
+    "id": "desert_night-darkolive",
+    "name": "デザートナイト ダークオリーブ",
+    "nameEn": "Desert Night Dark Olive",
+    "std": "デザートナイト (実測)",
+    "stdEn": "Desert Night (measured)",
+    "code": "desert_night-1",
+    "hex": "#383726",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-desert_night", "uniform"],
+      "country": ["us"]
+    },
+    "note": "地色 = 格子線と暗斑 (約 74%)",
+    "noteEn": "Ground = grid lines and blotches (about 74%)",
+    "source": "app プリセット実測値 (src/core/camo.js、`node tools/extract-palette.mjs refs/private/desert_night.jpg 2 --max-edge=1500 --core=2`。参照画像は Wikimedia Commons「Desert Night Camouflage.jpg」CC BY-SA 4.0 (Qirille) の布地写真。皺の陰影を含む写真なので k=3 では地色が明部 / 暗部に割れ、設計色は k=2 で読む。画像はリポジトリに含めない)"
+  },
+  {
+    "id": "desert_night-khaki",
+    "name": "デザートナイト カーキ",
+    "nameEn": "Desert Night Khaki",
+    "std": "デザートナイト (実測)",
+    "stdEn": "Desert Night (measured)",
+    "code": "desert_night-2",
+    "hex": "#887a4e",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-desert_night", "uniform"],
+      "country": ["us"]
+    },
+    "note": "格子状に並ぶ明の正方形 (約 26%)",
+    "noteEn": "Light squares arranged on the grid (about 26%)",
+    "source": "app プリセット実測値 (src/core/camo.js、`node tools/extract-palette.mjs refs/private/desert_night.jpg 2 --max-edge=1500 --core=2`。参照画像は Wikimedia Commons「Desert Night Camouflage.jpg」CC BY-SA 4.0 (Qirille) の布地写真。皺の陰影を含む写真なので k=3 では地色が明部 / 暗部に割れ、設計色は k=2 で読む。画像はリポジトリに含めない)"
+  },
+  {
     "id": "multicam-olive",
     "name": "マルチカム オリーブ",
     "nameEn": "MultiCam Olive",
@@ -3867,7 +3901,7 @@
     },
     "note": "地色。最大面積",
     "noteEn": "Ground color. Largest area",
-    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値。公的な測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値 (係数の決め方は PRESETS.multicam のコメント)。公的な測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "multicam-brown",
@@ -3884,7 +3918,7 @@
     },
     "note": "地の広い面。淡色へ溶ける縁を持つ",
     "noteEn": "Broad ground areas with edges that melt into the pale tones",
-    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値。公的な測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値 (係数の決め方は PRESETS.multicam のコメント)。公的な測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "multicam-palegreen",
@@ -3901,7 +3935,7 @@
     },
     "note": "地の淡色。茶とオリーブの間をつなぐ階調",
     "noteEn": "Pale ground tone bridging brown and olive",
-    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値。公的な測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値 (係数の決め方は PRESETS.multicam のコメント)。公的な測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "multicam-tan",
@@ -3918,7 +3952,7 @@
     },
     "note": "淡色域に入り込む斑",
     "noteEn": "Patches interlocking with the pale areas",
-    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値。公的な測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値 (係数の決め方は PRESETS.multicam のコメント)。公的な測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "multicam-darkgreen",
@@ -3935,7 +3969,7 @@
     },
     "note": "面の中でオリーブへ抜ける斑と縦の茎",
     "noteEn": "Patches fading into olive, and vertical stems",
-    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値。緑は「Multicam example.jpg」Public domain (AlecMoody) の実測値と平均。公的な測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値 (係数の決め方は PRESETS.multicam のコメント)。緑は「Multicam example.jpg」Public domain (AlecMoody) の実測値と平均。公的な測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "multicam-darkbrown",
@@ -3952,7 +3986,7 @@
     },
     "note": "前景の横長の斑。最も暗い色",
     "noteEn": "Horizontal foreground shapes. Darkest color",
-    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値。公的な測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値 (係数の決め方は PRESETS.multicam のコメント)。この色は補正の基準に使った判断値 (実測から逆算した色ではない)。公的な測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "multicam-cream",
@@ -3969,6 +4003,6 @@
     },
     "note": "前景の斑と丸い点。最も明るい色",
     "noteEn": "Foreground shapes and dots. Lightest color",
-    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値。公的な測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値 (係数の決め方は PRESETS.multicam のコメント)。この色は補正の基準に使った判断値 (実測から逆算した色ではない)。公的な測色値ではない。画像はリポジトリに含めない"
   }
 ]

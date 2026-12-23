@@ -37,6 +37,8 @@ self.addEventListener("fetch", (e) => {
 });
 
 async function precache() {
+  // 切り戻しでは、同じ版を開いたままのタブのために残してあるキャッシュが既にあることがある
+  const existed = await caches.has(APP_CACHE);
   const cache = await caches.open(APP_CACHE);
   const results = await Promise.allSettled(
     [...PRECACHE].map(async ([path, hash]) => {
@@ -52,7 +54,7 @@ async function precache() {
   // 1 つでも欠けたら導入しない。今の版のまま動き続け、次の機会に取り直す
   const failed = results.find((r) => r.status === "rejected");
   if (failed) {
-    await caches.delete(APP_CACHE);
+    if (!existed) await caches.delete(APP_CACHE).catch(() => {});
     throw failed.reason;
   }
 }
@@ -70,29 +72,37 @@ async function sha256(res) {
     .slice(0, 16);
 }
 
+/** 保存済みのレスポンスを探す。ブラウザ側の保存領域が壊れて例外になっても、無かったものとしてネットワークへ回す */
+async function lookup(path, options) {
+  try {
+    return await caches.match(path, { ignoreVary: true, ...options });
+  } catch {
+    return undefined;
+  }
+}
+
 async function fromApp(path, request) {
   // 自分の版に無ければ、まだ開いている古いタブのために残してある版からも探す
   const hit =
-    (await caches.match(path, { cacheName: APP_CACHE, ignoreVary: true })) ??
-    (path === "/" ? undefined : await caches.match(path, { ignoreVary: true }));
+    (await lookup(path, { cacheName: APP_CACHE })) ??
+    (path === "/" ? undefined : await lookup(path));
   return hit ?? fetch(request);
 }
 
 async function fromLazy(path, event) {
-  const hit = await caches.match(path, { cacheName: LAZY_CACHE, ignoreVary: true });
+  const hit = await lookup(path, { cacheName: LAZY_CACHE });
   if (hit) return hit;
   const res = await fetch(event.request);
-  if (res.status === 200 && !res.headers.get("content-type")?.includes("text/html")) {
-    const copy = res.clone();
-    // 容量不足などで保存できなくても表示は続ける
-    event.waitUntil(
-      caches
-        .open(LAZY_CACHE)
-        .then((c) => c.put(path, copy))
-        .catch(() => {}),
-    );
-  }
+  // 容量不足などで保存できなくても表示は続ける
+  event.waitUntil(saveLazy(path, res.clone()).catch(() => {}));
   return res;
+}
+
+async function saveLazy(path, res) {
+  // デプロイの切り替わり中は別の版の中身が返りうる。この版のものだけ残す
+  if (!res.ok || (await sha256(res.clone())) !== LAZY.get(path)) return;
+  const cache = await caches.open(LAZY_CACHE);
+  await cache.put(path, res);
 }
 
 /** 使われていない版のキャッシュを消す。開いているページは自分の版の Web Lock を持つ (src/lib/pwa.ts) */
@@ -110,8 +120,12 @@ async function cleanup() {
 async function dropStaleLazy() {
   const cache = await caches.open(LAZY_CACHE);
   for (const request of await cache.keys()) {
-    const res = await cache.match(request);
     const hash = LAZY.get(new URL(request.url).pathname);
-    if (!res || (await sha256(res)) !== hash) await cache.delete(request);
+    // 読み出せないものも捨てて取り直す
+    const saved = await cache
+      .match(request)
+      .then((res) => res && sha256(res))
+      .catch(() => undefined);
+    if (!saved || saved !== hash) await cache.delete(request);
   }
 }

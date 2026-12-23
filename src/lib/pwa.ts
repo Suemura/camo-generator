@@ -1,21 +1,36 @@
 // Service Worker (src/sw/sw.js) の登録と更新の検知。勝手には再読み込みせず、切り替える操作を呼び出し側へ渡す。
 const CHECK_INTERVAL = 60 * 60 * 1000;
+/** 最初の生成を待つ上限。生成が終わらなくても登録はする */
+const MAX_WAIT = 30_000;
 
 /**
  * 登録して更新を見張る。新しい版が使えるようになったら onReady に「切り替えて再読み込みする」関数を渡す。
+ * firstView は最初の画面が出そろったら解決する Promise。初回の一括取得 (約 2 MB) をその後に回す。
  * アプリの起動時に 1 回だけ呼ぶ。開発サーバーと停止用ビルドには build-id が無いので何もしない。
  */
-export function watchUpdate(onReady: (apply: () => void) => void): void {
+export function watchUpdate(
+  onReady: (apply: () => void) => void,
+  firstView: Promise<unknown> = Promise.resolve(),
+): void {
   const build = document.querySelector<HTMLMetaElement>('meta[name="build-id"]')?.content;
   if (!build || !("serviceWorker" in navigator)) return;
   holdBuild(build);
-  const start = () => {
+  const onLoad = () => {
     // 登録できない環境 (プライベートモード等) では通常の Web ページとして動かす
-    register(onReady).catch((e) => console.warn("service worker:", e));
+    start(onReady, firstView).catch((e) => console.warn("service worker:", e));
   };
-  // 初回表示と最初の生成を、まとめての取得より優先する
-  if (document.readyState === "complete") start();
-  else window.addEventListener("load", start, { once: true });
+  if (document.readyState === "complete") onLoad();
+  else window.addEventListener("load", onLoad, { once: true });
+}
+
+async function start(onReady: (apply: () => void) => void, firstView: Promise<unknown>) {
+  // 導入済みなら画面は保存済みのファイルで出るので、待たずに更新を確かめる。Save-Data でも更新は受け取る
+  if (!(await navigator.serviceWorker.getRegistration())) {
+    const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (connection?.saveData) return;
+    await Promise.race([firstView, new Promise((r) => setTimeout(r, MAX_WAIT))]);
+  }
+  await register(onReady);
 }
 
 /**
@@ -59,7 +74,19 @@ async function register(onReady: (apply: () => void) => void) {
       else window.location.reload();
     });
   };
-  const track = () => reg.installing?.addEventListener("statechange", notifyIfWaiting);
+  const track = () => {
+    const next = reg.installing;
+    if (!next) return;
+    let installed = false;
+    next.addEventListener("statechange", () => {
+      if (next.state === "installed") installed = true;
+      // 画面は今の版のまま動くが、配信側の不整合が続くと更新が止まり続けるので手がかりを残す
+      if (next.state === "redundant" && !installed) {
+        console.warn("service worker: install failed (docs/03-deploy.md)");
+      }
+      notifyIfWaiting();
+    });
+  };
   track();
   reg.addEventListener("updatefound", track);
   notifyIfWaiting();

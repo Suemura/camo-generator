@@ -75,7 +75,9 @@ main の Branch protection で `ci` ジョブを required にすると、CI が�
   ```
 - **ロールバック**: `npx wrangler rollback`（直前の Version に戻す）または `npx wrangler versions list` で Version ID を選んで `npx wrangler rollback <version id>`。Static Assets も Version に含まれるので、コードと静的ファイルはまとめて戻る。恒久対応は revert PR を main にマージする
 
-- **Service Worker を止める**: `vite.config.ts` の `pwa()` を `pwa({ enabled: false })` にする PR をマージする。利用者のキャッシュと登録を消す `sw.js` が配信され、次のアクセスから通常の Web ページに戻る。全利用者に届くまでこの状態で配信を続ける。`sw.js` を消す、または `sw.js` が無い版へロールバックするだけでは止まらない（`sw.js` の URL が 200 の HTML になり、ブラウザが更新を拒んで古い版が残る）
+- **Service Worker を止める**: `vite.config.ts` の `pwa()` を `pwa({ enabled: false })` にする PR をマージする。利用者のキャッシュと登録を消す `sw.js` が配信され、次のアクセスから通常の Web ページに戻る。全利用者に届くまでこの状態で配信を続ける。`sw.js` を消す、導入した PR を revert する、`sw.js` が無い版へロールバックする、のどれでも止まらない（`sw.js` の URL が 200 の HTML になり、ブラウザが更新を拒んで古い版が残る）
+
+- **Service Worker の導入確認**: DevTools → Application の Service workers が `activated`、Cache storage の `camo-app-<ビルド ID>` の件数が `pnpm build` の出力（`precache N files`）と一致すること。導入されずコンソールに `service worker: install failed` が出るときは、`sw.js` 側のコンソールの `precache mismatch: <パス>` が、配信内容がビルド出力と違うファイル（配信側の画像・JS 変換など）。既存の利用者はこれが直るまで古い版のまま更新されない
 
 ## 4. トラブルシューティング
 

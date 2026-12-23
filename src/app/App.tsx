@@ -16,7 +16,7 @@ import { PRESET_META } from "@/data/presets-meta";
 import { I18nProvider, useI18n } from "@/i18n";
 import { colorRole } from "@/i18n/color-roles";
 import { downloadBlob, exportFilename, exportRaster, type Format, gridToSvg } from "@/lib/export";
-import { generateAsync } from "@/lib/generate";
+import { firstGeneration, generateAsync } from "@/lib/generate";
 import { canShareUrl, copyLink, shareImage } from "@/lib/share";
 import { type AppState, effectivePalette } from "@/lib/state";
 import { outputPx } from "@/lib/units";
@@ -39,7 +39,7 @@ export function App() {
           </ToastProvider>
         </ErrorBoundary>
       )}
-      <UpdateNotice />
+      <UpdateNotice firstView={about ? undefined : firstGeneration} />
     </I18nProvider>
   );
 }

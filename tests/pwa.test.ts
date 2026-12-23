@@ -2,8 +2,9 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { build } from "vite";
 import { describe, expect, it } from "vitest";
-import { classify, writeServiceWorker } from "../tools/pwa-plugin.mjs";
+import { classify, pwa, writeServiceWorker } from "../tools/pwa-plugin.mjs";
 
 describe("classify", () => {
   it.each([
@@ -25,7 +26,7 @@ describe("classify", () => {
 });
 
 describe("writeServiceWorker", () => {
-  const build = (files: Record<string, string>) => {
+  const write = (files: Record<string, string>) => {
     const dist = fs.mkdtempSync(path.join(os.tmpdir(), "camo-pwa-"));
     try {
       const all = {
@@ -47,18 +48,45 @@ describe("writeServiceWorker", () => {
   };
 
   it("同じ配信物なら sw.js も同じ (更新通知を出さない)、どれか変われば別のビルドになる", () => {
-    const base = build({});
-    expect(build({}).sw).toBe(base.sw);
+    const base = write({});
+    expect(write({}).sw).toBe(base.sw);
     for (const changed of ["theme.js", "3d/a.glb", "_headers"]) {
-      expect(build({ [changed]: "changed" }).build, changed).not.toBe(base.build);
+      expect(write({ [changed]: "changed" }).build, changed).not.toBe(base.build);
     }
   });
 
   it("ビルド ID を HTML と sw.js の両方に入れ、置換漏れを残さない", () => {
-    const { build: id, sw, html } = build({});
+    const { build: id, sw, html } = write({});
     expect(html).toContain(`content="${id}"`);
     expect(sw).toContain(`const BUILD = "${id}"`);
     expect(sw).not.toMatch(/__(BUILD|PRECACHE|LAZY)__/);
     expect(sw).toContain('["/3d/a.glb"');
+  });
+});
+
+describe("ビルドへの組み込み", () => {
+  const run = async (main: string) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "camo-pwa-build-"));
+    try {
+      fs.mkdirSync(path.join(root, "public"));
+      fs.writeFileSync(path.join(root, "public/_headers"), "/*");
+      fs.writeFileSync(
+        path.join(root, "index.html"),
+        '<head></head><script type="module" src="/main.js"></script>',
+      );
+      fs.writeFileSync(path.join(root, "main.js"), main);
+      await build({ root, configFile: false, logLevel: "silent", plugins: [pwa()] });
+      return fs.readFileSync(path.join(root, "dist/sw.js"), "utf8");
+    } finally {
+      fs.rmSync(root, { recursive: true });
+    }
+  };
+
+  it("書き出したファイルを一覧に入れる", async () => {
+    expect(await run("console.log(1)")).toMatch(/\["\/assets\/index-[^"]+\.js"/);
+  });
+
+  it("ビルドの失敗では、本来のエラーを隠さない", async () => {
+    await expect(run('import "./no-such-file";')).rejects.toThrow("no-such-file");
   });
 });

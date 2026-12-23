@@ -79,7 +79,8 @@ export function pwa({ enabled = true } = {}) {
       if (!enabled) return [];
       return [{ tag: "meta", attrs: { name: "build-id", content: PLACEHOLDER }, injectTo: "head" }];
     },
-    closeBundle() {
+    // closeBundle は失敗したビルドでも呼ばれるので、書き出しに成功したときだけのフックを使う
+    writeBundle() {
       if (!enabled) {
         fs.copyFileSync(path.join(SW_DIR, "sw-kill.js"), path.join(dist, "sw.js"));
         return;

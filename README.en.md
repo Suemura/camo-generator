@@ -1,0 +1,127 @@
+# Camo Generator
+
+[日本語](README.md) | **English**
+
+A web app that generates camouflage patterns from a seed value. Create patterns inspired by real-world camouflage, from woodland and flecktarn to digital, and export them as images, all in your browser.
+
+**▶ [Open the app](https://camo-generator.suemura.app)** (no installation or sign-up)
+
+<p>
+  <img src="public/thumbs/woodland.jpg" width="128" alt="Woodland-inspired pattern">
+  <img src="public/thumbs/marpat.jpg" width="128" alt="Digital Woodland-inspired pattern">
+  <img src="public/thumbs/tigerstripe.jpg" width="128" alt="Tigerstripe-inspired pattern">
+  <img src="public/thumbs/flecktarn.jpg" width="128" alt="Flecktarn-inspired pattern">
+  <img src="public/thumbs/splinter.jpg" width="128" alt="Splinter-inspired pattern">
+  <img src="public/thumbs/multicam.jpg" width="128" alt="MultiCam-inspired pattern">
+</p>
+
+## Features
+
+- **Reproducible**: The same seed and settings always produce the same pattern. All settings are stored in the URL, so you can share a pattern by sending a link
+- **Recolorable**: Change the colors without changing the shapes. Pick from a color library that includes standards such as FS 595, RAL and BS 381C, or extract a palette from your own image
+- **Seamless**: Generate tiles that repeat without visible seams, ready for fabric printing or 3D textures
+- **Easy to preview**: View the result on its own, as a 2×2 tile, or on a 3D model (sphere, cloth or pouch)
+- **Flexible export**: Save as PNG, JPG or WebP, sized in pixels or in physical units (mm / inch) with a DPI setting. Some patterns built on a cell grid, such as the MARPAT-inspired ones, can also be exported as SVG
+- **Private**: Generation, export and palette extraction all run in your browser. Your images are never uploaded
+
+The interface is available in Japanese and English, with light and dark themes.
+
+## Supported patterns
+
+Every preset is *inspired by* the characteristics of a real pattern. None is a reproduction of an official design.
+
+| Family | Presets |
+| --- | --- |
+| Woodland | Woodland (M81) / ERDL (US, lowland and highland) / Vegetato (Italy) / CCE (France) / Australian DPCU (Auscam) / JGSDF Type 2 (Japan) / Frog Skin (jungle side) / DPM (UK) / Flecktarn (Germany) / M/84 (Denmark) / Flectar-D (Russia) / M05 woodland (Finland) |
+| Desert | 3-Color Desert (DCU) / 6-Color Desert (DBDU) / Frog Skin (beach side) / Desert DPM (UK) / Wüstentarn (Germany) / Tibetarn (China) / Arid Flecktarn / M/01 and T/99 (Denmark) |
+| Digital | MARPAT (woodland and desert) / AOR1 / AOR2 / UCP / CADPAT (Canada) / Type 07 Universal and Ocean (China) / EMR (Russia) / NWU Type I (US Navy) |
+| Stroke | Tigerstripe / Rhodesian Brushstroke / Lizard TAP47 (France) / Strichtarn (East Germany) |
+| Geometric / linear | Splinter (Germany) / Desert Night Camouflage (US) |
+| Other | MultiCam / OCP (Scorpion W2, US) / Berezka KLMK (Soviet Union) / Schneetarn (snow) / M/84 Urban / M05 snow (Finland) |
+
+## How it works
+
+The generator uses a different method depending on what characterizes each pattern.
+
+| Method | Summary | Examples |
+| --- | --- | --- |
+| Patch quilting | Joins pieces of a source pattern along organic seams | Woodland, DPM, Tigerstripe, AOR1 / AOR2 |
+| Cluster growth | Grows clusters on a grid while keeping each color's share of the area | MARPAT, CADPAT, UCP, EMR |
+| Spot placement | Overprints spots on a ground color, one color at a time | Flecktarn, Frog Skin, M05 |
+| Geometric partition | Divides the plane into straight-edged polygons | Splinter |
+| Rain strokes | Scatters short, thin vertical dashes along columns | Strichtarn |
+| Grid with dropouts | Breaks up a uniform grid with dark blotches | Desert Night Camouflage |
+| Layered gradients | Places brushstroke-like shapes over a smoothly shifting ground | MultiCam, OCP |
+
+For how methods are chosen and what was tried along the way, see the [method catalog](docs/01-tech-verification.md) (in Japanese).
+
+## Run locally
+
+You need Node.js 22 or later and pnpm 10.
+
+```bash
+git clone https://github.com/Suemura/camo-generator.git
+cd camo-generator
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+To try only the generation algorithms without running the app, download [`prototype/index.html`](prototype/index.html) and open it in a browser.
+
+## Development
+
+The app is a single-page application built with React 19, TypeScript and Vite. The generation core, [`src/core/camo.js`](src/core/camo.js), is an ES module with no external dependencies that runs in both browsers and Node.js.
+
+| Command | Description |
+| --- | --- |
+| `pnpm dev` | Start the development server |
+| `pnpm check` | Check linting and formatting with Biome |
+| `pnpm typecheck` | Check types |
+| `pnpm test` | Run the tests, including checks that output is deterministic |
+| `pnpm build` | Build for production (`dist/`) |
+| `node tools/render.mjs <outdir> <seed> [scale]` | Render every preset to PNG |
+
+| Directory | Contents |
+| --- | --- |
+| `src/` | The app and the generation core |
+| `tools/` | Scripts for rendering, measurement and asset generation (usage is at the top of each file) |
+| `tests/` | Vitest tests |
+| `prototype/` | A test page for the generation algorithms |
+| `docs/` | Design and operations documents |
+
+The project documentation is written in Japanese:
+
+- [Architecture](docs/architecture.md)
+- [Specification](docs/02-spec.md)
+- [Adding a camouflage preset](docs/04-add-preset.md)
+- [Deployment](docs/03-deploy.md)
+- [Working conventions](AGENTS.md) and [coding agent setup](docs/05-agent-workflow.md)
+
+Reference images of real camouflage are not included in this repository for rights reasons. The app, the generator and the tests all work without them. If you use reference images during development, follow [`refs/README.md`](refs/README.md) (in Japanese) and do not commit them.
+
+## Trademarks
+
+MARPAT, MultiCam and other names are trademarks of their respective owners. This project is not affiliated with those owners or with any military or government body.
+
+## Credits
+
+Two of the source pattern files are derived from images that require attribution:
+
+- `src/core/jgsdf2src.js` (JGSDF Type 2): converted to a reduced set of colors from [迷彩服2型の迷彩パターン.jpg](https://commons.wikimedia.org/wiki/File:%E8%BF%B7%E5%BD%A9%E6%9C%8D2%E5%9E%8B%E3%81%AE%E8%BF%B7%E5%BD%A9%E3%83%91%E3%82%BF%E3%83%BC%E3%83%B3.jpg) (photo by Crescent moon, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/))
+- `src/core/dpmsrc.js` (DPM / Desert DPM): converted to a reduced set of colors from [DPM Combat 95 Camouflage Material MOD 45149982.jpg](https://commons.wikimedia.org/wiki/File:DPM_Combat_95_Camouflage_Material_MOD_45149982.jpg) (photo by Cpl Adrian Harlen RLC, UK MOD). Contains public sector information licensed under the Open Government Licence v1.0
+
+The following source pattern files are based on public domain or CC0 material:
+
+- `src/core/m81src.js` (Woodland / CCE) and `src/core/dcusrc.js` (DCU / DBDU): US government patterns (public domain)
+- `src/core/erdlsrc.js` (ERDL): swatch images from Wikimedia Commons (by Illegitimate Barrister, public domain)
+- `src/core/vegetatosrc.js` (Vegetato): fabric photo "Vegetato deserto.jpg" from Wikimedia Commons (by Menelicche, public domain)
+- `src/core/auscamsrc.js` (Australian DPCU): [DPCU closeup, 2005.jpg](https://commons.wikimedia.org/wiki/File:DPCU_closeup,_2005.jpg) (photo by Larry Edmond, U.S. Army, public domain)
+- `src/core/lizardsrc.js` (Lizard TAP47): [French Lizard Pattern Swatch from the 1950s.png](https://commons.wikimedia.org/wiki/File:French_Lizard_Pattern_Swatch_from_the_1950s.png) (CC0)
+
+Other assets and references:
+
+- 3D preview lighting: [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) from Poly Haven (Greg Zaal / Jarod Guest, CC0)
+- 3D preview fabrics: [Fabric 036](https://ambientcg.com/a/Fabric036) and [Fabric 062](https://ambientcg.com/a/Fabric062) from ambientCG (CC0, downscaled)
+- 3D rendering: [three.js](https://threejs.org/) (MIT)
+- Parts of `prototype/experimental/`: informed by the algorithms in [camogen](https://github.com/glederrey/camogen) (MIT)
+- UI design: based on "spacious" from [awesome-design-skills](https://github.com/bergside/awesome-design-skills) (MIT)

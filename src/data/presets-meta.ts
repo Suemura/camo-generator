@@ -120,6 +120,18 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "1960s",
     svg: false,
   },
+  wz93: {
+    label: { ja: "wz.93 パンテラ風 (ポーランド)", en: "wz. 93 Pantera-inspired (Poland)" },
+    note: {
+      ja: "1993〜 4 色。指状の輪郭、鉤形に折れる黒",
+      en: "1993– 4 colors. Finger-like edges, hooked black shapes",
+    },
+    country: "pl",
+    group: "woodland",
+    env: ["forest"],
+    era: "1990s",
+    svg: false,
+  },
   dcu: {
     label: { ja: "3 カラーデザート風 (DCU)", en: "3-Color Desert-inspired (DCU)" },
     note: { ja: "1990〜 3 色。有機形状", en: "1990– 3 colors. Organic shapes" },

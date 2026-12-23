@@ -96,9 +96,8 @@ export const ja = {
   "export.outputSuffix": "。PNG には DPI を埋め込みます (Photoshop 等で実寸として開けます)。",
   "export.overMax": "長辺が {max}px を超えています。サイズか DPI を下げてください。",
   "export.underMin": "短辺が {min}px 未満です。小さすぎると模様が破綻します。",
-  "export.svgOk": "セル矩形を結合した SVG",
-  "export.svgOnlyGrid": "SVG はセルグリッド系 (デジタル) プリセットのみ",
-  "export.svgHint": "SVG は有機形状プリセットでは未対応 (ベクタ化は今後の課題)。",
+  "export.svgOk": "色の面をベクター図形にした SVG",
+  "export.svgHint": "この模様は色が少しずつ移り変わるため、単色の面で表す SVG では書き出せません。",
 
   "share.title": "共有",
   "share.copyLink": "リンクをコピー",

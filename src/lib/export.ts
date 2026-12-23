@@ -1,6 +1,7 @@
 // 出力: index マップ → 画像 Blob / SVG 文字列 (docs/02-spec.md §2.3 / §3.2)
-import { type GenResult, toRGBA } from "@/core/camo.js";
+import { type GenResult, type Preset, toRGBA } from "@/core/camo.js";
 import { withDpi } from "./png";
+import { contourToSvg } from "./vectorize";
 
 export type Format = "png" | "jpg" | "webp" | "svg";
 
@@ -60,6 +61,16 @@ export function gridToSvg(res: GenResult, palette: string[]): string {
     }
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${res.w}" height="${res.h}" viewBox="0 0 ${res.w} ${res.h}" shape-rendering="crispEdges">${body}</svg>`;
+}
+
+/** 2 色の中間を表す index を持ち、輪郭では表せない手法。ここに無い kind は SVG に対応する */
+const GRADIENT_KINDS: ReadonlySet<Preset["kind"]> = new Set(["layered"]);
+
+export const svgSupported = (kind: Preset["kind"]) => !GRADIENT_KINDS.has(kind);
+
+/** セルグリッドがあれば矩形、無ければ輪郭の SVG */
+export function toSvg(res: GenResult, palette: string[], tileable: boolean): string {
+  return res.grid ? gridToSvg(res, palette) : contourToSvg(res, palette, { tileable });
 }
 
 export function downloadBlob(blob: Blob, filename: string) {

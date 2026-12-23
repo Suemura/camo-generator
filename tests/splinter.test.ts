@@ -65,7 +65,7 @@ describe("genSplinter", () => {
         expect(new Set(r.index).size).toBe(P.colors.length);
       });
 
-      it("grid を返さない (SVG 出力の対象外)", () => {
+      it("grid を返さない (SVG は輪郭で出力する)", () => {
         expect(generate(key, 128, 128, 1234, 1.0).grid).toBeUndefined();
       });
     });

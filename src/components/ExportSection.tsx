@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { PRESET_META } from "@/data/presets-meta";
+import { PRESETS } from "@/core/camo.js";
 import { useI18n } from "@/i18n";
-import type { Format } from "@/lib/export";
+import { type Format, svgSupported } from "@/lib/export";
 import { type AppState, LIMITS, type Unit } from "@/lib/state";
 import { fromPx, outputPx, PAPER_PRESETS, PX_PRESETS, toPx } from "@/lib/units";
 import styles from "./ExportSection.module.scss";
@@ -17,7 +17,7 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
   const { t, pick } = useI18n();
   const [lock, setLock] = useState(true);
   const out = outputPx(state);
-  const svgOk = PRESET_META[state.preset].svg;
+  const svgOk = svgSupported(PRESETS[state.preset].kind);
   const ratio = state.w / state.h;
 
   const setW = (w: number) => onChange(lock ? { w, h: round(w / ratio, state.unit) } : { w });
@@ -207,7 +207,7 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
           className="btn"
           disabled={busy || out.over || !svgOk}
           onClick={() => onExport("svg")}
-          title={svgOk ? t("export.svgOk") : t("export.svgOnlyGrid")}
+          title={svgOk ? t("export.svgOk") : t("export.svgHint")}
         >
           SVG
         </button>

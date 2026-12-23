@@ -68,8 +68,8 @@ export interface PresetMeta {
   env: PresetEnv[];
   /** 制式採用年代 */
   era: PresetEra;
-  /** SVG 出力可否 (セルグリッド系のみ) */
-  svg: boolean;
+  /** @deprecated 参照しない。SVG の可否は kind で決まる (src/lib/export.ts の svgSupported) */
+  svg?: boolean;
 }
 
 export const PRESET_META: Record<PresetKey, PresetMeta> = {

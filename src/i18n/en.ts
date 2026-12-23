@@ -97,10 +97,9 @@ export const en: Record<MessageKey, string> = {
   "export.outputSuffix": ". DPI is embedded in the PNG (opens at real size in Photoshop etc.).",
   "export.overMax": "The long edge exceeds {max}px. Reduce the size or DPI.",
   "export.underMin": "The short edge is under {min}px. The pattern breaks down when too small.",
-  "export.svgOk": "SVG with merged cell rectangles",
-  "export.svgOnlyGrid": "SVG is available for cell-grid (digital) presets only",
+  "export.svgOk": "SVG with each color area as a vector shape",
   "export.svgHint":
-    "SVG is not supported for organic-shape presets (vectorization is future work).",
+    "This pattern blends colors gradually, so it cannot be exported as SVG, which uses flat color areas.",
 
   "share.title": "Share",
   "share.copyLink": "Copy link",

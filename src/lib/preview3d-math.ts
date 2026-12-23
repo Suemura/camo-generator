@@ -3,7 +3,7 @@
 // タイルの物理サイズだけでリピート数が決まる。実寸モードでは「この生地で仕立てたらこう見える」を再現する。
 import type { AppState, Unit } from "./state";
 
-export const MODELS_3D = ["jacket", "helmet", "pouch", "cloth", "sphere"] as const;
+export const MODELS_3D = ["jacket", "helmet", "backpack", "cloth", "sphere"] as const;
 export type Model3D = (typeof MODELS_3D)[number];
 
 export const STAGES_3D = ["studio", "forest", "desert"] as const;

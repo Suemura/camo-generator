@@ -28,19 +28,18 @@ export function AboutJa() {
 
       <h2>3D プレビューのアセット</h2>
       <p>
-        「3D」表示モードで使う布地の質感マップは CC0 (パブリックドメイン相当)
-        です。モデル・照明・背景はこのプロジェクトで制作したものです。
+        「3D」表示モードで使う布地の質感マップと屋外の背景写真は CC0 (パブリックドメイン相当)
+        です。モデルとスタジオの照明はこのプロジェクトで制作したものです。
       </p>
       <ul className={styles.credits}>
         <li>
-          布地 (平織り): <em>{CREDITS.fabric036Title}</em> —{" "}
-          <a href={LINKS.ambientCgFabric036}>{CREDITS.ambientCg}</a> (CC0)。ポーチ以外のモデルの
-          normal / roughness
+          布地の normal / roughness: <em>{CREDITS.fabric036Title}</em> —{" "}
+          <a href={LINKS.ambientCgFabric036}>{CREDITS.ambientCg}</a> (CC0)
         </li>
         <li>
-          布地 (リップストップ): <em>{CREDITS.fabric062Title}</em> —{" "}
-          <a href={LINKS.ambientCgFabric062}>{CREDITS.ambientCg}</a> (CC0)。ポーチモデルの normal /
-          roughness
+          背景 (森 / 砂漠): <a href={LINKS.polyHavenForest}>{CREDITS.forestTitle}</a> /{" "}
+          <a href={LINKS.polyHavenDesert}>{CREDITS.desertTitle}</a> — {CREDITS.forestAuthor} /{" "}
+          {CREDITS.desertAuthor}, {CREDITS.polyHaven} (CC0)
         </li>
         <li>
           3D 描画は <a href={LINKS.threeJs}>{CREDITS.threeJs}</a> (MIT)

@@ -2,7 +2,7 @@
 
 規約: 単位 m・Z up で組み、書き出し時に glTF の Y up へ変換する。
 UV は型紙上の実寸で「1.0 = 1m」。アプリ側はタイル実寸から repeat を決めるだけで柄が実寸になる。
-頂点色 = 焼き込み AO。マテリアル名 (camo / webbing / plastic / thread / lining / metal) をアプリ側で着色する。
+頂点色 = 焼き込み AO。マテリアル名 (camo / webbing / buckle / plastic / thread / lining / metal) をアプリ側で着色する。
 """
 import json
 import struct
@@ -281,6 +281,7 @@ class Build:
         with open(path, "wb") as fp:
             fp.write(struct.pack("<4sIIII", b"glTF", 2, 28 + len(j) + len(blob), len(j), 0x4E4F534A) + j)
             fp.write(struct.pack("<II", len(blob), 0x004E4942) + blob)
+        print({m: sum(len(p[0]) for p in ps) for m, ps in self.parts.items()})
         print(f"{path}: {len(allv)} 頂点 / {tris} 三角形 / {(28 + len(j) + len(blob)) / 1024:.0f} KB")
 
 

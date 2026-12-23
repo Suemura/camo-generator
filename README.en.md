@@ -20,7 +20,7 @@ A web app that generates camouflage patterns from a seed value. Create patterns 
 - **Reproducible**: The same seed and settings always produce the same pattern. All settings are stored in the URL, so you can share a pattern by sending a link
 - **Recolorable**: Change the colors without changing the shapes. Pick from a color library that includes standards such as FS 595, RAL and BS 381C, or extract a palette from your own image
 - **Seamless**: Generate tiles that repeat without visible seams, ready for fabric printing or 3D textures
-- **Easy to preview**: View the result on its own, as a 2×2 tile, or on a 3D model (jacket, helmet, pouch, cloth or sphere)
+- **Easy to preview**: View the result on its own, as a 2×2 tile, or on a 3D model (jacket, helmet, backpack, cloth or sphere)
 - **Flexible export**: Save as PNG, JPG or WebP, sized in pixels or in physical units (mm / inch) with a DPI setting. Some patterns built on a cell grid, such as the MARPAT-inspired ones, can also be exported as SVG
 - **Private**: Generation, export and palette extraction all run in your browser. Your images are never uploaded
 
@@ -119,7 +119,8 @@ The following source pattern files are based on public domain or CC0 material:
 
 Other assets and references:
 
-- 3D preview fabrics: [Fabric 036](https://ambientcg.com/a/Fabric036) and [Fabric 062](https://ambientcg.com/a/Fabric062) from ambientCG (CC0, downscaled)
+- 3D preview fabrics: [Fabric 036](https://ambientcg.com/a/Fabric036) from ambientCG (CC0, downscaled)
+- 3D preview backgrounds: [Forest Slope](https://polyhaven.com/a/forest_slope) (Andreas Mischok) and [Goegap](https://polyhaven.com/a/goegap) (Greg Zaal) from Poly Haven (CC0, modified)
 - 3D rendering: [three.js](https://threejs.org/) (MIT)
 - Parts of `prototype/experimental/`: informed by the algorithms in [camogen](https://github.com/glederrey/camogen) (MIT)
 - UI design: based on "spacious" from [awesome-design-skills](https://github.com/bergside/awesome-design-skills) (MIT)

@@ -93,7 +93,7 @@ GitHub Issues が正本。実装済み / 未着手の状態はここに写さな
 
 生成画面から切り離す理由: 法的表示のためにコントロールパネルを圧迫したくない。内容は次の 4 点。
 
-1. **3D プレビューのアセットのクレジット**: 布地マップ（CC0）の出典。実物リファレンス画像はアプリに同梱しない（#22 で実物比較モードを廃止。開発時専用の `refs/` に置き、出典は README「クレジット」に記載）ため、アプリ側の表示義務は発生しない
+1. **3D プレビューのアセットのクレジット**: 布地マップと背景写真（CC0）の出典。実物リファレンス画像はアプリに同梱しない（#22 で実物比較モードを廃止。開発時専用の `refs/` に置き、出典は README「クレジット」に記載）ため、アプリ側の表示義務は発生しない
 2. **アルゴリズムの出典**: camogen（MIT）参照の明記、M81 ソースマップが米政府図案（パブリックドメイン）であること
 3. **商標に関する注記**: MARPAT / MultiCam 等は各権利者の商標であり、本アプリは「〜風」の生成であって公式図案の複製ではない
 4. **プライバシー**: 画像からのパレット抽出を含め、すべてブラウザ内で処理しサーバーへ送信しない
@@ -104,7 +104,7 @@ GitHub Issues が正本。実装済み / 未着手の状態はここに写さな
 - **画像からパレット抽出 モーダル**: 画像プレビュー、抽出色 k 個（k = スロット数）、スロットへの対応をドラッグで並べ替え、適用
 - ~~実物比較モード~~: #22 で廃止。実物との比較は開発時に `node tools/render.mjs --compare`（`refs/` の画像と左右並べた PNG）で行う。権利上再配布できない参照画像も `refs/private/`（gitignore、push 防止 4 層）に置けば同じループで使える
 - **タイル 2×2 モード**: 同じ出力を 2×2 に並べて表示。A6 の境界検証をユーザーにも開放する
-- **3D モード**: three.js を選択時のみ動的 import。シームレスプレビューを CanvasTexture にして、ジャケット / ヘルメット / ポーチ / 布 / 球のモデル（mm 単位シーン）に貼る。モデルは `tools/3d` で生成した GLB。布の UV は生地の実寸に対応し、縫い目で柄がずれるのは仕様どおり。環境は背景 3 種（スタジオ / 森 / 砂漠）をコードで描画し、背景切替 UI を持つ。3D では形を変えずに輪郭の段差だけを整えて 2 倍に拡大する（高解像度で生成し直すと配置まで変わる柄があるため）。PNG 保存（長辺 2400px）、自動回転（操作で停止、`prefers-reduced-motion` で初期オフ）、視点リセットを持つ。実寸モード使用時は、模様の物理サイズからリピート数を算出して表示（ステータス欄は「柄 1 枚 W×H mm」）。px モードでは長辺 300mm を仮定。パレット変更は再生成せず CanvasTexture を再アップロード。WebGL 非対応時はフォールバック文言を表示
+- **3D モード**: three.js を選択時のみ動的 import。シームレスプレビューを CanvasTexture にして、ジャケット / ヘルメット / バックパック / 布 / 球のモデル（mm 単位シーン）に貼る。モデルは `tools/3d` で生成した GLB。布の UV は生地の実寸に対応し、縫い目で柄がずれるのは仕様どおり。背景は 3 種（スタジオ / 森 / 砂漠）を切り替えられる。スタジオはコードで描き、森と砂漠は CC0 の全周写真を `tools/3d/stages.mjs` で加工したもので、写真の地面を床に投影してモデルを置く。3D では形を変えずに輪郭の段差だけを整えて 2 倍に拡大する（高解像度で生成し直すと配置まで変わる柄があるため）。PNG 保存（長辺 2400px）、自動回転（操作で停止、`prefers-reduced-motion` で初期オフ）、視点リセットを持つ。実寸モード使用時は、模様の物理サイズからリピート数を算出して表示（ステータス欄は「柄 1 枚 W×H mm」）。px モードでは長辺 300mm を仮定。パレット変更は再生成せず CanvasTexture を再アップロード。WebGL 非対応時はフォールバック文言を表示
 
 ### 2.6 状態と URL（A1）
 
@@ -231,8 +231,8 @@ src/
   i18n/            types.ts, ja.ts, en.ts, t.ts, index.tsx, color-roles.ts (UI 国際化)
   styles/          tokens/ (§6), base/, themes/
   app/             App.tsx, About.tsx
-tools/             render.mjs (検証ハーネス、prototype から移動), gen-tokens.mjs, gen-src.mjs, 3d/ (3D モデルの Blender 生成)
-public/3d/         *.glb (tools/3d 生成), fabric_normal.jpg, fabric_rough.jpg, ripstop_normal.jpg, ripstop_rough.jpg
+tools/             render.mjs (検証ハーネス、prototype から移動), gen-tokens.mjs, gen-src.mjs, 3d/ (3D モデルの Blender 生成と背景写真の加工)
+public/3d/         *.glb と {forest,desert}.{webp,hdr} (tools/3d 生成), fabric_normal.jpg, fabric_rough.jpg
 .agents/skills/design-system/SKILL.md  spacious (共通デザインルールの正本)
 AGENTS.md / .agents/                  共通規約・開発手順・役割
 .claude/ / .codex/                    製品固有の設定と読込入口

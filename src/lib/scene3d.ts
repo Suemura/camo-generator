@@ -47,21 +47,18 @@ import {
   type Stage3D,
   UV_UNIT_MM,
 } from "./preview3d-math";
-import { outdoorTextures, STAGE_LIGHT, studioScene } from "./scene3d-stage";
+import { loadOutdoor, type Outdoor, releaseSky, STAGE_LIGHT, studioScene } from "./scene3d-stage";
 
-type Weave = "plain" | "ripstop";
-const WEAVE_URL: Record<Weave, { normal: string; rough: string }> = {
-  plain: { normal: "/3d/fabric_normal.jpg", rough: "/3d/fabric_rough.jpg" },
-  ripstop: { normal: "/3d/ripstop_normal.jpg", rough: "/3d/ripstop_rough.jpg" },
-};
+const FABRIC = { normal: "/3d/fabric_normal.jpg", rough: "/3d/fabric_rough.jpg" };
 
 // 布地マップを取得できないときの代わり (凹凸なし / 粗さはマテリアルの値のまま)
 const FLAT_NORMAL = "rgb(128,128,255)";
 const FLAT_ROUGH = "rgb(255,255,255)";
 
+/** 吊るした布の下端から地面まで */
+const HANG_MM = 700;
+
 interface ModelSpec {
-  /** 衣類は平織り、ナイロン装備はリップストップ */
-  weave: Weave;
   /** 細かい折れじわの強さ。張りのあるナイロンや張った布は弱い */
   crumple: number;
   /** 初期の視線方向 (方位角・仰角、度) */
@@ -71,11 +68,11 @@ interface ModelSpec {
   zoom: number;
 }
 const SPEC: Record<Model3D, ModelSpec> = {
-  jacket: { weave: "plain", crumple: 0.24, view: [-22, 7], floor: true, zoom: 1.3 },
-  helmet: { weave: "plain", crumple: 0.16, view: [-32, 12], floor: true, zoom: 1.2 },
-  pouch: { weave: "ripstop", crumple: 0.12, view: [-28, 16], floor: true, zoom: 1.18 },
-  cloth: { weave: "plain", crumple: 0.2, view: [-16, 3], floor: false, zoom: 1.08 },
-  sphere: { weave: "plain", crumple: 0.07, view: [-20, 12], floor: true, zoom: 1.5 },
+  jacket: { crumple: 0.24, view: [-22, 7], floor: true, zoom: 1.3 },
+  helmet: { crumple: 0.16, view: [-32, 12], floor: true, zoom: 1.2 },
+  backpack: { crumple: 0.15, view: [-30, 10], floor: true, zoom: 1.12 },
+  cloth: { crumple: 0.2, view: [-16, 3], floor: false, zoom: 1.08 },
+  sphere: { crumple: 0.07, view: [-20, 12], floor: true, zoom: 1.5 },
 };
 const FOV = 28;
 
@@ -122,7 +119,11 @@ export class Scene3D {
   private crumpleScale = { value: 1 };
   private crumpleAmount = { value: 0.4 };
   private crumpleMap: { value: Texture };
-  private envs = new Map<Stage3D, { env: WebGLRenderTarget; background: Texture | null }>();
+  private envs = new Map<Stage3D, WebGLRenderTarget>();
+  private outdoors = new Map<Stage3D, Promise<Outdoor>>();
+  private outdoor: Outdoor | null = null;
+  private stageRequest = 0;
+  private groundY = 0;
   private stage: Stage3D = "studio";
   private raf = 0;
   private running = false;
@@ -187,7 +188,7 @@ export class Scene3D {
     // 見たい角度で手を離したのに勝手に回り出さないよう、触ったら止める
     this.controls.addEventListener("start", this.onUserStart);
 
-    this.setStage("studio");
+    this.applyStage("studio", null);
     document.addEventListener("visibilitychange", this.onVisibility);
     canvas.addEventListener("webglcontextrestored", this.onRestored);
   }
@@ -244,13 +245,16 @@ normal = normalize(tbn * mapN);
     const std = (color: ColorRepresentation, roughness: number, metalness = 0) =>
       new MeshStandardMaterial({ color, roughness, metalness, vertexColors: true });
     const webbing = std(0x777777, 0.85);
-    webbing.normalMap = this.texture(WEAVE_URL.plain.normal, FLAT_NORMAL);
+    webbing.normalMap = this.texture(FABRIC.normal, FLAT_NORMAL);
     webbing.normalScale = new Vector2(0.9, 0.9);
     const lining = std(0x444444, 1);
     webbing.side = lining.side = DoubleSide;
     const plastic = std(0x1d1e1f, 0.5);
     plastic.side = DoubleSide;
+    const buckle = std(0x555555, 0.55);
+    buckle.side = DoubleSide;
     return {
+      buckle,
       camo,
       webbing,
       lining,
@@ -296,7 +300,7 @@ normal = normalize(tbn * mapN);
    *  古い分は失われたコンテキストと共に消えているので、解放はせず参照だけ捨てる */
   private onRestored = () => {
     this.envs.clear();
-    this.setStage(this.stage);
+    this.applyStage(this.stage, this.outdoor);
   };
 
   private onVisibility = () => {
@@ -313,35 +317,52 @@ normal = normalize(tbn * mapN);
     this.invalidate();
   }
 
-  setStage(stage: Stage3D) {
+  /** 舞台を切り替える。読み込み中は前の舞台のまま。後から来た要求を優先する */
+  async setStage(stage: Stage3D): Promise<void> {
+    const id = ++this.stageRequest;
+    let o: Outdoor | null = null;
+    if (stage !== "studio") {
+      let p = this.outdoors.get(stage);
+      if (!p) {
+        const coarse = window.matchMedia("(pointer: coarse)").matches;
+        p = loadOutdoor(stage, coarse ? 3072 : 6144, this.anisotropy());
+        this.outdoors.set(stage, p);
+        p.catch(() => this.outdoors.delete(stage));
+      }
+      o = await p;
+      if (this.disposed || id !== this.stageRequest) return;
+    }
+    this.applyStage(stage, o);
+  }
+
+  private applyStage(stage: Stage3D, o: Outdoor | null) {
+    if (this.outdoor && this.outdoor !== o) {
+      this.scene.remove(this.outdoor.sky);
+      releaseSky(this.outdoor);
+    }
     this.stage = stage;
-    let s = this.envs.get(stage);
-    if (!s) {
+    this.outdoor = o;
+    if (o) this.scene.add(o.sky);
+    let env = this.envs.get(stage);
+    if (!env) {
       const pmrem = new PMREMGenerator(this.renderer);
-      if (stage === "studio") {
+      if (o) env = pmrem.fromEquirectangular(o.light);
+      else {
         const room = studioScene();
-        s = { env: pmrem.fromScene(room, 0.03), background: null };
-        room.traverse((o) => {
-          if (o instanceof Mesh) {
-            o.geometry.dispose();
-            (o.material as Material).dispose();
+        env = pmrem.fromScene(room, 0.03);
+        room.traverse((m) => {
+          if (m instanceof Mesh) {
+            m.geometry.dispose();
+            (m.material as Material).dispose();
           }
         });
-      } else {
-        // スマートフォンでは描画時間とメモリを抑える (もともとぼけた絵なので粗さは目立たない)
-        const coarse = window.matchMedia("(pointer: coarse)").matches;
-        const { background, light } = outdoorTextures(stage, coarse ? 1 : 2);
-        background.anisotropy = this.anisotropy();
-        s = { env: pmrem.fromEquirectangular(light), background };
-        light.dispose();
       }
       pmrem.dispose();
-      this.envs.set(stage, s);
+      this.envs.set(stage, env);
     }
     const l = STAGE_LIGHT[stage];
-    this.scene.environment = s.env.texture;
+    this.scene.environment = env.texture;
     this.scene.environmentIntensity = l.env;
-    this.scene.background = s.background;
     for (const [light, c] of [
       [this.key, l.key],
       [this.rim, l.rim],
@@ -353,7 +374,15 @@ normal = normalize(tbn * mapN);
     this.floor.material.opacity = l.shadow;
     this.contact.material.opacity = l.shadow * 1.5;
     this.placeLights();
+    this.placeGround();
     this.invalidate();
+  }
+
+  /** 屋外では写真の地面にモデルを置く。カメラが地面に潜らないよう、見上げる角度も制限する */
+  private placeGround() {
+    if (this.outdoor) this.outdoor.sky.position.y = this.groundY - 1;
+    const floor = this.floor.visible || this.outdoor !== null;
+    this.controls.maxPolarAngle = Math.PI * (floor ? 0.52 : 0.8);
   }
 
   /** 影の範囲をモデルに合わせる (広すぎると影が粗くなる) */
@@ -396,7 +425,7 @@ normal = normalize(tbn * mapN);
     this.tintTrim();
   }
 
-  /** テープ・糸・裏地は柄の平均色に合わせる (実物も生地に合わせた単色の副資材を使う) */
+  /** テープ・バックル・糸・裏地は柄の平均色に合わせる (実物も生地に合わせた単色の副資材を使う) */
   private tintTrim() {
     if (!this.src) return;
     const c = document.createElement("canvas");
@@ -415,6 +444,7 @@ normal = normalize(tbn * mapN);
       SRGBColorSpace,
     );
     this.mats.webbing.color.copy(avg).multiplyScalar(0.8);
+    this.mats.buckle.color.copy(avg).multiplyScalar(0.5);
     this.mats.lining.color.copy(avg).multiplyScalar(0.4);
     this.mats.thread.color.copy(avg).multiplyScalar(1.15);
     this.invalidate();
@@ -449,8 +479,8 @@ normal = normalize(tbn * mapN);
 
     const spec = SPEC[model];
     const camo = this.mats.camo;
-    camo.normalMap = this.texture(WEAVE_URL[spec.weave].normal, FLAT_NORMAL);
-    camo.roughnessMap = this.texture(WEAVE_URL[spec.weave].rough, FLAT_ROUGH);
+    camo.normalMap = this.texture(FABRIC.normal, FLAT_NORMAL);
+    camo.roughnessMap = this.texture(FABRIC.rough, FLAT_ROUGH);
     camo.normalScale.set(0.8, 0.8);
     camo.needsUpdate = true;
     this.crumpleAmount.value = spec.crumple;
@@ -465,7 +495,8 @@ normal = normalize(tbn * mapN);
     this.floor.scale.setScalar(this.radius * 12);
     this.contact.position.y = box.min.y;
     this.contact.scale.set(size.x * 1.7, 1, size.z * 1.9);
-    this.controls.maxPolarAngle = spec.floor ? Math.PI * 0.52 : Math.PI * 0.8;
+    this.groundY = spec.floor ? box.min.y : box.min.y - HANG_MM;
+    this.placeGround();
     this.placeLights();
     this.resetView();
   }
@@ -525,7 +556,7 @@ normal = normalize(tbn * mapN);
       Math.cos(az) * Math.cos(el) * dist,
     );
     this.camera.near = dist * 0.05;
-    this.camera.far = dist * 20;
+    this.camera.far = Math.max(dist * 20, 80_000);
     this.camera.updateProjectionMatrix();
     this.controls.update();
     this.invalidate();
@@ -628,9 +659,12 @@ normal = normalize(tbn * mapN);
     this.crumpleMap.value.dispose();
     this.map?.dispose();
     for (const t of this.textures.values()) t.dispose();
-    for (const e of this.envs.values()) {
-      e.env.dispose();
-      e.background?.dispose();
+    for (const e of this.envs.values()) e.dispose();
+    for (const p of this.outdoors.values()) {
+      p.then((o) => {
+        o.light.dispose();
+        releaseSky(o);
+      }).catch(() => {});
     }
     this.key.dispose();
     this.renderer.dispose();

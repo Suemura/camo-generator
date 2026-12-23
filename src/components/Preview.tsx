@@ -18,7 +18,7 @@ const COARSE_EDGE = 192; // まず粗い結果を即表示してフリーズ感�
 const MODEL_LABEL: Record<Model3D, MessageKey> = {
   jacket: "preview.jacket",
   helmet: "preview.helmet",
-  pouch: "preview.pouch",
+  backpack: "preview.backpack",
   cloth: "preview.cloth",
   sphere: "preview.sphere",
 };

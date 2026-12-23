@@ -142,7 +142,7 @@ describe("public/3d/*.glb", () => {
       const names = doc.materials.map((m: { name: string }) => m.name);
       expect(names).toContain("camo");
       for (const n of names)
-        expect(["camo", "webbing", "lining", "thread", "plastic", "metal"]).toContain(n);
+        expect(["camo", "webbing", "lining", "thread", "buckle", "plastic", "metal"]).toContain(n);
       const read = (i: number, k: number, n: number) => {
         const a = doc.accessors[i];
         const v = doc.bufferViews[a.bufferView];

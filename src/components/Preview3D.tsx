@@ -40,6 +40,8 @@ export function Preview3D({ res, palette, model, repeat, fileName }: Props) {
   const [attempt, setAttempt] = useState(0);
   const [modelState, setModelState] = useState<"loading" | "ready" | "error">("loading");
   const [modelAttempt, setModelAttempt] = useState(0);
+  const [stageState, setStageState] = useState<"loading" | "ready" | "error">("ready");
+  const [stageAttempt, setStageAttempt] = useState(0);
   const [stage, setStage] = useState<Stage3D>("studio");
   const [spin, setSpin] = useState(false);
   const lastResRef = useRef<GenResult | null>(null);
@@ -127,17 +129,23 @@ export function Preview3D({ res, palette, model, repeat, fileName }: Props) {
   }, [model, status, modelAttempt]);
 
   useEffect(() => {
-    if (status !== "ready") return;
-    // 屋外は初回の描画に時間がかかるので、押したボタンの表示を先に反映させる
-    let timer = 0;
-    const raf = requestAnimationFrame(() => {
-      timer = window.setTimeout(() => sceneRef.current?.setStage(stage));
-    });
+    const scene = sceneRef.current;
+    if (status !== "ready" || !scene) return;
+    let alive = true;
+    const timer = setTimeout(() => alive && setStageState("loading"), 120);
+    scene
+      .setStage(stage)
+      .then(() => alive && setStageState("ready"))
+      .catch((e) => {
+        console.error(e);
+        if (alive) setStageState("error");
+      })
+      .finally(() => clearTimeout(timer));
     return () => {
-      cancelAnimationFrame(raf);
+      alive = false;
       clearTimeout(timer);
     };
-  }, [stage, status]);
+  }, [stage, status, stageAttempt]);
 
   useEffect(() => {
     if (status === "ready") sceneRef.current?.setRepeat(repeat);
@@ -177,19 +185,25 @@ export function Preview3D({ res, palette, model, repeat, fileName }: Props) {
           hidden={failed}
         />
       </div>
-      {(status === "loading" || (status === "ready" && modelState === "loading")) && (
+      {(status === "loading" ||
+        (status === "ready" && (modelState === "loading" || stageState === "loading"))) && (
         <div className={styles.badge} role="status" aria-live="polite">
           <span className={styles.spinner} aria-hidden="true" />
           <span>{t("preview3d.loading")}</span>
         </div>
       )}
-      {status === "ready" && modelState === "error" && (
+      {status === "ready" && (modelState === "error" || stageState === "error") && (
         <div className={styles.badge} role="status">
-          <span>{t("preview3d.modelFailed")}</span>
+          <span>
+            {t(modelState === "error" ? "preview3d.modelFailed" : "preview3d.stageFailed")}
+          </span>
           <button
             type="button"
             className="btn ghost sm"
-            onClick={() => setModelAttempt((n) => n + 1)}
+            onClick={() => {
+              if (modelState === "error") setModelAttempt((n) => n + 1);
+              if (stageState === "error") setStageAttempt((n) => n + 1);
+            }}
           >
             {t("preview3d.retry")}
           </button>

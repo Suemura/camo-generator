@@ -1,4 +1,4 @@
-"""布・ポーチ・ヘルメットカバー。寸法はこのファイルが正本"""
+"""布とヘルメットカバー、小物の部品。寸法はこのファイルが正本"""
 import math
 
 import numpy as np
@@ -67,10 +67,9 @@ def tube(B, mat, path, r, seg=10):
     B.grid(mat, np.concatenate([cap(0), G[:, :1], G, G[:, -1:], cap(-1)], 1), close_u=True)
 
 
-def box(B, mat, c, half, r, rot=None):
-    """角丸の箱"""
+def box(B, mat, c, half, r, rot=None, k=5):
+    """角丸の箱。k: 角の分割数"""
     h = np.array(half)
-    k = 5
     for ax in range(3):
         for sg in (1, -1):
             u, v = (ax + 1) % 3, (ax + 2) % 3
@@ -105,147 +104,6 @@ def ribbon2(B, P, N, width, thick, **k):
     """両面が見える垂れたテープ"""
     ribbon(B, P, N, width, thick / 2, **k)
     ribbon(B, P[::-1], -N[::-1], width, thick / 2, **k)
-
-
-def pouch(out):
-    """200×150×80mm のユーティリティポーチ。前面と側面は 1 枚の帯で巻くので柄が角をまたいで続く"""
-    w, h, d, r = 0.2, 0.15, 0.08, 0.017
-    B = Build()
-    # 横断面 (角丸長方形) を弧長で並べる。背面中央から 1 周
-    hw, hd = w / 2 - r, d / 2 - r
-    arc = lambda cx, cy, a0: [(cx + r * math.cos(a), cy + r * math.sin(a)) for a in np.linspace(a0, a0 + np.pi / 2, 12)]
-    sec = [(0, d / 2)] + arc(-hw, hd, np.pi / 2) + arc(-hw, -hd, np.pi) + arc(hw, -hd, 1.5 * np.pi) + arc(hw, hd, 0) + [(0, d / 2)]
-    nu, nv = 150, 40
-    S = resample(sec, nu)
-    per = length(sec)
-    s = np.linspace(0, per, nu + 1)
-    t = np.gradient(S, axis=0)
-    t[0] = t[-1] = (-1, 0)
-    t /= np.linalg.norm(t, axis=1, keepdims=True)
-    n2 = np.stack([t[:, 1], -t[:, 0]], 1) * -1
-    n2 *= np.sign((n2 * S).sum(1, keepdims=True))
-    z = np.linspace(0, h, nv + 1)
-
-    def wall(i, zz, lift=0.0):
-        """中身の入ったふくらみ + 縫い目近くの細かい引きつれ"""
-        v = zz / h
-        fx = np.clip(1 - (S[i, 0] / (w / 2)) ** 2, 0, 1)
-        fy = np.clip(1 - (S[i, 1] / (d / 2)) ** 2, 0, 1)
-        flat = np.maximum(fx * (np.abs(n2[i, 1]) > 0.7), fy * (np.abs(n2[i, 0]) > 0.7))
-        b = 0.0065 * np.sin(np.pi * np.clip(v, 0, 1)) ** 0.7 * flat ** 0.8
-        pk = 0.0007 * np.exp(-v * h / 0.014) * (np.sin(s[i] * 410) + 0.6 * np.sin(s[i] * 263 + 1)) + 0.0009 * np.sin(s[i] * 61 + v * 7) * np.sin(v * 9 + s[i] * 30) * np.sin(np.pi * v)
-        rd = -0.009 * (1 - np.sqrt(np.clip(1 - np.clip(1 - v * h / 0.009, 0, 1) ** 2, 0, 1)))  # 底の丸み
-        o = b + pk + rd + lift
-        return np.stack([S[i, 0] + n2[i, 0] * o, S[i, 1] + n2[i, 1] * o, zz], -1)
-
-    I, Z = np.meshgrid(np.arange(nu + 1), z, indexing="ij")
-    G = wall(I, Z)
-    U = np.stack([s[I], Z], -1)
-    B.grid("camo", G, U, flip=False)
-    # 底: 前面の柄をそのまま折り返す
-    k = np.linspace(1, 0.02, 8)
-    bot = np.stack([G[:, 0] * [q, q, 1] - [0, 0, 0.002 * (1 - q)] for q in k], 1)
-    mid = per / 2
-    B.grid("camo", bot, np.stack([bot[..., 0] + mid, bot[..., 1] + d / 2], -1), flip=True)
-    # 底の縫い目とバイアステープ
-    sn = np.c_[n2, np.zeros(len(n2))]
-    q = wall(np.arange(nu + 1), np.full(nu + 1, 0.0115))
-    B.stitches(q + sn * 0.0004, sn)
-
-    # フタ: 背面上端 → 天面 → 前面 95mm。1 枚なので柄が続く
-    drop, top_z = 0.098, h + 0.004
-    prof = [(d / 2 + 0.002, h - 0.013), (d / 2 + 0.002, top_z - 0.012)]
-    prof += [(d / 2 + 0.002 - 0.012 + 0.012 * math.cos(a), top_z - 0.012 + 0.012 * math.sin(a)) for a in np.linspace(0, np.pi / 2, 8)[1:]]
-    fy = -d / 2 - 0.0085
-    prof += [(fy + 0.015 - 0.015 * math.sin(a), top_z - 0.015 + 0.015 * math.cos(a)) for a in np.linspace(0, np.pi / 2, 10)]
-    prof += [(fy, top_z - drop)]
-    pr = resample(prof, 70)
-    pl = np.linspace(0, length(prof), 71)
-    fw = w + 0.006
-    x = np.linspace(-fw / 2, fw / 2, 50)
-    xx, jj = np.meshgrid(x, np.arange(71), indexing="ij")
-    py, pz = pr[jj, 0].copy(), pr[jj, 1].copy()
-    cu = np.clip(1 - (2 * xx / fw) ** 2, 0, 1)
-    onfront = (py < fy + 0.001).astype(float)
-    ontop = np.clip(1 - np.abs(py) / (d / 2), 0, 1)
-    depth = np.clip((top_z - pz) / drop, 0, 1)
-    py = py - 0.0062 * onfront * cu**0.7 * np.sin(np.pi * np.clip(depth * 0.9 + 0.08, 0, 1)) ** 0.8
-    pz = pz + 0.0035 * ontop * cu**0.6
-    # 前面下端の角を丸める
-    rc = 0.022
-    ex = np.clip(np.abs(xx) - (fw / 2 - rc), 0, rc)
-    lim = top_z - drop + rc - np.sqrt(np.clip(rc**2 - ex**2, 0, None))
-    bottom = top_z - drop
-    pz = np.where(onfront > 0, np.where(pz < lim, lim, pz), pz)
-    F = np.stack([xx, py, pz], -1)
-    fu = np.stack([mid + xx, (h - drop + 0.004) + pl[-1] - pl[jj]], -1)
-    B.grid("camo", F, fu, flip=True)
-    fn = -vertex_normals_grid(F)
-    B.grid("lining", F - fn * 0.0025, fu, flip=False)
-    # 縁取りテープ (左端 → 下端 → 右端)
-    e = [F[0, j] for j in range(4, 71)] + [F[i, 70] for i in range(1, 50)] + [F[49, j] for j in range(69, 3, -1)]
-    en = [fn[0, j] for j in range(4, 71)] + [fn[i, 70] for i in range(1, 50)] + [fn[49, j] for j in range(69, 3, -1)]
-    # 角の丸めで重なった点を弧長で並べ直す。重なった点は法線も不定なので前面の向きに固定する
-    e, en = np.array(e), np.array(en)
-    en[(e[:, 1] < fy + 0.001) & (e[:, 2] < bottom + rc + 0.004)] = (0, -1, 0)
-    d0 = np.r_[0, np.cumsum(np.linalg.norm(np.diff(e, axis=0), axis=1))]
-    d1 = np.linspace(0, d0[-1], 170)
-    e, en = (np.stack([np.interp(d1, d0, q[:, k]) for k in range(3)], 1) for q in (e, en))
-    for _ in range(3):
-        e[1:-1] = (e[:-2] + 2 * e[1:-1] + e[2:]) / 4
-    for _ in range(12):
-        en[1:-1] = (en[:-2] + 2 * en[1:-1] + en[2:]) / 4
-    en /= np.linalg.norm(en, axis=1, keepdims=True)
-    t = np.gradient(e, axis=0)
-    t /= np.linalg.norm(t, axis=1, keepdims=True)
-    side = np.cross(t, en)
-    side *= np.sign(side[5, 0])  # 左端では内向き = +x。経路に沿って同じ側に保つ
-    bind = np.stack([e + side * a + en * b for a, b in [(0.009, 0.0002), (0.0088, 0.0011), (0.001, 0.0013), (-0.0008, 0.0002), (-0.0008, -0.0022), (0.001, -0.0036), (0.009, -0.0034)]], 1)
-    bd = np.r_[0, np.cumsum(np.linalg.norm(np.diff(e, axis=0), axis=1))]
-    flipb = np.dot(np.cross(bind[20, 0] - bind[21, 0], bind[20, 2] - bind[20, 0]), en[20]) > 0
-    B.grid("webbing", bind, np.stack(np.meshgrid(bd, np.linspace(0, 0.022, 7), indexing="ij"), -1), flip=bool(flipb))
-    B.stitches(e + side * 0.0068 + en * 0.0011, en)
-
-    # フタ前面の MOLLE 2 段。38mm ごとに門止めし、間がわずかに浮く
-    def on_flap(x0, zc):
-        i = int(np.argmin(np.abs(x - x0)))
-        col = F[i, 34:]
-        return np.array([x0, np.interp(-zc, -col[:, 2], col[:, 1]), zc])
-
-    fr = np.array([0, -1.0, 0])
-    for zc in (h - 0.024, h - 0.062):
-        xs = np.linspace(-0.084, 0.084, 90)
-        P = np.array([on_flap(a, zc) for a in xs])
-        ph = (xs + 0.0) / 0.038 * np.pi
-        P[:, 1] -= 0.0004 + 0.0022 * np.abs(np.cos(ph)) ** 0.8 * np.clip((0.084 - np.abs(xs)) / 0.012, 0, 1)
-        ribbon(B, P, np.repeat(fr[None], 90, 0), 0.025, 0.0014, shift=(0, zc))
-        for c in np.arange(-2, 2) * 0.038 + 0.019:
-            for o in (-0.0012, 0.0, 0.0012):
-                a = on_flap(c + o, zc)[1] - 0.0021
-                B.stitches(np.array([[c + o, a, zc - 0.0115], [c + o, a, zc + 0.0115]]), np.repeat(fr[None], 2, 0), pitch=0.0024, dash=0.0021)
-    # フタの付け根を背面で押さえるテープ
-    xs = np.linspace(-fw / 2, fw / 2, 30)
-    ribbon(B, np.stack([-xs, np.full(30, d / 2 + 0.0026), np.full(30, h - 0.015)], 1), np.repeat(np.array([[0, 1.0, 0]]), 30, 0), 0.02, 0.0014)
-    # 中央のストラップとバックル
-    zs = np.linspace(h - 0.013, bottom - 0.004, 40)
-    P = np.array([on_flap(0, max(a, bottom + 0.001)) for a in zs])
-    P[:, 2] = zs
-    P[:, 1] -= 0.0052
-    ribbon(B, P, np.repeat(fr[None], 40, 0), 0.025, 0.0015, shift=(0.3, 0))
-    yb = P[-1, 1] - 0.0035
-    box(B, "plastic", np.array([0, yb, bottom - 0.008]), (0.0165, 0.0045, 0.0125), 0.003)
-    box(B, "plastic", np.array([0, yb, bottom - 0.031]), (0.0165, 0.0045, 0.0085), 0.003)
-    for sg in (1, -1):
-        box(B, "plastic", np.array([sg * 0.0155, yb, bottom - 0.0195]), (0.003, 0.004, 0.009), 0.002)
-    box(B, "plastic", np.array([0, yb, bottom - 0.0195]), (0.0035, 0.003, 0.01), 0.002)
-    ic = int(np.argmin(np.linalg.norm(S - [0, -d / 2], axis=1)))
-    zs = np.linspace(bottom - 0.034, 0.006, 16)
-    P = np.array([wall(np.array([ic]), np.array([a]))[0] for a in zs])
-    P[:, 1] -= 0.001 + 0.004 * np.linspace(1, 0, 16) ** 2
-    ribbon(B, P, np.repeat(fr[None], 16, 0), 0.025, 0.0015, shift=(0.6, 0))
-    B.bake_ao(dist=0.06)
-    B.write(out)
-    return B
 
 
 def helmet(out):

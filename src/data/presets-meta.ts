@@ -324,6 +324,42 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "2000s",
     svg: true,
   },
+  pla07_arid: {
+    label: { ja: "07 式 荒漠迷彩風 (中国)", en: "Type 07 Arid-inspired (PLA)" },
+    note: {
+      ja: "2007〜 4 色。通用型の褐色系の配色替え",
+      en: "2007– 4 colors. Brown recolor of the universal pattern",
+    },
+    country: "cn",
+    group: "digital",
+    env: ["arid"],
+    era: "2000s",
+    svg: true,
+  },
+  pla07_woodland: {
+    label: { ja: "07 式 林地迷彩風 (中国)", en: "Type 07 Woodland-inspired (PLA)" },
+    note: {
+      ja: "2007〜 4 色。海洋型の緑系の配色替え",
+      en: "2007– 4 colors. Green recolor of the ocean pattern",
+    },
+    country: "cn",
+    group: "digital",
+    env: ["forest"],
+    era: "2000s",
+    svg: true,
+  },
+  pla07_urban: {
+    label: { ja: "07 式 城市迷彩風 (中国空軍)", en: "Type 07 Urban-inspired (PLA Air Force)" },
+    note: {
+      ja: "2010 年代 4 色。海洋型の青灰系の配色替え",
+      en: "2010s 4 colors. Blue-grey recolor of the ocean pattern",
+    },
+    country: "cn",
+    group: "digital",
+    env: ["urban"],
+    era: "2010s",
+    svg: true,
+  },
   emr: {
     label: { ja: "EMR 風 (デジタルフローラ)", en: "EMR-inspired (Digital Flora)" },
     note: {
@@ -334,6 +370,18 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     group: "digital",
     env: ["forest"],
     era: "2000s",
+    svg: true,
+  },
+  emr_desert: {
+    label: { ja: "EMR デザート風", en: "EMR Desert-inspired" },
+    note: {
+      ja: "2010 年代 3 色。EMR の砂漠向け配色替え",
+      en: "2010s 3 colors. Desert recolor of EMR",
+    },
+    country: "ru",
+    group: "digital",
+    env: ["arid"],
+    era: "2010s",
     svg: true,
   },
   splinter: {

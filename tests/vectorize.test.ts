@@ -1,9 +1,18 @@
 // 輪郭の SVG (contourToSvg) の性質を、手で作った小さいマップと実プリセットで固定する。
 // 判定は path を読み直して画素中心で塗り直す独立した実装で行う
 import { describe, expect, it } from "vitest";
-import { type GenResult, generate, PRESETS, type PresetKey } from "../src/core/camo.js";
+import {
+  type GenResult,
+  generate,
+  PRESETS,
+  type PresetKey,
+  registerSources,
+} from "../src/core/camo.js";
+import * as digsrc from "../src/core/digsrc.js";
 import { gridToSvg, svgSupported, toSvg } from "../src/lib/export";
 import { type ContourOptions, contourToSvg } from "../src/lib/vectorize";
+
+registerSources(digsrc);
 
 const PALETTE = ["#000000", "#111111", "#222222", "#333333", "#444444"];
 
@@ -179,6 +188,73 @@ describe("小さいマップの輪郭", () => {
   it("色の数を超える index (階調・未塗布) は例外にする", () => {
     expect(() => contourToSvg(map("005"), PALETTE)).toThrow(/no color/);
   });
+});
+
+/** 4 近傍でつながる同じ色の面 (画素番号の一覧) */
+function faces({ w, h, index }: GenResult): number[][] {
+  const seen = new Uint8Array(w * h);
+  const out: number[][] = [];
+  for (let i = 0; i < index.length; i++) {
+    if (seen[i]) continue;
+    seen[i] = 1;
+    const face = [i];
+    for (const p of face) {
+      const x = p % w;
+      for (const q of [x ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p - w, p + w]) {
+        if (q < 0 || q >= index.length || seen[q] || index[q] !== index[p]) continue;
+        seen[q] = 1;
+        face.push(q);
+      }
+    }
+    out.push(face);
+  }
+  return out;
+}
+
+describe("両端が弧の端にある 1px 幅の帯", () => {
+  const strip = (w: number, h: number, color: (x: number, y: number) => number): GenResult => ({
+    w,
+    h,
+    index: Uint8Array.from({ length: w * h }, (_, i) => color(i % w, Math.floor(i / w))),
+  });
+  const cases: [string, GenResult][] = [
+    ["最下行", strip(30, 8, (x, y) => +(y === 7 && x >= 3 && x < 22))],
+    ["最上行", strip(30, 8, (x, y) => +(y === 0 && x >= 3 && x < 22))],
+    ["右端の列", strip(8, 30, (x, y) => +(x === 7 && y >= 3 && y < 22))],
+    ["左端の列", strip(8, 30, (x, y) => +(x === 0 && y >= 3 && y < 22))],
+    ["2 色の境目", strip(30, 8, (x, y) => (y === 4 && x >= 3 && x < 22 ? 1 : y > 4 ? 2 : 0))],
+    [
+      "傾き 0.4",
+      strip(40, 24, (x, y) => +(x >= 4 && x < 34 && y === Math.floor(5 + (x - 4) * 0.4))),
+    ],
+    ["45 度", strip(32, 32, (x, y) => +(x === y && x >= 5 && x < 25))],
+    [
+      "斜めにつながる 2 本",
+      strip(90, 8, (x, y) => +((y === 3 && x >= 2 && x < 42) || (y === 4 && x >= 42 && x < 82))),
+    ],
+  ];
+  for (const [name, res] of cases) it(name, () => void expectExact(res));
+});
+
+describe("実プリセットの面", () => {
+  // 1px 幅の帯がキャンバス端や 3 色の接点に挟まれる組
+  const cases: [PresetKey, number, number][] = [
+    ["woodland", 1024, 1],
+    ["aor2", 1024, 1],
+    ["cce", 512, 0.4],
+    ["tigerstripe", 1024, 2],
+  ];
+  for (const [key, size, scale] of cases) {
+    it(`${key} ${size}² / scale ${scale}: 4px 以上の面が消えない・半分以下にならない`, () => {
+      const res = generate(key, size, size, 1234, scale);
+      const palette = PALETTE.slice(0, PRESETS[key].colors.length);
+      const drawn = rasterize(contourToSvg(res, palette, { tileable: true }), size, size);
+      const shrunk = faces(res).filter(
+        (f) => f.length >= 4 && f.filter((p) => drawn[p] === res.index[p]).length * 2 <= f.length,
+      );
+      expect(shrunk.map((f) => f.length)).toEqual([]);
+    });
+  }
 });
 
 describe("直線", () => {

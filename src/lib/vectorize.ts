@@ -22,6 +22,8 @@ const STRAIGHT_MAX_ERROR = 0.5;
 const MAX_VERTEX_SHIFT = 1;
 /** 幅がこれ以下の先端 (px) は画素の角を頂点に固定する。固定しないと 1px 幅の線が三角に痩せて面積が半分になる */
 const TIP_MAX_WIDTH = 2;
+/** 単純化で面の面積がこの割合を超えて変わったら、その輪郭は画素の角のまま出す。細い帯や小さい島が潰れるのを防ぐ */
+const MAX_AREA_CHANGE = 0.25;
 
 class IntBuffer {
   data = new Int32Array(1 << 12);
@@ -210,15 +212,22 @@ function fitLine(xs: Int32Array, ys: Int32Array, a: number, b: number): Line {
 const DX = [1, 0, -1, 0];
 const DY = [0, 1, 0, -1];
 
-/** 弧の集まり。弧 a の点は points[2*offsets[a]] から、両側の色は left / right (進行方向基準) */
+/** 弧の集まり。弧 a の点は points の first[a] 番目から last[a] 番目まで、両側の色は left / right (進行方向基準) */
 interface Arcs {
   points: IntBuffer;
-  offsets: IntBuffer;
+  first: IntBuffer;
+  last: IntBuffer;
   left: IntBuffer;
   right: IntBuffer;
-  /** 始点と終点 (角の番号 × 4 + 向き)。閉路は -1 */
+  /** 始点と終点 (角の番号 × 4 + 向き) */
   from: IntBuffer;
   to: IntBuffer;
+  /** 分岐点を通らない閉路なら 1 */
+  closed: IntBuffer;
+  /** 画素の角をたどったときの符号付き面積の寄与 (px² の 2 倍)。輪郭 1 周分を足すと面積になる */
+  area: number[];
+  /** 弧の点を、単純化しない画素の角に差し替える */
+  redrawExact: (a: number) => void;
 }
 
 function traceArcs(res: GenResult, colors: number, tol: number, tileable: boolean): Arcs {
@@ -260,15 +269,15 @@ function traceArcs(res: GenResult, colors: number, tol: number, tileable: boolea
     return c === 0 || c === w || c === h * W || c === h * W + w;
   };
 
-  const arcs: Arcs = {
-    points: new IntBuffer(),
-    offsets: new IntBuffer(),
-    left: new IntBuffer(),
-    right: new IntBuffer(),
-    from: new IntBuffer(),
-    to: new IntBuffer(),
-  };
-  arcs.offsets.push(0);
+  const points = new IntBuffer();
+  const first = new IntBuffer();
+  const last = new IntBuffer();
+  const left = new IntBuffer();
+  const right = new IntBuffer();
+  const from = new IntBuffer();
+  const to = new IntBuffer();
+  const closedArcs = new IntBuffer();
+  const area: number[] = [];
   // 作業用: たどった辺の向きと、そこから作る点列
   let dirs = new Uint8Array(1 << 12);
   let pinned = new Uint8Array(0);
@@ -276,12 +285,18 @@ function traceArcs(res: GenResult, colors: number, tol: number, tileable: boolea
   let ys = new Int32Array(0);
   let fixed = new Uint8Array(0);
 
-  const trace = (start: number, startDir: number, closed: boolean) => {
+  /** 分岐点に向き d で着いた輪郭が、同じ色を左 (side = 3) / 右 (side = 1) に見たまま次に進む向き */
+  const nextDir = (c: number, d: number, side: 1 | 3) => {
+    if (hasEdge(c, (d + side) & 3)) return (d + side) & 3;
+    return hasEdge(c, d) ? d : (d - side) & 3;
+  };
+
+  let rawArea = 0;
+  /** 弧をたどって点を points に足し、終点を返す */
+  const trace = (start: number, startDir: number, closed: boolean, exact: boolean) => {
     let c = start;
     let d = startDir;
     let edges = 0;
-    arcs.left.push(px[c + LEFT[d]]);
-    arcs.right.push(px[c + RIGHT[d]]);
     for (;;) {
       mark(c, d);
       if (edges === dirs.length) {
@@ -307,10 +322,31 @@ function traceArcs(res: GenResult, colors: number, tol: number, tileable: boolea
     for (let i = closed ? 0 : 1; i < edges; i++) {
       const t = turn(i);
       if (!t) continue;
+      if (exact) pinned[i] = 1;
       for (let j = i + 1; j <= i + TIP_MAX_WIDTH && (closed || j < edges); j++) {
         if (!turn(j)) continue;
         if (turn(j) === t) pinned[i] = pinned[j % edges] = 1;
         break;
+      }
+    }
+    if (!closed) {
+      // 弧の端の分岐点での曲がりも数える。両側の色の輪郭で、分岐点の先へ進む辺が違う。
+      // 斜めの境界が分岐点に当たっただけの段を固定しないよう、先端の幅より長く続く帯に限る
+      let i = 1;
+      while (i < edges && !turn(i)) i++;
+      let iEnd = i + 1;
+      while (iEnd < edges && !turn(iEnd)) iEnd++;
+      let j = edges - 1;
+      while (j > 0 && !turn(j)) j--;
+      let jEnd = j - 1;
+      while (jEnd > 0 && !turn(jEnd)) jEnd--;
+      const startTip = i < edges && i <= TIP_MAX_WIDTH && iEnd - i > i;
+      const endTip = j > 0 && edges - j <= TIP_MAX_WIDTH && j - jEnd > edges - j;
+      for (const side of [1, 3] as const) {
+        const before = nextDir(start, startDir ^ 2, side) ^ 2;
+        const after = nextDir(c, d, side);
+        if (startTip && turn(i) === ((startDir - before) & 3)) pinned[i] = 1;
+        if (endTip && turn(j) === ((after - d) & 3)) pinned[j] = 1;
       }
     }
 
@@ -328,39 +364,64 @@ function traceArcs(res: GenResult, colors: number, tol: number, tileable: boolea
     };
     let x = 2 * (start % W);
     let y = (2 * (start - (start % W))) / W;
+    rawArea = 0;
     if (!closed) pushNode(start);
     for (let i = 0; i < edges; i++) {
       if (pinned[i]) push(x, y, 1);
       push(x + DX[dirs[i]], y + DY[dirs[i]], 0);
+      rawArea += (x * DY[dirs[i]] - y * DX[dirs[i]]) / 2;
       x += 2 * DX[dirs[i]];
       y += 2 * DY[dirs[i]];
     }
     if (closed) {
       // 閉路の始点は頂点として残るので、直線の途中ではなく必ず張り出した点から始める
       const at = farthest(xs, ys, n, 0);
-      for (const a of [xs, ys, fixed]) rotate(a, n, at);
+      for (const list of [xs, ys, fixed]) rotate(list, n, at);
       xs[n] = xs[0];
       ys[n] = ys[0];
     } else pushNode(c);
-    simplify(xs, ys, fixed, n, closed, tol, arcs.points);
-    arcs.from.push(closed ? -1 : start * 4 + startDir);
-    arcs.to.push(closed ? -1 : c * 4 + d);
-    arcs.offsets.push(arcs.points.length / 2);
+    simplify(xs, ys, fixed, n, closed, tol, points);
+    return c * 4 + d;
+  };
+  const add = (c: number, d: number, closed: boolean) => {
+    left.push(px[c + LEFT[d]]);
+    right.push(px[c + RIGHT[d]]);
+    from.push(c * 4 + d);
+    closedArcs.push(+closed);
+    first.push(points.length / 2);
+    to.push(trace(c, d, closed, false));
+    area.push(rawArea);
+    last.push(points.length / 2 - 1);
   };
 
   for (let y = 0; y <= h; y++) {
     for (let c = y * W; c <= y * W + w; c++) {
       if (!isNode(c)) continue;
-      for (let d = 0; d < 4; d++) if (hasEdge(c, d) && !isSeen(c, d)) trace(c, d, false);
+      for (let d = 0; d < 4; d++) if (hasEdge(c, d) && !isSeen(c, d)) add(c, d, false);
     }
   }
   // 残りは分岐点を通らない閉路 (穴と島)
   for (let y = 0; y <= h; y++) {
     for (let c = y * W; c <= y * W + w; c++) {
-      if (hasEdge(c, 0) && !isSeen(c, 0)) trace(c, 0, true);
+      if (hasEdge(c, 0) && !isSeen(c, 0)) add(c, 0, true);
     }
   }
-  return arcs;
+  return {
+    points,
+    first,
+    last,
+    left,
+    right,
+    from,
+    to,
+    closed: closedArcs,
+    area,
+    redrawExact: (a) => {
+      first.data[a] = points.length / 2;
+      trace(from.data[a] >> 2, from.data[a] & 3, closedArcs.data[a] === 1, true);
+      last.data[a] = points.length / 2 - 1;
+    },
+  };
 }
 
 function rotate(a: Int32Array | Uint8Array, n: number, by: number) {
@@ -375,6 +436,90 @@ function num(v: number): string {
   const whole = Math.floor(a / 10);
   const frac = a % 10;
   return `${v < 0 ? "-" : " "}${whole || !frac ? whole : ""}${frac ? `.${frac}` : ""}`;
+}
+
+/** 同じ色を左に見て 1 周する輪郭の一覧。輪郭は向きつきの弧 (弧 × 2 + 逆向きなら 1) の列 */
+function traceContours(arcs: Arcs): number[][] {
+  const count = arcs.left.length;
+  const from = arcs.from.data;
+  const to = arcs.to.data;
+  const closed = arcs.closed.data;
+  // 分岐点から出る向きつきの弧
+  const outgoing = new Map<number, number>();
+  for (let a = 0; a < count; a++) {
+    if (closed[a]) continue;
+    outgoing.set(from[a], a * 2);
+    outgoing.set(to[a] ^ 2, a * 2 + 1);
+  }
+  const contours: number[][] = [];
+  const used = new Uint8Array(count * 2);
+  for (let first = 0; first < count * 2; first++) {
+    const color = (first & 1 ? arcs.right : arcs.left).data[first >> 1];
+    if (used[first] || color === OUTSIDE) continue;
+    const contour: number[] = [];
+    contours.push(contour);
+    // 分岐点では左折 → 直進 → 右折の順に、最初にある弧へ進む
+    let half = first;
+    for (;;) {
+      used[half] = 1;
+      contour.push(half);
+      if (closed[half >> 1]) break;
+      const end = half & 1 ? from[half >> 1] ^ 2 : to[half >> 1];
+      const node = end & ~3;
+      const dir = end & 3;
+      const next =
+        outgoing.get(node | ((dir + 3) & 3)) ??
+        outgoing.get(node | dir) ??
+        outgoing.get(node | ((dir + 1) & 3));
+      if (next === undefined) throw new Error("SVG export: open contour");
+      if (next === first) break;
+      half = next;
+    }
+  }
+  return contours;
+}
+
+/**
+ * 単純化で面積が大きく変わった輪郭を画素の角に戻す。弧は隣の色と共有したままなので隙間はできない。
+ * 戻した弧が隣の輪郭の面積も変えるので、増えなくなるまで繰り返す
+ */
+function keepSmallFaces(arcs: Arcs, contours: number[][]) {
+  const exact = new Uint8Array(arcs.left.length);
+  const simplified = arcs.area.map((_, a) => arcArea(arcs, a));
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (const contour of contours) {
+      let before = 0;
+      let after = 0;
+      for (const half of contour) {
+        const sign = half & 1 ? -1 : 1;
+        before += sign * arcs.area[half >> 1];
+        after += sign * simplified[half >> 1];
+      }
+      if (Math.abs(after - before) <= Math.abs(before) * MAX_AREA_CHANGE) continue;
+      for (const half of contour) {
+        const a = half >> 1;
+        if (exact[a]) continue;
+        exact[a] = 1;
+        arcs.redrawExact(a);
+        simplified[a] = arcArea(arcs, a);
+        changed = true;
+      }
+    }
+  }
+}
+
+/** 単純化した弧の面積の寄与。Arcs.area と同じ単位 */
+function arcArea(arcs: Arcs, a: number): number {
+  const p = arcs.points.data;
+  const first = arcs.first.data[a];
+  const last = arcs.last.data[a];
+  let sum = 0;
+  for (let i = first; i < last; i++) {
+    sum += p[2 * i] * p[2 * i + 3] - p[2 * i + 2] * p[2 * i + 1];
+  }
+  if (arcs.closed.data[a]) sum += p[2 * last] * p[2 * first + 1] - p[2 * first] * p[2 * last + 1];
+  return sum / 100;
 }
 
 /**
@@ -394,24 +539,18 @@ export function contourToSvg(res: GenResult, palette: string[], opt: ContourOpti
     opt.tileable ?? false,
   );
   const count = arcs.left.length;
-  const pts = arcs.points.data;
-  const offsets = arcs.offsets.data;
   const sides = [arcs.left.data, arcs.right.data];
+  const contours = traceContours(arcs);
+  keepSmallFaces(arcs, contours);
+  const pts = arcs.points.data;
+  const firsts = arcs.first.data;
+  const lasts = arcs.last.data;
 
   const weight = palette.map(() => 0);
   for (let a = 0; a < count; a++) {
-    for (const side of sides)
-      if (side[a] !== OUTSIDE) weight[side[a]] += offsets[a + 1] - offsets[a];
+    for (const side of sides) if (side[a] !== OUTSIDE) weight[side[a]] += lasts[a] - firsts[a] + 1;
   }
   const base = weight.indexOf(Math.max(...weight));
-
-  // 分岐点から出る向きつきの弧 (弧 × 2 + 逆向きなら 1)
-  const outgoing = new Map<number, number>();
-  for (let a = 0; a < count; a++) {
-    if (arcs.from.data[a] < 0) continue;
-    outgoing.set(arcs.from.data[a], a * 2);
-    outgoing.set(arcs.to.data[a] ^ 2, a * 2 + 1);
-  }
 
   let cx = 0;
   let cy = 0;
@@ -419,8 +558,8 @@ export function contourToSvg(res: GenResult, palette: string[], opt: ContourOpti
   const lineTo = (parts: string[], half: number, skipFirst: boolean, skipLast: boolean) => {
     const a = half >> 1;
     const back = half & 1;
-    const first = offsets[a];
-    const last = offsets[a + 1] - 1;
+    const first = firsts[a];
+    const last = lasts[a];
     const n = last - first + 1;
     for (let i = skipFirst ? 1 : 0; i < (skipLast ? n - 1 : n); i++) {
       const p = back ? last - i : first + i;
@@ -435,7 +574,7 @@ export function contourToSvg(res: GenResult, palette: string[], opt: ContourOpti
   };
   const moveTo = (parts: string[], half: number) => {
     const a = half >> 1;
-    const p = half & 1 ? offsets[a + 1] - 1 : offsets[a];
+    const p = half & 1 ? lasts[a] : firsts[a];
     cx = pts[2 * p];
     cy = pts[2 * p + 1];
     parts.push(`M${num(cx).trimStart()}${num(cy)}`);
@@ -443,43 +582,22 @@ export function contourToSvg(res: GenResult, palette: string[], opt: ContourOpti
 
   const under: string[][] = palette.map(() => []);
   const fills: string[][] = palette.map(() => []);
-  const used = new Uint8Array(count * 2);
-  for (let first = 0; first < count * 2; first++) {
-    const a = first >> 1;
-    const color = sides[first & 1][a];
-    if (!(first & 1)) {
-      const other = arcs.right.data[a];
-      if (color !== base && other !== base && color !== OUTSIDE && other !== OUTSIDE) {
-        const parts = under[Math.min(color, other)];
-        moveTo(parts, first);
-        lineTo(parts, first, true, false);
-        if (arcs.from.data[a] < 0) parts.push("z");
-      }
-    }
-    if (used[first] || color === base || color === OUTSIDE) continue;
+  for (let a = 0; a < count; a++) {
+    const [l, r] = [sides[0][a], sides[1][a]];
+    if (l === base || r === base || l === OUTSIDE || r === OUTSIDE) continue;
+    const parts = under[Math.min(l, r)];
+    moveTo(parts, a * 2);
+    lineTo(parts, a * 2, true, false);
+    if (arcs.closed.data[a]) parts.push("z");
+  }
+  for (const contour of contours) {
+    const color = sides[contour[0] & 1][contour[0] >> 1];
+    if (color === base) continue;
     const parts = fills[color];
-    moveTo(parts, first);
-    if (arcs.from.data[a] < 0) {
-      lineTo(parts, first, true, false);
-      parts.push("z");
-      continue;
-    }
-    // 同じ色を左に見ながら、分岐点では左折 → 直進 → 右折の順に最初にある弧へ進んで 1 周する
-    let half = first;
-    for (;;) {
-      used[half] = 1;
-      const end = half & 1 ? arcs.from.data[half >> 1] ^ 2 : arcs.to.data[half >> 1];
-      const node = end & ~3;
-      const dir = end & 3;
-      const next =
-        outgoing.get(node | ((dir + 3) & 3)) ??
-        outgoing.get(node | dir) ??
-        outgoing.get(node | ((dir + 1) & 3));
-      if (next === undefined) throw new Error("SVG export: open contour");
-      lineTo(parts, half, true, next === first);
-      if (next === first) break;
-      half = next;
-    }
+    moveTo(parts, contour[0]);
+    contour.forEach((half, i) => {
+      lineTo(parts, half, true, i === contour.length - 1 && !arcs.closed.data[half >> 1]);
+    });
     parts.push("z");
   }
 

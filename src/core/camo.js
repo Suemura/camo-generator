@@ -2329,6 +2329,32 @@ const INK = {
     }
     return out;
   },
+  // DPM の筆の運び: 弓なりに払った太い線。根元寄りが太く、先は細い丸い舌になる。
+  // fork: 途中から同じ側へ小さい角度で分かれる指 (草の束・枝)。angle は水平からの傾き (負が右上がり)
+  sweep(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), out = [];
+    const a0 = randRange(r, L.angle[0], L.angle[1]) + (r()<.5 ? Math.PI : 0), bend = randRange(r, -1, 1)*(L.bend ?? .8);
+    const n = Math.max(3, Math.round(len/Math.max(26, th*1.1)));
+    const stroke = (x, y, a, l, m, w, turn) => {
+      const pts = [[x, y]], rad = [w*randRange(r, .45, .8)];
+      for(let i=1;i<=m;i++){
+        const t = i/m, d = a + turn*t + randRange(r, -1, 1)*(L.wave ?? .3);
+        x += Math.cos(d)*l/m; y += Math.sin(d)*l/m;
+        pts.push([x, y]);
+        rad.push(w*(i===m ? randRange(r, .22, .42) : (1.12 - .55*t)*randRange(r, .72, 1.18)));
+      }
+      inkLine(pts, rad, out);
+      return pts;
+    };
+    const x0 = -Math.cos(a0+bend/2)*len/2, y0 = -Math.sin(a0+bend/2)*len/2;
+    const pts = stroke(x0, y0, a0, len, n, th, bend);
+    const k = Math.floor(L.fork ?? 0) + (r() < (L.fork ?? 0)%1 ? 1 : 0), side = r()<.5 ? -1 : 1;
+    for(let i=0;i<k;i++){
+      const j = Math.min(n-1, 1 + Math.floor(r()*(n-1)*.8)), q = pts[j], s = r()<.8 ? side : -side;
+      stroke(q[0], q[1], a0 + bend*j/n + s*randRange(r, .5, L.spread ?? 1.3), len*randRange(r, .28, .6), 3, th*randRange(r, .45, .85), -s*randRange(r, 0, .7));
+    }
+    return out;
+  },
   // 両端の細い横長の葉
   leaf(r, L){
     const len = randRange(r, L.len[0], L.len[1]), wd = randRange(r, L.r[0], L.r[1]), dy = len/2*Math.sin(randRange(r, -.3, .12));
@@ -2543,10 +2569,26 @@ export function genLayered(w, h, seed, scale, P, opt={}){
     }
     tick();
   });
+  // 乾いた筆の掠れ (dry: 掠れの幅 du、無指定なら何もしない)。輪郭の上側か下側の片方だけを細かい粒で崩し、鋸歯と離れた点を作る (DPM 系の縁)。
+  // どちら側をどこで崩すかは大きな場 (side) が決める。粒が格子より細かくなる高スケールでは弱めて消す
+  const dryK = Math.min(1, Math.max(0, (7-sx)/3));
+  const side = P.marks.some(M => M.dry) && dryK > 0 ? noise(260, 260, 0x91) : null, grain = side && noise(6.5, 5.5, 0x92);
+  const dryEdge = (f, amp) => {
+    const o = new Float32Array(N);
+    for(let k=0;k<N;k++){
+      o[k] = f[k];
+      if(f[k] <= -13 || f[k] >= 13) continue;
+      const i = k%gw, j = (k/gw)|0;
+      const m = sstep(.07, .24, side[k]*(f[at(i, j+1)] - f[at(i, j-1)])/(2*sy));
+      if(m > 0) o[k] += m*amp*dryK*(grain[k]*2.6 - .15);
+    }
+    return o;
+  };
   P.marks.forEach((M, mi) => {
     const F = inks[mi];
     for(let k=0;k<N;k++) F[k] += ripple[k]*M.ripple*2;
-    layers.push({ ...M, iEdge: keep(rounded(F, 14, 3), 16) });
+    const E = rounded(F, 14, 3);
+    layers.push({ ...M, iEdge: keep(M.dry && side ? dryEdge(E, M.dry) : E, 16) });
     inks[mi] = null;
   });
 
@@ -3784,6 +3826,48 @@ export const PRESETS = {
         {ink:'clod', n:3.8, k:[2,3], len:[85,150], r:[18,28], sat:[1,5], gap:380, clump:1.7},
         {ink:'clod', n:7, k:[1,2], len:[38,85], r:[13,20], sat:[1,3], gap:190, clump:1.7},
         {ink:'dot', n:8, r:[6,11], gap:80, clump:2}]},
+    ],
+  },
+  // MTP 風 (英軍、2010 年〜)。配色と溶ける階調はマルチカム系だが、形は DPM の筆の運び。識別点:
+  //   - 弓なりに払った筆 (sweep) が全版にわたって斜めに重なる。先は細い舌、根元から指が分かれる。マルチカムの縦の茎と横長の斑は無い
+  //   - 焦茶とクリームは Y 字・枝状の筆に短い筆と丸い点が混じる
+  //   - 輪郭の片側だけが細かい鋸歯と粒に崩れる (dry)。DPM の刷毛目と同じ縁
+  //   - 階調はほぼカーキ↔グリーンの間だけに出る
+  // 寸法は du。戦闘服の胸ポケットの幅を約 17cm と見た概算と、筆の長さの目視比較で 1024 du ≒ 38cm に置いた。
+  // 実物の図案は同梱していない (すべて手続き生成)。PD の筆図案 (dpmsrc) を流用しないのは、階調を持てない 4 値のため
+  mtp: {
+    name:'MTP 風 (英国)', kind:'layered', ref:'mtp',
+    // 写真 3 枚の 5 か所を版ごとに中央値で採り (k-means、明度の重みを 0.55 に落とす)、焦茶とクリームの 2 点で露出を
+    // 揃えてから平均した。グリーンは日なたの戦闘服 3 か所だけ (他は階調の途中が混じり、布の接写は青緑に寄る)。
+    // 色数は実測で 6。文献の「7 色」はマルチカムの色数で、MTP について挙げた一次資料は無い
+    colors:[
+      {name:'ブラウン', hex:'#907a5e'}, {name:'カーキ', hex:'#b7b17e'}, {name:'グリーン', hex:'#7c8053'},
+      {name:'タン', hex:'#b4a48e'}, {name:'ダークブラウン', hex:'#523e35'}, {name:'クリーム', hex:'#e6e5c4'}],
+    base:{to:3, tone:1, ramp:[.15,.6,.35]},
+    // 茶の地に大きなカーキの面を敷き、その上へ緑・カーキ・茶の筆を重ねて、面の縁を舌と草の束に変える
+    patches:[
+      {color:1, size:[420,260], cover:.44, zone:-1, rough:.35, to:2, tone:0, ramp:[-.12,.35,1]},
+    ],
+    marks:[
+      {color:3, ripple:5, dry:7, draw:[{ink:'sweep', n:8, len:[130,280], r:[24,42], angle:[-.8,.5], fork:1.2, gap:330}]},
+      {color:2, ripple:4, to:1, tone:1, ramp:[-.1,.45,1], dry:7, draw:[
+        {ink:'sweep', n:7, len:[240,460], r:[30,52], angle:[-.8,.4], fork:1.6, spread:1, gap:330},
+        {ink:'sweep', n:15, len:[90,200], r:[9,16], angle:[-1.2,.5], fork:.4, gap:170}]},
+      {color:1, ripple:4, to:2, tone:0, ramp:[0,.5,1], dry:7, draw:[
+        {ink:'sweep', n:8, len:[220,420], r:[26,46], angle:[-.8,.4], fork:1.8, spread:1, gap:330},
+        {ink:'sweep', n:18, len:[90,220], r:[9,17], angle:[-1.2,.5], fork:.5, gap:170}]},
+      {color:0, ripple:4, to:3, tone:1, ramp:[0,.5,.6], dry:7, draw:[
+        {ink:'sweep', n:4, len:[180,320], r:[16,30], angle:[-.8,.4], fork:1.2, gap:330},
+        {ink:'sweep', n:9, len:[70,150], r:[7,12], angle:[-.9,.5], gap:170}]},
+      {color:4, ripple:5, dry:7, draw:[
+        {ink:'sweep', n:8, len:[170,290], r:[14,22], angle:[-.6,.35], fork:1.7, wave:.6, gap:290, clump:.8},
+        {ink:'sweep', n:4, len:[100,180], r:[10,15], angle:[-1.7,-1], fork:1, wave:.4, gap:290},
+        {ink:'sweep', n:17, len:[50,120], r:[10,16], angle:[-.6,.5], fork:.6, wave:.4, gap:160, clump:.8},
+        {ink:'dot', n:9, r:[8,14], gap:110}]},
+      {color:5, ripple:5, dry:6, avoid:4, draw:[
+        {ink:'sweep', n:6.5, len:[170,280], r:[13,20], angle:[-.55,.3], fork:2, wave:.6, gap:320, clump:.8},
+        {ink:'sweep', n:10, len:[50,120], r:[9,15], angle:[-.8,.5], fork:.6, wave:.4, gap:190, clump:.8},
+        {ink:'dot', n:16, r:[7,13], gap:100}]},
     ],
   },
 };

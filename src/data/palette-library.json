@@ -4004,5 +4004,124 @@
     "note": "前景の斑と丸い点。最も明るい色",
     "noteEn": "Foreground shapes and dots. Lightest color",
     "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons「Multicam pattern.jpg」Public domain (Chikumaya) の布地写真で版ごとの平坦部の中央値を取り、紫かぶりと黒浮きをチャンネル別の一次補正 (R*1.408-67.2, G*1.25-39.5, B*1.115-46.4) で除いた値 (係数の決め方は PRESETS.multicam のコメント)。この色は補正の基準に使った判断値 (実測から逆算した色ではない)。公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ocp-olive527",
+    "name": "OCP オリーブ (Olive 527)",
+    "nameEn": "OCP Olive 527",
+    "std": "OCP (実測)",
+    "stdEn": "OCP (measured)",
+    "code": "527",
+    "hex": "#99946f",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-ocp", "uniform"],
+      "country": ["us"]
+    },
+    "note": "地色。縦縞でダークグリーンへ移る",
+    "noteEn": "Ground color. Shades into dark green in vertical bands",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の布写真 2 枚「OCP Pattern (SECAF visit (cropped)).jpeg」Public domain と「OCP SW2.jpg」CC BY-SA 4.0 (.RUAAC) の平坦部の中央値を平均した値 (測り方は PRESETS.ocp のコメント)。公的な測色値ではない。色呼称・番号は二次資料 (https://sq153.cap.gov/cadet-corner/uniforms/cadet-ocps/ocp-notes)。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ocp-brown529",
+    "name": "OCP ブラウン (Brown 529)",
+    "nameEn": "OCP Brown 529",
+    "std": "OCP (実測)",
+    "stdEn": "OCP (measured)",
+    "code": "529",
+    "hex": "#775944",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-ocp", "uniform"],
+      "country": ["us"]
+    },
+    "note": "地の広い面。横縞でライトセージへ移る",
+    "noteEn": "Broad ground areas. Shades into light sage in horizontal bands",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の布写真 2 枚「OCP Pattern (SECAF visit (cropped)).jpeg」Public domain と「OCP SW2.jpg」CC BY-SA 4.0 (.RUAAC) の平坦部の中央値を平均した値 (測り方は PRESETS.ocp のコメント)。公的な測色値ではない。色呼称・番号は二次資料 (https://sq153.cap.gov/cadet-corner/uniforms/cadet-ocps/ocp-notes)。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ocp-lightsage560",
+    "name": "OCP ライトセージ (Light Sage 560)",
+    "nameEn": "OCP Light Sage 560",
+    "std": "OCP (実測)",
+    "stdEn": "OCP (measured)",
+    "code": "560",
+    "hex": "#aca996",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-ocp", "uniform"],
+      "country": ["us"]
+    },
+    "note": "茶の面を横切る淡い帯。マルチカムのペールグリーンに当たる",
+    "noteEn": "Pale band across the brown areas. Counterpart of MultiCam's pale green",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の布写真 2 枚「OCP Pattern (SECAF visit (cropped)).jpeg」Public domain と「OCP SW2.jpg」CC BY-SA 4.0 (.RUAAC) の平坦部の中央値を平均した値 (測り方は PRESETS.ocp のコメント)。公的な測色値ではない。色呼称・番号は二次資料 (https://sq153.cap.gov/cadet-corner/uniforms/cadet-ocps/ocp-notes)。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ocp-tan525",
+    "name": "OCP タン (Tan 525)",
+    "nameEn": "OCP Tan 525",
+    "std": "OCP (実測)",
+    "stdEn": "OCP (measured)",
+    "code": "525",
+    "hex": "#c6b4a2",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-ocp", "uniform"],
+      "country": ["us"]
+    },
+    "note": "淡い帯の周りの小さな面",
+    "noteEn": "Small patches around the pale bands",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の布写真 2 枚「OCP Pattern (SECAF visit (cropped)).jpeg」Public domain と「OCP SW2.jpg」CC BY-SA 4.0 (.RUAAC) の平坦部の中央値を平均した値 (測り方は PRESETS.ocp のコメント)。公的な測色値ではない。色呼称・番号は二次資料 (https://sq153.cap.gov/cadet-corner/uniforms/cadet-ocps/ocp-notes)。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ocp-darkgreen528",
+    "name": "OCP ダークグリーン (Dark Green 528)",
+    "nameEn": "OCP Dark Green 528",
+    "std": "OCP (実測)",
+    "stdEn": "OCP (measured)",
+    "code": "528",
+    "hex": "#5b644b",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-ocp", "uniform"],
+      "country": ["us"]
+    },
+    "note": "縦縞の暗い側と硬い輪郭の斑",
+    "noteEn": "Dark side of the vertical bands and hard-edged patches",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の布写真 2 枚「OCP Pattern (SECAF visit (cropped)).jpeg」Public domain と「OCP SW2.jpg」CC BY-SA 4.0 (.RUAAC) の平坦部の中央値を平均した値 (測り方は PRESETS.ocp のコメント)。公的な測色値ではない。色呼称・番号は二次資料 (https://sq153.cap.gov/cadet-corner/uniforms/cadet-ocps/ocp-notes)。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ocp-barkbrown561",
+    "name": "OCP バークブラウン (Bark Brown 561)",
+    "nameEn": "OCP Bark Brown 561",
+    "std": "OCP (実測)",
+    "stdEn": "OCP (measured)",
+    "code": "561",
+    "hex": "#342b2c",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-ocp", "uniform"],
+      "country": ["us"]
+    },
+    "note": "前景の横長の斑。最も暗い色",
+    "noteEn": "Horizontal foreground shapes. Darkest color",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の布写真 2 枚「OCP Pattern (SECAF visit (cropped)).jpeg」Public domain と「OCP SW2.jpg」CC BY-SA 4.0 (.RUAAC) の平坦部の中央値を平均した値 (測り方は PRESETS.ocp のコメント)。公的な測色値ではない。色呼称・番号は二次資料 (https://sq153.cap.gov/cadet-corner/uniforms/cadet-ocps/ocp-notes)。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ocp-darkcream559",
+    "name": "OCP ダーククリーム (Dark Cream 559)",
+    "nameEn": "OCP Dark Cream 559",
+    "std": "OCP (実測)",
+    "stdEn": "OCP (measured)",
+    "code": "559",
+    "hex": "#c0baad",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-ocp", "uniform"],
+      "country": ["us"]
+    },
+    "note": "前景の斑と丸い点。最も明るい色",
+    "noteEn": "Foreground shapes and dots. Lightest color",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の布写真 2 枚「OCP Pattern (SECAF visit (cropped)).jpeg」Public domain と「OCP SW2.jpg」CC BY-SA 4.0 (.RUAAC) の平坦部の中央値を平均した値 (測り方は PRESETS.ocp のコメント)。公的な測色値ではない。色呼称・番号は二次資料 (https://sq153.cap.gov/cadet-corner/uniforms/cadet-ocps/ocp-notes)。画像はリポジトリに含めない"
   }
 ]

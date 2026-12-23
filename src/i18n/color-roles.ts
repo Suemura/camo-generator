@@ -53,6 +53,9 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   ダークグレー: "Dark Grey",
   チャコールグレー: "Charcoal Grey",
   オリーブ: "Olive",
+  ライトセージ: "Light Sage",
+  バークブラウン: "Bark Brown",
+  ダーククリーム: "Dark Cream",
 };
 
 /** 色役割名の表示。en で未定義なら ja 名をそのまま返す (URL 由来のカスタム名など) */

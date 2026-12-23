@@ -39,7 +39,8 @@ export type PresetKey =
   | "m84urban"
   | "m05"
   | "m05_snow"
-  | "multicam";
+  | "multicam"
+  | "ocp";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;

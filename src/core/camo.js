@@ -624,7 +624,8 @@ function growLayer(grid, gw, gh, rng, o){
     }
   }
   let guard = 0;
-  while(budget > 0 && guard++ < 4000){
+  const maxTries = o.maxTries ?? 4000;   // 種を置ける場所が残っていないときの安全弁
+  while(budget > 0 && guard++ < maxTries){
     let sx, sy;
     if(strat && si < strat.length){
       ({x: sx, y: sy} = strat[si++]);
@@ -677,6 +678,14 @@ export function genGrowth(w, h, seed, scale, P, opt={}){
   const rng = mulberry32(seed ^ 0x9e37);
   const grid = new Uint8Array(gw*gh); // 0 = 最明色
   const A = gw*gh, k = scale*scale;
+  // sizeByWidth: 塊の大きさ (min / max) を、キャンバス全体ではなく「幅 × 幅」の正方形に対する割合とみなす。
+  // セルの大きさは幅だけで決まるので、全体を基準にすると塊のセル数が高さに比例し、縦長では 1 セルの粒が消えて
+  // 塊が巨大に、横長では塊が縮む。幅を基準にすると縦横比を変えても粒度が同じになる (正方形の出力はどちらでも同じ)。
+  // 面積の予算 (ratio) は色の比率なので、常に全体が基準。
+  // 縦長では塊の数が高さに比例して増えるので、種まきの試行上限も同じ比で広げる。
+  // 既定は無効: 有効にすると正方形以外の出力が変わり、共有 URL の絵が変わる
+  const sizeA = P.sizeByWidth ? gw*gw : A;
+  const maxTries = P.sizeByWidth ? Math.ceil(4000 * Math.max(1, gh/gw)) : 4000;
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
   let li = 0;
   for(const L of P.layers){
@@ -684,7 +693,7 @@ export function genGrowth(w, h, seed, scale, P, opt={}){
     growLayer(grid, gw, gh, rng, {
       color: L.color, ratio: L.ratio, canEat: new Set(L.eat),
       seedNear: L.seedNear, stratify: L.stratify,
-      minSize: A*L.min/k, maxSize: A*L.max/k,
+      minSize: sizeA*L.min/k, maxSize: sizeA*L.max/k, maxTries,
       compact: L.compact, drift: L.drift, jitter: L.jitter,
       wander: L.wander, elongX: L.elongX, elongY: L.elongY, wrap, rim: L.rim,
     });
@@ -2977,7 +2986,7 @@ export const PRESETS = {
     //   - 塊は凹凸が深く枝を出す → 大きい層ほど compact を下げる。輪郭は 1 セル単位で硬いので growDither は 0
     //   - 写真の幅 1370px に 98 セル (1 セル = 14px) → cell 5 で 512px に 102 セル。min / max の 0.0001 が 1 セルに当たる
     name: '花崗岩デジタル (韓国)', kind: 'growth', ref: 'rok_granite',
-    cell: 5, growDither: 0,
+    cell: 5, growDither: 0, sizeByWidth: true,
     layers: [
       {color: 1, ratio: 0.090, eat: [0], min: 0.006, max: 0.0145, compact: 0.4, drift: 1.2, jitter: 1.0, wander: 0.6, stratify: 3},
       {color: 2, ratio: 0.090, eat: [0], rim: 1, min: 0.005, max: 0.0125, compact: 0.1, drift: 1.6, jitter: 1.0, wander: 0.6, stratify: 3},
@@ -2994,9 +3003,22 @@ export const PRESETS = {
       {color: 3, ratio: 0.004, eat: [0,2], min: 0.0001, max: 0.0001},
       {color: 0, ratio: 0.003, eat: [1,2], min: 0.0001, max: 0.0001},
     ],
-    // 色は 1 枚の写真から決めない。接写は 5 版とも読めるが彩度が低く青に寄り、着用写真 3 枚 (DVIDS 7657814 / 7942570 / 7685711、
-    // Public domain) は照明がばらばらで明るさを比べられない。そこで明るさ (G) は接写の順光部の中央値、
-    // 地色の色味は袖の国旗の白を基準にした値、残り 4 版の色味は「地色に対する R/G・B/G の比」の写真間の中央値で決めた。
+    // 測り方 (座標は左上原点の px。結果は目視で切り分けを確かめながら得たもので、専用スクリプトは無い):
+    //   版の分け方 — 接写の全面 (1370x960) に 9px のバイラテラル。log(RGB) で「画素 = 版の色 + 照明」とみなし、
+    //     版の割り当て (色味の差を明るさの差の約 10 倍重く見る) と、残差の平滑化 (中央値 31〜41px → ガウシアン σ8〜18) による
+    //     照明の推定を 25 回くり返す。オリーブは照明に吸われるので、σ2.2 でぼかした ln((R+G)/2/B) > 0.09 の画素を別に拾う
+    //   面積比・成分の大きさ — 上の割り当てをそのまま数える。1 セル = 14x14px に換算
+    //   接触率 — 版ごとに 7x7 の開口で細い帯を落とし、残った内部から最近傍で塗り直して版どうしの境界画素を数える
+    //     (開口 5 / 9px でも 94〜95%)
+    // 色は 1 枚の写真から決めない。接写は 5 版とも読めるが彩度が低く青に寄り、着用写真 3 枚 (DVIDS の 2000px 版。
+    // Public domain) は照明がばらばらで明るさを比べられない。そこで
+    //   明るさ (G) — 接写の、推定した照明が平均的な部分の版ごとの中央値 (地から順に 123 / 178 / 88 / 78)。
+    //     オリーブは粒が影に掛かるので、周囲の地に対する比 0.93 から 114
+    //   地の色味 — 7942570 の上着 (75,880)-(150,1000) と (255,860)-(440,1000) を袖の国旗の白 (240,745)-(305,790) で割った値を軸に、
+    //     接写と 7657814 も見て R/G 0.92・B/G 0.95 とした
+    //   残り 4 版の色味 — 地に対する R/G・B/G の比の、写真間の中央値。接写と上の 2 か所のほか、7657814 の袖 (140,920)-(260,1130)、
+    //     7685711 の膝 (1020,690)-(1140,780) と袖 (1490,890)-(1680,990)。各範囲を Lab の k-means (k=8) で分け、内部の中央値を採る。
+    //     オリーブだけは範囲が小さいので、黄緑に寄った画素を直接拾った
     // extract-palette.mjs は使えない (地の影と黒が同じクラスタに入り、2% のオリーブが出ない)
     colors: [
       {name:'グレーグリーン', hex:'#717b75'},

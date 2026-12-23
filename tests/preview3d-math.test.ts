@@ -1,9 +1,10 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  boxFaceSizes,
-  clothWave,
-  fabricRepeat,
-  scaleBoxUv,
+  crumpleNormalMap,
+  fitDistance,
+  MODELS_3D,
+  shouldRefine,
   textureRepeat,
   tileSizeMm,
   toMm,
@@ -31,77 +32,99 @@ describe("tileSizeMm", () => {
 });
 
 describe("textureRepeat", () => {
-  it("球: 円周 / タイル幅、半円周 / タイル高さ", () => {
-    const r = textureRepeat("sphere", { w: 300, h: 300 });
-    expect(r.x).toBeCloseTo(Math.PI);
-    expect(r.y).toBeCloseTo(Math.PI / 2);
+  it("生地 1m あたりの枚数", () => {
+    expect(textureRepeat({ w: 250, h: 500 })).toEqual({ x: 4, y: 2 });
   });
-  it("布 600mm × タイル 300mm → 2×2", () => {
-    expect(textureRepeat("cloth", { w: 300, h: 300 })).toEqual({ x: 2, y: 2 });
-  });
-  it("ポーチは 200mm 基準", () => {
-    const r = textureRepeat("pouch", { w: 200, h: 150 });
-    expect(r.x).toBe(1);
-    expect(r.y).toBeCloseTo(4 / 3);
-  });
-  it("生地幅 1100×1000 の大タイルは 1 未満", () => {
-    const r = textureRepeat("cloth", { w: 1100, h: 1000 });
-    expect(r.x).toBeCloseTo(600 / 1100);
-    expect(r.y).toBeCloseTo(0.6);
+  it("1m を超える大タイルは 1 未満", () => {
+    expect(textureRepeat({ w: 1250, h: 1000 })).toEqual({ x: 0.8, y: 1 });
   });
   it("タイル 0 / NaN でも有限値", () => {
-    expect(textureRepeat("cloth", { w: 0, h: Number.NaN })).toEqual({ x: 1, y: 1 });
+    expect(textureRepeat({ w: 0, h: Number.NaN })).toEqual({ x: 1, y: 1 });
   });
   it("極端値は clamp", () => {
-    const r = textureRepeat("sphere", { w: 0.001, h: 1e9 });
-    expect(r.x).toBe(200);
-    expect(r.y).toBe(0.05);
+    expect(textureRepeat({ w: 0.001, h: 1e9 })).toEqual({ x: 200, y: 0.05 });
   });
 });
 
-describe("fabricRepeat", () => {
-  it("布 600mm / 60mm → 10", () => {
-    expect(fabricRepeat("cloth")).toEqual({ x: 10, y: 10 });
+describe("fitDistance", () => {
+  it("縦長の画面では水平画角に合わせて離れる", () => {
+    expect(fitDistance(100, 28, 0.5)).toBeGreaterThan(fitDistance(100, 28, 1));
+  });
+  it("横長では垂直画角が効き、それ以上は変わらない", () => {
+    expect(fitDistance(100, 28, 2)).toBeCloseTo(fitDistance(100, 28, 1));
+    expect(fitDistance(100, 60, 1)).toBeCloseTo(200);
   });
 });
 
-describe("clothWave", () => {
-  it("決定的で振幅 20mm 以下", () => {
-    expect(clothWave(123, 45)).toBe(clothWave(123, 45));
-    expect(clothWave(0, 0)).not.toBe(clothWave(100, 50));
-    for (let x = -300; x <= 300; x += 7) {
-      for (let y = -300; y <= 300; y += 11) {
-        expect(Math.abs(clothWave(x, y))).toBeLessThanOrEqual(20);
-      }
+describe("shouldRefine", () => {
+  it("重い柄は高解像度化しない", () => {
+    expect(shouldRefine(1200, 768)).toBe(true);
+    expect(shouldRefine(5000, 768)).toBe(false);
+  });
+});
+
+describe("crumpleNormalMap", () => {
+  it("決定的で、単位法線になっている", () => {
+    const a = crumpleNormalMap(64);
+    expect(crumpleNormalMap(64)).toEqual(a);
+    for (let i = 0; i < a.length; i += 4) {
+      const n = [a[i], a[i + 1], a[i + 2]].map((v) => v / 127.5 - 1);
+      expect(Math.hypot(...n)).toBeCloseTo(1, 1);
+      expect(n[2]).toBeGreaterThan(0);
     }
   });
 });
 
-describe("scaleBoxUv", () => {
-  it("面ごとに実寸 / 基準でスケール", () => {
-    // 2 面 × 4 頂点、全 UV = 1
-    const uv = new Float32Array(16).fill(1);
-    scaleBoxUv(
-      uv,
-      [
-        [80, 150],
-        [200, 150],
-      ],
-      200,
-    );
-    expect(uv[0]).toBeCloseTo(0.4);
-    expect(uv[1]).toBeCloseTo(0.75);
-    expect(uv[8]).toBeCloseTo(1);
-    expect(uv[9]).toBeCloseTo(0.75);
-  });
-  it("boxFaceSizes は +x,-x,+y,-y,+z,-z 順", () => {
-    expect(boxFaceSizes(200, 150, 80)).toEqual([
-      [80, 150],
-      [80, 150],
-      [200, 80],
-      [200, 80],
-      [200, 150],
-      [200, 150],
-    ]);
-  });
+// tools/3d の生成物が実行時の前提 (マテリアル名・実寸 UV・AO) を満たしているか
+describe("public/3d/*.glb", () => {
+  const COMP = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 } as const;
+  for (const model of MODELS_3D.filter((m) => m !== "sphere")) {
+    it(model, () => {
+      const buf = readFileSync(new URL(`../public/3d/${model}.glb`, import.meta.url));
+      expect(buf.toString("latin1", 0, 4)).toBe("glTF");
+      expect(buf.readUInt32LE(8)).toBe(buf.length);
+      const jl = buf.readUInt32LE(12);
+      const doc = JSON.parse(buf.toString("utf8", 20, 20 + jl));
+      const bin = buf.subarray(28 + jl);
+      const names = doc.materials.map((m: { name: string }) => m.name);
+      expect(names).toContain("camo");
+      for (const n of names)
+        expect(["camo", "webbing", "lining", "thread", "plastic", "metal"]).toContain(n);
+      const read = (i: number, k: number, n: number) => {
+        const a = doc.accessors[i];
+        const v = doc.bufferViews[a.bufferView];
+        const size = COMP[a.componentType as keyof typeof COMP];
+        const o = v.byteOffset + k * (v.byteStride ?? size) + n * size;
+        if (a.componentType === 5126) return bin.readFloatLE(o);
+        if (a.componentType === 5122) return bin.readInt16LE(o);
+        return a.componentType === 5125 ? bin.readUInt32LE(o) : bin.readUInt16LE(o);
+      };
+      const scale = doc.nodes[0].scale[0];
+      const camo = doc.meshes[0].primitives[names.indexOf("camo")];
+      expect(Object.keys(camo.attributes).sort()).toEqual([
+        "COLOR_0",
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0",
+      ]);
+      // UV 1.0 = 1m: 三角形の辺の長さが UV 上と立体で (伸縮・しわの範囲で) 一致する
+      const ratio: number[] = [];
+      const count = doc.accessors[camo.indices].count;
+      for (let t = 0; t < count; t += 3 * 7) {
+        const [p, q] = [read(camo.indices, t, 0), read(camo.indices, t + 1, 0)];
+        const d = (attr: string, n: number, s: number) =>
+          Math.hypot(
+            ...Array.from(
+              { length: n },
+              (_, k) => (read(camo.attributes[attr], p, k) - read(camo.attributes[attr], q, k)) * s,
+            ),
+          );
+        const l3 = d("POSITION", 3, scale / 32767);
+        if (l3 > 0.003) ratio.push(d("TEXCOORD_0", 2, 1) / l3);
+      }
+      ratio.sort((a, b) => a - b);
+      expect(ratio[ratio.length >> 1]).toBeGreaterThan(0.95);
+      expect(ratio[ratio.length >> 1]).toBeLessThan(1.06);
+    });
+  }
 });

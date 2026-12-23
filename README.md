@@ -78,6 +78,7 @@ pnpm check        # Biome
 pnpm typecheck    # tsc
 pnpm thumbs       # プリセットのサムネイル JPG を生成 (public/thumbs/<key>.jpg)。既定は新規のみ。--force で全体再生成
 pnpm deploy       # 手動デプロイ (wrangler login 済み前提)。通常は main マージで GitHub Actions が自動デプロイ
+blender -b --factory-startup --python-exit-code 1 -P tools/3d/build.py -- [cloth pouch helmet jacket]   # 3D モデル public/3d/*.glb を再生成 (Blender 同梱 Python、省略時は全種)
 
 node tools/render.mjs <出力dir> <seed> [scale]   # 全プリセットを PNG レンダ (目視検証用)
 node tools/render.mjs <出力dir> <seed> --compare  # 左=生成 / 右=実物リファレンス (refs/private/) を並べた PNG。精度改善の基本ループ
@@ -121,7 +122,7 @@ bash tools/check-private-refs.sh [rev-range]      # refs/private/ の混入検�
 
 ## クレジット・ライセンス注記
 
-- 3D プレビューの環境光 HDRI は Poly Haven「Kloofendal 48d Partly Cloudy (Pure Sky)」（Greg Zaal / Jarod Guest、CC0）、布地の normal / roughness マップは ambientCG「Fabric 036」「Fabric 062」（CC0）を 512px に縮小して `public/3d/` に同梱。3D 描画は three.js（MIT）
+- 3D プレビューの布地の normal / roughness マップは ambientCG「Fabric 036」「Fabric 062」（CC0）を縮小して `public/3d/` に同梱。3D モデル（`public/3d/*.glb`）は `tools/3d` で作成した自作素材、環境（スタジオ・森・砂漠）はコードで描画する。3D 描画は three.js（MIT）
 - 実物リファレンス画像はリポジトリに含めない（`refs/private/`、gitignore）。アプリにも同梱していない
 - アプリに同梱するソースマップ（`src/core/*src.js`）のうち、下記 2 つは第三者のライセンス画像を 4 値インデックス化した派生データなので帰属を表示する。他のソースマップはパブリックドメイン図案由来、それ以外のプリセットは手続き生成（`genSpots` / `genGrowth` / `genLayered` など）でソースマップを持たない
   - `src/core/jgsdf2src.js`（陸自迷彩 2 型） — [File:迷彩服2型の迷彩パターン.jpg](https://commons.wikimedia.org/wiki/File:%E8%BF%B7%E5%BD%A9%E6%9C%8D2%E5%9E%8B%E3%81%AE%E8%BF%B7%E5%BD%A9%E3%83%91%E3%82%BF%E3%83%BC%E3%83%B3.jpg)（Crescent moon 撮影、**CC BY 3.0**）に基づく

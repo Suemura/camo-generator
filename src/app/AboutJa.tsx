@@ -28,17 +28,14 @@ export function AboutJa() {
 
       <h2>3D プレビューのアセット</h2>
       <p>
-        「3D」表示モードで使う環境光と布地の質感マップはいずれも CC0 (パブリックドメイン相当) です。
+        「3D」表示モードで使う布地の質感マップは CC0 (パブリックドメイン相当)
+        です。モデル・照明・背景はこのプロジェクトで制作したものです。
       </p>
       <ul className={styles.credits}>
         <li>
-          環境光 (HDRI): <em>{CREDITS.hdriTitle}</em> — {CREDITS.hdriAuthor},{" "}
-          <a href={LINKS.polyHavenHdri}>{CREDITS.polyHaven}</a> (CC0)
-        </li>
-        <li>
           布地 (平織り): <em>{CREDITS.fabric036Title}</em> —{" "}
-          <a href={LINKS.ambientCgFabric036}>{CREDITS.ambientCg}</a> (CC0)。球・布モデルの normal /
-          roughness
+          <a href={LINKS.ambientCgFabric036}>{CREDITS.ambientCg}</a> (CC0)。ポーチ以外のモデルの
+          normal / roughness
         </li>
         <li>
           布地 (リップストップ): <em>{CREDITS.fabric062Title}</em> —{" "}

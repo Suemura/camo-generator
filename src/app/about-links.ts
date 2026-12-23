@@ -1,6 +1,5 @@
 // About ページの日英両版で共有する URL とクレジット名。両版の乖離を防ぐためここだけに置く。
 export const LINKS = {
-  polyHavenHdri: "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
   ambientCgFabric036: "https://ambientcg.com/a/Fabric036",
   ambientCgFabric062: "https://ambientcg.com/a/Fabric062",
   threeJs: "https://threejs.org/",
@@ -13,9 +12,6 @@ export const LINKS = {
 } as const;
 
 export const CREDITS = {
-  hdriTitle: "Kloofendal 48d Partly Cloudy (Pure Sky)",
-  hdriAuthor: "Greg Zaal / Jarod Guest",
-  polyHaven: "Poly Haven",
   fabric036Title: "Fabric 036",
   fabric062Title: "Fabric 062",
   ambientCg: "ambientCG",

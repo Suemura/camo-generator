@@ -1,30 +1,18 @@
 // 3D プレビューの純粋ロジック (three.js 非依存。Vitest で検証する)。
-// シーンは mm 単位で組む。生成タイルの「物理サイズ」とモデル寸法からテクスチャのリピート数を決め、
-// 実寸モードでは「この生地を Ø300mm の球に巻いたらこう見える」を再現する。
+// シーンは mm 単位。全モデルの UV は「1.0 = 生地 1m」で作ってあり (tools/3d、球は実行時)、
+// タイルの物理サイズだけでリピート数が決まる。実寸モードでは「この生地で仕立てたらこう見える」を再現する。
 import type { AppState, Unit } from "./state";
 
-export type Model3D = "sphere" | "cloth" | "pouch";
+export const MODELS_3D = ["jacket", "helmet", "pouch", "cloth", "sphere"] as const;
+export type Model3D = (typeof MODELS_3D)[number];
 
-/** モデル寸法 (mm)。球は直径、布は一辺、ポーチは幅×高さ×奥行き */
-export const MODEL_SIZE_MM = {
-  sphere: { d: 300 },
-  cloth: { w: 600, h: 600 },
-  pouch: { w: 200, h: 150, d: 80 },
-} as const;
+export const STAGES_3D = ["studio", "forest", "desert"] as const;
+export type Stage3D = (typeof STAGES_3D)[number];
 
-/**
- * 各モデルの UV 1 単位が対応する物理長さ (mm)。geometry 側はこの規約に合わせて UV を張る。
- * - 球: SphereGeometry 既定 UV。u = 円周、v = 極→極の半円周
- * - 布: PlaneGeometry 既定 UV = 一辺
- * - ポーチ: BoxGeometry の 6 面 UV を scaleBoxUv で「1 = POUCH_UV_REF_MM」に再スケール
- */
-export const POUCH_UV_REF_MM = 200;
-export const MODEL_UV_EXTENT_MM: Record<Model3D, { u: number; v: number }> = {
-  sphere: { u: Math.PI * MODEL_SIZE_MM.sphere.d, v: (Math.PI * MODEL_SIZE_MM.sphere.d) / 2 },
-  cloth: { u: MODEL_SIZE_MM.cloth.w, v: MODEL_SIZE_MM.cloth.h },
-  pouch: { u: POUCH_UV_REF_MM, v: POUCH_UV_REF_MM },
-};
-
+/** 球の直径 (mm)。歪みの確認用に残した基準形状。他のモデルの寸法は tools/3d が正本 */
+export const SPHERE_D_MM = 300;
+/** UV 1.0 が表す生地の長さ (mm) */
+export const UV_UNIT_MM = 1000;
 /** px モードには物理サイズが無いので、出力長辺を 300mm と仮定する (布の柄 1 リピート相当) */
 export const PX_NOMINAL_LONG_MM = 300;
 /** 布地 normal / roughness マップ 1 タイルの物理サイズ (織り目の粗さを実物相当にする) */
@@ -51,67 +39,91 @@ export function tileSizeMm(s: Pick<AppState, "w" | "h" | "unit" | "dpi">): {
   return { w: toMm(s.w, s.unit, s.dpi), h: toMm(s.h, s.unit, s.dpi) };
 }
 
-function safeRepeat(extentMm: number, tileMm: number): number {
-  const r = extentMm / tileMm;
+function safeRepeat(tileMm: number): number {
+  const r = UV_UNIT_MM / tileMm;
   if (!Number.isFinite(r) || r <= 0) return 1;
   return Math.min(REPEAT_MAX, Math.max(REPEAT_MIN, r));
 }
 
-/** 迷彩テクスチャのリピート数 = モデル UV の物理長 ÷ タイル物理サイズ */
-export function textureRepeat(
-  model: Model3D,
-  tile: { w: number; h: number },
-): { x: number; y: number } {
-  const e = MODEL_UV_EXTENT_MM[model];
-  return { x: safeRepeat(e.u, tile.w), y: safeRepeat(e.v, tile.h) };
+/** 迷彩テクスチャのリピート数 (生地 1m あたり)。モデルに依らない */
+export function textureRepeat(tile: { w: number; h: number }): { x: number; y: number } {
+  return { x: safeRepeat(tile.w), y: safeRepeat(tile.h) };
 }
 
-/** 布地マップのリピート数 (迷彩テクスチャとは独立) */
-export function fabricRepeat(model: Model3D): { x: number; y: number } {
-  const e = MODEL_UV_EXTENT_MM[model];
-  return { x: safeRepeat(e.u, FABRIC_TILE_MM), y: safeRepeat(e.v, FABRIC_TILE_MM) };
+/** 半径 r の球が縦横どちらにも収まるカメラ距離。縦長の画面では水平画角が効く */
+export function fitDistance(r: number, fovDeg: number, aspect: number): number {
+  const v = (fovDeg * Math.PI) / 360;
+  const h = Math.atan(Math.tan(v) * (aspect > 0 ? aspect : 1));
+  return r / Math.sin(Math.min(v, h));
+}
+
+/** 3D で寄っても輪郭が粗く見えないための高解像度テクスチャの長辺 */
+export const HI_RES_EDGE = 1536;
+/** 高解像度化に使ってよい時間の目安。Worker は 1 本なので、重い柄で待たせると次の操作が詰まる */
+const HI_RES_BUDGET_MS = 8000;
+
+/** 通常プレビューの所要時間から、高解像度版 (面積比で増える) を作るか決める */
+export function shouldRefine(previewMs: number, previewEdge: number): boolean {
+  return previewMs * (HI_RES_EDGE / previewEdge) ** 2 <= HI_RES_BUDGET_MS;
+}
+
+/** 決定的な擬似乱数 (mulberry32)。背景・しわ模様の描画用で、迷彩の生成には使わない */
+export function rng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
 /**
- * 布のたわみ (mm)。吊るした生地の大きなうねりと細かい皺の 2 重正弦。
- * 座標だけで決まる決定的関数 (乱数不使用)。振幅の合計は 20mm 以下。
+ * 着古した綿布の細かい折れじわの法線マップ (RGBA、上下左右でつながる)。
+ * 織り目は通常の距離では 1px 未満に潰れて見えないので、布らしさはこの数 mm〜数 cm の凹凸が担う。
  */
-export function clothWave(x: number, y: number): number {
-  return (
-    12 * Math.sin(x / 70 + 0.6) * Math.cos(y / 95 - 0.3) +
-    5 * Math.sin((x + y) / 38) +
-    3 * Math.cos((x - 2 * y) / 55)
-  );
-}
-
-/**
- * BoxGeometry (各面 4 頂点、面順 +x,-x,+y,-y,+z,-z) の UV を面の実寸で再スケールし、
- * 「UV 1 = refMm」に揃える。面をまたいでも模様の物理密度が一致する (実物ポーチの生地は連続している)。
- * faceSizes は面順どおりの [幅, 高さ] (mm)。
- */
-export function scaleBoxUv(
-  uv: Float32Array,
-  faceSizes: readonly (readonly [number, number])[],
-  refMm: number,
-): void {
-  for (let f = 0; f < faceSizes.length; f++) {
-    const [fw, fh] = faceSizes[f];
-    for (let v = 0; v < 4; v++) {
-      const i = (f * 4 + v) * 2;
-      uv[i] *= fw / refMm;
-      uv[i + 1] *= fh / refMm;
+export function crumpleNormalMap(size: number, seed = 7): Uint8ClampedArray {
+  const h = new Float32Array(size * size);
+  const r = rng(seed);
+  for (const [cells, amp] of [
+    [5, 1],
+    [11, 0.55],
+    [23, 0.28],
+  ]) {
+    const g = Float32Array.from({ length: cells * cells }, () => r());
+    const at = (x: number, y: number) => g[(y % cells) * cells + (x % cells)];
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const u = (x / size) * cells;
+        const v = (y / size) * cells;
+        const i = Math.floor(u);
+        const j = Math.floor(v);
+        const f = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
+        const a = f(u - i);
+        const b = f(v - j);
+        const n =
+          (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) +
+          (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b;
+        // 折り目 = 値が 0.5 を横切る所に立つ尾根。角は丸める
+        const d = (n - 0.5) * 4;
+        h[y * size + x] += amp / Math.sqrt(1 + d * d * 6) / cells;
+      }
     }
   }
-}
-
-/** BoxGeometry(w, h, d) の面順 +x,-x,+y,-y,+z,-z に対応する面サイズ */
-export function boxFaceSizes(w: number, h: number, d: number): [number, number][] {
-  return [
-    [d, h],
-    [d, h],
-    [w, d],
-    [w, d],
-    [w, h],
-    [w, h],
-  ];
+  const out = new Uint8ClampedArray(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const at = (dx: number, dy: number) =>
+        h[((y + dy + size) % size) * size + ((x + dx + size) % size)];
+      const nx = (at(-1, 0) - at(1, 0)) * size * 0.5;
+      const ny = (at(0, 1) - at(0, -1)) * size * 0.5;
+      const l = Math.hypot(nx, ny, 1);
+      const o = (y * size + x) * 4;
+      out[o] = (nx / l) * 127.5 + 127.5;
+      out[o + 1] = (ny / l) * 127.5 + 127.5;
+      out[o + 2] = (1 / l) * 127.5 + 127.5;
+      out[o + 3] = 255;
+    }
+  }
+  return out;
 }

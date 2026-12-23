@@ -93,7 +93,7 @@ GitHub Issues が正本。実装済み / 未着手の状態はここに写さな
 
 生成画面から切り離す理由: 法的表示のためにコントロールパネルを圧迫したくない。内容は次の 4 点。
 
-1. **3D プレビューのアセットのクレジット**: HDRI / 布地マップ（CC0）の出典。実物リファレンス画像はアプリに同梱しない（#22 で実物比較モードを廃止。開発時専用の `refs/` に置き、出典は README「クレジット・ライセンス注記」に記載）ため、アプリ側の表示義務は発生しない
+1. **3D プレビューのアセットのクレジット**: 布地マップ（CC0）の出典。実物リファレンス画像はアプリに同梱しない（#22 で実物比較モードを廃止。開発時専用の `refs/` に置き、出典は README「クレジット・ライセンス注記」に記載）ため、アプリ側の表示義務は発生しない
 2. **アルゴリズムの出典**: camogen（MIT）参照の明記、M81 ソースマップが米政府図案（パブリックドメイン）であること
 3. **商標に関する注記**: MARPAT / MultiCam 等は各権利者の商標であり、本アプリは「〜風」の生成であって公式図案の複製ではない
 4. **プライバシー**: 画像からのパレット抽出を含め、すべてブラウザ内で処理しサーバーへ送信しない
@@ -104,7 +104,7 @@ GitHub Issues が正本。実装済み / 未着手の状態はここに写さな
 - **画像からパレット抽出 モーダル**: 画像プレビュー、抽出色 k 個（k = スロット数）、スロットへの対応をドラッグで並べ替え、適用
 - ~~実物比較モード~~: #22 で廃止。実物との比較は開発時に `node tools/render.mjs --compare`（`refs/` の画像と左右並べた PNG）で行う。権利上再配布できない参照画像も `refs/private/`（gitignore、push 防止 4 層）に置けば同じループで使える
 - **タイル 2×2 モード**: 同じ出力を 2×2 に並べて表示。A6 の境界検証をユーザーにも開放する
-- **3D モード**: three.js を選択時のみ動的 import。シームレスプレビュー（768px）を CanvasTexture にして 3 種プリミティブ（球 Ø300mm / 波打ち布 600×600mm / 箱型ポーチ 200×150×80mm、mm 単位シーン）に貼る。HDRI 環境光（Poly Haven CC0）と布地 normal/roughness マップ（ambientCG CC0、512px）を `public/3d/` に同梱。実寸モード使用時は、模様の物理サイズからリピート数を算出して表示。px モードでは長辺 300mm を仮定。パレット変更は再生成せず CanvasTexture を再アップロード。WebGL 非対応時はフォールバック文言を表示
+- **3D モード**: three.js を選択時のみ動的 import。シームレスプレビューを CanvasTexture にして、ジャケット / ヘルメット / ポーチ / 布 / 球のモデル（mm 単位シーン）に貼る。モデルは `tools/3d` で生成した GLB。布の UV は生地の実寸に対応し、縫い目で柄がずれるのは仕様どおり。環境は背景 3 種（スタジオ / 森 / 砂漠）をコードで描画し、背景切替 UI を持つ。3D 表示時は軽い柄だけ大きい解像度で再生成して差し替える（重い柄は行わない）。PNG 保存（長辺 2400px）、自動回転（操作で停止、`prefers-reduced-motion` で初期オフ）、視点リセットを持つ。実寸モード使用時は、模様の物理サイズからリピート数を算出して表示（ステータス欄は「柄 1 枚 W×H mm」）。px モードでは長辺 300mm を仮定。パレット変更は再生成せず CanvasTexture を再アップロード。WebGL 非対応時はフォールバック文言を表示
 
 ### 2.6 状態と URL（A1）
 
@@ -123,7 +123,7 @@ URL クエリが正本。状態変更は `history.replaceState` で即時反映�
 
 - 不正値は既定値にフォールバックし、URL を正規化して書き戻す
 - プリセット ID は将来も不変とする（過去に共有された URL を壊さない）。パレット ID 同様
-- 表示モード（タイル / 3D）・3D モデル選択・テーマ・言語は URL に含めない。表示モード・3D モデルの `localStorage` 保持は未実装（別 Issue）。言語・テーマは `localStorage` に保存（初期判定順は `localStorage` → `navigator.languages` / `prefers-color-scheme`）
+- 表示モード（タイル / 3D）・3D モデル選択・3D 背景・テーマ・言語は URL に含めない。表示モード・3D モデルの `localStorage` 保持は未実装（別 Issue）。言語・テーマは `localStorage` に保存（初期判定順は `localStorage` → `navigator.languages` / `prefers-color-scheme`）
 
 ---
 
@@ -225,14 +225,14 @@ URL クエリが正本。状態変更は `history.replaceState` で即時反映�
 src/
   core/            camo.js, m81src.js, dcusrc.js, digsrc.js (依存ゼロ維持), camo.d.ts
   workers/         palette-extract.worker.ts, generate.worker.ts
-  lib/             url-state.ts, png-phys.ts, share.ts, kmeans.ts, scene3d.ts, preview3d-math.ts, webgl.ts
+  lib/             url-state.ts, png-phys.ts, share.ts, kmeans.ts, scene3d.ts, scene3d-stage.ts, preview3d-math.ts, webgl.ts
   components/      ControlPanel/, Preview/, Preview3D/, PaletteLibrary/, ExportPanel/ ...
   data/            palette-library.json, presets-meta.ts (サムネ・表記名)
   i18n/            types.ts, ja.ts, en.ts, t.ts, index.tsx, color-roles.ts (UI 国際化)
   styles/          tokens/ (§6), base/, themes/
   app/             App.tsx, About.tsx
-tools/             render.mjs (検証ハーネス、prototype から移動), gen-tokens.mjs, gen-src.mjs
-public/3d/         env.hdr, fabric_normal.jpg, fabric_rough.jpg, ripstop_normal.jpg, ripstop_rough.jpg
+tools/             render.mjs (検証ハーネス、prototype から移動), gen-tokens.mjs, gen-src.mjs, 3d/ (3D モデルの Blender 生成)
+public/3d/         *.glb (tools/3d 生成), fabric_normal.jpg, fabric_rough.jpg, ripstop_normal.jpg, ripstop_rough.jpg
 .agents/skills/design-system/SKILL.md  spacious (共通デザインルールの正本)
 AGENTS.md / .agents/                  共通規約・開発手順・役割
 .claude/ / .codex/                    製品固有の設定と読込入口

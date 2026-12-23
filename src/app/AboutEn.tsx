@@ -29,18 +29,14 @@ export function AboutEn() {
 
       <h2>3D preview assets</h2>
       <p>
-        The environment lighting and fabric texture maps used in the &ldquo;3D&rdquo; view mode are
-        all CC0 (public-domain equivalent).
+        The fabric texture maps used in the &ldquo;3D&rdquo; view mode are CC0 (public-domain
+        equivalent). The models, lighting, and backgrounds were made for this project.
       </p>
       <ul className={styles.credits}>
         <li>
-          Environment (HDRI): <em>{CREDITS.hdriTitle}</em> — {CREDITS.hdriAuthor},{" "}
-          <a href={LINKS.polyHavenHdri}>{CREDITS.polyHaven}</a> (CC0)
-        </li>
-        <li>
           Fabric (plain weave): <em>{CREDITS.fabric036Title}</em> —{" "}
           <a href={LINKS.ambientCgFabric036}>{CREDITS.ambientCg}</a> (CC0). Normal / roughness maps
-          for the sphere and cloth models
+          for all models except the pouch
         </li>
         <li>
           Fabric (ripstop): <em>{CREDITS.fabric062Title}</em> —{" "}

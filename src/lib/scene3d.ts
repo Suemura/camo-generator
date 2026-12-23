@@ -1,165 +1,414 @@
-// 3D プレビューのシーン管理 (three.js 依存はこのモジュールに閉じる。Preview3D から動的 import する)。
-// 目的: 生成した迷彩を実物相当の寸法のモデルに貼り、曲面での歪み (球)・ドレープ時の見え (布)・
-// 面またぎの実寸連続性 (ポーチ) を確認する。シーン単位は mm。
+// 3D プレビューのシーン管理 (three.js 依存は scene3d*.ts に閉じる。Preview3D から動的 import する)。
+// 目的: 生成した迷彩で実物を仕立てたときの見え方 (柄の大きさ・縫い目での分断・ひだでの見え) を確かめる。
+// シーン単位は mm。モデルは tools/3d が生成した GLB で、マテリアル名ごとにここで着色する。
 import {
-  BoxGeometry,
+  Box3,
+  BufferAttribute,
   type BufferGeometry,
   CanvasTexture,
   Color,
+  type ColorRepresentation,
+  CustomToneMapping,
   DirectionalLight,
   DoubleSide,
-  FrontSide,
-  HemisphereLight,
+  Group,
+  type Material,
   Mesh,
+  MeshBasicMaterial,
+  MeshPhysicalMaterial,
   MeshStandardMaterial,
   NoColorSpace,
+  PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
   RepeatWrapping,
   Scene,
+  ShaderChunk,
+  ShadowMaterial,
   SphereGeometry,
   SRGBColorSpace,
   type Texture,
   TextureLoader,
   TOUCH,
   Vector2,
+  Vector3,
   WebGLRenderer,
+  type WebGLRenderTarget,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import {
-  boxFaceSizes,
-  clothWave,
-  fabricRepeat,
-  MODEL_SIZE_MM,
+  crumpleNormalMap,
+  FABRIC_TILE_MM,
+  fitDistance,
   type Model3D,
-  POUCH_UV_REF_MM,
-  scaleBoxUv,
+  SPHERE_D_MM,
+  type Stage3D,
+  UV_UNIT_MM,
 } from "./preview3d-math";
+import {
+  disposeOutdoor,
+  loadOutdoor,
+  type Outdoor,
+  releaseSky,
+  STAGE_LIGHT,
+  studioScene,
+} from "./scene3d-stage";
 
-/** モデルごとの布地マップ。球・布は平織り (BDU 綿布)、ポーチはリップストップ格子 (ナイロン装備) */
-const FABRIC: Record<Model3D, { normal: string; rough: string }> = {
-  sphere: { normal: "/3d/fabric_normal.jpg", rough: "/3d/fabric_rough.jpg" },
-  cloth: { normal: "/3d/fabric_normal.jpg", rough: "/3d/fabric_rough.jpg" },
-  pouch: { normal: "/3d/ripstop_normal.jpg", rough: "/3d/ripstop_rough.jpg" },
+const FABRIC = { normal: "/3d/fabric_normal.jpg", rough: "/3d/fabric_rough.jpg" };
+
+// 布地マップを取得できないときの代わり (凹凸なし / 粗さはマテリアルの値のまま)
+const FLAT_NORMAL = "rgb(128,128,255)";
+const FLAT_ROUGH = "rgb(255,255,255)";
+
+/** 吊るした布の下端から地面まで */
+const HANG_MM = 700;
+
+interface ModelSpec {
+  /** 細かい折れじわの強さ。張りのあるナイロンや張った布は弱い */
+  crumple: number;
+  /** 初期の視線方向 (方位角・仰角、度) */
+  view: [number, number];
+  /** 接地するもの (床と影を出す) */
+  floor: boolean;
+  zoom: number;
+}
+const SPEC: Record<Model3D, ModelSpec> = {
+  jacket: { crumple: 0.24, view: [-22, 7], floor: true, zoom: 1.3 },
+  helmet: { crumple: 0.16, view: [-32, 12], floor: true, zoom: 1.2 },
+  backpack: { crumple: 0.15, view: [-30, 10], floor: true, zoom: 1.12 },
+  cloth: { crumple: 0.2, view: [-16, 3], floor: false, zoom: 1.08 },
+  sphere: { crumple: 0.07, view: [-20, 12], floor: true, zoom: 1.5 },
 };
-const ENV_URL = "/3d/env.hdr";
-const FOV = 35;
+const FOV = 28;
 
-function buildGeometry(model: Model3D): BufferGeometry {
-  if (model === "sphere") {
-    // 曲面で模様がどう歪むかを見る。既定 UV = 経度 / 緯度
-    return new SphereGeometry(MODEL_SIZE_MM.sphere.d / 2, 64, 48);
-  }
-  if (model === "cloth") {
-    // 吊るした生地のドレープ。頂点を座標のみの決定的関数で変位 (乱数不使用)
-    const { w, h } = MODEL_SIZE_MM.cloth;
-    const g = new PlaneGeometry(w, h, 48, 48);
-    const pos = g.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      pos.setZ(i, clothWave(pos.getX(i), pos.getY(i)));
-    }
-    pos.needsUpdate = true;
-    g.computeVertexNormals();
-    return g;
-  }
-  // 箱型ポーチ。6 面の UV を実寸で再スケールし、面をまたいでも模様密度を一致させる
-  const { w, h, d } = MODEL_SIZE_MM.pouch;
-  const g = new BoxGeometry(w, h, d);
-  scaleBoxUv(g.attributes.uv.array as Float32Array, boxFaceSizes(w, h, d), POUCH_UV_REF_MM);
-  g.attributes.uv.needsUpdate = true;
-  return g;
-}
-
-/** モデルの外接球半径 (mm)。カメラ距離の算出用 */
-function boundingRadius(model: Model3D): number {
-  if (model === "sphere") return MODEL_SIZE_MM.sphere.d / 2;
-  if (model === "cloth") return (Math.SQRT2 * MODEL_SIZE_MM.cloth.w) / 2;
-  const { w, h, d } = MODEL_SIZE_MM.pouch;
-  return Math.hypot(w, h, d) / 2;
-}
+// 色の判断が目的の画面なので、暗部〜中間調は無変換で通し、明部だけ色相を保って丸める。
+// 既製のカーブは迷彩に多い暗い緑・黒を濃く沈ませる (Neutral) か、色相ごと変える (ACES)
+ShaderChunk.tonemapping_pars_fragment = ShaderChunk.tonemapping_pars_fragment.replace(
+  "vec3 CustomToneMapping( vec3 color ) { return color; }",
+  `vec3 CustomToneMapping( vec3 color ) {
+  color *= toneMappingExposure;
+  float peak = max( color.r, max( color.g, color.b ) );
+  const float knee = 0.6;
+  if ( peak <= knee ) return color;
+  float rolled = 1.0 - ( 1.0 - knee ) * ( 1.0 - knee ) / ( peak + 1.0 - 2.0 * knee );
+  return color * rolled / peak;
+}`,
+);
 
 export interface Scene3DOptions {
-  onEnvReady?: () => void;
-  onEnvError?: (e: unknown) => void;
+  /** 視差効果を減らす設定では自動回転しない */
+  reducedMotion?: boolean;
+  /** ユーザー操作で自動回転が止まった */
+  onSpinChange?: (spinning: boolean) => void;
 }
 
 export class Scene3D {
   private renderer: WebGLRenderer;
   private scene = new Scene();
-  private camera = new PerspectiveCamera(FOV, 1, 10, 10_000);
+  private camera = new PerspectiveCamera(FOV, 1, 10, 30_000);
   private controls: OrbitControls;
-  private material: MeshStandardMaterial;
-  private mesh: Mesh | null = null;
-  private model: Model3D = "sphere";
+  private key = new DirectionalLight(0xffffff, 1);
+  private rim = new DirectionalLight(0xffffff, 1);
+  private floor: Mesh<PlaneGeometry, ShadowMaterial>;
+  private contact: Mesh<PlaneGeometry, MeshBasicMaterial>;
+  private object: Group | null = null;
+  private cache = new Map<Model3D, Promise<Group>>();
+  private request = 0;
+  private model: Model3D | null = null;
+  private radius = 200;
+  private mats: Record<string, MeshStandardMaterial>;
   private map: CanvasTexture | null = null;
-  private fabricMaps = new Map<string, Texture>();
-  private hemi: HemisphereLight;
-  private sun: DirectionalLight;
-  private pmrem: PMREMGenerator | null = null;
+  private src: HTMLCanvasElement | null = null;
+  private repeat = { x: 1, y: 1 };
+  private textures = new Map<string, Texture>();
+  private crumpleScale = { value: 1 };
+  private crumpleAmount = { value: 0.4 };
+  private crumpleMap: { value: Texture };
+  private envs = new Map<Stage3D, WebGLRenderTarget>();
+  private outdoors = new Map<Stage3D, Promise<Outdoor>>();
+  private outdoor: Outdoor | null = null;
+  private stageRequest = 0;
+  private groundY = 0;
+  private stage: Stage3D = "studio";
   private raf = 0;
   private running = false;
+  private dirty = true;
   private disposed = false;
   private loader = new TextureLoader();
 
-  constructor(canvas: HTMLCanvasElement, opts: Scene3DOptions = {}) {
-    // 背景は透明にして CSS (--color-preview-bg) に任せる → テーマ切替で JS 側の処理不要
+  constructor(
+    canvas: HTMLCanvasElement,
+    private opts: Scene3DOptions = {},
+  ) {
+    // スタジオの背景は透明にして CSS に任せる → テーマ切替で JS 側の処理不要
     this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
     this.renderer.setClearColor(0x000000, 0);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.scene.background = null;
+    this.renderer.toneMapping = CustomToneMapping;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = PCFShadowMap;
+    // 動くのはカメラだけなので、影はモデルか光が変わったとき (placeLights) だけ描く
+    this.renderer.shadowMap.autoUpdate = false;
 
-    // HDRI 到着前・取得失敗時も真っ黒にしないための基本ライト。環境光が入ったら弱める
-    this.hemi = new HemisphereLight(0xffffff, 0x555555, 1.6);
-    this.sun = new DirectionalLight(0xffffff, 1.4);
-    this.sun.position.set(400, 600, 500);
-    this.scene.add(this.hemi, this.sun);
+    this.key.castShadow = true;
+    this.key.shadow.mapSize.set(2048, 2048);
+    this.key.shadow.radius = 5;
+    this.scene.add(this.key, this.key.target, this.rim);
 
-    this.material = new MeshStandardMaterial({
-      color: new Color(0xffffff),
-      roughness: 1,
-      metalness: 0,
-      normalScale: new Vector2(0.6, 0.6),
-    });
+    const crumple = document.createElement("canvas");
+    crumple.width = crumple.height = 256;
+    crumple
+      .getContext("2d")
+      ?.putImageData(new ImageData(new Uint8ClampedArray(crumpleNormalMap(256)), 256, 256), 0, 0);
+    const ct = new CanvasTexture(crumple);
+    ct.wrapS = ct.wrapT = RepeatWrapping;
+    ct.colorSpace = NoColorSpace;
+    ct.anisotropy = this.anisotropy();
+    this.crumpleMap = { value: ct };
+
+    this.mats = this.createMaterials();
+
+    const plane = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+    this.floor = new Mesh(plane, new ShadowMaterial({ opacity: 0.3 }));
+    this.floor.receiveShadow = true;
+    this.contact = new Mesh(
+      plane,
+      new MeshBasicMaterial({
+        map: contactTexture(),
+        color: 0x000000,
+        transparent: true,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    );
+    this.scene.add(this.floor, this.contact);
 
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
-    this.controls.autoRotate = true;
-    this.controls.autoRotateSpeed = 1.0;
+    this.controls.dampingFactor = 0.08;
+    this.controls.autoRotate = !opts.reducedMotion;
+    this.controls.autoRotateSpeed = 0.9;
     this.controls.enablePan = false;
     this.controls.touches.ONE = TOUCH.ROTATE;
+    // 見たい角度で手を離したのに勝手に回り出さないよう、触ったら止める
+    this.controls.addEventListener("start", this.onUserStart);
 
-    this.setModel("sphere");
-    this.loadEnvironment(opts);
+    this.applyStage("studio", null);
     document.addEventListener("visibilitychange", this.onVisibility);
+    canvas.addEventListener("webglcontextrestored", this.onRestored);
   }
 
-  private async loadEnvironment(opts: Scene3DOptions) {
-    try {
-      const hdr = await new HDRLoader().loadAsync(ENV_URL);
-      if (this.disposed) {
-        hdr.dispose();
-        return;
-      }
-      this.pmrem = new PMREMGenerator(this.renderer);
-      const env = this.pmrem.fromEquirectangular(hdr).texture;
-      hdr.dispose();
-      this.scene.environment = env;
-      this.scene.environmentIntensity = 1.0;
-      // 屋外 HDRI が主光源になるので補助ライトは控えめに
-      this.hemi.intensity = 0.3;
-      this.sun.intensity = 0.6;
-      opts.onEnvReady?.();
-    } catch (e) {
-      opts.onEnvError?.(e);
-    }
+  private anisotropy() {
+    return Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
   }
+
+  private createMaterials(): Record<string, MeshStandardMaterial> {
+    const camo = new MeshPhysicalMaterial({
+      vertexColors: true,
+      side: DoubleSide,
+      roughness: 1,
+      // 綿の毛羽が拾う淡い光。輪郭が柔らかくなりプラスチックに見えなくなる
+      sheen: 0.35,
+      sheenRoughness: 0.55,
+      sheenColor: new Color(0.55, 0.55, 0.55),
+      specularIntensity: 0.5,
+    });
+    camo.onBeforeCompile = (s) => {
+      s.uniforms.crumpleMap = this.crumpleMap;
+      s.uniforms.crumpleScale = this.crumpleScale;
+      s.uniforms.crumpleAmount = this.crumpleAmount;
+      s.fragmentShader = s.fragmentShader
+        .replace(
+          "#include <common>",
+          `#include <common>
+uniform sampler2D crumpleMap;
+uniform float crumpleScale;
+uniform float crumpleAmount;`,
+        )
+        // 裏面はプリントが抜けて薄い
+        .replace(
+          "#include <map_fragment>",
+          `#include <map_fragment>
+if (!gl_FrontFacing) {
+  float backLum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(backLum), 0.45) * 0.9 + 0.02;
+}`,
+        )
+        // 織り目と折れじわを重ねる。じわは 2 倍率で重ねて反復を目立たせない
+        .replace(
+          "#include <normal_fragment_maps>",
+          `#ifdef USE_NORMALMAP_TANGENTSPACE
+vec3 mapN = texture2D(normalMap, vNormalMapUv).xyz * 2.0 - 1.0;
+mapN.xy *= normalScale;
+vec2 cr = texture2D(crumpleMap, vNormalMapUv * crumpleScale).xy * 2.0 - 1.0;
+cr += 0.6 * (texture2D(crumpleMap, vNormalMapUv.yx * crumpleScale * 2.3 + 0.37).yx * 2.0 - 1.0);
+mapN.xy += cr * crumpleAmount;
+normal = normalize(tbn * mapN);
+#endif`,
+        );
+    };
+    const std = (color: ColorRepresentation, roughness: number, metalness = 0) =>
+      new MeshStandardMaterial({ color, roughness, metalness, vertexColors: true });
+    const webbing = std(0x777777, 0.85);
+    webbing.normalMap = this.texture(FABRIC.normal, FLAT_NORMAL);
+    webbing.normalScale = new Vector2(0.9, 0.9);
+    const lining = std(0x444444, 1);
+    webbing.side = lining.side = DoubleSide;
+    const plastic = std(0x1d1e1f, 0.5);
+    plastic.side = DoubleSide;
+    const buckle = std(0x555555, 0.55);
+    buckle.side = DoubleSide;
+    return {
+      buckle,
+      camo,
+      webbing,
+      lining,
+      thread: std(0x888888, 0.9),
+      plastic,
+      metal: std(0xb8bbbd, 0.32, 1),
+    };
+  }
+
+  /** 布地マップ。取得できなければ平らな面 (無地) の画像に入れ替えて続行する */
+  private texture(url: string, flat: string): Texture {
+    let t = this.textures.get(url);
+    if (!t) {
+      const tex: Texture = this.loader.load(
+        url,
+        () => this.invalidate(),
+        undefined,
+        () => {
+          if (this.disposed) return;
+          const c = document.createElement("canvas");
+          c.width = c.height = 1;
+          const g = c.getContext("2d");
+          if (!g) return;
+          g.fillStyle = flat;
+          g.fillRect(0, 0, 1, 1);
+          tex.image = c;
+          tex.needsUpdate = true;
+          this.invalidate();
+        },
+      );
+      tex.wrapS = tex.wrapT = RepeatWrapping;
+      tex.colorSpace = NoColorSpace;
+      tex.anisotropy = this.anisotropy();
+      const k = UV_UNIT_MM / FABRIC_TILE_MM;
+      tex.repeat.set(k, k);
+      this.textures.set(url, tex);
+      t = tex;
+    }
+    return t;
+  }
+
+  /** GPU の都合でコンテキストが失われて戻ったとき。環境光は GPU 上にしかないので作り直す。
+   *  古い分は失われたコンテキストと共に消えているので、解放はせず参照だけ捨てる */
+  private onRestored = () => {
+    this.envs.clear();
+    this.applyStage(this.stage, this.outdoor);
+  };
 
   private onVisibility = () => {
     if (document.hidden) this.pause();
     else if (this.running) this.loop();
   };
+
+  private onUserStart = () => this.setSpin(false);
+
+  setSpin(on: boolean) {
+    if (this.controls.autoRotate === on) return;
+    this.controls.autoRotate = on;
+    this.opts.onSpinChange?.(on);
+    this.invalidate();
+  }
+
+  /** 舞台を切り替える。読み込み中は前の舞台のまま。後から来た要求を優先する */
+  async setStage(stage: Stage3D): Promise<void> {
+    const id = ++this.stageRequest;
+    let o: Outdoor | null = null;
+    if (stage !== "studio") {
+      let p = this.outdoors.get(stage);
+      if (!p) {
+        const coarse = window.matchMedia("(pointer: coarse)").matches;
+        p = loadOutdoor(stage, coarse ? 3072 : 6144, this.anisotropy());
+        this.outdoors.set(stage, p);
+        p.catch(() => this.outdoors.delete(stage));
+      }
+      o = await p;
+      if (this.disposed || id !== this.stageRequest) return;
+    }
+    this.applyStage(stage, o);
+  }
+
+  private applyStage(stage: Stage3D, o: Outdoor | null) {
+    if (this.outdoor && this.outdoor !== o) {
+      this.scene.remove(this.outdoor.sky);
+      releaseSky(this.outdoor);
+    }
+    this.stage = stage;
+    this.outdoor = o;
+    if (o) this.scene.add(o.sky);
+    let env = this.envs.get(stage);
+    if (!env) {
+      const pmrem = new PMREMGenerator(this.renderer);
+      if (o) env = pmrem.fromEquirectangular(o.light);
+      else {
+        const room = studioScene();
+        env = pmrem.fromScene(room, 0.03);
+        room.traverse((m) => {
+          if (m instanceof Mesh) {
+            m.geometry.dispose();
+            (m.material as Material).dispose();
+          }
+        });
+      }
+      pmrem.dispose();
+      this.envs.set(stage, env);
+    }
+    const l = STAGE_LIGHT[stage];
+    this.scene.environment = env.texture;
+    this.scene.environmentIntensity = l.env;
+    for (const [light, c] of [
+      [this.key, l.key],
+      [this.rim, l.rim],
+    ] as const) {
+      light.color.set(c.color);
+      light.intensity = c.intensity;
+      light.userData.dir = new Vector3(...c.dir).normalize();
+    }
+    this.floor.material.opacity = l.shadow;
+    this.contact.material.opacity = l.shadow * 1.5;
+    this.placeLights();
+    this.placeGround();
+    this.invalidate();
+  }
+
+  /** 屋外では写真の地面にモデルを置く。カメラが地面に潜らないよう、見上げる角度も制限する */
+  private placeGround() {
+    if (this.outdoor) this.outdoor.sky.position.y = this.groundY - 1;
+    const floor = this.floor.visible || this.outdoor !== null;
+    this.controls.maxPolarAngle = Math.PI * (floor ? 0.52 : 0.8);
+  }
+
+  /** 影の範囲をモデルに合わせる (広すぎると影が粗くなる) */
+  private placeLights() {
+    const r = this.radius;
+    for (const l of [this.key, this.rim]) {
+      const d = l.userData.dir as Vector3 | undefined;
+      if (d) l.position.copy(d).multiplyScalar(r * 4);
+    }
+    const c = this.key.shadow.camera;
+    c.left = c.bottom = -r * 1.5;
+    c.right = c.top = r * 1.5;
+    c.near = r;
+    c.far = r * 8;
+    c.updateProjectionMatrix();
+    this.key.shadow.normalBias = r * 0.006;
+    this.key.shadow.bias = -0.0004;
+    this.renderer.shadowMap.needsUpdate = true;
+  }
 
   /** 迷彩テクスチャの元 canvas を差し替える (形状が変わった時) */
   setSource(src: HTMLCanvasElement) {
@@ -167,75 +416,208 @@ export class Scene3D {
     const t = new CanvasTexture(src);
     t.colorSpace = SRGBColorSpace;
     t.wrapS = t.wrapT = RepeatWrapping;
-    t.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
-    if (this.map) t.repeat.copy(this.map.repeat);
+    t.anisotropy = this.anisotropy();
+    t.repeat.set(this.repeat.x, this.repeat.y);
     this.map = t;
-    this.material.map = t;
-    this.material.needsUpdate = true;
+    this.src = src;
+    const first = !this.mats.camo.map;
+    this.mats.camo.map = t;
+    if (first) this.mats.camo.needsUpdate = true;
+    this.tintTrim();
   }
 
   /** パレットだけ変わった時: 元 canvas は描き直されているので GPU へ再アップロードのみ (再生成しない) */
   refreshSource() {
     if (this.map) this.map.needsUpdate = true;
+    this.tintTrim();
+  }
+
+  /** テープ・バックル・糸・裏地は柄の平均色に合わせる (実物も生地に合わせた単色の副資材を使う) */
+  private tintTrim() {
+    if (!this.src) return;
+    const c = document.createElement("canvas");
+    c.width = c.height = 16;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    if (!g) return;
+    g.imageSmoothingQuality = "high";
+    g.drawImage(this.src, 0, 0, 16, 16);
+    const d = g.getImageData(0, 0, 16, 16).data;
+    const sum = [0, 0, 0];
+    for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) sum[k] += d[i + k];
+    const avg = new Color().setRGB(
+      sum[0] / (d.length / 4) / 255,
+      sum[1] / (d.length / 4) / 255,
+      sum[2] / (d.length / 4) / 255,
+      SRGBColorSpace,
+    );
+    this.mats.webbing.color.copy(avg).multiplyScalar(0.8);
+    this.mats.buckle.color.copy(avg).multiplyScalar(0.5);
+    this.mats.lining.color.copy(avg).multiplyScalar(0.4);
+    this.mats.thread.color.copy(avg).multiplyScalar(1.15);
+    this.invalidate();
   }
 
   setRepeat(r: { x: number; y: number }) {
+    this.repeat = r;
     this.map?.repeat.set(r.x, r.y);
+    this.invalidate();
   }
 
-  setModel(model: Model3D) {
-    // 同一モデルへの再設定は no-op (コンストラクタの初期構築との二重実行を避ける)
-    if (this.mesh && this.model === model) return;
-    this.model = model;
-    if (this.mesh) {
-      this.scene.remove(this.mesh);
-      this.mesh.geometry.dispose();
+  /** モデルを切り替える。読み込み中は前のモデルを出したままにし、後から来た要求を優先する */
+  async setModel(model: Model3D): Promise<void> {
+    if (this.model === model) {
+      this.request++;
+      return;
     }
-    const geo = buildGeometry(model);
-    this.material.side = model === "cloth" ? DoubleSide : FrontSide;
-    this.mesh = new Mesh(geo, this.material);
-    this.scene.add(this.mesh);
+    const id = ++this.request;
+    let p = this.cache.get(model);
+    if (!p) {
+      p = this.loadModel(model);
+      this.cache.set(model, p);
+      // 失敗は覚えない (再試行できるようにする)
+      p.catch(() => this.cache.delete(model));
+    }
+    const obj = await p;
+    if (this.disposed || id !== this.request) return;
+    if (this.object) this.scene.remove(this.object);
+    this.object = obj;
+    this.model = model;
+    this.scene.add(obj);
 
-    const r = boundingRadius(model);
-    const dist = (r / Math.sin((FOV * Math.PI) / 360)) * 1.15;
-    this.camera.position.set(dist * 0.35, dist * 0.25, dist * 0.9);
-    this.camera.lookAt(0, 0, 0);
-    this.controls.target.set(0, 0, 0);
-    this.controls.minDistance = dist * 0.5;
-    this.controls.maxDistance = dist * 2.5;
-    this.controls.update();
-    this.applyFabric();
+    const spec = SPEC[model];
+    const camo = this.mats.camo;
+    camo.normalMap = this.texture(FABRIC.normal, FLAT_NORMAL);
+    camo.roughnessMap = this.texture(FABRIC.rough, FLAT_ROUGH);
+    camo.normalScale.set(0.8, 0.8);
+    camo.needsUpdate = true;
+    this.crumpleAmount.value = spec.crumple;
+    // vNormalMapUv は織り目の倍率が掛かっているので戻す。1 枚 = 260mm
+    this.crumpleScale.value = FABRIC_TILE_MM / 260;
+
+    const box = new Box3().setFromObject(obj);
+    const size = box.getSize(new Vector3());
+    this.radius = size.length() / 2;
+    this.floor.visible = this.contact.visible = spec.floor;
+    this.floor.position.y = box.min.y - 0.5;
+    this.floor.scale.setScalar(this.radius * 12);
+    this.contact.position.y = box.min.y;
+    this.contact.scale.set(size.x * 1.7, 1, size.z * 1.9);
+    this.groundY = spec.floor ? box.min.y : box.min.y - HANG_MM;
+    this.placeGround();
+    this.placeLights();
+    this.resetView();
   }
 
-  private applyFabric() {
-    const f = FABRIC[this.model];
-    const rep = fabricRepeat(this.model);
-    const get = (url: string, srgb: boolean) => {
-      let t = this.fabricMaps.get(url);
-      if (!t) {
-        t = this.loader.load(url, undefined, undefined, () => {
-          // 取得失敗時は迷彩テクスチャのみで続行
-          if (this.material.normalMap === t) this.material.normalMap = null;
-          if (this.material.roughnessMap === t) this.material.roughnessMap = null;
-          this.material.needsUpdate = true;
-        });
-        t.wrapS = t.wrapT = RepeatWrapping;
-        t.colorSpace = srgb ? SRGBColorSpace : NoColorSpace;
-        this.fabricMaps.set(url, t);
-      }
-      t.repeat.set(rep.x, rep.y);
-      return t;
-    };
-    this.material.normalMap = get(f.normal, false);
-    this.material.roughnessMap = get(f.rough, false);
-    this.material.needsUpdate = true;
+  private async loadModel(model: Model3D): Promise<Group> {
+    const group = new Group();
+    if (model === "sphere") {
+      // 曲面で模様がどう歪むかを見る。UV = 経度 / 緯度を実寸 (m) に直す
+      const g = new SphereGeometry(SPHERE_D_MM / 2, 96, 64);
+      const uv = g.attributes.uv;
+      const half = (Math.PI * SPHERE_D_MM) / 2 / UV_UNIT_MM;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * half * 2, uv.getY(i) * half);
+      const white = new Uint8Array(uv.count * 3).fill(255);
+      g.setAttribute("color", new BufferAttribute(white, 3, true));
+      group.add(this.part(g, "camo"));
+      return group;
+    }
+    const gltf = await new GLTFLoader().loadAsync(`/3d/${model}.glb`);
+    // GLB は m 単位・原点任意。mm にして中心を原点へ
+    const root = gltf.scene;
+    const meshes: Mesh[] = [];
+    root.traverse((o) => {
+      if (o instanceof Mesh) meshes.push(o);
+    });
+    for (const m of meshes) {
+      const name = (m.material as Material).name;
+      (m.material as Material).dispose();
+      m.material = this.mats[name] ?? this.mats.plastic;
+      m.castShadow = name !== "thread";
+      m.receiveShadow = true;
+    }
+    group.add(root);
+    group.scale.setScalar(1000);
+    const c = new Box3().setFromObject(group).getCenter(new Vector3());
+    group.position.sub(c);
+    return group;
+  }
+
+  private part(g: BufferGeometry, mat: string): Mesh {
+    const m = new Mesh(g, this.mats[mat]);
+    m.castShadow = m.receiveShadow = true;
+    return m;
+  }
+
+  /** モデルごとの初期構図に戻す */
+  resetView() {
+    if (!this.model) return;
+    const spec = SPEC[this.model];
+    const dist = fitDistance(this.radius, FOV, this.camera.aspect) / spec.zoom;
+    const [az, el] = spec.view.map((d) => (d * Math.PI) / 180);
+    this.controls.minDistance = dist * 0.3;
+    this.controls.maxDistance = dist * 1.8;
+    this.controls.target.set(0, 0, 0);
+    this.camera.position.set(
+      Math.sin(az) * Math.cos(el) * dist,
+      Math.sin(el) * dist,
+      Math.cos(az) * Math.cos(el) * dist,
+    );
+    this.camera.near = dist * 0.05;
+    this.camera.far = Math.max(dist * 20, 80_000);
+    this.camera.updateProjectionMatrix();
+    this.controls.update();
+    this.invalidate();
   }
 
   resize(w: number, h: number) {
     if (w <= 0 || h <= 0) return;
+    const before = fitDistance(1, FOV, this.camera.aspect);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    // 画面の縦横比が変わっても被写体が同じ大きさに見えるよう距離を合わせる
+    const k = fitDistance(1, FOV, this.camera.aspect) / before;
+    this.controls.minDistance *= k;
+    this.controls.maxDistance *= k;
+    this.camera.position.multiplyScalar(k);
+    this.render();
+  }
+
+  /**
+   * 現在の構図を長辺 longEdge px で描く。スタジオの背景は CSS 側にあるので透明のまま返す。
+   * 返す canvas は独立したコピー。
+   */
+  capture(longEdge: number): HTMLCanvasElement {
+    const size = this.renderer.getSize(new Vector2());
+    const ratio = this.renderer.getPixelRatio();
+    const max = this.renderer.capabilities.maxTextureSize;
+    const k = Math.min(longEdge, max) / Math.max(size.x, size.y);
+    try {
+      this.renderer.setPixelRatio(1);
+      this.renderer.setSize(Math.round(size.x * k), Math.round(size.y * k), false);
+      this.renderer.render(this.scene, this.camera);
+      const src = this.renderer.domElement;
+      const out = document.createElement("canvas");
+      out.width = src.width;
+      out.height = src.height;
+      const g = out.getContext("2d");
+      if (!g) throw new Error("2D context unavailable");
+      g.drawImage(src, 0, 0);
+      return out;
+    } finally {
+      this.renderer.setPixelRatio(ratio);
+      this.renderer.setSize(size.x, size.y, false);
+      this.render();
+    }
+  }
+
+  private invalidate() {
+    this.dirty = true;
+  }
+
+  private render() {
+    this.dirty = false;
+    this.renderer.render(this.scene, this.camera);
   }
 
   start() {
@@ -244,10 +626,11 @@ export class Scene3D {
     this.loop();
   }
 
+  // 止まっている間は描かない (電池と GPU の節約)
   private loop = () => {
     if (!this.running || this.disposed) return;
-    this.controls.update();
-    this.renderer.render(this.scene, this.camera);
+    const moved = this.controls.update();
+    if (moved || this.dirty) this.render();
     this.raf = requestAnimationFrame(this.loop);
   };
 
@@ -265,15 +648,48 @@ export class Scene3D {
     this.stop();
     this.disposed = true;
     document.removeEventListener("visibilitychange", this.onVisibility);
+    this.renderer.domElement.removeEventListener("webglcontextrestored", this.onRestored);
+    this.controls.removeEventListener("start", this.onUserStart);
     this.controls.dispose();
-    this.mesh?.geometry.dispose();
-    this.material.dispose();
+    for (const p of this.cache.values()) {
+      p.then((o) =>
+        o.traverse((c) => {
+          if (c instanceof Mesh) c.geometry.dispose();
+        }),
+      ).catch(() => {});
+    }
+    for (const m of Object.values(this.mats)) m.dispose();
+    this.floor.geometry.dispose();
+    this.floor.material.dispose();
+    this.contact.material.map?.dispose();
+    this.contact.material.dispose();
+    this.crumpleMap.value.dispose();
     this.map?.dispose();
-    for (const t of this.fabricMaps.values()) t.dispose();
-    this.scene.environment?.dispose();
-    this.pmrem?.dispose();
+    for (const t of this.textures.values()) t.dispose();
+    for (const e of this.envs.values()) e.dispose();
+    for (const p of this.outdoors.values()) {
+      p.then(disposeOutdoor).catch(() => {});
+    }
+    this.key.dispose();
     this.renderer.dispose();
     // 明示的にコンテキストを解放 ("Too many active WebGL contexts" 防止)
     this.renderer.forceContextLoss();
   }
+}
+
+/** 接地面のにじんだ影 (影マップだけでは浮いて見える) */
+function contactTexture(): CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const g = c.getContext("2d");
+  if (g) {
+    const l = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    for (let i = 0; i <= 10; i++) {
+      const t = i / 10;
+      l.addColorStop(t, `rgba(0,0,0,${(1 - t * t) ** 2.4})`);
+    }
+    g.fillStyle = l;
+    g.fillRect(0, 0, 128, 128);
+  }
+  return new CanvasTexture(c);
 }

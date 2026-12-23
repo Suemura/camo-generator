@@ -20,7 +20,7 @@
 - **再現できる**: 同じシードと設定からは常に同じ模様ができます。設定はすべて URL に含まれるため、リンクを送るだけで模様を共有できます
 - **色を変えられる**: 模様の形を保ったまま配色を差し替えられます。FS 595 / RAL / BS 381C などの規格色を含むカラーライブラリと、手持ちの画像からの配色抽出に対応しています
 - **継ぎ目なく並べられる**: 生地の印刷や 3D テクスチャに使えるシームレスなタイルを生成できます
-- **仕上がりを確認できる**: 単体・2×2 タイル・3D モデル（球 / 布 / ポーチ）でプレビューできます
+- **仕上がりを確認できる**: 単体・2×2 タイル・3D モデル（ジャケット / ヘルメット / バックパック / 布 / 球）でプレビューできます
 - **用途に合わせて書き出せる**: PNG / JPG / WebP に対応し、サイズは px のほか、実寸（mm / inch）と DPI でも指定できます。MARPAT 風など、セル格子で構成される一部の模様は SVG でも書き出せます
 - **画像を送信しない**: 生成・書き出し・配色抽出はすべてブラウザ内で行います
 
@@ -120,8 +120,8 @@ MARPAT、MultiCam などの名称は、それぞれの権利者の商標です�
 
 その他の素材と参考実装:
 
-- 3D プレビューの環境光: Poly Haven「[Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky)」（Greg Zaal / Jarod Guest、CC0）
-- 3D プレビューの布地: ambientCG「[Fabric 036](https://ambientcg.com/a/Fabric036)」「[Fabric 062](https://ambientcg.com/a/Fabric062)」（CC0、縮小して使用）
+- 3D プレビューの布地: ambientCG「[Fabric 036](https://ambientcg.com/a/Fabric036)」（CC0、縮小して使用）
+- 3D プレビューの背景: Poly Haven「[Forest Slope](https://polyhaven.com/a/forest_slope)」（Andreas Mischok）「[Goegap](https://polyhaven.com/a/goegap)」（Greg Zaal）（いずれも CC0、加工して使用）
 - 3D 描画: [three.js](https://threejs.org/)（MIT）
 - `prototype/experimental/` の一部: [camogen](https://github.com/glederrey/camogen)（MIT）のアルゴリズムを参考
 - UI デザイン: [awesome-design-skills](https://github.com/bergside/awesome-design-skills) の「spacious」（MIT）を基に作成

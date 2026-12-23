@@ -1,8 +1,8 @@
 // About ページの日英両版で共有する URL とクレジット名。両版の乖離を防ぐためここだけに置く。
 export const LINKS = {
-  polyHavenHdri: "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
   ambientCgFabric036: "https://ambientcg.com/a/Fabric036",
-  ambientCgFabric062: "https://ambientcg.com/a/Fabric062",
+  polyHavenForest: "https://polyhaven.com/a/forest_slope",
+  polyHavenDesert: "https://polyhaven.com/a/goegap",
   threeJs: "https://threejs.org/",
   wikimediaJgsdfType2:
     "https://commons.wikimedia.org/wiki/File:%E8%BF%B7%E5%BD%A9%E6%9C%8D2%E5%9E%8B%E3%81%AE%E8%BF%B7%E5%BD%A9%E3%83%91%E3%82%BF%E3%83%BC%E3%83%B3.jpg",
@@ -15,11 +15,12 @@ export const LINKS = {
 } as const;
 
 export const CREDITS = {
-  hdriTitle: "Kloofendal 48d Partly Cloudy (Pure Sky)",
-  hdriAuthor: "Greg Zaal / Jarod Guest",
-  polyHaven: "Poly Haven",
   fabric036Title: "Fabric 036",
-  fabric062Title: "Fabric 062",
+  forestTitle: "Forest Slope",
+  desertTitle: "Goegap",
+  forestAuthor: "Andreas Mischok",
+  desertAuthor: "Greg Zaal",
+  polyHaven: "Poly Haven",
   ambientCg: "ambientCG",
   threeJs: "three.js",
   jgsdfType2FileTitle: "迷彩服2型の迷彩パターン",

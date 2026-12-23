@@ -36,6 +36,9 @@ $themes: (
     // 迷彩色の見えを汚さないため、プレビュー周辺は無彩色
     color-preview-bg: p.$neutral-100,
     color-preview-checker: p.$neutral-200,
+    // 3D のスタジオ背景 (中央 → 周辺)。影が見える明るさの無彩色
+    color-stage-center: #F2F2F2,
+    color-stage-edge: #C6C6C6,
     color-slot-border: p.$neutral-300,
   ),
   dark: (
@@ -54,6 +57,8 @@ $themes: (
     color-danger: #F87171,
     color-preview-bg: p.$neutral-950,
     color-preview-checker: p.$neutral-800,
+    color-stage-center: #6E6E6E,
+    color-stage-edge: #2B2B2B,
     color-slot-border: p.$neutral-600,
   ),
 );

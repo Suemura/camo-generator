@@ -2350,17 +2350,25 @@ function assignCellColors(area, adj, n, seed, frac, merge, total){
   return col;
 }
 
-// 雨線 (Regenmuster): スプリンターだけが持つ縦の短い破線。実物は多角形の版とは別に
+// 画面プレビュー (長辺 768px) の 1px にあたる長さ (px)。細い線や点の下限をこの倍数で決めると、
+// 768px 以上のどの出力でも下限の効き方が同じになり、プレビューと書き出しで線や点の位置が揃う
+function previewPx(w, h){ return Math.max(1, Math.max(w, h) / 768); }
+
+// 雨線 (Regenmuster): スプリンター系に重なる縦の短い破線。実物は多角形の版とは別に
 // 細い縦線の版を重ね刷りしたもので、遠距離で多角形の輪郭を溶かす役割を持つ。
-// 色は既存のインデックス (実物と同じ緑の版) を使うので色数は増えない。
-// P.rain: {color, spacing, len, gap, thick, density, jitter} — 長さは 512px・scale 1.0 基準 px
+// 色は R.color。スプリンターは緑の版と同じ色、ズンプフムスター 43 は緑の上でも見える別の色を使う。
+// P.rain: {color, spacing, len, gap, thick, density, jitter, floor} — 長さは 512px・scale 1.0 基準 px
+//   floor: 線の間隔の下限 (previewPx の倍数)。無ければ太さの 4 倍
 function applyRain(index, w, h, seed, u, R, wrap){
   const seg = (R.len + R.gap) * u;
-  const th = Math.max(1, Math.round((R.thick ?? 1) * u));
+  // floor があるときは太さの下限も previewPx に合わせる (大きい出力の scale 大で、線だけが細く薄くなるのを防ぐ)
+  const px = R.floor ? previewPx(w, h) : 1;
+  const th = Math.max(1, Math.round(Math.max((R.thick ?? 1) * u, px)));
   // 線の太さは 1px より細くできないので、u が小さい (scale 大 / 小さいキャンバス) とき
   // 間隔だけが縮んで雨線が塗り潰しになる。間隔の下限を太さの 4 倍に切り、被覆率を保つ。
-  // 倍率は R.floor (既定 4)。もともと間隔の広い雨線は 4 倍まで詰まると scale 大で濃くなるので、大きくする
-  const nx = Math.max(1, Math.round(w / Math.max(R.spacing * u, (R.floor ?? 4) * th)));
+  // 太さは画素に丸まるので、この下限は出力サイズによって効いたり効かなかったりし、列数が変わる。
+  // もともと間隔の広い雨線は 4 倍まで詰まると濃くなることもあり、floor で丸めに依らない広い下限を使う
+  const nx = Math.max(1, Math.round(w / Math.max(R.spacing * u, R.floor ? R.floor * px : 4 * th)));
   const ny = Math.max(1, Math.round(h / seg));
   const cw = w / nx, ch = h / ny;
   const dens = R.density ?? 1, jit = R.jitter ?? 0.8;
@@ -2370,7 +2378,7 @@ function applyRain(index, w, h, seed, u, R, wrap){
       if(hash2(gx, gy, seed ^ 0x51a7) > dens) continue;
       const x0 = Math.round((gx + 0.5 + jit*(hash2(gx, gy, seed ^ 0x6e11) - 0.5)) * cw);
       // 線の長さは平均の 0.5〜1.5 倍に散らす (実物の雨線は長短が混じる)
-      const len = Math.max(2, Math.round(R.len * u * (0.5 + hash2(gx, gy, seed ^ 0x2c4d))));
+      const len = Math.max(Math.round(2 * px), Math.round(R.len * u * (0.5 + hash2(gx, gy, seed ^ 0x2c4d))));
       const y0 = Math.round((gy + hash2(gx, gy, seed ^ 0x91b3) * (1 - duty)) * ch);
       for(let k=0;k<len;k++){
         let y = y0 + k;
@@ -2389,7 +2397,7 @@ function applyRain(index, w, h, seed, u, R, wrap){
 // wrap 時は左右を折り返して延長した行で計算するので、タイルの継ぎ目でも距離が切れない。color が無ければ全画素 Infinity
 function distanceTo(index, w, h, color, wrap){
   const D = new Float32Array(w*h);
-  const g = new Float64Array(w*h).fill(Infinity);
+  const g = new Float32Array(w*h).fill(Infinity);   // 整数か Infinity なので単精度で足りる
   for(let x=0;x<w;x++){
     // 2 周走査して、上端 (下端) の画素にも反対側からの距離を行き渡らせる
     for(let pass=0;pass<2;pass++){
@@ -2443,23 +2451,17 @@ function applyStipple(index, w, h, seed, u, E, wrap){
   const band = E.width * u;
   const ox = Math.round(E.skew[0] * u), oy = Math.round(E.skew[1] * u);
   const src = index.slice();
-  // depth: 帯の中での位置 0 (緑との境目) .. 1 (内側の端)。帯の外は -1
-  const depth = new Float32Array(w*h).fill(-1);
-  for(let y=0;y<h;y++){
+  // ずらした位置での緑までの距離。band 未満なら帯の中 (大きい出力で配列を増やさないよう、都度求める)
+  const shifted = (x, y) => {
+    const xx = wrap ? wrapI(x + ox, w) : Math.min(w-1, Math.max(0, x + ox));
     const yy = wrap ? wrapI(y + oy, h) : Math.min(h-1, Math.max(0, y + oy));
-    for(let x=0;x<w;x++){
-      const i = y*w + x;
-      if(src[i] === E.from) continue;
-      const xx = wrap ? wrapI(x + ox, w) : Math.min(w-1, Math.max(0, x + ox));
-      const d = D[yy*w + xx];
-      if(d >= band) continue;
-      depth[i] = D[i] / (D[i] + band - d);
-      index[i] = E.ground;
-    }
-  }
+    return D[yy*w + xx];
+  };
+  for(let y=0;y<h;y++)
+    for(let x=0;x<w;x++) if(src[y*w + x] !== E.from && shifted(x, y) < band) index[y*w + x] = E.ground;
   // 点は格子に 1 つずつ置き、位置を散らす。閾値はブルーノイズなので、薄い所でも固まらず、縞にもならない。
-  // 格子の間隔は 2px を下限にする: それより細かいと点が画素より小さくなり、白色ノイズに見える
-  const pitch = Math.max(2, E.pitch * u);
+  // 格子の間隔はプレビューの 2px を下限にする: それより細かいと点が画素より小さくなり、白色ノイズに見える
+  const pitch = Math.max(2 * previewPx(w, h), E.pitch * u);
   const nx = Math.max(2, Math.round(w / pitch)), ny = Math.max(2, Math.round(h / pitch));
   const cw = w / nx, ch = h / ny, blue = blueNoise();
   for(let gy=0;gy<ny;gy++){
@@ -2468,8 +2470,10 @@ function applyStipple(index, w, h, seed, u, E, wrap){
       const cy = (gy + 0.5 + 0.7*(hash2(gx, gy, seed ^ 0x2e93) - 0.5)) * ch;
       const px = Math.floor(cx), py = Math.floor(cy), c = py*w + px;
       // 中心が緑側にある点も帯へはみ出す分を打つ。省くと境目のすぐ内側だけ点が抜けて、明るい筋になる
-      const t = src[c] === E.from ? 0 : depth[c];
-      if(t < 0 || blue[(gy & 63)*64 + (gx & 63)] >= E.density[0] + (E.density[1] - E.density[0])*t) continue;
+      const d = src[c] === E.from ? 0 : shifted(px, py);
+      if(d >= band) continue;
+      const t = D[c] / (D[c] + band - d);   // 帯の中での位置 0 (緑との境目) .. 1 (内側の端)
+      if(blue[(gy & 63)*64 + (gx & 63)] >= E.density[0] + (E.density[1] - E.density[0])*t) continue;
       const ink = src[c] !== E.ground && hash2(gx, gy, seed ^ 0x63b5) < E.own ? src[c] : E.from;
       const r = pitch * (0.42 + 0.2*hash2(gx, gy, seed ^ 0x18c1));
       for(let y=Math.floor(cy - r); y<=cy + r; y++){
@@ -2477,8 +2481,8 @@ function applyStipple(index, w, h, seed, u, E, wrap){
           const dx = x + 0.5 - cx, dy = y + 0.5 - cy;
           if((x !== px || y !== py) && dx*dx + dy*dy > r*r) continue;
           if(!wrap && (x < 0 || y < 0 || x >= w || y >= h)) continue;
-          const i = wrapI(y, h)*w + wrapI(x, w);
-          if(depth[i] >= 0) index[i] = ink;   // 帯の外へはみ出した分は塗らない (緑側と内側の輪郭を硬く保つ)
+          const xx = wrapI(x, w), yy = wrapI(y, h), i = yy*w + xx;
+          if(src[i] !== E.from && shifted(xx, yy) < band) index[i] = ink;   // 帯の外へはみ出した分は塗らない (緑側と内側の輪郭を硬く保つ)
         }
       }
     }
@@ -2501,12 +2505,16 @@ function genSplinter(w, h, seed, scale, P, opt={}){
     jitter: P.jitter ?? 0.9, wtVar: P.wtVar ?? 0.5,
     aniso: P.aniso ?? 1, tilt: P.tilt ?? 0,
   };
+  // 用紙の縦横比は px に丸めた寸法ごとにわずかに違い、行数の四捨五入の境目に当たると全体が別の絵になる (Letter の scale 3)。
+  // 縦横比を 1/50 に丸めてから行数を決める。50 は A4・A3・Letter・生地の比がどれも丸めの境目から離れる値
+  if(P.assignW) S.ny = Math.max(2, Math.round(512*scale/P.cellR * Math.round(50*h/w)/50));
   const { cell, area, n, nx, ny } = splinterCells(w, h, seed, S);
   if(progress) progress(0.6);
   // 色割当は面積の不足をわずかな差で比べるので、画素数の丸めだけで選ばれる色が変わり、出力サイズごとに別の絵になる。
   // assignW があれば、面積と隣接をその幅の下絵で数える (格子の分割数 nx / ny をそろえるので、セルの番号はそのまま対応する)
-  const aw = P.assignW ?? w, ah = P.assignW ? Math.max(1, Math.round(h * aw / w)) : h;
-  const ref = aw === w ? { cell, area } : splinterCells(aw, ah, seed, {...S, u: (aw/512) / scale, nx, ny});
+  // 下絵の高さは h ではなく分割数から決める。h の丸めは出力サイズごとに違い、縦長・横長で 1px ずれる
+  const aw = P.assignW ?? w, ah = P.assignW ? Math.max(1, Math.round(aw * ny / nx)) : h;
+  const ref = aw === w && ah === h ? { cell, area } : splinterCells(aw, ah, seed, {...S, u: (aw/512) / scale, nx, ny});
   const adj = cellAdjacency(ref.cell, aw, ah, n, wrap);
   if(progress) progress(0.75);
   const col = assignCellColors(ref.area, adj, n, seed, P.cells ?? P.frac, P.merge ?? 0.5, aw*ah);

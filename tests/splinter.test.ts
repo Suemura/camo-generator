@@ -159,16 +159,55 @@ describe("sumpfmuster43 の網点の縁", () => {
     expect(mean(share.slice(5, 9))).toBeGreaterThan(mean(share.slice(10, 14)) + 0.05);
   });
 
-  it("768px と 1024px で同じ多角形になる (色割当が画素数の丸めに左右されない)", () => {
-    const bare = { ...P, stipple: undefined };
-    for (const scale of [1, 2, 5]) {
-      const a = gen(bare, 768, scale);
-      const b = gen(bare, 1024, scale);
-      let same = 0;
-      for (let y = 0; y < 256; y++)
-        for (let x = 0; x < 256; x++)
-          if (a[y * 3 * 768 + x * 3] === b[y * 4 * 1024 + x * 4]) same++;
-      expect(same / 65536).toBeGreaterThan(0.93);
-    }
-  });
+  // プレビュー (長辺 768px) と書き出し。長さの下限や格子の分割数が寸法の丸めで変わると、線や多角形が別の配置になる
+  const SIZES: [string, [number, number], [number, number]][] = [
+    ["正方形", [768, 768], [1024, 1024]],
+    ["Letter の共有画像", [593, 768], [1583, 2048]],
+    ["Letter (72dpi)", [594, 768], [612, 792]],
+  ];
+  const draw = (p: Preset, [w, h]: [number, number], scale: number) =>
+    genSplinter(w, h, 1234, scale, p).index;
+  for (const [name, small, large] of SIZES) {
+    const to = (x: number, y: number) => [
+      Math.floor(((x + 0.5) * large[0]) / small[0]),
+      Math.floor(((y + 0.5) * large[1]) / small[1]),
+    ];
+
+    it(`${name}: プレビューと書き出しで多角形が揃う`, () => {
+      const bare = { ...P, stipple: undefined };
+      for (const scale of [1, 2, 3, 5]) {
+        const a = draw(bare, small, scale);
+        const b = draw(bare, large, scale);
+        let same = 0;
+        a.forEach((v, i) => {
+          const [x, y] = to(i % small[0], Math.floor(i / small[0]));
+          if (v === b[y * large[0] + x]) same++;
+        });
+        expect(same / a.length, `scale ${scale}`).toBeGreaterThan(0.93);
+      }
+    });
+
+    it(`${name}: プレビューと書き出しで雨線の位置が揃う`, () => {
+      const RAIN = 3;
+      const p = { ...PRESETS.sumpfmuster43, stipple: undefined };
+      const reach = Math.ceil((2 * large[0]) / small[0]);
+      for (const scale of [1, 1.5, 2, 5]) {
+        const a = draw(p, small, scale);
+        const b = draw(p, large, scale);
+        let total = 0;
+        let hit = 0;
+        a.forEach((v, i) => {
+          if (v !== RAIN) return;
+          total++;
+          const [x, y] = to(i % small[0], Math.floor(i / small[0]));
+          for (let d = -reach; d <= reach; d++)
+            if (b[y * large[0] + ((x + d + large[0]) % large[0])] === RAIN) {
+              hit++;
+              break;
+            }
+        });
+        expect(hit / total, `scale ${scale}`).toBeGreaterThan(0.85);
+      }
+    });
+  }
 });

@@ -1865,6 +1865,12 @@ function makeSpot(rng, cx, cy, R, L){
     ph[2] = -2 * (L.orient + randRange(rng, -j, j));   // a2 cos(2θ+φ2) は θ = -φ2/2 で最大
   }
   let sum = 0; for(let k=2;k<=5;k++) sum += a[k];
+  // 版ずれでぎざついた縁 (L.rough = 振幅): 7〜15 次の高調波を 3 本足す。無指定なら乱数も消費しない
+  const rough = [];
+  if(L.rough) for(let i=0;i<3;i++){
+    const q = {k: randInt(rng, 7, 16), a: randRange(rng, 0.3, 1) * L.rough, ph: randRange(rng, 0, Math.PI*2)};
+    rough.push(q); sum += q.a;
+  }
   // 角度 LUT: 画素ごとの cos 計算 (4 項) を省く。分割数は輪郭の周長に比例させ、
   // 1 ステップが 1px 未満になるようにする。固定 256 分割だと高解像度 (R が数百 px) で
   // 輪郭に多角形の折れが見える (2048px の等倍クロップで確認)
@@ -1873,6 +1879,7 @@ function makeSpot(rng, cx, cy, R, L){
   for(let i=0;i<N;i++){
     const th = i * Math.PI*2 / N;
     let f = 1; for(let k=2;k<=5;k++) f += a[k] * Math.cos(k*th + ph[k]);
+    for(const q of rough) f += q.a * Math.cos(q.k*th + q.ph);
     lut[i] = R * f;
   }
   return {cx, cy, R, rMax: R*(1+sum), rMin: R*(1-sum), lut};
@@ -2006,6 +2013,36 @@ function clumpAccept(cx, cy, w, h, u, C, seed){
   if(p >= 1) return true;
   if(p <= 0) return false;
   return hash2(cx|0, cy|0, seed ^ 0x51ed) < p;
+}
+/* 下の色に応じて色を選ぶ斑 (L.on)。
+   エルプセンムスター 44 の小斑は、茶の上では淡色か暗緑、淡色の上では茶か暗緑、というように必ず下と違う色で
+   刷られ、下の塊が替わる所で斑の色も切り替わる。層ごとに色を 1 つ持つ配置ではこの相関が出ない。
+   → 小斑の層は色を持たず、中心の下にある色から L.on[下の色] = {斑の色: 重み} で選ぶ。斑は 1 個の中では色を変えない。
+   L.zone {cell, gain} は色ごとの低周波の場で重みを増減し、同じ色の斑を隣どうしに集める (実物は淡色の斑が
+   続く面と暗緑の斑が続く面に分かれる)。rng を使わず座標のハッシュで選ぶ */
+function spotColorOn(under, cx, cy, w, h, u, L, seed){
+  const opts = Object.entries(L.on[under]).map(([c, p]) => {
+    const f = L.zone ? clumpField(cx, cy, w, h, u, L.zone, seed ^ Math.imul(+c + 1, 0x3d4d)) - 0.5 : 0;
+    return [+c, p * Math.exp((L.zone?.gain ?? 0) * f)];
+  });
+  let t = hash2(cx|0, cy|0, seed ^ 0x2f6b) * opts.reduce((s, o) => s + o[1], 0);
+  for(const [c, p] of opts) if((t -= p) < 0) return c;
+  return opts[opts.length-1][0];
+}
+// L.on の層の近傍探索。小斑は 1 枚に数百〜数万個並ぶため、置いた斑を総当たりすると高い scale で秒単位になる。
+// 升目の辺は間隔判定の最大距離以上に取るので、周囲 3×3 升だけ見れば判定に漏れがない
+function spotGrid(w, h, reach){
+  const nx = Math.max(1, Math.floor(w / reach)), ny = Math.max(1, Math.floor(h / reach));
+  const cells = Array.from({length: nx*ny}, () => []);
+  const at = (x, y) => [Math.min(nx-1, x/w*nx | 0), Math.min(ny-1, y/h*ny | 0)];
+  return {
+    add(q){ const [i, j] = at(q.cx, q.cy); cells[j*nx + i].push(q); },
+    near(x, y){
+      const [i, j] = at(x, y), ids = new Set();
+      for(let dj=-1;dj<=1;dj++) for(let di=-1;di<=1;di++) ids.add(wrapI(j+dj, ny)*nx + wrapI(i+di, nx));
+      return [...ids].flatMap((k) => cells[k]);
+    },
+  };
 }
 /* ドット格子量子化 (P.dots)。
    フィンランド M05 は図案を「六方格子上に並んだ円形ドットの集合」で描く点描様式で、斑の輪郭が円弧の
@@ -2248,6 +2285,10 @@ function keepEdge(out, w, h, color, edge, wrap){
 // P.overprint [[a, b, c], ...] なら色 a と b が重なった所を独立した色 c にする (上記 overprintTable)。
 //   色は組の中でも組の間でも重複させず、c は層に使わない (違反は例外)。c も colors の 1 色なので、配色を変えても重なりの形は残り、色だけを差し替えられる /
 // fuse があれば、斑を 1 つずつ刷る代わりに層全体を距離場で溶け合わせる (上記 fuseLayer。間隔制約も層の中で完結する) /
+// rough なら輪郭に細かいぎざつきを足す (上記 makeSpot 参照) /
+// on {下の色: {斑の色: 重み}} なら color の代わりに、下にある色から斑の色を選ぶ (上記 spotColorOn 参照)。
+//   間隔は同じ層の斑どうしだけで取り、下の塊には制約されない。zone は色ごとの偏り、
+//   fill は斑を置く前に近傍の色へ併合する欠片の面積 (512px・scale 1 基準 px²) /
 // P.dots {pitch, r} なら全層のスタンプ後に六方格子のドットで描き直す (M05 の点描輪郭。上記 applyDots 参照)
 export function genSpots(w, h, seed, scale, P, opt={}){
   const wrap = opt.tileable !== false;
@@ -2274,6 +2315,9 @@ export function genSpots(w, h, seed, scale, P, opt={}){
     // 密度場のシード。L.clump.field が同じ層は同一の場を共有する
     const clumpSeed = L.clump ? (seed ^ 0x9e37 ^ Math.imul((L.clump.field ?? li) + 1, 0x2545)) : 0;
     const mix = overprintTable(P, L.color), haloMix = L.halo ? overprintTable(P, L.halo.color) : null;
+    // 小斑を置く前に、下の塊の円弧どうしの隙間に残った細い地を埋める (実物の塊の中は一様で、隙間は無い)
+    if(L.on && L.fill) cleanupFragments(out, w, h, L.fill * u * u, wrap, P.colors.length);
+    const grid = L.on ? spotGrid(w, h, 2*rHi*(1+gap)) : null;
     let painted = 0, fails = 0;
     // 候補 8 点から「既存斑点との最短距離が最大」のものを採る (Mitchell's best-candidate)。
     // 一様なダーツ投げより間隔が均され、捺染図案の「斑点が散在するが偏らない」配置になる
@@ -2286,7 +2330,7 @@ export function genSpots(w, h, seed, scale, P, opt={}){
         const cx = rng()*w, cy = rng()*h;
         if(L.clump && !clumpAccept(cx, cy, w, h, u, L.clump, clumpSeed)) continue;
         let ok = true, minD = Infinity;
-        for(const q of placed){
+        for(const q of grid ? grid.near(cx, cy) : placed){
           const d2 = dist2(cx, cy, q.cx, q.cy), lim = R + q.R;
           let need;
           if(q.li === li) need = lim*(1+gap);
@@ -2307,10 +2351,14 @@ export function genSpots(w, h, seed, scale, P, opt={}){
         : stampSpot(out, w, h, s, color, wrap, grow, mix);
       // halo は先に刷る (下の版)。halo の画素は自層の面積目標には数えない
       if(halo) stamp(halo.color, halo.grow, haloMix);
-      painted += stamp(L.color, 0, mix);
+      const color = L.on ? spotColorOn(out[(s.cy|0)*w + (s.cx|0)], s.cx, s.cy, w, h, u, L, seed) : L.color;
+      painted += stamp(color, 0, L.on ? overprintTable(P, color) : mix);
       // 間隔判定は halo を含んだ外形で行う (縁まで含めて他の斑と離す)
-      for(const q of parts)
-        placed.push({cx: q.cx, cy: q.cy, R: q.R * (1 + (halo?.grow ?? 0)), li, patch: !!L.patch});
+      for(const q of parts){
+        const spot = {cx: q.cx, cy: q.cy, R: q.R * (1 + (halo?.grow ?? 0)), li, patch: !!L.patch};
+        placed.push(spot);
+        grid?.add(spot);
+      }
     }
   }
   // 後の版の斑点 2 個が前の版の斑点を挟むと、前の色が細い三日月や微小片として残る
@@ -5174,6 +5222,39 @@ export const PRESETS = {
       {name:'ブラウン',      hex:'#8a5a2c'},
       {name:'グリーン',      hex:'#87874c'},
       {name:'ダークパープル', hex:'#523742'},
+    ],
+  },
+  erbsenmuster44: {
+    // ドイツ 1944 年 3 月の Erbsenmuster (通称 pea dot / dot 44)。オーストリアの 1957 年版とは別図案。実物の特徴:
+    //   - 茶の地に、暗緑・淡色・緑の大きな塊。塊の中は一様で、縁は細かくぎざつく → 重ねて融合させる patch 層 + fill + rough
+    //   - その全面に、ほぼ同じ大きさの小斑が 1 つずつ離れて並ぶ → 間隔を正に取った 1 層
+    //   - 斑は必ず下の塊と違う色で、塊が替わる所で色の組み合わせも替わる → on
+    //   - 同じ色の斑が続く面がある (淡色ばかりの面、暗緑ばかりの面) → zone
+    // 形は refs/private/erbsenmuster44.jpg (高さを 512px に揃えた値)、色は実物布地の写真 erbsenmuster44_2.png から採る。
+    // 前者は描き起こし画像で色が濃く、後者は 4 倍ほど寄った写真で塊の全体が写らないため
+    name: 'エルプセンムスター 44 風 (ドイツ)', kind: 'spots', ref: 'erbsenmuster44',
+    // 塊の frac は重なりを含む塗り量で、可視面積ではない。斑の寸法・重みは参照の連結成分を数えた値
+    // (等価半径 p10/50/90 = 6.5 / 8.3 / 10.5px、斑の面積比 0.30)。可視面積比は 地 0.41 / 暗緑 0.28 / 淡色 0.21 / 緑 0.10
+    layers: [
+      {color: 1, patch: true, frac: 0.60, r: [16, 34], elong: [0.10, 0.36], lobe: [0.08, 0.22], wobble: 0.10, rough: 0.05, gap: -0.68,
+       clump: {cell: 256, thr: 0.53, soft: 0.10, field: 0}},
+      {color: 2, patch: true, frac: 0.23, r: [15, 30], elong: [0.10, 0.36], lobe: [0.08, 0.22], wobble: 0.10, rough: 0.05, gap: -0.68,
+       clump: {cell: 200, thr: 0.62, soft: 0.10, field: 1}},
+      {color: 3, patch: true, frac: 0.14, r: [12, 26], elong: [0.10, 0.36], lobe: [0.08, 0.22], wobble: 0.10, rough: 0.05, gap: -0.6,
+       clump: {cell: 200, thr: 0.62, soft: 0.08, field: 2}},
+      {fill: 500, frac: 0.39, r: [6.3, 10.6], elong: [0.08, 0.28], lobe: [0.02, 0.08], wobble: 0.05, rough: 0.035, gap: 0.05, orient: Math.PI/2, orientJitter: 0.8,
+       on: {0: {1: .36, 2: .50, 3: .14}, 1: {0: .31, 2: .35, 3: .34}, 2: {0: .48, 1: .43, 3: .09}, 3: {0: .55, 1: .41, 2: .05}},
+       zone: {cell: 120, gain: 5}},
+    ],
+    minFrag: 30,
+    // 実測: 布地の写真から透かしの帯 (y 275〜330) を除いてつなぎ、
+    // node tools/extract-palette.mjs <結合画像> 4 --median=7 --chroma=3 --core --max-edge=600
+    // 文献は 5 色 (緑が 2 段) とするが、参照 2 枚とも k を増やしても増えるのは布の明暗だけで、緑は 1 つしか分かれない
+    colors: [
+      {name:'ダークブラウン', hex:'#5c4d44'},
+      {name:'ダークグリーン', hex:'#334243'},
+      {name:'ライトブラウン', hex:'#a48a79'},
+      {name:'グリーン', hex:'#7d8066'},
     ],
   },
 };

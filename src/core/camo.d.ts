@@ -59,7 +59,8 @@ export type PresetKey =
   | "erbsentarn57"
   | "m10rs"
   | "ttsmkk44"
-  | "platanenmuster";
+  | "platanenmuster"
+  | "erbsenmuster44";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;

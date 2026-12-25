@@ -109,6 +109,10 @@ export const USE_LABEL: Record<string, L10n> = {
     ja: "プラタナス迷彩 (ドイツ 1937)",
     en: "Plane tree pattern (Germany 1937)",
   },
+  "camo-erbsenmuster44": {
+    ja: "エルプセンムスター 44 (ドイツ 1944)",
+    en: "Erbsenmuster 44 (Germany 1944)",
+  },
   "camo-cce": { ja: "CCE (フランス)", en: "CCE (France)" },
   "camo-jasdf_digital": { ja: "空自デジタル迷彩", en: "JASDF Digital" },
 };

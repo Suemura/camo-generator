@@ -1,6 +1,6 @@
 // P.upright (上下反転の禁止) の回帰ガード。TAZ 83 は緑・赤の斑の下端だけが櫛歯状に毛羽立つ。
 import { describe, expect, it } from "vitest";
-import { generate, PRESETS, type PresetKey } from "../src/core/camo.js";
+import { generate } from "../src/core/camo.js";
 
 const SIZE = 512;
 const TAN = 1;
@@ -26,13 +26,6 @@ function countTeeth(index: Uint8Array): { down: number; up: number } {
 }
 
 describe("クイルトの上下固定 (upright)", () => {
-  it("upright を持つのは taz83 だけ", () => {
-    const keys = (Object.keys(PRESETS) as PresetKey[]).filter(
-      (k) => PRESETS[k].upright !== undefined,
-    );
-    expect(keys).toEqual(["taz83"]);
-  });
-
   it("taz83 の毛羽は下向きが優勢", () => {
     for (const seed of [1234, 777, 211025]) {
       const { down, up } = countTeeth(generate("taz83", SIZE, SIZE, seed, 1.0).index);

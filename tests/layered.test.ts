@@ -47,9 +47,7 @@ describe("中間 index", () => {
 });
 
 describe("dry (掠れた縁)", () => {
-  it("MTP だけが使い、外すと輪郭だけが変わる", () => {
-    const uses = keys.filter((k) => (PRESETS[k].marks as { dry?: number }[]).some((m) => m.dry));
-    expect(uses).toEqual(["mtp"]);
+  it("外すと輪郭だけが変わる", () => {
     const P = PRESETS.mtp;
     const marks = (P.marks as { dry?: number }[]).map((m) => ({ ...m, dry: 0 }));
     const a = generate("mtp", 256, 256, 5, 1).index;
@@ -247,12 +245,8 @@ describe("jgsdf1 (尖った腕の塊)", () => {
     const a = generate("jgsdf1", 512, 512, 777, 1).index;
     expect(generate("jgsdf1", 512, 512, 777, 1, { progress: () => {} }).index).toEqual(a);
   });
-  it("halo は jgsdf1 と mitchell53 だけが使い、外すと地色の線が消える", () => {
+  it("halo を外すと地色の線が消える", () => {
     type M = { halo?: number };
-    expect(keys.filter((k) => (PRESETS[k].marks as M[]).some((m) => m.halo))).toEqual([
-      "jgsdf1",
-      "mitchell53",
-    ]);
     const ground = () =>
       generate("jgsdf1", 384, 384, 5, 1).index.reduce((s, v) => s + (v === 0 ? 1 : 0), 0);
     const P = PRESETS.jgsdf1;
@@ -276,13 +270,6 @@ describe("jigsaw56 (片側の縁)", () => {
     for (const v of index) n[v]++;
     return n.map((c) => c / index.length);
   };
-
-  it("shade / glint を使うのは jigsaw56 だけ", () => {
-    const uses = (Object.keys(PRESETS) as PresetKey[]).filter(
-      (k) => PRESETS[k].shade || PRESETS[k].glint,
-    );
-    expect(uses).toEqual(["jigsaw56"]);
-  });
 
   it.each([
     [512, 512, 0.7],
@@ -491,13 +478,6 @@ describe("flachentarn58 (ちぎれた縁)", () => {
       expect(parts, `seed ${seed}`).toBeLessThan(8);
     }
   });
-
-  it("frill を使うのは flachentarn58 と mitchell53、bare は flachentarn58 だけ", () => {
-    const users = (name: "frill" | "bare") =>
-      keys.filter((k) => (PRESETS[k].marks as { frill?: 1; bare?: 1 }[]).some((M) => M[name]));
-    expect(users("frill")).toEqual(["flachentarn58", "mitchell53"]);
-    expect(users("bare")).toEqual(["flachentarn58"]);
-  });
 });
 
 describe("vsr93 (縦に流れる塊)", () => {
@@ -622,28 +602,6 @@ describe("ttsko84 (枝の太い帯)", () => {
       PRESETS.ttsko84 = P;
     }
   });
-
-  it("limb の armR を使うのは ttsko84 / vz95 / vz60 / m59es / pla_oceanic90 と、TAZ 90・K17 の図案だけ", () => {
-    for (const k of keys) {
-      const uses = (PRESETS[k].marks as { draw?: { armR?: 1 }[] }[]).some((M) =>
-        M.draw?.some((D) => D.armR),
-      );
-      expect(uses, k).toBe(
-        [
-          "ttsko84",
-          "vz95",
-          "vz60",
-          "m59es",
-          "taz90",
-          "taz07",
-          "mut16",
-          "k17_navy",
-          "k17_coast",
-          "pla_oceanic90",
-        ].includes(k),
-      );
-    }
-  });
 });
 
 describe("vz60 (黒地に大きな塊と、砂色の内側の島)", () => {
@@ -720,25 +678,9 @@ describe("vz60 (黒地に大きな塊と、砂色の内側の島)", () => {
       PRESETS.vz60 = P;
     }
   });
-
-  it("least / rim を使うのは vz60 だけ", () => {
-    for (const k of keys) {
-      const uses = (PRESETS[k].marks as { least?: number; rim?: number }[]).some(
-        (M) => M.least || M.rim,
-      );
-      expect(uses, k).toBe(k === "vz60");
-    }
-  });
 });
 
 describe("bme (濃淡の地と三角片)", () => {
-  const inkOf = (P: (typeof PRESETS)["bme"]) =>
-    ((P.marks ?? []) as { draw?: { ink: string }[] }[]).flatMap(
-      (m) => m.draw?.map((d) => d.ink) ?? [],
-    );
-  it("tri を使うのは bme だけ", () => {
-    expect(keys.filter((k) => inkOf(PRESETS[k]).includes("tri"))).toEqual(["bme"]);
-  });
   // 参照の実測: 青緑 0.179 / 茶 0.137 / 淡い灰緑 (グレーグリーンと白の 3:1) 0.136 / 白 0.042、地 (2 色の濃淡) は約 0.46
   it.each([
     [512, 512, 1, 0.08],
@@ -796,25 +738,9 @@ describe("m2015hu (硬い境界の重ね刷りと途切れた枝)", () => {
       expect(new Set(generate("m2015hu", 512, 512, seed, 0.4).index).size).toBe(7);
     }
   });
-
-  it("途切れた枝 (trail) を使う layered は m2015hu だけ", () => {
-    const users = (Object.keys(PRESETS) as (keyof typeof PRESETS)[]).filter(
-      (k) => PRESETS[k].kind === "layered" && JSON.stringify(PRESETS[k]).includes('"trail"'),
-    );
-    expect(users).toEqual(["m2015hu"]);
-  });
 });
 
 describe("mkk38 (突起のある大きな塊)", () => {
-  it("amoeba / clear を使うのは mkk38 だけ", () => {
-    type M = { draw?: { ink: string; clear?: number }[] };
-    const uses = keys.filter((k) =>
-      (PRESETS[k].marks as M[]).some((m) =>
-        m.draw?.some((d) => d.ink === "amoeba" || d.clear != null),
-      ),
-    );
-    expect(uses).toEqual(["mkk38"]);
-  });
   it.each([
     [512, 512, 1],
     [512, 512, 0.4],
@@ -1004,10 +930,6 @@ describe("m59es (地色の抜きに半透明の版を重ねる)", () => {
       for (const c of [3, 6]) expect(seen.has(c), `seed ${seed} 色 ${c}`).toBe(true);
     }
   });
-
-  it("平塗りで重なりを持つのは m59es と m64pt だけ", () => {
-    expect(keys.filter((k) => PRESETS[k].overprint)).toEqual(["m59es", "m64pt"]);
-  });
 });
 
 describe("mitchell53 (円弧の連なる雲形)", () => {
@@ -1094,8 +1016,6 @@ describe("m64pt (縦に引いた平筆と、重なりの色)", () => {
   type Mark = { color: number; draw?: { ink: string }[] };
   const P = PRESETS.m64pt;
   const SEEDS = [1234, 777, 211025];
-  const inkOf = (k: PresetKey) =>
-    (PRESETS[k].marks as Mark[]).flatMap((M) => M.draw?.map((D) => D.ink) ?? []);
   /** 一部の設定だけを変えて生成する */
   const gen = (seed: number, scale: number, patch: object = {}) => {
     PRESETS.m64pt = { ...P, ...patch };
@@ -1106,10 +1026,6 @@ describe("m64pt (縦に引いた平筆と、重なりの色)", () => {
     }
   };
   const marks = P.marks as Mark[];
-
-  it("broom を使うのは m64pt だけ", () => {
-    expect(keys.filter((k) => inkOf(k).includes("broom"))).toEqual(["m64pt"]);
-  });
 
   it("ダークブラウンは、赤褐色と緑の両方が刷られた画素だけに出る", () => {
     for (const seed of SEEDS) {
@@ -1199,9 +1115,6 @@ describe("taz90 (縦の鋸歯)", () => {
     return upright / flat;
   };
 
-  it("saw を使うのは TAZ 90 の図案だけ", () => {
-    expect(keys.filter((k) => marks(k).some((m) => m.saw))).toEqual(["taz90", "taz07", "mut16"]);
-  });
   // 継ぎ目をまたぐ歯は全体の 0.1% ほどの画素しか動かさず、絵の統計では壊れても気づけない
   it("歯の長さは、タイルのときだけ横 nx 本・縦 ny 区画で繰り返す", () => {
     const [nx, ny] = [7, 3];
@@ -1409,20 +1322,6 @@ describe("wineleaf53 (切れ込みと葉脈のある葉)", () => {
     const area = left.size / on.length;
     return { area, median: medianSize(left, w) };
   };
-
-  it("resize を使うのは mkk38 と wineleaf53 だけ", () => {
-    const uses = keys.filter((k) =>
-      ((PRESETS[k].marks ?? []) as { resize?: number[] }[]).some((m) => m.resize),
-    );
-    expect(uses).toEqual(["mkk38", "wineleaf53"]);
-  });
-
-  it("葉脈と小枝の指定を使うのは wineleaf53 だけ", () => {
-    const uses = keys.filter((k) =>
-      ((PRESETS[k].marks ?? []) as Mark[]).some((m) => m.vein || m.hair),
-    );
-    expect(uses).toEqual(["wineleaf53"]);
-  });
 
   // 半径の下限を外すと、高スケールの葉脈は切れ切れになるか消える
   it.each([

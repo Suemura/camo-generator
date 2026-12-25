@@ -131,10 +131,6 @@ describe("P.overprint (重なりの色)", () => {
       ...(overprint ? { overprint } : {}),
     }).index;
 
-  it("重なりを持つ斑点系は erbsentarn57 だけ", () => {
-    const uses = KEYS.filter((k) => PRESETS[k].kind === "spots" && PRESETS[k].overprint);
-    expect(uses).toEqual(["erbsentarn57"]);
-  });
   it("2 つの版の交わりだけが重なりの色になり、それ以外の画素は変わらない", () => {
     const plain = synth([L(1), L(2)]);
     const mixed = synth([L(1), L(2)], [[1, 2, 3]]);
@@ -179,7 +175,6 @@ describe("P.overprint (重なりの色)", () => {
 describe("lobes / halo.p", () => {
   type Halo = { color: number; grow: number; p?: number };
   type SpotLayer = { color: number; lobes?: unknown; halo?: Halo };
-  const layersOf = (k: PresetKey) => (PRESETS[k].layers ?? []) as SpotLayer[];
   const synth = (layer: Partial<SpotLayer> & { frac: number }) =>
     genSpots(256, 256, 1234, 1.0, {
       name: "test",
@@ -190,12 +185,6 @@ describe("lobes / halo.p", () => {
   const halo = { color: 2, grow: 0.5 };
   const count = (idx: Uint8Array, c: number) => idx.reduce((n, v) => n + (v === c ? 1 : 0), 0);
 
-  it("持つのは erbsentarn57 だけ", () => {
-    expect(KEYS.filter((k) => layersOf(k).some((l) => l.lobes))).toEqual(["erbsentarn57"]);
-    expect(KEYS.filter((k) => layersOf(k).some((l) => l.halo?.p !== undefined))).toEqual([
-      "erbsentarn57",
-    ]);
-  });
   it("halo.p: 0 は縁取りなし、省略は 1 と同じ、中間は一部の斑だけ", () => {
     const all = synth({ frac: 0.3, halo });
     expect(synth({ frac: 0.3, halo: { ...halo, p: 0 } })).toEqual(synth({ frac: 0.3 }));
@@ -221,9 +210,6 @@ describe("L.on (下の色で決まる斑の色)", () => {
   const patches = layersOf("erbsenmuster44").filter((l) => !l.on);
   const dots = layersOf("erbsenmuster44").find((l) => l.on) as Layer;
 
-  it("on を持つのは erbsenmuster44 だけ", () => {
-    expect(KEYS.filter((k) => layersOf(k).some((l) => l.on))).toEqual(["erbsenmuster44"]);
-  });
   it("対応表は全色を下の色として持ち、自分と同じ色は選ばない", () => {
     const on = dots.on as Record<string, Record<string, number>>;
     expect(Object.keys(on)).toEqual(P.colors.map((_, i) => String(i)));
@@ -254,12 +240,6 @@ describe("L.on (下の色で決まる斑の色)", () => {
 // 「dots を持つプリセットが増えていないか」と「後処理が実際に出力を変えているか」を固定する
 describe("P.dots (六方格子ドット量子化)", () => {
   const DOTTED: PresetKey[] = ["m05", "m05_snow"];
-  it("dots を持つのは M05 系だけ", () => {
-    const keys = (Object.keys(PRESETS) as PresetKey[]).filter(
-      (k) => (PRESETS[k] as { dots?: unknown }).dots,
-    );
-    expect(keys.sort()).toEqual([...DOTTED].sort());
-  });
   it.each(DOTTED)("%s: dots を外すと同じ seed の出力が変わる", (key) => {
     const P = PRESETS[key];
     const { dots: _dots, ...noDots } = P as typeof P & { dots: unknown };
@@ -276,10 +256,6 @@ describe("P.dots (六方格子ドット量子化)", () => {
 describe("L.fuse (溶け合う層)", () => {
   const isDark = (v: number) => v === 3;
 
-  it("fuse を持つのは platanenmuster と m98no だけ", () => {
-    const has = KEYS.filter((k) => (PRESETS[k].layers as { fuse?: number }[]).some((l) => l.fuse));
-    expect(has).toEqual(["platanenmuster", "m98no"]);
-  });
   // 縁の幅はスケールに反比例して縮むので、細かい模様で 0px にならないことも見る。
   // seed 6 × 4 は、暗色に切られた縁の断片が欠片除去で地へ併合されて触れていたケース
   const edgeCases = [
@@ -412,14 +388,6 @@ describe("m98no (大きな塊を fuse / under / fit で作る)", () => {
       }
     }
     expect(diff / small.length).toBeLessThan(0.04);
-  });
-  it("under / fit を使うのは m98no だけ", () => {
-    const has = KEYS.filter((k) =>
-      (PRESETS[k].layers as { under?: number; fit?: number }[]).some(
-        (l) => l.under !== undefined || l.fit !== undefined,
-      ),
-    );
-    expect(has).toEqual(["m98no"]);
   });
   it("極端なスケールと tileable: false でも 3 色が残る", () => {
     for (const scale of [0.4, 10]) {

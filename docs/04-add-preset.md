@@ -45,7 +45,7 @@ Issue（#21 のサブ Issue）
 - **ソース図案**（クイルト系で実物図案を使う場合）: `node tools/gen-src.mjs refs/private/<key>.<ext> src/core/<key>src.js <k> <PREFIX>`。`k` は値数（2..8）で、RLE ビット幅は自動選択（k≤4 なら 2bit、k>4 なら 3bit）。サイズが大きければ `digsrc.js` と同じく動的 import + `registerSources()` にする（目安: 数十 KB なら静的 import、100KB 超なら動的）。既存図案の流用（CCE は M81 を `srcAspect: 1.5` で横伸長、DBDU は DCU 図案を `src: 'dcu'` で共有）も選択肢
 - **色役割名**: `src/i18n/color-roles.ts` に無い名前を使ったら、`meta.ts` の `colorNames` に `ja → en` を書く（テストが検出する）。別のプリセットが同じ名前を使っていれば、同じ英語名にする
 - **共有図案**: 配色替えで図案を使い回すときは、`src/presets/_shared/` に置いて両方から import する
-- **専用テスト**: 新しい層や後処理を足したら、既存プリセットに波及しないことをテストで固定する（DBDU の `tests/chips.test.ts` は「`chips` を持つのは `dbdu` だけ」を検証している）
+- **専用テスト**: 新しい層や後処理を足したら、`tests/presets/<key>.test.ts` を新しく作って効果を固定する。既存のテストファイルには追記しない。配色替えは `tests/helpers/recolor.ts`、画面と書き出しの一致の追加検査は `tests/helpers/same-picture.ts` の関数を呼ぶ。「この指定を使うのは X だけ」と使用キーを列挙するテストは書かない（同じ指定を使うプリセットを足すたびに衝突する。既存プリセットへの波及は回帰スナップショットが検出する）
 - **README**: 新しい手法なら `README.md` と `README.en.md` の「生成の仕組み」表に 1 行足す（同梱する派生データが出る場合はクレジット節も）。プリセットの追加だけなら変更しない（表は代表例だけを載せる）
 
 ## 3. カラーライブラリへの登録（忘れやすい）
@@ -86,7 +86,7 @@ Issue（#21 のサブ Issue）
 
 ### 3.3 変更するファイル
 
-`src/presets/<key>/colors.json` だけ。`{ "uses": {...}, "colors": [...] }` の形で、`colors` に §3.2 のエントリ、`uses` に新しい用途タグの見出し（`"camo-<key>": { "ja": ..., "en": ... }`。無いとテストが落ちる）を書く。
+`src/presets/<key>/colors.json`（既存の規格色を用途タブに出すときだけ、§3.1 のとおり共有の `palette-library.json` も）。`{ "uses": {...}, "colors": [...] }` の形で、`colors` に §3.2 のエントリ、`uses` に新しい用途タグの見出し（`"camo-<key>": { "ja": ..., "en": ... }`。無いとテストが落ちる）を書く。
 
 - `src/data/palette-library.json` は規格色など、特定のプリセットに属さない色の置き場。プリセットの実測色は足さない（分割前からある一部の実測色は、並びを保つために残してある）
 - 国タグが新しければ `src/data/countries.ts` の `COUNTRY_LABEL` に追加する
@@ -207,7 +207,7 @@ PR を作ったら終わりではない。ユーザーがローカル Camo Lab�
 | --- | --- |
 | `src/core/camo.js`（生成エンジン、`SRCS`）/ `camo.d.ts` | 手で解く。**両側を残す** |
 | `docs/01-tech-verification.md` | 手で解く。同じ節に両側の箇条書きを残し、重複する知見は 1 つに統合する |
-| 生成手法の共通テスト（`tests/layered.test.ts` など） | 手で解く。両側のケースを残す |
+| `src/data/palette-library.json`（規格色に用途タグを足すとき）/ `countries.ts`（新しい国） | 手で解く。両側のタグ・国を残す |
 
 `.gitattributes` の `merge=union` などで自動解決しようとしない。手元の git にしか効かず、GitHub のマージ判定では衝突のまま残る。
 

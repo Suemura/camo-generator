@@ -6,6 +6,7 @@ import { PRESET_META } from "@/data/presets-meta";
 import type { Lang } from "@/i18n/types";
 
 export const COLOR_ROLE_EN: Record<string, string> = {
+  ...Object.assign({}, ...Object.values(PRESET_META).map((m) => m.colorNames)),
   サンド: "Sand",
   グリーン: "Green",
   ブラウン: "Brown",
@@ -95,7 +96,6 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   パープルブルー: "Violet Blue",
   ペールブルー: "Pale Blue",
   ペールラベンダー: "Pale Lavender",
-  ...Object.assign({}, ...Object.values(PRESET_META).map((m) => m.colorNames)),
 };
 
 /** 色役割名の表示。en で未定義なら ja 名をそのまま返す (URL 由来のカスタム名など) */

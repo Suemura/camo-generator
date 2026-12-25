@@ -1,7 +1,7 @@
 // クイルト系の任意オプション (topTurn / fragK) の回帰ガード。
 // どちらも既定では無効で、持たないプリセットの出力を変えないことが前提。
 import { describe, expect, it } from "vitest";
-import { generate, PRESETS, type PresetKey } from "../src/core/camo.js";
+import { generate } from "../src/core/camo.js";
 
 /** 値 v の 4 連結成分 (トーラス) のうち、面積が max 未満のものを数える */
 function smallComponents(index: Uint8Array, w: number, h: number, max: number): number {
@@ -36,13 +36,6 @@ function smallComponents(index: Uint8Array, w: number, h: number, max: number): 
 }
 
 describe("クイルトの任意オプション", () => {
-  it("topTurn / fragK を持つのは vegetato と taz83 だけ", () => {
-    const keys = (Object.keys(PRESETS) as PresetKey[]).filter(
-      (k) => PRESETS[k].topTurn !== undefined || PRESETS[k].fragK !== undefined,
-    );
-    expect(keys).toEqual(["vegetato", "taz83"]);
-  });
-
   it("vegetato は既定の下限 (110px²) 未満の飛沫を残し、woodland は残さない", () => {
     const veg = generate("vegetato", 512, 512, 211025, 1.0).index;
     const m81 = generate("woodland", 512, 512, 211025, 1.0).index;

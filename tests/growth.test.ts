@@ -76,12 +76,6 @@ const maxAreaDiff = (a: number[], b: number[]) => Math.max(...a.map((v, i) => Ma
 const SEEDS = [1234, 777, 211025];
 
 describe("genGrowth の rim", () => {
-  it("rim を持つのは rok_granite と jasdf_digital と m2008tr だけ", () => {
-    const withRim = (Object.keys(PRESETS) as PresetKey[]).filter((k) =>
-      layersOf(k).some((l) => l.rim),
-    );
-    expect(withRim).toEqual(["rok_granite", "jasdf_digital", "m2008tr"]);
-  });
   it("ベージュの境界の 9 割以上が地になり、rim を外すと下回る", () => {
     const noRim = { ...P, layers: layersOf("rok_granite").map((l) => ({ ...l, rim: undefined })) };
     for (const seed of SEEDS) {
@@ -113,23 +107,6 @@ describe("genGrowth の rim", () => {
 });
 
 describe("genGrowth の sizeByWidth", () => {
-  it("有効なのは rok_granite 以降に足したプリセットだけ (以前のものは共有 URL の絵が変わるので無効のまま)", () => {
-    const on = (Object.keys(PRESETS) as PresetKey[]).filter((k) => PRESETS[k].sizeByWidth);
-    expect(on).toEqual([
-      "rok_granite",
-      "jasdf_digital",
-      "m10rs",
-      "ttsmkk44",
-      "m2008tr",
-      "wavepat",
-      "cadpat_ar",
-      "jmsdf_digital",
-      "rmn_digital",
-      "pcg_blue",
-      "doreng_layar",
-      "mm14_navy",
-    ]);
-  });
   it("正方形では有効・無効の出力が同じ", () => {
     for (const key of ["marpat", "rok_granite"] as const) {
       const on = genGrowth(512, 512, 1234, 1, { ...PRESETS[key], sizeByWidth: true });
@@ -180,21 +157,6 @@ describe("genGrowth の fray", () => {
     ),
   };
 
-  it("fray / rough を持つのは m10rs・m2008tr・cadpat_ar と海洋の 4 種だけ", () => {
-    const on = (Object.keys(PRESETS) as PresetKey[]).filter(
-      (k) =>
-        PRESETS[k].kind === "growth" && /"(fray|rough)":/.test(JSON.stringify(PRESETS[k].layers)),
-    );
-    expect(on).toEqual([
-      "m10rs",
-      "m2008tr",
-      "cadpat_ar",
-      "jmsdf_digital",
-      "rmn_digital",
-      "pcg_blue",
-      "doreng_layar",
-    ]);
-  });
   it("崩れが途切れる長い縁が無く、面積は大きく変わらない", () => {
     for (const seed of SEEDS) {
       const a = run(M, seed);
@@ -295,12 +257,6 @@ describe("genGrowth の flow", () => {
     // 1 色の面積で割って比率にする
     return diff / (512 / 6) ** 2 / 0.4 / SEEDS.length;
   };
-  it("flow を持つのは ttsmkk44 と m2008tr と wavepat だけ", () => {
-    const on = (Object.keys(PRESETS) as PresetKey[]).filter(
-      (k) => PRESETS[k].flowField || (layersOf(k) as FlowOpt[]).some((l) => l.flow),
-    );
-    expect(on).toEqual(["ttsmkk44", "m2008tr", "wavepat"]);
-  });
   it("指定した角度に流れ、角度の符号で向きが反転する", () => {
     expect(slant({ flow: 4 }, { angle: Math.PI / 4 })).toBeGreaterThan(0.2);
     expect(slant({ flow: 4 }, { angle: -Math.PI / 4 })).toBeLessThan(-0.2);
@@ -483,13 +439,6 @@ describe("WAVEPAT 風の波", () => {
       expect(aligned(out.map((d) => d.angle - at(d.x, d.y)))).toBeGreaterThan(0.78);
       expect(aligned(directions(still, seed).out.map((d) => d.angle))).toBeGreaterThan(0.9);
     }
-  });
-  it("apart を持つのは wavepat だけ", () => {
-    const on = (Object.keys(PRESETS) as PresetKey[]).filter(
-      (k) =>
-        PRESETS[k].kind === "growth" && (PRESETS[k].layers as WaveLayer[]).some((l) => l.apart),
-    );
-    expect(on).toEqual(["wavepat"]);
   });
   it.each([true, false])(
     "波筋どうしは接しない。apart を外すと接して太る (tileable: %s)",

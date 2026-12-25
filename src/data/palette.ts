@@ -59,6 +59,7 @@ export { COUNTRY_LABEL } from "./countries";
 
 /** 用途の見出し。プリセットの色だけに付くタグは、各プリセットの colors.json の uses に書く */
 export const USE_LABEL: Record<string, L10n> = {
+  ...Object.assign({}, ...Object.values(PRESET_COLORS).map((p) => p.uses)),
   tank: { ja: "戦車 / 車両", en: "Tanks / vehicles" },
   aircraft: { ja: "航空機", en: "Aircraft" },
   ship: { ja: "艦船", en: "Ships" },
@@ -73,7 +74,6 @@ export const USE_LABEL: Record<string, L10n> = {
   "camo-3color-desert": { ja: "3 色デザート", en: "3-color desert" },
   "camo-jgsdf2": { ja: "陸自迷彩 2 型", en: "JGSDF Type 2" },
   "camo-auscam": { ja: "オーストラリア DPCU", en: "Australian DPCU" },
-  ...Object.assign({}, ...Object.values(PRESET_COLORS).map((p) => p.uses)),
 };
 
 const uniq = (xs: string[]) => Array.from(new Set(xs));

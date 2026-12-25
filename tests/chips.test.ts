@@ -3,7 +3,7 @@
 // (先に置くと多数決ミップ・領域成長シーム・minFrag の欠片除去に消される)。
 // この位置関係が崩れたことを検出するのが目的。
 import { describe, expect, it } from "vitest";
-import { generate, PRESETS, type PresetKey, registerSources } from "../src/core/camo.js";
+import { generate, PRESETS, registerSources } from "../src/core/camo.js";
 import * as digsrc from "../src/core/digsrc.js";
 
 registerSources(digsrc);
@@ -43,13 +43,6 @@ function components(index: Uint8Array, w: number, h: number, v: number): number[
 }
 
 describe("DBDU の小石層", () => {
-  it("chips を持つのは dbdu だけ (他プリセットの出力に影響しない)", () => {
-    const withChips = (Object.keys(PRESETS) as PresetKey[]).filter(
-      (k) => (PRESETS[k] as { chips?: unknown }).chips,
-    );
-    expect(withChips).toEqual(["dbdu"]);
-  });
-
   for (const seed of [1234, 777]) {
     for (const scale of [0.7, 1.0, 2.0]) {
       it(`seed ${seed} / scale ${scale}: 小石が残り黒縁が付く`, () => {

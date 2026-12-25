@@ -1,12 +1,29 @@
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
+import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
-import { writeIndexes } from "./tools/gen-presets.mjs";
+import { presetsDir, writeIndexes } from "./tools/gen-presets.mjs";
 
 writeIndexes();
 
+/** dev の起動中にプリセットを足したり消したりしたとき、一覧を作り直す */
+const presetIndex: Plugin = {
+  name: "preset-index",
+  configureServer(server) {
+    server.watcher.on("all", (event, file) => {
+      if (!/^(add|unlink)$/.test(event) || !file.startsWith(presetsDir)) return;
+      if (file.includes("/generated/")) return;
+      try {
+        writeIndexes();
+      } catch (e) {
+        server.config.logger.error(`プリセット一覧を作れません: ${e}`);
+      }
+    });
+  },
+};
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), presetIndex],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   css: { preprocessorOptions: { scss: { api: "modern-compiler" } } },
   // chunkSizeWarningLimit: three.js (3D プレビュー) は動的 import の別チャンクで ~700KB。初期バンドルには入らない

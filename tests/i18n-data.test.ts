@@ -9,6 +9,7 @@ import { ENV_LABEL, ERA_LABEL, PRESET_GROUPS, PRESET_META } from "../src/data/pr
 import { COLOR_ROLE_EN, colorRole } from "../src/i18n/color-roles";
 import type { L10n } from "../src/i18n/types";
 import { LANGS } from "../src/i18n/types";
+import { PRESET_COLORS } from "../src/presets/generated/colors";
 
 const expectL10n = (l: L10n) => {
   for (const lang of LANGS) expect(l[lang].trim()).not.toBe("");
@@ -57,6 +58,11 @@ describe("カラーライブラリ (palette-library.json と各プリセット�
   it("id が重複しない", () => {
     const ids = LIBRARY.map((c) => c.id);
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+  });
+  it("用途の見出しが、共通の表とほかのプリセットに一致する", () => {
+    for (const [key, p] of Object.entries(PRESET_COLORS))
+      for (const [use, label] of Object.entries(p.uses ?? {}))
+        expect(USE_LABEL[use], `${key}: ${use}`).toEqual(label);
   });
   it("tags.hue が定義済み", () => {
     expect(LIBRARY.filter((c) => !HUE_LABEL[c.tags.hue]).map((c) => c.id)).toEqual([]);

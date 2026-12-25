@@ -29,23 +29,19 @@ export function AboutEn() {
 
       <h2>3D preview assets</h2>
       <p>
-        The environment lighting and fabric texture maps used in the &ldquo;3D&rdquo; view mode are
-        all CC0 (public-domain equivalent).
+        The fabric texture maps and outdoor background photos used in the &ldquo;3D&rdquo; view mode
+        are CC0 (public-domain equivalent). The models and studio lighting were made for this
+        project.
       </p>
       <ul className={styles.credits}>
         <li>
-          Environment (HDRI): <em>{CREDITS.hdriTitle}</em> — {CREDITS.hdriAuthor},{" "}
-          <a href={LINKS.polyHavenHdri}>{CREDITS.polyHaven}</a> (CC0)
+          Fabric normal / roughness maps: <em>{CREDITS.fabric036Title}</em> —{" "}
+          <a href={LINKS.ambientCgFabric036}>{CREDITS.ambientCg}</a> (CC0)
         </li>
         <li>
-          Fabric (plain weave): <em>{CREDITS.fabric036Title}</em> —{" "}
-          <a href={LINKS.ambientCgFabric036}>{CREDITS.ambientCg}</a> (CC0). Normal / roughness maps
-          for the sphere and cloth models
-        </li>
-        <li>
-          Fabric (ripstop): <em>{CREDITS.fabric062Title}</em> —{" "}
-          <a href={LINKS.ambientCgFabric062}>{CREDITS.ambientCg}</a> (CC0). Normal / roughness maps
-          for the pouch model
+          Backgrounds (forest / desert): <a href={LINKS.polyHavenForest}>{CREDITS.forestTitle}</a> /{" "}
+          <a href={LINKS.polyHavenDesert}>{CREDITS.desertTitle}</a> by {CREDITS.forestAuthor} /{" "}
+          {CREDITS.desertAuthor}, {CREDITS.polyHaven} (CC0)
         </li>
         <li>
           3D rendering by <a href={LINKS.threeJs}>{CREDITS.threeJs}</a> (MIT)
@@ -60,12 +56,17 @@ export function AboutEn() {
         <li>
           The JGSDF Type 2 source map is indexed data derived from{" "}
           <a href={LINKS.wikimediaJgsdfType2}>{CREDITS.jgsdfType2FileTitle}</a> (photo by{" "}
-          {CREDITS.jgsdfType2Photographer}, CC BY 3.0)
+          {CREDITS.jgsdfType2Photographer}, <a href={LINKS.ccBy30}>CC BY 3.0</a>)
         </li>
         <li>
           The DPM / Desert DPM source maps are indexed data derived from{" "}
           <a href={LINKS.wikimediaDpm}>{CREDITS.dpmFileTitle}</a> (photo by{" "}
           {CREDITS.dpmPhotographer}, UK MOD). {CREDITS.oglNotice}
+        </li>
+        <li>
+          The TAZ 83 source map is indexed data stitched together from the fabric in{" "}
+          <a href={LINKS.wikimediaTaz83}>{CREDITS.taz83FileTitle}</a> (photo by{" "}
+          {CREDITS.taz83Photographer}, <a href={LINKS.ccBy20}>CC BY 2.0</a>)
         </li>
         <li>
           The quilting method extends the idea of Efros &amp; Freeman (2001) Image Quilting to

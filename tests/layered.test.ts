@@ -43,6 +43,22 @@ describe("中間 index", () => {
   });
 });
 
+describe("dry (掠れた縁)", () => {
+  it("MTP だけが使い、外すと輪郭だけが変わる", () => {
+    const uses = keys.filter((k) => (PRESETS[k].marks as { dry?: number }[]).some((m) => m.dry));
+    expect(uses).toEqual(["mtp"]);
+    const P = PRESETS.mtp;
+    const marks = (P.marks as { dry?: number }[]).map((m) => ({ ...m, dry: 0 }));
+    const a = generate("mtp", 256, 256, 5, 1).index;
+    PRESETS.mtp = { ...P, marks };
+    const b = generate("mtp", 256, 256, 5, 1).index;
+    PRESETS.mtp = P;
+    const changed = a.reduce((s, v, i) => s + (v === b[i] ? 0 : 1), 0) / a.length;
+    expect(changed).toBeGreaterThan(0.005);
+    expect(changed).toBeLessThan(0.15);
+  });
+});
+
 for (const key of keys) {
   describe(key, () => {
     const P = PRESETS[key];

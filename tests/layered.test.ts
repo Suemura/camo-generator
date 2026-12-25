@@ -663,3 +663,71 @@ describe("bme (濃淡の地と三角片)", () => {
     }
   });
 });
+
+describe("m64pt (縦に引いた平筆と、重なりの色)", () => {
+  type Mark = { color: number; draw?: { ink: string }[] };
+  const P = PRESETS.m64pt;
+  const SEEDS = [1234, 777, 211025];
+  const inkOf = (k: PresetKey) =>
+    (PRESETS[k].marks as Mark[]).flatMap((M) => M.draw?.map((D) => D.ink) ?? []);
+  /** 一部の設定だけを変えて生成する */
+  const gen = (seed: number, scale: number, patch: object = {}) => {
+    PRESETS.m64pt = { ...P, ...patch };
+    try {
+      return generate("m64pt", 384, 384, seed, scale).index;
+    } finally {
+      PRESETS.m64pt = P;
+    }
+  };
+  const marks = P.marks as Mark[];
+
+  it("broom と、平塗りの重なりを使うのは m64pt だけ", () => {
+    expect(keys.filter((k) => inkOf(k).includes("broom"))).toEqual(["m64pt"]);
+    expect(keys.filter((k) => PRESETS[k].overprint)).toEqual(["m64pt"]);
+  });
+
+  it("ダークブラウンは、赤褐色と緑の両方が刷られた画素だけに出る", () => {
+    for (const seed of SEEDS) {
+      const got = gen(seed, 1, { minFrag: 0 });
+      // 版の形は番号ごとの乱数で決まるので、もう一方の版の色を地色に変えても動かない
+      const only = (color: number) =>
+        gen(seed, 1, {
+          minFrag: 0,
+          overprint: undefined,
+          marks: marks.map((M) => (M.color === color ? M : { ...M, draw: [], cover: undefined })),
+        });
+      const red = only(1);
+      const green = only(2);
+      const bad = got.findIndex((v, i) => v !== (red[i] ? 1 : 0) + (green[i] ? 2 : 0));
+      expect(bad, `seed ${seed}`).toBe(-1);
+    }
+  });
+
+  // 参照の実測: 地 0.31 / 赤褐色 0.19 / 緑 0.24 / 重なり 0.26。重なりの広さは 2 版の位置で振れるので、
+  // 版ごとの面積 (重なりを含む) を合わせ、4 色がどれも残ることを見る
+  it.each([0.4, 0.7, 1, 2, 5])("×%s: 版ごとの面積が実測に近く、4 色とも残る", (scale) => {
+    for (const seed of SEEDS) {
+      const n = [0, 0, 0, 0];
+      const index = gen(seed, scale);
+      for (const v of index) n[v] += 1 / index.length;
+      expect(Math.abs(n[1] + n[3] - 0.45), `seed ${seed} 赤褐色`).toBeLessThan(0.05);
+      expect(Math.abs(n[2] + n[3] - 0.5), `seed ${seed} 緑`).toBeLessThan(0.05);
+      for (const v of n) expect(v, `seed ${seed}`).toBeGreaterThan(0.05);
+    }
+  });
+
+  it("縦の図案: 縦の境目が横の境目の 1.4 倍以上ある", () => {
+    for (const seed of SEEDS) {
+      const index = gen(seed, 1);
+      let v = 0;
+      let h = 0;
+      for (let y = 0; y < 383; y++)
+        for (let x = 0; x < 383; x++) {
+          const i = y * 384 + x;
+          if (index[i] !== index[i + 1]) v++;
+          if (index[i] !== index[i + 384]) h++;
+        }
+      expect(v / h, `seed ${seed}`).toBeGreaterThan(1.4);
+    }
+  });
+});

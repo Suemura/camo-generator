@@ -40,6 +40,7 @@ exports[`generate() は決定的 > index マップのハッシュ (回帰スナ�
   "m05": "bc61ea4b6c524ae1f7b24dc3cca8bd68458793b1",
   "m05_snow": "505c6d95be490f98e0913412868e4e6bcdeb9e76",
   "m10rs": "d7663890afc40669f0be76cc5066c01fd133782c",
+  "m64pt": "ea2f641d838c6acdc1a73feed4acf112b950be61",
   "m84": "b8b6e0b189f97dbce5e21b3f71c82dac85bec1a1",
   "m84urban": "b8b6e0b189f97dbce5e21b3f71c82dac85bec1a1",
   "m90": "3aed7399aa1d29ef20577da444b1ac09262f18dc",

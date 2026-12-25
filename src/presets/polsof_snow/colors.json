@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-polsof_snow": {
+      "ja": "ポーランド特殊部隊 雪上迷彩",
+      "en": "Polish SOF Snow"
+    }
+  },
+  "colors": [
+    {
+      "id": "polsof_snow-white",
+      "name": "ポーランド特殊部隊 雪上迷彩 ホワイト",
+      "nameEn": "Polish SOF Snow White",
+      "std": "ポーランド特殊部隊 雪上迷彩 (実測)",
+      "stdEn": "Polish SOF Snow (measured)",
+      "code": "polsof_snow-1",
+      "hex": "#f5f5f5",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-polsof_snow", "uniform"],
+        "country": ["pl"]
+      },
+      "note": "地色。面積の 9 割近く",
+      "noteEn": "Ground color, nearly 90% of the area",
+      "source": "app プリセット実測値 (preset.js)。版ごとの画素の中央値に、布地が中立の白になる倍率を掛けた補正値で、測色値ではない。白の明るさは判断値。参照は Camopedia「Poland32.jpg」(権利表記なし) の布の写真。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f8/Poland32.jpg)"
+    },
+    {
+      "id": "polsof_snow-greybrown",
+      "name": "ポーランド特殊部隊 雪上迷彩 グレーブラウン",
+      "nameEn": "Polish SOF Snow Grey Brown",
+      "std": "ポーランド特殊部隊 雪上迷彩 (実測)",
+      "stdEn": "Polish SOF Snow (measured)",
+      "code": "polsof_snow-2",
+      "hex": "#706554",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-polsof_snow", "uniform"],
+        "country": ["pl"]
+      },
+      "note": "塊の内側の色",
+      "noteEn": "Color inside the patches",
+      "source": "app プリセット実測値 (preset.js)。版ごとの画素の中央値に、布地が中立の白になる倍率を掛けた補正値で、測色値ではない。白の明るさは判断値。参照は Camopedia「Poland32.jpg」(権利表記なし) の布の写真。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f8/Poland32.jpg)"
+    },
+    {
+      "id": "polsof_snow-sand",
+      "name": "ポーランド特殊部隊 雪上迷彩 サンド",
+      "nameEn": "Polish SOF Snow Sand",
+      "std": "ポーランド特殊部隊 雪上迷彩 (実測)",
+      "stdEn": "Polish SOF Snow (measured)",
+      "code": "polsof_snow-3",
+      "hex": "#c2b097",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-polsof_snow", "uniform"],
+        "country": ["pl"]
+      },
+      "note": "塊の中に散る 1〜2 個の四角い粒。写真ではにじむので、明るい側の画素から採った",
+      "noteEn": "Single square specks inside the patches. They blur in the photo, so the brighter pixels were used",
+      "source": "app プリセット実測値 (preset.js)。版ごとの画素の中央値に、布地が中立の白になる倍率を掛けた補正値で、測色値ではない。白の明るさは判断値。参照は Camopedia「Poland32.jpg」(権利表記なし) の布の写真。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f8/Poland32.jpg)"
+    },
+    {
+      "id": "polsof_snow-darkbrown",
+      "name": "ポーランド特殊部隊 雪上迷彩 ダークブラウン",
+      "nameEn": "Polish SOF Snow Dark Brown",
+      "std": "ポーランド特殊部隊 雪上迷彩 (実測)",
+      "stdEn": "Polish SOF Snow (measured)",
+      "code": "polsof_snow-4",
+      "hex": "#1b1b1b",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-polsof_snow", "uniform"],
+        "country": ["pl"]
+      },
+      "note": "塊の縁取りと、周りに飛ぶ粒の色。写真が暗く、色味は潰れてほぼ黒に出ている",
+      "noteEn": "Outline and scattered specks. The photo is dark, so it reads almost black",
+      "source": "app プリセット実測値 (preset.js)。版ごとの画素の中央値に、布地が中立の白になる倍率を掛けた補正値で、測色値ではない。白の明るさは判断値。参照は Camopedia「Poland32.jpg」(権利表記なし) の布の写真。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f8/Poland32.jpg)"
+    }
+  ]
+}

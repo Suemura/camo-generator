@@ -5582,6 +5582,9 @@ export function genMottle(w, h, seed, scale, P, opt={}){
 //   clump [[むらの差し渡し, 強さ], ...] しきい値をブルーノイズの代わりに、粗さの違うノイズの和にする。粒が不揃いな大きさの
 //     飛沫に固まり、斑の中にも濃い所と薄い所ができる。rough はその和に混ぜる白色ノイズの強さになる
 //   pale [割合, 濃さの上限] この割合の斑には濃い芯を作らない
+//   sizes [最小, 最大] 斑ごとの大きさの倍率。省略すると揃える (面積合わせで全体の倍率は別に決まる)
+//   rim 塗った所を縁・内側・粒の 3 色に分ける (pixel のときだけ)。{color, width 縁の厚み, share 縁の色が塗った所に占める割合,
+//     noise 内側に縁の色が食い込むむら (clump と同じ形), speck {color, share, noise} 内側に散る粒}
 //   pixel 粒を縦横に揃った正方形にする。正方形の格子 (grid) を返すので SVG でも書き出せる。jitter は使わない
 // 寸法はすべて参照画像の px (scale 1 のキャンバス幅 = P.view)。斑の配置・面積合わせ・粒の格子は基準寸法 (refSize) から決め、
 // 画素を塗る所だけが出力の画素数を見る。周期的にしか作らないため opt.tileable は見ない。計算量が画素数に線形なので opt.baseMax も見ない。
@@ -5608,7 +5611,7 @@ export function genBurst(w, h, seed, scale, P, opt={}){
       for(const q of spots) d = Math.min(d, Math.hypot(wrapD(Math.abs(q.x-x), W), wrapD(Math.abs(q.y-y), H)));
       if(d > far){ far = d; at = {x, y}; }
     }
-    spots.push({...at, max: Math.floor((i+1)*paleRate + palePhase) > Math.floor(i*paleRate + palePhase) ? paleMax : Infinity});
+    spots.push({...at, max: Math.floor((i+1)*paleRate + palePhase) > Math.floor(i*paleRate + palePhase) ? paleMax : Infinity, size: P.sizes ? P.sizes[0] + (P.sizes[1]-P.sizes[0])*hash2(i, 11, seed ^ 0x3d29) : 1});
   }
   // 外周の位置 0..1 → -1..1 の周期ノイズ。comb は山と谷を交互に並べ、間隔のそろった筋にする (n は偶数)。
   // 筋の数は粒の下限で変わるので、rng を使わない (使うと、キャンバスの画素数で斑の配置まで変わる)
@@ -5654,9 +5657,10 @@ export function genBurst(w, h, seed, scale, P, opt={}){
     return 0;
   };
   // gx×gy の格子点に濃さ 0..1 を書く。k = 斑の大きさの倍率 (粒の大きさは変えない)
-  const paint = (gx, gy, k) => {
+  const paint = (gx, gy, all) => {
     const F = new Float32Array(gx*gy), sx = W/gx, sy = H/gy, end = P.profile.at(-1)[0];
     for(const L of lobes){
+      const k = all*L.s.size;
       const cx = L.s.x + L.x*k, cy = L.s.y + L.y*k, vx = L.dx*k, vy = L.dy*k, len = Math.hypot(vx, vy), ex = len ? vx/len : 1, ey = vy/(len || 1);
       const E = k*(Math.max(L.r, L.r0 ?? 0)*1.45 + L.fringe*1.7*end), R = k*(L.r + L.fringe*.7), around = 2*len + TAU*R;
       for(let j=Math.floor((Math.min(cy, cy+vy)-E)/sy); j<=(Math.max(cy, cy+vy)+E)/sy; j++){
@@ -5693,19 +5697,20 @@ export function genBurst(w, h, seed, scale, P, opt={}){
   const F = paint(nx, ny, Math.sqrt(lo*hi)), on = new Uint8Array(nx*ny), px = new Float32Array(nx*ny), py = new Float32Array(nx*ny);
   const blue = blueNoise();
   // clump のしきい値。濃さがそのまま塗る割合になるよう、順位 0..1 に直す
-  const rank = P.clump && (() => {
+  const ranked = (layers, rough, salt) => {
     const v = new Float32Array(nx*ny), N = 4096, bin = new Float64Array(N+1);
-    for(const [o, [cell, amp]] of P.clump.entries()){
-      const c = Math.max(cell, 2*grain), gx = Math.max(2, Math.round(W/c)), gy = Math.max(2, Math.round(H/c)), f = pgnoiseOf(gx, gy, seed ^ (0x61a7 + o*977));
+    for(const [o, [cell, amp]] of layers.entries()){
+      const c = Math.max(cell, 2*grain), gx = Math.max(2, Math.round(W/c)), gy = Math.max(2, Math.round(H/c)), f = pgnoiseOf(gx, gy, seed ^ (0x61a7 + salt + o*977));
       for(let q=0;q<v.length;q++) v[q] += amp*f((q%nx+.5)*gx/nx, (((q/nx)|0)+.5)*gy/ny);
     }
     let a = Infinity, b = -Infinity;
-    for(let q=0;q<v.length;q++){ v[q] += P.rough*(hash2(q%nx, (q/nx)|0, seed ^ 0x51c3)-.5); a = Math.min(a, v[q]); b = Math.max(b, v[q]); }
+    for(let q=0;q<v.length;q++){ v[q] += rough*(hash2(q%nx, (q/nx)|0, seed ^ (0x51c3 + salt))-.5); a = Math.min(a, v[q]); b = Math.max(b, v[q]); }
     for(let q=0;q<v.length;q++) bin[(v[q]-a)/(b-a)*(N-1)|0]++;
     let sum = 0;
     for(let i=0;i<=N;i++){ const n = bin[i]; bin[i] = sum/v.length; sum += n; }
     return v.map(x => { const t = (x-a)/(b-a)*(N-1), i = t|0; return bin[i] + (bin[i+1]-bin[i])*(t-i); });
-  })();
+  };
+  const rank = P.clump && ranked(P.clump, P.rough, 0);
   for(let q=0;q<on.length;q++){
     const i = q%nx, j = (q/nx)|0;
     on[q] = (rank ? rank[q] < F[q] : blue[(j&63)*64 + (i&63)] + P.rough*(hash2(i, j, seed ^ 0x51c3)-.5) < F[q]*(1+P.rough) - P.rough/2) ? 1 : 0;
@@ -5713,6 +5718,7 @@ export function genBurst(w, h, seed, scale, P, opt={}){
     py[q] = j + .5 + P.jitter*(hash2(i, j, seed ^ 0x2e75) - .5);
   }
   if(progress) progress(.4);
+  if(P.rim) burstRim(on, nx, ny, P.rim, grain, ranked);
   if(pixel){
     const out = new Uint8Array(w*h);
     for(let y=0;y<h;y++){
@@ -5748,6 +5754,26 @@ export function genBurst(w, h, seed, scale, P, opt={}){
   }
   if(progress) progress(1);
   return {type:'burst', w, h, index: out};
+}
+
+// 塗ったセル (1) を、縁の色・内側の色 (1)・粒の色に塗り分ける (P.rim)。
+// 地に接するセルは必ず縁の色にし、残りは「地からの距離 + むら」の順に、割合 share まで縁の色にする。
+// 実物は輪郭だけでなく、塊の中の小さな穴のまわりも縁の色が囲む。距離は穴からも測るので、同じ形になる
+function burstRim(on, nx, ny, R, grain, ranked){
+  const n = nx*ny, far = new Int32Array(n).fill(-1), queue = [];
+  for(let q=0;q<n;q++) if(!on[q]){ far[q] = 0; queue.push(q); }
+  for(let k=0;k<queue.length;k++){
+    const q = queue[k], x = q%nx, y = (q/nx)|0;
+    for(const p of [y*nx + wrapI(x+1, nx), y*nx + wrapI(x-1, nx), wrapI(y+1, ny)*nx + x, wrapI(y-1, ny)*nx + x])
+      if(far[p] < 0){ far[p] = far[q]+1; queue.push(p); }
+  }
+  const painted = queue.filter(q => on[q]), mottle = ranked(R.noise, 1.1, 0x1d3), score = new Float32Array(n);
+  for(const q of painted) score[q] = far[q] === 1 ? Infinity : mottle[q] - (far[q]-1)*grain/R.width;
+  const top = (cells, v, share) => cells.sort((a, b) => v[b]-v[a] || a-b).splice(0, Math.round(share));
+  const edge = painted.filter(q => far[q] === 1).length;
+  const inner = painted.slice(), total = painted.length;
+  for(const q of top(inner, score, Math.max(edge, total*R.share))) on[q] = R.color;
+  for(const q of top(inner, ranked(R.speck.noise, 1.2, 0x2b7), total*R.speck.share)) on[q] = R.speck.color;
 }
 
 export { PRESETS };

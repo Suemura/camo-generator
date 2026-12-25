@@ -716,6 +716,134 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "1920s",
     svg: false,
   },
+  jasdf_digital: {
+    // 年は二次資料 (Camopedia) による。基地の格納庫や滑走路を想定した柄とされるので urban
+    label: { ja: "空自デジタル迷彩風 (日本)", en: "JASDF Digital-inspired (Japan)" },
+    note: {
+      ja: "2009 年頃〜 5 色。明るい灰の地に青灰と灰の塊が密に並び、赤茶と黒褐色が少しだけ散る",
+      en: "c. 2009– 5 colors. Dense blue-grey and grey clusters on light grey, with a few red-brown and brown-black patches",
+    },
+    country: "jp",
+    group: "digital",
+    env: ["urban"],
+    era: "2000s",
+    svg: true,
+  },
+  erbsentarn57: {
+    label: {
+      ja: "エルプセンタルン M57 風 (オーストリア)",
+      en: "Erbsentarn M57-inspired (Austria)",
+    },
+    note: {
+      ja: "1957 年〜 7 色（うち 2 色は重なり）。ピンクがかった灰の地に、滑らかな楕円の斑が重なり合う",
+      en: "1957– 7 colors, two of them overlaps. Smooth oval spots overlapping on a pinkish-grey ground",
+    },
+    country: "at",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1950s",
+    svg: false,
+  },
+  m10rs: {
+    label: { ja: "M-MDU-10 風 (セルビア)", en: "M-MDU-10-inspired (Serbia)" },
+    note: {
+      ja: "2010〜 5 色。大きな塊の縁だけが四角いピクセルに崩れ、内側に明るい点が抜ける",
+      en: "2010– 5 colors. Large solid shapes whose edges crumble into square pixels, with light specks inside",
+    },
+    country: "rs",
+    group: "digital",
+    env: ["forest", "transitional"],
+    era: "2010s",
+    svg: true,
+  },
+  ttsmkk44: {
+    label: { ja: "TTsMKK 風 (ソ連 1944)", en: "TTsMKK-inspired (USSR 1944)" },
+    note: {
+      ja: "1944 年〜 3 色。階段状の輪郭の塊が斜めに流れ、黄褐色の細い枝が残る",
+      en: "1944– 3 colors. Stair-stepped shapes flow diagonally, leaving thin yellow-tan slivers",
+    },
+    country: "ru",
+    // ベリョースカと同じく粗い版由来の階段で、デジタル迷彩ではない
+    group: "other",
+    env: ["forest"],
+    era: "1940s",
+    svg: true,
+  },
+  platanenmuster: {
+    label: {
+      ja: "プラタナス迷彩風 夏面 (ドイツ)",
+      en: "Plane tree pattern-inspired, summer side (Germany)",
+    },
+    note: {
+      ja: "1937 年〜 4 色。赤みのある地に茶で縁取った緑の塊、その上に暗い紫褐色の楕円斑が散る",
+      en: "1937– 4 colors. Green shapes edged in brown on a reddish ground, scattered with dark purplish ovals",
+    },
+    country: "de",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1930s",
+    svg: false,
+  },
+  erbsenmuster44: {
+    label: { ja: "エルプセンムスター 44 風 (ドイツ)", en: "Erbsenmuster 44-inspired (Germany)" },
+    note: {
+      ja: "1944 年。小さな丸斑が全面に並び、下の塊に応じて斑の色が切り替わる。通称ピードット",
+      en: "1944. Small round dots cover everything and change color with the patch beneath. Nicknamed pea dot",
+    },
+    country: "de",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1940s",
+    svg: false,
+  },
+  puma89: {
+    label: { ja: "wz.89 プーマ風 (ポーランド)", en: "wz. 89 Puma-inspired (Poland)" },
+    note: {
+      ja: "1989〜1993 年頃 2 色。明るい網目が鱗を区切る爬虫類柄。大きい鱗と細かい鱗の帯が入れ替わる",
+      en: "1989–c. 1993 2 colors. Reptile skin with a light mesh around dark scales, shifting between large and small",
+    },
+    country: "pl",
+    group: "other",
+    env: ["forest"],
+    era: "1980s",
+    svg: false,
+  },
+  moro68: {
+    label: { ja: "wz.68 Moro 風 (ポーランド)", en: "wz. 68 Moro-inspired (Poland)" },
+    note: {
+      ja: "1968 年〜 2 色。灰緑の地を虫食い状の短い縦線が埋める。遠目には無地に近い。スケールを一定以上に上げても細かさは変わらない",
+      en: "1968– 2 colors. Short, worm-like vertical lines fill a grey-green ground. Close to a solid color from afar. Beyond a certain scale the lines get no finer",
+    },
+    country: "pl",
+    group: "stroke",
+    env: ["forest", "transitional"],
+    era: "1960s",
+    svg: false,
+  },
+  abu: {
+    label: { ja: "ABU 風 (デジタルタイガーストライプ)", en: "ABU-inspired (Digital Tiger Stripe)" },
+    note: {
+      ja: "空軍 2007〜 4 色。タイガーストライプをピクセルの階段で描く",
+      en: "Air Force 2007– 4 colors. Tigerstripe redrawn in pixel steps",
+    },
+    country: "us",
+    group: "digital",
+    env: ["urban", "transitional"],
+    era: "2000s",
+    svg: true,
+  },
+  soldier2000: {
+    label: { ja: "ソルジャー 2000 風 (南アフリカ)", en: "Soldier 2000-inspired (South Africa)" },
+    note: {
+      ja: "1994 年〜 5 色。茶の地に緑と灰の塊が群れ、淡い塊の中に暗い小斑が入る。縁の一部は指のように裂ける",
+      en: "1994– 5 colors. Clustered green and grey shapes on brown, with dark flecks inside the pale ones and some edges split into fingers",
+    },
+    country: "za",
+    group: "woodland",
+    env: ["arid", "transitional"],
+    era: "1990s",
+    svg: false,
+  },
   sumpfmuster43: {
     label: { ja: "ズンプフムスター 43 風 (ドイツ)", en: "Sumpfmuster 43-inspired (Germany)" },
     note: {

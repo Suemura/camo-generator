@@ -310,7 +310,7 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     country: "us",
     group: "digital",
     env: ["arid"],
-    era: "2000s",
+    era: "2010s",
     svg: false,
   },
   aor2: {
@@ -319,7 +319,7 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     country: "us",
     group: "digital",
     env: ["forest", "jungle"],
-    era: "2000s",
+    era: "2010s",
     svg: false,
   },
   ucp: {
@@ -492,13 +492,13 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     // デジタル系ではなく粗いステンシル版由来の階段なので group は other
     label: { ja: "ベリョースカ風 (KLMK)", en: "Berezka-inspired (KLMK)" },
     note: {
-      ja: "1957〜 2 色。階段状の葉形シルエット",
-      en: "1957– 2 colors. Stair-stepped leaf silhouettes",
+      ja: "1968〜 2 色。階段状の葉形シルエット",
+      en: "1968– 2 colors. Stair-stepped leaf silhouettes",
     },
     country: "ru",
     group: "other",
     env: ["forest"],
-    era: "1950s",
+    era: "1960s",
     svg: true,
   },
   nwu1: {
@@ -574,7 +574,7 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     country: "de",
     group: "desert",
     env: ["arid", "transitional"],
-    era: "2000s",
+    era: "2010s",
     svg: false,
   },
   // ---- M/84 系 (独 5 版を 3 群に統合した配色替え) ----

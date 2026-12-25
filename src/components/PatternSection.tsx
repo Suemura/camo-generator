@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PresetKey } from "@/core/camo.js";
 import { COUNTRY_LABEL } from "@/data/countries";
+import { PRESET_STORIES } from "@/data/preset-stories";
 import { PRESET_META } from "@/data/presets-meta";
 import { pickOr, useI18n } from "@/i18n";
 import { type AppState, LIMITS } from "@/lib/state";
@@ -20,12 +21,22 @@ export function PatternSection({ state, onChange }: Props) {
   // プリセット一覧はドロワーに追い出し、ここには選択中の 1 枚だけを出す
   // (プリセットが増えてもサイドバーが縦に伸び続けないようにするため)
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [detailFirst, setDetailFirst] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  const more = useRef<HTMLButtonElement>(null);
+  const openPicker = (withDetail: boolean) => {
+    setDetailFirst(withDetail);
+    setPickerOpen(true);
+  };
+  // 閉じたら、開くときに押したボタンへフォーカスを戻す
+  const closePicker = () => {
+    setPickerOpen(false);
+    (detailFirst ? more : trigger).current?.focus();
+  };
   const meta = PRESET_META[state.preset];
   const choose = (k: PresetKey) => {
     onChange({ preset: k, palette: null });
-    setPickerOpen(false);
-    trigger.current?.focus();
+    closePicker();
   };
   // 模様スケール: LIMITS.scale.heavy 未満はドラッグ中も即反映する (従来どおり)。
   // heavy 以上はクイルト系の生成時間が scale² で伸び、Worker への要求は取り消せずに積み上がるため、
@@ -58,7 +69,7 @@ export function PatternSection({ state, onChange }: Props) {
           aria-haspopup="dialog"
           aria-expanded={pickerOpen}
           aria-labelledby="preset-label"
-          onClick={() => setPickerOpen(true)}
+          onClick={() => openPicker(false)}
         >
           <img
             className={styles.currentThumb}
@@ -78,15 +89,24 @@ export function PatternSection({ state, onChange }: Props) {
             {t("pattern.change")}
           </span>
         </button>
+        <p className={styles.story}>{pick(PRESET_STORIES[state.preset].summary)}</p>
+        <button
+          ref={more}
+          type="button"
+          className={styles.more}
+          aria-haspopup="dialog"
+          aria-label={`${t("detail.more")}: ${pick(meta.label)}`}
+          onClick={() => openPicker(true)}
+        >
+          {t("detail.more")}
+        </button>
       </div>
       <PresetPickerDrawer
         open={pickerOpen}
         current={state.preset}
         onPick={choose}
-        onClose={() => {
-          setPickerOpen(false);
-          trigger.current?.focus();
-        }}
+        initialDetail={detailFirst ? state.preset : null}
+        onClose={closePicker}
       />
       <div className="field">
         <label className="label" htmlFor="seed">

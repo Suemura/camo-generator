@@ -13,6 +13,11 @@
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: var(--space-1); }
 .card { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: var(--space-1); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-bg); color: var(--color-fg); text-align: left; cursor: pointer;
   &:hover { border-color: var(--color-fg-subtle); } }
+// ⓘ はカードの上に重ねる別ボタン (button の入れ子を避ける)。押せる範囲は 44px、見た目の丸は小さくする
+.cell { position: relative; display: flex; > .card { flex: 1; min-width: 0; } }
+.info { position: absolute; top: 0; right: 0; width: var(--touch-target); height: var(--touch-target); display: grid; place-items: center; padding: 0; border: 0; background: transparent; cursor: pointer;
+  span { display: grid; place-items: center; width: var(--space-3); height: var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius-full); background: var(--color-bg); color: var(--color-fg); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 700; line-height: 1; }
+  &:hover span { background: var(--color-fg); color: var(--color-bg); } }
 .active { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
 .thumb { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--color-slot-border); margin-bottom: var(--space-0_5); background: var(--color-bg-elevated); }
 // 名称・補足とも行数を固定してカードの高さを揃える (長い名称でグリッドの行が波打たないように)

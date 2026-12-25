@@ -76,6 +76,19 @@ export const en: Record<MessageKey, string> = {
   "picker.title": "Camouflage presets",
   "picker.search": "Search (name / country / use…)",
   "picker.count": "{n} presets",
+  "picker.info": "About {name}",
+
+  "detail.back": "← All presets",
+  "detail.more": "Read more",
+  "detail.country": "Country",
+  "detail.era": "Era",
+  "detail.env": "Terrain",
+  "detail.related": "Related camouflage",
+  "detail.sources": "Sources",
+  "detail.disclaimer":
+    "This describes the real-world camouflage. The patterns generated here recreate its characteristics and are not copies.",
+  "detail.use": "Use this camouflage",
+  "detail.inUse": "In use",
 
   "extract.title": "Extract palette from image",
   "extract.sourceAlt": "Source image",

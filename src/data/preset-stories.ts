@@ -1118,6 +1118,89 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       },
     ],
   },
+  m59es: {
+    summary: {
+      ja: "スペイン陸軍が 1959〜60 年に導入した迷彩。Camopedia は、空挺部隊、特殊作戦中隊（COE）、スペイン外人部隊が使い、1980 年代半ばから減ったとする。スペインの収集家の資料は、陸軍初の迷彩服とし、イフニ戦争（1957〜58）で装備の不足が明らかになった後の近代化の一つに挙げている。",
+      en: "A camouflage introduced by the Spanish Army in 1959–60. According to Camopedia it was worn by paratroops, special operations companies (COE) and the Spanish Legion, and declined from the mid-1980s. A Spanish collector's site calls it the army's first camouflage uniform, part of the modernization that followed the equipment shortfalls exposed by the Ifni War (1957–58).",
+    },
+    trivia: {
+      ja: "「ロコソ」は「岩の多い」という意味の通称で、収集家には「ブラウン・アメーバ」とも呼ばれる。スペインの収集家のサイト Gagomilitaria によると、最初の M-59 の服は両面で着られ、茶の多い面がロコソ、裏は緑の多い面だった。",
+      en: "“Rocoso” (rocky) is a popular name; collectors also call it “brown amoeba”. The Spanish collector's site Gagomilitaria says the original M-59 uniform was reversible, with the brown-dominant rocoso side backed by a green-dominant one.",
+    },
+    sources: [
+      camopedia("Spain"),
+      {
+        label: "Gagomilitaria: El camuflaje español",
+        url: "https://gagomilitaria.blogspot.com/2015/12/el-camuflaje-espanol.html",
+      },
+    ],
+  },
+  xingkong21: {
+    summary: {
+      ja: "中国人民解放軍の「星空」迷彩のうち、21 式と呼ばれる版。07 式の後継にあたり、Camopedia によれば 2021 年に全軍での採用が公式に発表された。ここではジャングル（叢林）向けの配色を基にしている。",
+      en: "The Type 21 version of the Chinese People's Liberation Army's “Starry Sky” (Xingkong) camouflage, successor to Type 07. According to Camopedia, its adoption for the entire PLA was officially announced in 2021. This preset follows the jungle colorway.",
+    },
+    trivia: {
+      ja: "07 式と違い、軍種ごとの配色は無い。Camopedia はジャングル・ゴビ・砂漠・市街地の 4 配色を挙げ、色は環境で決まるとする。ほかに雪用の版もある。採用の年は資料で割れ、Wikipedia は 19 式と 21 式の服をまとめて「星空」と呼び、2019 年の採用としている。",
+      en: "Unlike Type 07, there are no separate colors for each service branch. Camopedia lists four colorways chosen by environment: jungle, Gobi, desert and urban. There is also a snow version. Sources differ on the date: Wikipedia treats the Type 19 and Type 21 uniforms together as Xingkong and dates its adoption to 2019.",
+    },
+    sources: [camopedia("China"), wikipedia("Xingkong_(camouflage)")],
+  },
+  mitchell53: {
+    summary: {
+      ja: "米国で 1953 年に登場した両面柄の片面。海兵隊のシェルターハーフ（携帯テントの布）に使われ、1959 年には両面のヘルメットカバーにも採用された。",
+      en: "One side of a reversible American pattern introduced in 1953. It was used for the Marine Corps shelter half, a piece of tent cloth, and from 1959 for a reversible helmet cover.",
+    },
+    trivia: {
+      ja: "裏面は葉の形を描いた緑の柄で、「ワインリーフ」などと呼ばれる。Vietnam Gear は、葉の面を夏用、この茶色の雲の面を冬用と説明している。",
+      en: "The other side carries a green leaf design known as “wine leaf”, among other names. Vietnam Gear describes the leaf side as the summer design and this brown cloud side as the winter one.",
+    },
+    sources: [
+      camopedia("USA"),
+      {
+        label: "Vietnam Gear: Mitchell Pattern Helmet Cover",
+        url: "https://www.vietnamgear.com/kit.aspx?kit=374",
+      },
+    ],
+  },
+  m2008tr: {
+    summary: {
+      ja: "トルコ軍が 2008 年に導入した迷彩で、「nano」とも呼ばれる。緑・カーキ・赤褐色の横長の塊が並ぶ乾燥地向けの配色で、2019 年ごろまで使われたとされる。",
+      en: "A pattern introduced by the Turkish Armed Forces in 2008, also nicknamed “nano”. Its arid colorway combines horizontal shapes in green, khaki and reddish brown, and it is said to have been worn until about 2019.",
+    },
+    trivia: {
+      ja: "報道では、TÜBİTAK（トルコ科学技術研究機構）が宇宙から 7 つの地域を撮影し、スイスの生地会社がその写真をもとに柄を起こしたという。TÜBİTAK の開発とだけ記す資料もある。",
+      en: "According to press reports, TÜBİTAK, Turkey’s scientific research council, photographed seven regions from space and a Swiss textile company drew the pattern from those images. Some sources simply credit its development to TÜBİTAK.",
+    },
+    sources: [
+      camopedia("Turkey"),
+      {
+        label: "Milliyet (2008): TSK'ya nano teknolojiyle üretilen yeni kamuflaj kıyafeti",
+        url: "https://www.milliyet.com.tr/gundem/tskya-nano-teknoljiyle-uretilen-yeni-kamuflaj-kiyafeti-874870",
+      },
+      {
+        label: "Hürriyet (2005): En şık bizim ordu olsun istedim",
+        url: "https://www.hurriyet.com.tr/kelebek/en-sik-bizim-ordu-olsun-istedim-38771899",
+      },
+    ],
+  },
+  wavepat: {
+    summary: {
+      ja: "韓国海兵隊のデジタル迷彩。Camopedia は採用を 2010 年とする。2011 年 1 月の報道では、国防部の承認を受け、同年 9 月の新兵から着る予定とされた。",
+      en: "The digital camouflage of the South Korean Marine Corps. Camopedia dates its adoption to 2010. A January 2011 news report said the defense ministry had approved it and recruits would wear it from that September.",
+    },
+    trivia: {
+      ja: "柄は砂と波をかたどったとされる。実物には海兵隊の小さな紋章が混じるが、ここでは再現していない。",
+      en: "The design is said to depict sand and waves. The real fabric hides small Marine Corps emblems, which are left out here.",
+    },
+    sources: [
+      camopedia("South_Korea"),
+      {
+        label: "京郷新聞 (경향신문, 2011-01-09)",
+        url: "https://www.khan.co.kr/article/201101092110075",
+      },
+    ],
+  },
   jmsdf_digital: {
     summary: {
       ja: "海上自衛隊が 2010 年代に導入した、作業服用の青系デジタル迷彩。Camopedia は青と紫の配色と説明している。",
@@ -1272,6 +1355,8 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["m89yu", "mmdu02"],
   ["mmdu02", "m10rs"],
   ["erdl", "vz95"],
+  ["pla07", "xingkong21"],
+  ["rok_granite", "wavepat"],
   ["auscam", "dpnu"],
   ["dpnu", "nfp_navy"],
   ["woodland", "pla99_navy"],

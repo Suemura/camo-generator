@@ -7375,6 +7375,465 @@
     "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=9 --chroma=10)。参照は Camopedia「Czechoslovakia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/2/22/Czechoslovakia4.jpg)"
   },
   {
+    "id": "m59es-tan",
+    "name": "M59 タン",
+    "nameEn": "M59 Tan",
+    "std": "M59 ロコソ (実測)",
+    "stdEn": "M59 Rocoso (measured)",
+    "code": "m59es-1",
+    "hex": "#daaf8e",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-m59es", "uniform"],
+      "country": ["es"]
+    },
+    "note": "地色。最大面積。所々で刷られずに布の白が残る",
+    "noteEn": "Ground color and largest area, with gaps that leave the white cloth bare",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <参照> 10 --core=2 --max-edge=600 --median=5 --chroma=3)。参照は Camopedia「Spain4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/a/aa/Spain4.jpg)"
+  },
+  {
+    "id": "m59es-offwhite",
+    "name": "M59 オフホワイト",
+    "nameEn": "M59 Off White",
+    "std": "M59 ロコソ (実測)",
+    "stdEn": "M59 Rocoso (measured)",
+    "code": "m59es-2",
+    "hex": "#fdfbea",
+    "tags": {
+      "hue": "other",
+      "use": ["camo-m59es", "uniform"],
+      "country": ["es"]
+    },
+    "note": "地色を抜いた短い横線と、少数の大きい抜き。布の白",
+    "noteEn": "Short horizontal dashes and a few larger gaps in the ground color. The white of the cloth",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <参照> 10 --core=2 --max-edge=600 --median=5 --chroma=3)。参照は Camopedia「Spain4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/a/aa/Spain4.jpg)"
+  },
+  {
+    "id": "m59es-olivegreen",
+    "name": "M59 オリーブグリーン",
+    "nameEn": "M59 Olive Green",
+    "std": "M59 ロコソ (実測)",
+    "stdEn": "M59 Rocoso (measured)",
+    "code": "m59es-3",
+    "hex": "#ada469",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-m59es", "uniform"],
+      "country": ["es"]
+    },
+    "note": "先の尖った小さめの塊。タンの上に刷った緑",
+    "noteEn": "Smaller pointed patches. The green as printed over tan",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <参照> 10 --core=2 --max-edge=600 --median=5 --chroma=3)。参照は Camopedia「Spain4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/a/aa/Spain4.jpg)"
+  },
+  {
+    "id": "m59es-lime",
+    "name": "M59 ライム",
+    "nameEn": "M59 Lime",
+    "std": "M59 ロコソ (実測)",
+    "stdEn": "M59 Rocoso (measured)",
+    "code": "m59es-4",
+    "hex": "#cadd6d",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-m59es", "uniform"],
+      "country": ["es"]
+    },
+    "note": "白い抜きに緑が重なった所",
+    "noteEn": "Where the green crosses the white gaps",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <参照> 10 --core=2 --max-edge=600 --median=5 --chroma=3)。参照は Camopedia「Spain4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/a/aa/Spain4.jpg)"
+  },
+  {
+    "id": "m59es-redbrown",
+    "name": "M59 レッドブラウン",
+    "nameEn": "M59 Red Brown",
+    "std": "M59 ロコソ (実測)",
+    "stdEn": "M59 Rocoso (measured)",
+    "code": "m59es-5",
+    "hex": "#b07463",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-m59es", "uniform"],
+      "country": ["es"]
+    },
+    "note": "太くつながる塊。タンの上に刷った赤",
+    "noteEn": "Broad connected patches. The red as printed over tan",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <参照> 10 --core=2 --max-edge=600 --median=5 --chroma=3)。参照は Camopedia「Spain4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/a/aa/Spain4.jpg)"
+  },
+  {
+    "id": "m59es-orange",
+    "name": "M59 オレンジ",
+    "nameEn": "M59 Orange",
+    "std": "M59 ロコソ (実測)",
+    "stdEn": "M59 Rocoso (measured)",
+    "code": "m59es-6",
+    "hex": "#d67f62",
+    "tags": {
+      "hue": "other",
+      "use": ["camo-m59es", "uniform"],
+      "country": ["es"]
+    },
+    "note": "白い抜きに赤が重なった所",
+    "noteEn": "Where the red crosses the white gaps",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <参照> 10 --core=2 --max-edge=600 --median=5 --chroma=3)。参照は Camopedia「Spain4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/a/aa/Spain4.jpg)"
+  },
+  {
+    "id": "m59es-brown",
+    "name": "M59 ブラウン",
+    "nameEn": "M59 Brown",
+    "std": "M59 ロコソ (実測)",
+    "stdEn": "M59 Rocoso (measured)",
+    "code": "m59es-7",
+    "hex": "#a98972",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-m59es", "uniform"],
+      "country": ["es"]
+    },
+    "note": "緑と赤が重なった所。最も狭い部類",
+    "noteEn": "Where green and red overlap. Among the smallest areas",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <参照> 1 --median=3 --crop=132,440,14,10 で重なりの内側だけを測定)。参照は Camopedia「Spain4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/a/aa/Spain4.jpg)"
+  },
+  {
+    "id": "m59es-charcoalgreen",
+    "name": "M59 チャコールグリーン",
+    "nameEn": "M59 Charcoal Green",
+    "std": "M59 ロコソ (実測)",
+    "stdEn": "M59 Rocoso (measured)",
+    "code": "m59es-8",
+    "hex": "#767b6e",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-m59es", "uniform"],
+      "country": ["es"]
+    },
+    "note": "指を出す大きな塊。タンの上に刷った黒",
+    "noteEn": "Large fingered patches. The black as printed over tan",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <参照> 10 --core=2 --max-edge=600 --median=5 --chroma=3)。参照は Camopedia「Spain4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/a/aa/Spain4.jpg)"
+  },
+  {
+    "id": "m59es-charcoalbrown",
+    "name": "M59 チャコールブラウン",
+    "nameEn": "M59 Charcoal Brown",
+    "std": "M59 ロコソ (実測)",
+    "stdEn": "M59 Rocoso (measured)",
+    "code": "m59es-9",
+    "hex": "#756965",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-m59es", "uniform"],
+      "country": ["es"]
+    },
+    "note": "黒が赤に重なった所",
+    "noteEn": "Where the black crosses the red",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <参照> 10 --core=2 --max-edge=600 --median=5 --chroma=3)。参照は Camopedia「Spain4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/a/aa/Spain4.jpg)"
+  },
+  {
+    "id": "xingkong21-green",
+    "name": "21 式 星空迷彩 グリーン",
+    "nameEn": "Type 21 Starry Sky Green",
+    "std": "21 式 星空迷彩 (実測)",
+    "stdEn": "Type 21 Starry Sky (measured)",
+    "code": "xingkong21-1",
+    "hex": "#4c5c4d",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-xingkong21", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "最大の面。輪郭の締まった大きな塊になる",
+    "noteEn": "Largest area, in big clean-edged patches",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜333 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=3 --chroma=2)。参照は Camopedia「China76.png」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f5/China76.png)"
+  },
+  {
+    "id": "xingkong21-lightgreen",
+    "name": "21 式 星空迷彩 ライトグリーン",
+    "nameEn": "Type 21 Starry Sky Light Green",
+    "std": "21 式 星空迷彩 (実測)",
+    "stdEn": "Type 21 Starry Sky (measured)",
+    "code": "xingkong21-2",
+    "hex": "#8f9688",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-xingkong21", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "緑と並ぶ大きな塊。布の写真の実測で、灰色に寄って出ている",
+    "noteEn": "Large patches beside the green. Measured from a photo, so it reads grayer than its name",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜333 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=3 --chroma=2)。参照は Camopedia「China76.png」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f5/China76.png)"
+  },
+  {
+    "id": "xingkong21-redbrown",
+    "name": "21 式 星空迷彩 レッドブラウン",
+    "nameEn": "Type 21 Starry Sky Red Brown",
+    "std": "21 式 星空迷彩 (実測)",
+    "stdEn": "Type 21 Starry Sky (measured)",
+    "code": "xingkong21-3",
+    "hex": "#8c6b63",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-xingkong21", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "中くらいの塊。内側にはベージュの点がまばらに散る",
+    "noteEn": "Medium patches with sparse beige dots inside",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜333 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=3 --chroma=2)。参照は Camopedia「China76.png」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f5/China76.png)"
+  },
+  {
+    "id": "xingkong21-darkpurple",
+    "name": "21 式 星空迷彩 ダークパープル",
+    "nameEn": "Type 21 Starry Sky Dark Purple",
+    "std": "21 式 星空迷彩 (実測)",
+    "stdEn": "Type 21 Starry Sky (measured)",
+    "code": "xingkong21-4",
+    "hex": "#5c5466",
+    "tags": {
+      "hue": "other",
+      "use": ["camo-xingkong21", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "最も暗い色。面積は最小で、横長の塊になる",
+    "noteEn": "Darkest color and smallest area, in wide patches",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜333 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=3 --chroma=2)。参照は Camopedia「China76.png」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f5/China76.png)"
+  },
+  {
+    "id": "xingkong21-beige",
+    "name": "21 式 星空迷彩 ベージュ",
+    "nameEn": "Type 21 Starry Sky Beige",
+    "std": "21 式 星空迷彩 (実測)",
+    "stdEn": "Type 21 Starry Sky (measured)",
+    "code": "xingkong21-5",
+    "hex": "#cecac7",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-xingkong21", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "最も明るい色。細かい正方形の飛沫になり、濃い所では面になる",
+    "noteEn": "Lightest color. Fine square spatter that merges into solid areas where dense",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜333 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=3 --chroma=2)。参照は Camopedia「China76.png」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f5/China76.png)"
+  },
+  {
+    "id": "mitchell53-palegreen",
+    "name": "ミッチェル ペールグリーン",
+    "nameEn": "Mitchell Pale Green",
+    "std": "ミッチェル (実測)",
+    "stdEn": "Mitchell (measured)",
+    "code": "mitchell53-1",
+    "hex": "#aba587",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-mitchell53"],
+      "country": ["us"]
+    },
+    "note": "地の色。雲形の隙間に小さく残る。面積は最小",
+    "noteEn": "Ground color, left as small gaps between the clouds. Smallest area",
+    "source": "app プリセット実測値 (src/core/camo.js、参照を 9px のメディアンでならし、色ごとに選んだ点の Lab 値に最も近い版へ画素を分け、輪郭から 5px 以上内側の中央値を採った。中央の透かしの帯 y 278〜325 は除く)。参照は Camopedia「Usa16.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/6/6e/Usa16.jpg)"
+  },
+  {
+    "id": "mitchell53-darkbrown",
+    "name": "ミッチェル ダークブラウン",
+    "nameEn": "Mitchell Dark Brown",
+    "std": "ミッチェル (実測)",
+    "stdEn": "Mitchell (measured)",
+    "code": "mitchell53-2",
+    "hex": "#705a4b",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-mitchell53"],
+      "country": ["us"]
+    },
+    "note": "最も暗い色。他の雲形の下に敷かれる",
+    "noteEn": "Darkest color, lying beneath the other clouds",
+    "source": "app プリセット実測値 (src/core/camo.js、参照を 9px のメディアンでならし、色ごとに選んだ点の Lab 値に最も近い版へ画素を分け、輪郭から 5px 以上内側の中央値を採った。中央の透かしの帯 y 278〜325 は除く)。参照は Camopedia「Usa16.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/6/6e/Usa16.jpg)"
+  },
+  {
+    "id": "mitchell53-paletan",
+    "name": "ミッチェル ペールタン",
+    "nameEn": "Mitchell Pale Tan",
+    "std": "ミッチェル (実測)",
+    "stdEn": "Mitchell (measured)",
+    "code": "mitchell53-3",
+    "hex": "#bba87a",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-mitchell53"],
+      "country": ["us"]
+    },
+    "note": "最も明るい色",
+    "noteEn": "Lightest color",
+    "source": "app プリセット実測値 (src/core/camo.js、参照を 9px のメディアンでならし、色ごとに選んだ点の Lab 値に最も近い版へ画素を分け、輪郭から 5px 以上内側の中央値を採った。中央の透かしの帯 y 278〜325 は除く)。参照は Camopedia「Usa16.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/6/6e/Usa16.jpg)"
+  },
+  {
+    "id": "mitchell53-redbrown",
+    "name": "ミッチェル レッドブラウン",
+    "nameEn": "Mitchell Red Brown",
+    "std": "ミッチェル (実測)",
+    "stdEn": "Mitchell (measured)",
+    "code": "mitchell53-4",
+    "hex": "#94704b",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-mitchell53"],
+      "country": ["us"]
+    },
+    "note": "オーカーと並んで面積が大きい",
+    "noteEn": "One of the two largest areas, along with ochre",
+    "source": "app プリセット実測値 (src/core/camo.js、参照を 9px のメディアンでならし、色ごとに選んだ点の Lab 値に最も近い版へ画素を分け、輪郭から 5px 以上内側の中央値を採った。中央の透かしの帯 y 278〜325 は除く)。参照は Camopedia「Usa16.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/6/6e/Usa16.jpg)"
+  },
+  {
+    "id": "mitchell53-ochre",
+    "name": "ミッチェル オーカー",
+    "nameEn": "Mitchell Ochre",
+    "std": "ミッチェル (実測)",
+    "stdEn": "Mitchell (measured)",
+    "code": "mitchell53-5",
+    "hex": "#ac9260",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-mitchell53"],
+      "country": ["us"]
+    },
+    "note": "面積は最大",
+    "noteEn": "Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、参照を 9px のメディアンでならし、色ごとに選んだ点の Lab 値に最も近い版へ画素を分け、輪郭から 5px 以上内側の中央値を採った。中央の透かしの帯 y 278〜325 は除く)。参照は Camopedia「Usa16.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/6/6e/Usa16.jpg)"
+  },
+  {
+    "id": "mitchell53-lightbrown",
+    "name": "ミッチェル ライトブラウン",
+    "nameEn": "Mitchell Light Brown",
+    "std": "ミッチェル (実測)",
+    "stdEn": "Mitchell (measured)",
+    "code": "mitchell53-6",
+    "hex": "#a28768",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-mitchell53"],
+      "country": ["us"]
+    },
+    "note": "灰みのある薄茶。赤茶に掛かることが多い",
+    "noteEn": "Greyish light brown, often overlapping the red-brown",
+    "source": "app プリセット実測値 (src/core/camo.js、参照を 9px のメディアンでならし、色ごとに選んだ点の Lab 値に最も近い版へ画素を分け、輪郭から 5px 以上内側の中央値を採った。中央の透かしの帯 y 278〜325 は除く)。参照は Camopedia「Usa16.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/6/6e/Usa16.jpg)"
+  },
+  {
+    "id": "m2008tr-olive",
+    "name": "M2008 オリーブグリーン",
+    "nameEn": "M2008 Olive Green",
+    "std": "M2008 (実測)",
+    "stdEn": "M2008 (measured)",
+    "code": "m2008tr-1",
+    "hex": "#96907c",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-m2008tr", "uniform"],
+      "country": ["tr"]
+    },
+    "note": "塊のあいだをつなぐ版",
+    "noteEn": "Connects the other shapes",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m2008tr.jpg 3 --max-edge=600 --core=2 --median=3 --chroma=4)。参照は Camopedia「Turkey」の布地写真 (https://www.camopedia.org/images/0/00/Turkey9.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m2008tr-khaki",
+    "name": "M2008 カーキ",
+    "nameEn": "M2008 Khaki",
+    "std": "M2008 (実測)",
+    "stdEn": "M2008 (measured)",
+    "code": "m2008tr-2",
+    "hex": "#c4b093",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-m2008tr", "uniform"],
+      "country": ["tr"]
+    },
+    "note": "最も明るい版。横長の島に分かれる",
+    "noteEn": "Lightest color, split into horizontal islands",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m2008tr.jpg 3 --max-edge=600 --core=2 --median=3 --chroma=4)。参照は Camopedia「Turkey」の布地写真 (https://www.camopedia.org/images/0/00/Turkey9.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m2008tr-redbrown",
+    "name": "M2008 レッドブラウン",
+    "nameEn": "M2008 Red Brown",
+    "std": "M2008 (実測)",
+    "stdEn": "M2008 (measured)",
+    "code": "m2008tr-3",
+    "hex": "#9f8178",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-m2008tr", "uniform"],
+      "country": ["tr"]
+    },
+    "note": "横長の塊。面積は最も小さい",
+    "noteEn": "Horizontal shapes. Smallest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m2008tr.jpg 3 --max-edge=600 --core=2 --median=3 --chroma=4)。参照は Camopedia「Turkey」の布地写真 (https://www.camopedia.org/images/0/00/Turkey9.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "wavepat-black",
+    "name": "WAVEPAT ブラック",
+    "nameEn": "WAVEPAT Black",
+    "std": "WAVEPAT (実測)",
+    "stdEn": "WAVEPAT (measured)",
+    "code": "wavepat-1",
+    "hex": "#5d6165",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-wavepat", "uniform"],
+      "country": ["kr"]
+    },
+    "note": "WAVEPAT の地色。面積は最大。写真では青みのある灰色に写る",
+    "noteEn": "Ground color of WAVEPAT. Largest area. Photographs as a bluish grey",
+    "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/wavepat.jpg 5 --max-edge=600 --core=1 --median=3 --chroma=2 --crop=0,326,600,274。参照は Camopedia の布地写真 (Rok42.jpg、https://www.camopedia.org/index.php/South_Korea、権利表記なし) で、公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "wavepat-olivegreen",
+    "name": "WAVEPAT オリーブグリーン",
+    "nameEn": "WAVEPAT Olive Green",
+    "std": "WAVEPAT (実測)",
+    "stdEn": "WAVEPAT (measured)",
+    "code": "wavepat-2",
+    "hex": "#6e736b",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-wavepat", "uniform"],
+      "country": ["kr"]
+    },
+    "note": "黒の上に斜めに流れる塊",
+    "noteEn": "Patches running diagonally over the black",
+    "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/wavepat.jpg 5 --max-edge=600 --core=1 --median=3 --chroma=2 --crop=0,326,600,274。参照は Camopedia の布地写真 (Rok42.jpg、https://www.camopedia.org/index.php/South_Korea、権利表記なし) で、公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "wavepat-sand",
+    "name": "WAVEPAT サンド",
+    "nameEn": "WAVEPAT Sand",
+    "std": "WAVEPAT (実測)",
+    "stdEn": "WAVEPAT (measured)",
+    "code": "wavepat-3",
+    "hex": "#7f8480",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-wavepat", "uniform"],
+      "country": ["kr"]
+    },
+    "note": "ライトタンの面に並ぶ細い波筋と小さな塊。写真では灰緑に写る",
+    "noteEn": "Thin ripples across the light tan and small patches. Photographs as a grey green",
+    "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/wavepat.jpg 5 --max-edge=600 --core=1 --median=3 --chroma=2 --crop=0,326,600,274。参照は Camopedia の布地写真 (Rok42.jpg、https://www.camopedia.org/index.php/South_Korea、権利表記なし) で、公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "wavepat-lighttan",
+    "name": "WAVEPAT ライトタン",
+    "nameEn": "WAVEPAT Light Tan",
+    "std": "WAVEPAT (実測)",
+    "stdEn": "WAVEPAT (measured)",
+    "code": "wavepat-4",
+    "hex": "#c0c1c2",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-wavepat", "uniform"],
+      "country": ["kr"]
+    },
+    "note": "最も明るい大きな面。写真ではほぼ無彩色に写る",
+    "noteEn": "The large, lightest areas. Photographs as nearly neutral",
+    "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/wavepat.jpg 5 --max-edge=600 --core=1 --median=3 --chroma=2 --crop=0,326,600,274。参照は Camopedia の布地写真 (Rok42.jpg、https://www.camopedia.org/index.php/South_Korea、権利表記なし) で、公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
     "id": "jmsdf-digital-violet-blue",
     "name": "海自デジタル パープルブルー",
     "nameEn": "JMSDF Digital Violet Blue",

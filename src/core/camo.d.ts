@@ -54,6 +54,13 @@ export function sawTooth(
   seed: number,
   wrap: boolean,
 ): (t: number, v: number) => number;
+/** genLayered の flame の歯。[1: 外へ足す / -1: 内へ削る, 円の列 [x, y, 半径, 向き]]。テストで間隔と長さのむらを確かめるために公開する */
+export function flameTeeth(
+  line: [number, number][] & { loop?: boolean },
+  F: { pitch: number[]; len: number[]; width: number[]; notch: number; curl: number; fork: number },
+  r: () => number,
+  room: (x: number, y: number, sign: number) => boolean,
+): [number, [number, number, number, number][]][];
 /** 成長系の層 flow が使う流れの角度の場 (セル座標 → ラジアン、右上がりが正)。gw×gh のトーラス上で連続 */
 export function flowField(
   F: { angle?: number; sway?: number; waves?: number } | undefined,

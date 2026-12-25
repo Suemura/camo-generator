@@ -4620,6 +4620,105 @@ export function sawTooth([lo, hi], nx, ny, seed, wrap){
     return tip*(lo + (hi-lo)*(size(t0, v0)*(1-b) + size(t0, v0+1)*b));
   };
 }
+// 距離場 f (格子 gw×gh、間隔 sx, sy) の 0 の等値線を順にたどり、折れ線の列にする。どの線も外側 (f <= 0) が (dy, -dx) の向きに来る。
+// wrap なら端を越えて続け、座標は折り返さずに伸ばす。閉じた線は最後に始点へ戻る (loop)
+function traceEdge(f, gw, gh, sx, sy, wrap){
+  const N = gw*gh, next = new Int32Array(2*N).fill(-1), entered = new Uint8Array(2*N), pos = new Float32Array(2*N);
+  // 辺の番号: 節点 k の右の辺が 2k、下の辺が 2k+1
+  for(let j=0;j<(wrap ? gh : gh-1);j++) for(let i=0;i<(wrap ? gw : gw-1);i++){
+    const i1 = i+1 === gw ? 0 : i+1, j1 = j+1 === gh ? 0 : j+1;
+    const a = j*gw+i, b = j*gw+i1, c = j1*gw+i1, d = j1*gw+i;
+    const on = [f[a] > 0, f[b] > 0, f[c] > 0, f[d] > 0], sum = on[0]+on[1]+on[2]+on[3];
+    if(sum === 0 || sum === 4) continue;
+    const side = [2*a, 2*b+1, 2*d, 2*a+1];
+    for(let q=0;q<4;q++) if(on[q] && !on[(q+1)&3]){   // 内 → 外の交点から、次の外 → 内の交点へ
+      let t = (q+1)&3;
+      while(on[t] || !on[(t+1)&3]) t = (t+1)&3;
+      next[side[q]] = side[t]; entered[side[t]] = 1;
+    }
+    pos[2*a] = f[a]/(f[a]-f[b]); pos[2*a+1] = f[a]/(f[a]-f[d]);
+  }
+  if(!wrap){   // 右端と下端の辺は、上の繰り返しでは始点側にならない
+    for(let j=0;j<gh-1;j++){ const a = j*gw+gw-1; pos[2*a+1] = f[a]/(f[a]-f[a+gw]); }
+    for(let i=0;i<gw-1;i++){ const a = (gh-1)*gw+i; pos[2*a] = f[a]/(f[a]-f[a+1]); }
+  }
+  const at = e => { const k = e>>1, i = k%gw, j = (k/gw)|0; return e&1 ? [i*sx, (j+pos[e])*sy] : [(i+pos[e])*sx, j*sy]; };
+  const lines = [], W = gw*sx, H = gh*sy;
+  for(const open of [true, false]) for(let e0=0;e0<2*N;e0++){
+    if(next[e0] < 0 || (open && entered[e0])) continue;
+    const line = [at(e0)];
+    for(let e=e0;next[e]>=0;){
+      const to = next[e], p = line[line.length-1], q = at(to);
+      next[e] = -1; e = to;
+      line.push(wrap ? [p[0] + wrapD(wrapI(q[0]-p[0], W), W), p[1] + wrapD(wrapI(q[1]-p[1], H), H)] : q);
+    }
+    line.loop = !open;
+    lines.push(line);
+  }
+  return lines;
+}
+// genLayered の flame (炎の縁、ゼーゲツァーン系) の歯。輪郭 line に沿って、外へ伸びる歯と内へ食い込む切れ込みを交互に置く。
+// 1 本は、根元が広く先へ細る曲がった爪で、[符号 (1: 外へ足す / -1: 内へ削る), 円の列 [x, y, r]] で返す。
+//   pitch: 歯の間隔、len: 長さの範囲、width: 根元の幅 (いずれも du)、notch: 切れ込みの長さの比、curl: 曲がりの強さ、fork: 途中で 2 股になる割合
+// 等間隔に同じ歯が並ぶと歯車に見える。間隔は 1 本ごとに、長さは 1 本ごとと数本の群れごとの両方で変え、
+// 傾きと曲がりは隣の数本でそろえてから所々で向きを変える (実物は草むらが風で倒れたように並ぶ)。
+// room(x, y, 符号) は、その点に歯先を置けるなら true。狭い入り江を向かい側まで塞がないよう、置けない歯は縮める
+export function flameTeeth(line, F, r, room){
+  // 2 du おきに打ち直し、向きは前後 sm 点でならす (格子の階段と細かい凹凸で歯の向きが暴れるのを防ぐ)
+  const pts = [], STEP = 2;
+  let rest = 0;
+  for(let i=1;i<line.length;i++){
+    const [x0, y0] = line[i-1], [x1, y1] = line[i], l = Math.hypot(x1-x0, y1-y0);
+    let t = rest;
+    for(;t<l;t+=STEP) pts.push([x0 + (x1-x0)*t/l, y0 + (y1-y0)*t/l]);
+    rest = t-l;
+  }
+  const n = pts.length, total = n*STEP, out = [], sm = 7;
+  if(total < F.pitch[1]*3) return out;
+  const dx = line[line.length-1][0]-line[0][0], dy = line[line.length-1][1]-line[0][1];   // 布を 1 周する線では 0 にならない
+  const P = i => {
+    if(!line.loop) return pts[Math.max(0, Math.min(n-1, i))];
+    const c = Math.floor(i/n), q = pts[i-c*n];
+    return [q[0]+c*dx, q[1]+c*dy];
+  };
+  let lean = randRange(r, -1, 1), gust = randRange(r, .3, 1), left = 0;
+  const claw = (s, sign, len, w) => {
+    const i = Math.round(s/STEP), [x, y] = P(i), a = P(i-sm), b = P(i+sm);
+    const face = Math.atan2(-(b[0]-a[0]), b[1]-a[1]) + (sign < 0 ? Math.PI : 0);
+    const slant = lean*.45 + randRange(r, -.4, .4);
+    const curl = Math.max(-1.4-slant, Math.min(1.4-slant, Math.sign(lean)*randRange(r, -.35, 1)*F.curl));   // 縁に沿って寝るほどは傾けない。寝た歯は縁に重なって消え、滑らかな縁に見える
+    const lay = (x, y, a, bend, len, w) => {
+      const m = Math.max(3, Math.ceil(len/3)), c = [];
+      for(let k=0;k<=m;k++){
+        const t = k/m;
+        c.push([x, y, w*.5*(Math.pow(1-t, .62) + .6*Math.max(0, 1-t*3.5)**2) + .8, a]);
+        a += bend*(.4 + 1.2*t)/m; x += Math.cos(a)*len/m; y += Math.sin(a)*len/m;
+      }
+      return c;
+    };
+    const root = w*.35 + (sign > 0 ? 8 : 0);   // 根元を縁の内側に置き、付け根で首が細ったり切れ込みで切り離されたりしないようにする
+    for(let k=0;k<4;k++, len*=.68){
+      if(len < 7) return;
+      const c = lay(x - Math.cos(face)*root, y - Math.sin(face)*root, face + slant, curl, len+root, w), tip = c[c.length-1];
+      if(!room(tip[0] + Math.cos(tip[3])*6, tip[1] + Math.sin(tip[3])*6, sign)) continue;
+      out.push([sign, c]);
+      if(len > 26 && r() < F.fork){
+        const q = c[Math.floor(c.length*randRange(r, .35, .55))], turn = -Math.sign(curl)*randRange(r, .5, .95);
+        out.push([sign, lay(q[0], q[1], q[3]+turn, -turn*.5, len*randRange(r, .35, .55), q[2]*1.7)]);
+      }
+      return;
+    }
+  };
+  for(let s=randRange(r, 0, F.pitch[1]);s<total-F.pitch[0]*.5;){
+    if(left-- <= 0){ left = 2 + Math.floor(r()*5); lean = randRange(r, -1, 1); gust = randRange(r, .4, 1); }
+    const p = randRange(r, F.pitch[0], F.pitch[1]), v = Math.pow(r(), 1.4), len = F.len[0] + (F.len[1]-F.len[0])*(.45*v + .55*gust*r());
+    const w = F.width[0] + (F.width[1]-F.width[0])*Math.min(1, len/F.len[1]*.9 + .3*r());   // 長い歯は太くする。細いままだと針や毛に見える
+    claw(s, 1, len, w);
+    if(r() < .85) claw(s + p*randRange(r, .4, .6), -1, len*F.notch*randRange(r, .4, 1.2), w*randRange(r, .7, 1.05));
+    s += p;
+  }
+  return out.sort((a, b) => a[0]-b[0]);   // 切れ込みを先に削る。後に削ると、隣の歯の根元まで切り離す
+}
 export function genLayered(w, h, seed, scale, P, opt={}){
   const wrap = opt.tileable !== false;
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
@@ -4938,6 +5037,34 @@ export function genLayered(w, h, seed, scale, P, opt={}){
     });
     return f;
   };
+  // 炎の縁 (flame): 輪郭の全周に、曲がって尖った歯と切れ込みを並べる (ゼーゲツァーン系)。saw は歯が縦にしか伸びず、縁の向きに沿わない。
+  // 輪郭は配置用の格子 (plan) でたどる。描く格子でたどると、縮小プレビューと書き出しで歯の並びが変わる。
+  // 丸めた後に足す (先に足すと歯先が丸まる)。高スケールで歯が描画格子より細かくなるときは、間隔と太さを格子に合わせて広げ、
+  // 本数を減らして縁の荒れを残す。それでも塊より歯が目立つほど粗い格子 (sx 14 以上) では縮め、20 で無くす
+  const flameK = Math.min(1, Math.max(0, (20-sx)/6));
+  const flameEdge = (E, raw, T, salt) => {
+    const o = E.slice(), {gw: pw, gh: ph, sx: px, sy: py} = PG, L = new Float32Array(pw*ph), r = mulberry32((seed ^ salt) >>> 0);
+    const look = (f, x, y) => {
+      const gx = x/sx, gy = y/sy, i = Math.floor(gx), j = Math.floor(gy), a = gx-i, b = gy-j;
+      return (f[at(i, j)]*(1-a) + f[at(i+1, j)]*a)*(1-b) + (f[at(i, j+1)]*(1-a) + f[at(i+1, j+1)]*a)*b;
+    };
+    for(let j=0;j<ph;j++) for(let i=0;i<pw;i++) L[j*pw+i] = look(E, i*px, j*py);
+    const pad = Math.max(5, 2.5*Math.max(sx, sy)), room = (x, y, sign) => look(raw, x, y)*sign < (sign > 0 ? -9 : -4);
+    const z = Math.max(1, sx/5.5), S = {...T, len: T.len.map(v => v*flameK*Math.sqrt(z)), pitch: T.pitch.map(v => v*z), width: T.width.map(v => v*z)};
+    for(const line of traceEdge(L, pw, ph, px, py, wrap)) for(const [sign, claw] of flameTeeth(line, S, r, room)) for(const [x, y, rad] of claw){
+      const R = rad+pad;
+      for(let j=Math.ceil((y-R)/sy);j<=(y+R)/sy;j++){
+        if(!wrap && (j < 0 || j >= gh)) continue;
+        const row = wrapI(j, gh)*gw;
+        for(let i=Math.ceil((x-R)/sx);i<=(x+R)/sx;i++){
+          if(!wrap && (i < 0 || i >= gw)) continue;
+          const k = row + wrapI(i, gw), d = (rad - Math.hypot(i*sx-x, j*sy-y))*sign;
+          if(sign > 0 ? d > o[k] : d < o[k]) o[k] = d;
+        }
+      }
+    }
+    return o;
+  };
   // 小斑 (on: 載せる版の番号、-1 は地)。仕上がった輪郭の内側に余白 margin (du) を残して収まる所だけに置く。
   // on を持つ版は marks の末尾にまとめる。載せる先と、上に重なる塊の輪郭がすべて仕上がっている必要があるため
   // 1 升に候補 1 つの升目から置き、候補の採否が互いに影響しないようにする。順に置くと、格子の粗さの違いで
@@ -5010,7 +5137,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
         S[j*gw+i] = B.w + (E[at(i-i0, j-j0)]*(1-a) + E[at(i-i0-1, j-j0)]*a)*(1-b) + (E[at(i-i0, j-j0-1)]*(1-a) + E[at(i-i0-1, j-j0-1)]*a)*b + ripple[j*gw+i]*B.vary;
       iBare = keep(S, 32);
     }
-    layers.push({ ...M, iBare, iVein: M.vein ? keep(veins[mi], 40) : null, iEdge: keep(M.dry && side ? dryEdge(E, M.dry) : M.saw && dryK > 0 ? sawEdge(E, M.saw, 0x100 + mi*0x10) : E, 16) });
+    layers.push({ ...M, iBare, iVein: M.vein ? keep(veins[mi], 40) : null, iEdge: keep(M.dry && side ? dryEdge(E, M.dry) : M.saw && dryK > 0 ? sawEdge(E, M.saw, 0x100 + mi*0x10) : M.flame && flameK > 0 ? flameEdge(E, F, M.flame, 0x500 + mi*0x10) : E, 16) });
     inks[mi] = veins[mi] = null;
   });
 

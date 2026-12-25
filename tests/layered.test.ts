@@ -817,7 +817,8 @@ describe("vz95 (縦に噛み合う面と、枝分かれする図形)", () => {
         expect(new Set(gen(seed, scale)).size, `${seed} ×${scale}`).toBe(4);
   });
 
-  it("明緑の輪郭は、茶よりオリーブに多く接する (onBrown)", () => {
+  // 今の比は 3.2。onBrown か avoid を外すと 2.3 に下がる
+  it("明緑の輪郭は、茶よりオリーブに多く接する (onBrown / avoid)", () => {
     const touch = [0, 0, 0, 0];
     for (const seed of SEEDS) {
       const m = gen(seed, 1);
@@ -825,6 +826,6 @@ describe("vz95 (縦に噛み合う面と、枝分かれする図形)", () => {
         if (v === 2 && i % 256 !== 255 && m[i + 1] !== 2) touch[m[i + 1]]++;
       });
     }
-    expect(touch[1]).toBeGreaterThan(touch[0] * 1.5);
+    expect(touch[1]).toBeGreaterThan(touch[0] * 2.7);
   });
 });

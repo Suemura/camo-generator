@@ -895,6 +895,31 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "1940s",
     svg: false,
   },
+  jgsdf1: {
+    label: { ja: "陸自迷彩 1 型風 (熊笹迷彩)", en: "JGSDF Type 1-inspired" },
+    // 採用年は資料で食い違うので書かない。era は、基準にした後期の布が広く使われた年代
+    note: {
+      ja: "4 色。笹の葉や牙のように尖った塊が横へ流れて枝分かれする。後期の布が基準",
+      en: "4 colors. Pointed, fang-like shapes branch and run sideways. Based on the later print",
+    },
+    country: "jp",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1980s",
+    svg: false,
+  },
+  jigsaw56: {
+    label: { ja: "ジグソー m/56 風 (ベルギー)", en: "Jigsaw-inspired (Belgium m/56)" },
+    note: {
+      ja: "1956 年〜 5 色。緑・赤褐色・カーキの大きな塊がパズルのように噛み合い、境目に黒と白の縁が入る",
+      en: "1956– 5 colors. Large green, red-brown, and khaki shapes interlock like puzzle pieces, with black and white edging along the borders",
+    },
+    country: "be",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1950s",
+    svg: false,
+  },
   flachentarn58: {
     label: { ja: "フレッヒェンタルン風 (東ドイツ)", en: "Flächentarn-inspired (East Germany)" },
     note: {

@@ -18,6 +18,7 @@ const SAMPLES = [
     "platanenmuster",
     "erbsenmuster44",
     "telo_mimetico",
+    "jigsaw56",
     "flachentarn58",
   ] as const),
 ] as PresetKey[];

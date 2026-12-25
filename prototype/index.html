@@ -4151,6 +4151,50 @@ const INK = {
     }
     return out;
   },
+  // 牙・笹の葉 (陸自 1 型系): いびつな胴から、根元が太く先が針のように尖る腕が横へ伸びる。同じ側に 2 本並ぶと、
+  // 付け根に狭い入江ができる。slope: 腕の傾きの範囲 (左右どちら向きでも下がりが正)、steep: 縦へ伸びる腕の割合、fork: 腕の途中で枝分かれする確率
+  fang(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), out = [];
+    // 腕・枝: 曲がりながら単調に細る。根元の半径 w、先端は 1.5 du
+    const claw = (x, y, a, l, w, fork) => {
+      const m = Math.max(4, Math.round(l/Math.max(12, w*.55))), turn = randRange(r, -.55, .55), pts = [], rad = [], pow = randRange(r, .75, 1.35);
+      const p1 = randRange(r, 0, 6.28), p2 = randRange(r, .7, 1.3);
+      for(let i=0;i<=m;i++){
+        const t = i/m, d = a + turn*t + .3*Math.sin(p1 + t*5*p2);
+        if(i){ x += Math.cos(d)*l/m; y += Math.sin(d)*l/m; }
+        pts.push([x, y]);
+        rad.push(1.5 + (w-1.5)*Math.pow(1-t, pow)*(1 + .22*Math.sin(p1*2 + t*9*p2)*Math.min(1, 3*t)));
+        if(fork && i === Math.round(m*.35)) claw(x, y, d + (r()<.5 ? -1 : 1)*randRange(r, .45, .95), l*randRange(r, .35, .6), w*randRange(r, .45, .65), false);
+      }
+      inkLine(pts, rad, out);
+    };
+    // 胴: 向きは問わず、幅が大きく変わる。hook: 一方へ曲がる量。曲がりは片側 1.3 rad までにし、輪に閉じるのを防ぐ
+    const a0 = randRange(r, 0, Math.PI), bl = len*(L.body ?? .4), n = Math.max(2, Math.round(bl/(th*.8))), pts = [], rad = [], hook = randRange(r, -1, 1)*(L.hook ?? 0);
+    let x = -Math.cos(a0)*bl/2, y = -Math.sin(a0)*bl/2, a = a0;
+    for(let i=0;i<=n;i++){
+      pts.push([x, y]); rad.push(th*randRange(r, .6, 1.2));
+      a = Math.max(a0-1.3, Math.min(a0+1.3, a + randRange(r, -.5, .5) + hook/n)); x += Math.cos(a)*bl/n; y += Math.sin(a)*bl/n;
+    }
+    inkLine(pts, rad, out);
+    // 胴の両端も腕と同じく細らせ、円い端を残さない
+    for(const [i, b] of [[0, a0+Math.PI], [n, a]]) claw(pts[i][0], pts[i][1], b + randRange(r, -.4, .4), rad[i]*randRange(r, 2.4, 4), rad[i]*.96, false);
+    const k = L.arms[0] + Math.floor(r()*(L.arms[1]-L.arms[0]+1));
+    let side = r()<.5 ? -1 : 1;
+    for(let i=0;i<k;i++){
+      const j = Math.min(n, Math.floor((i + r())/k*(n+1))), up = r() < (L.steep ?? 0);
+      const s = randRange(r, L.slope[0], L.slope[1]), dir = up ? (r()<.5 ? -1 : 1)*(Math.PI/2 + randRange(r, -.45, .45)) : side<0 ? Math.PI - s : s;
+      const w = rad[j]*randRange(r, .6, 1.05);
+      claw(pts[j][0] + (up ? 0 : side*(rad[j]-w)*.6), pts[j][1] + randRange(r, -.6, .6)*rad[j], dir, len*randRange(r, .4, .75)*(up ? .7 : 1), w, r() < (L.fork ?? 0));
+      if(r() < .6) side = -side;
+    }
+    // inkLine の円は 4 du おきで、太い胴では重なりすぎて遅い。輪郭の誤差が 0.2 du 以下になる間隔まで間引く
+    let last = null;
+    return out.filter(c => {
+      if(last && c[2] > 6 && Math.hypot(c[0]-last[0], c[1]-last[1]) < c[2]*.15) return false;
+      last = c;
+      return true;
+    });
+  },
   // 両端の細い横長の葉
   leaf(r, L){
     const len = randRange(r, L.len[0], L.len[1]), wd = randRange(r, L.r[0], L.r[1]), dy = len/2*Math.sin(randRange(r, -.3, .12));
@@ -4279,6 +4323,60 @@ function inkFrill(r, shape, F){
 // 長さの単位 du: 512px・scale 1.0 で 1024 du 四方 (1 du = 0.5px)。P の寸法はすべて du。
 // 図形と地は間引いた格子の「符号付き距離」として作り、出力画素では B-spline 補間して重ねる。
 // 輪郭が出力解像度によらず滑らかで、8192px でも全画素分の実数配列を持たない
+/* ---- 境界の片側だけに付く縁 (ジグソー系。P.flat の図案だけで使う) ----
+   どちらも「番号の大きい色が上に載る」とみなし、下の色の側だけを塗る。上の色の輪郭は動かない。長さは du。
+   P.shade {color, shift:[x,y], size, gate:[a,b], round, min}: 影。上の色の形を shift だけずらして重ね、下の色へはみ出した
+     部分だけを残す。ずらす量は低周波の場 (size) で変え、符号も反転させる (|場| が a 以下で 0、b 以上で shift いっぱい)。
+     縦向きにずらすと水平に近い境界だけに付き、縦の境界へ回り込む所で先細りになって消える。
+     round は端を丸める半径、min より小さい切れ端 (512px・scale 1 基準の px²) は周りの色に戻す
+   P.glint {color, width:[min,max], hair, skew:[x,y], size}: 白い細線。上の色の縁を幅 width の円でなぞり、円の中心を skew だけ
+     ずらす。skew の側は太く、反対側は細くなるか途切れる (width の下限が負の所も途切れる)。hair は線が付く所での最小の幅。
+     影の版より後に刷り、影の縁にも付く */
+const GLINT_THIN = 3.5;   // 間引きで残す線の、本来の太さの上限 (du)
+// px: 線幅の下限 (出力 px)。view: 長辺 768px の画面での 1px にあたる出力の画素数 (1 未満もある)
+function printGlint(out, w, h, u, G, f, wrap, px, view){
+  const src = out.slice(), skew = Math.hypot(G.skew[0], G.skew[1])*u, hair = G.hair*u;
+  // 線は px より細くできない。高スケールで白が増えないよう、本来の太さが足りない所は線を付けない。
+  // 768px 未満の出力でも 768px のときと同じ所を間引く (小さい画像だけ線の位置が変わるのを防ぐ)
+  const thin = Math.max(hair, Math.min(view, GLINT_THIN/.6*u))*.6;
+  const nbs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const put = (x, y, c) => {
+    if(wrap){ x = wrapI(x, w); y = wrapI(y, h); }
+    else if(x < 0 || y < 0 || x >= w || y >= h) return;
+    if(src[y*w + x] < c) out[y*w + x] = G.color;
+  };
+  const disc = (cx, cy, R, c) => {
+    for(let y=Math.ceil(cy-R);y<=cy+R;y++){
+      const d = Math.sqrt(R*R - (y-cy)*(y-cy));
+      for(let x=Math.ceil(cx-d);x<=cx+d;x++) put(x, y, c);
+    }
+  };
+  // 輪郭の向きは周りの円周 16 点で見る。隣の画素だけで決めると、階段の段ごとに線が付いたり消えたりして点が散る
+  const ring = Array.from({length:16}, (_, k) => {
+    const dx = Math.cos(k*Math.PI/8), dy = Math.sin(k*Math.PI/8), R = Math.max(2*px, 6*u);
+    return [dx, dy, Math.round(dx*R), Math.round(dy*R)];
+  });
+  const lower = (x, y, c) => {
+    if(wrap){ x = wrapI(x, w); y = wrapI(y, h); }
+    else if(x < 0 || y < 0 || x >= w || y >= h) return false;
+    return src[y*w + x] < c;
+  };
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const c = src[y*w + x];
+    if(!c || !nbs.some(([dx, dy]) => lower(x+dx, y+dy, c))) continue;
+    const r = Math.max(0, G.width[0] + (G.width[1]-G.width[0])*(.5 + f(x, y)))*u;
+    let nx = 0, ny = 0;
+    for(const [dx, dy, ax, ay] of ring) if(lower(x+ax, y+ay, c)){ nx += dx; ny += dy; }
+    const l = Math.hypot(nx, ny);
+    if(r + (l > .01 ? (G.skew[0]*nx + G.skew[1]*ny)/l*u : 0) <= thin) continue;
+    // 線が付く所では、模様をどれだけ細かくしてもプレビューの 1px は必ず塗る
+    disc(x, y, Math.max(px, hair), c);
+    // 円の中心は半径より遠くへずらさない。細い所で円が輪郭から離れ、線の端が千切れるのを防ぐ
+    const k = Math.min(1, r/skew)*u;
+    if(r > 0) disc(x + G.skew[0]*k, y + G.skew[1]*k, r + .5*px, c);
+  }
+}
+
 const LAYER_GRID_MAX = 1536;
 function genLayered(w, h, seed, scale, P, opt={}){
   const wrap = opt.tileable !== false;
@@ -4413,7 +4511,7 @@ function genLayered(w, h, seed, scale, P, opt={}){
   const area = W*H/(1024*1024);
   const inks = P.marks.map(() => new Float32Array(N).fill(-40));
   // plan (du): 配置の判定だけを、出力の画素数に依存しない間隔の格子で行う。描く格子は 1 画素より細かくできず、
-  // 高スケールでは縮小プレビューと書き出しで間隔が違う。大きな図形を他の版へ寄せる図案では、
+  // 高スケールでは縮小プレビューと書き出しで間隔が違う。大きな図形を他の版へ寄せる・避けさせる図案では、
   // その差で候補の順位が入れ替わり、別の絵になる。
   // 細長い画像の高スケールでは布が広くなりすぎるので、描く格子と同じ節点数で頭打ちにする (間隔は W と H だけで決まる)
   const G = {gw, gh, sx, sy};
@@ -4488,7 +4586,7 @@ function genLayered(w, h, seed, scale, P, opt={}){
   P.marks.forEach((M, mi) => {
     if(M.on != null) return tick();
     const F = inks[mi], rng = mulberry32((seed ^ (0x51 + mi*0x10)) >>> 0), list = buckets(Math.max(...M.draw.map(D => D.gap)));
-    const avoid = M.avoid == null ? null : [M.avoid].flat().map(i => plans[i]), held = M.frill ? [] : null;
+    const avoid = M.avoid == null ? null : [].concat(M.avoid).map(i => plans[i]), held = M.frill ? [] : null;   // frill は plan のある図案専用 (胴体と描画の格子を分けて持つため)
     if(M.beads){   // 茎に沿って縦に並ぶ点
       beads.forEach((p, k) => {
         if(k%2) return;
@@ -4637,6 +4735,8 @@ function genLayered(w, h, seed, scale, P, opt={}){
           if(mx < .98) al = Math.min(1, Math.max(0, .5 + (al-.5)/Math.max(.04, 5*mx-4)));
         }
         if(P.flat) al = al >= .5 ? 1 : 0;
+        // halo (幅 du、flat 専用): 先に刷った色との境に、地色の細い線を残す。幅を場 iSoft で変え、線を所々で途切れさせる
+        if(al <= 0 && L.halo && wt[0] < 1 && v[L.iEdge] > -L.halo*sstep(-.25, .2, v[iSoft])){ wt.fill(0); wt[0] = 1; }
         if(al <= 0) continue;
         for(let q=0;q<n;q++) wt[q] *= 1-al;
         const t = L.to == null ? 0 : sstep(L.ramp[0], L.ramp[1], v[iTone[L.tone]])*L.ramp[2]*(1-melt);
@@ -4665,6 +4765,38 @@ function genLayered(w, h, seed, scale, P, opt={}){
   // 下限は画面の 2% まで。低スケールの小さい布で、版の唯一の図形まで欠片とみなして消さないため
   const minFrag = P.flat && P.minFrag ? Math.min(P.minFrag*4*u*u, w*h*.02) : 0;
   if(minFrag) for(let p=0;p<8;p++) if(!cleanupFragments(out, w, h, minFrag, wrap, n, guard)) break;
+  // 縁の版は欠片除去の後に刷る。細い線は面積が小さく、欠片と見分けがつかない
+  // 格子上の場を画素の位置で引く (双一次)
+  const pick = (f, x, y) => {
+    const gx = x/w*gw, gy = y/h*gh, i = Math.floor(gx), j = Math.floor(gy), a = gx-i, b = gy-j;
+    return (f[at(i, j)]*(1-a) + f[at(i+1, j)]*a)*(1-b) + (f[at(i, j+1)]*(1-a) + f[at(i+1, j+1)]*a)*b;
+  };
+  if(P.shade){
+    // 低い布では大塊が縦に詰まる (格子数の下限)。影も同じ比で薄くしないと、塊の間が影で埋まる
+    const squash = wrap ? Math.min(1, ...P.patches.map(L => H/2/L.size[1])) : 1;
+    const S = P.shade, src = out.slice(), f = noise(S.size[0], S.size[1], 0xc1, 2, .35);
+    const color = (x, y) => wrap ? src[wrapI(Math.round(y), h)*w + wrapI(Math.round(x), w)]
+      : src[Math.min(h-1, Math.max(0, Math.round(y)))*w + Math.min(w-1, Math.max(0, Math.round(x)))];
+    const base = new Uint8Array(N), hit = new Float32Array(N);
+    for(let j=0;j<gh;j++) for(let i=0;i<gw;i++){
+      const k = j*gw+i, x = i/gw*w, y = j/gh*h, t = sstep(S.gate[0], S.gate[1], Math.abs(f[k]))*Math.sign(f[k])*squash*u;
+      base[k] = color(x, y);
+      hit[k] = color(x - S.shift[0]*t, y - S.shift[1]*t) > base[k] ? 1 : -1;
+    }
+    const near = rounded(hit, 1, S.round*squash);
+    // 影と上の色をまとめた面を丸める。影だけを丸めると、上の色との間に隙間が空く
+    for(let c=0;c<P.colors.length;c++){
+      if(!P.patches.some(L => L.color > c)) continue;
+      const m = rounded(hit.map((v, k) => base[k] > c || (base[k] === c && v > 0) ? 1 : -1), 1, S.round*squash);
+      for(let y=0;y<h;y++) for(let x=0;x<w;x++)
+        if(src[y*w + x] === c && pick(m, x, y) > 0 && pick(near, x, y) > -.98) out[y*w + x] = S.color;
+    }
+    cleanupFragments(out, w, h, S.min*squash*squash*4*u*u, wrap, n);
+  }
+  if(P.glint){
+    const f = noise(P.glint.size[0], P.glint.size[1], 0xc2, 2, .35);
+    printGlint(out, w, h, u, P.glint, (x, y) => pick(f, x, y), wrap, Math.max(1, previewPx(rw, rh)*w/rw), Math.max(rw, rh)/768*w/rw);
+  }
   if(progress) progress(1);
   return { w, h, index: out };
 }
@@ -7090,6 +7222,58 @@ const PRESETS = {
       {shape:'arch', n:3.6, len:[120,240], leg:[20,115], r:[9,24], gap:[32,46], drip:[16,52], dr:[5,8.5], horn:.6, antler:[40,85]},
       {shape:'arch', n:4, len:[55,95], leg:[0,45], r:[7,16], gap:[22,34], drip:[10,30], dr:[4.5,7], horn:.35, antler:[18,40]},
       {shape:'stem', n:8, len:[45,110], r:[5,13]}]},
+  },
+  jgsdf1: {
+    name:'陸自迷彩 1 型風', kind:'layered', ref:'jgsdf1',
+    // 対象は後期の布 (Camopedia の 2nd)。初期の布は柄どうしの間に必ず地色の線が入り、形も違う。
+    // 後期の布は柄がじかに接する所が多く、地色の細い線は途切れ途切れに残る (halo)。
+    // 実測: refs/private/jgsdf1_3.jpg (Camopedia の Japan_comp3.jpg) の後期側から、透かしと文字を除いた 3 区画
+    // (x 435〜799、y 0〜269 / 335〜479 / 515〜598) を縦につなぎ、
+    // node tools/extract-palette.mjs <つないだ画像> 4 --core=2 --max-edge=700 --median=5 --chroma=3
+    // jgsdf1.jpg (透かしを除く) の同じ測り方は 9b9f9d / 42605b / 6a5053 / 4f4c4a。全体に暗く、地の緑みも出ないので使わない。
+    // 暗色は収集家の呼び名がマホガニーブラウンだが、どちらの写真でもほぼ無彩色なので、実測値に合う名前にする
+    // 面積比 (jgsdf1.jpg と上の画像の平均): 地 0.38 / 緑 0.21 / 赤茶 0.145 / チャコール 0.27
+    colors:[{name:'ペールグレーグリーン', hex:'#b2b6ad'}, {name:'グリーン', hex:'#546d66'}, {name:'レッドブラウン', hex:'#7b564f'}, {name:'チャコールグレー', hex:'#515150'}],
+    flat:true, plan:8, minFrag:220, rippleSize:[62,50],
+    patches:[],
+    // 版ごとに「太い胴から腕が出る塊」と「曲がった帯」を混ぜる。塊だけでは同じ形の繰り返しに見え、帯だけでは広い面が出ない。
+    // 後の版は先の版を避けて置く (avoid)。重ねると腕が他の色の塊を横切り、縁を接して並ぶ実物の配置にならない。
+    // チャコールを最後に刷るのは、腕の間に緑や赤茶が挟まって見える実物に合わせるため
+    marks:[
+      {color:1, ripple:7, round:3, cover:.275, draw:[
+        {ink:'fang', n:3.8, len:[320,520], r:[32,58], arms:[2,4], slope:[-.35,.35], steep:.3, fork:.35, body:.5, hook:1, gap:420},
+        {ink:'fang', n:4.6, len:[280,480], r:[20,36], arms:[2,3], slope:[-.4,.4], steep:.2, fork:.3, body:.85, hook:1.5, gap:380}]},
+      {color:2, ripple:7, round:3, cover:.185, halo:6, avoid:0, draw:[
+        {ink:'fang', n:3.4, len:[280,460], r:[36,60], arms:[2,4], slope:[-.35,.35], steep:.2, fork:.25, body:.5, hook:1, gap:420, tries:40},
+        {ink:'fang', n:3.4, len:[160,340], r:[18,32], arms:[1,3], slope:[-.4,.4], body:.8, hook:1.2, gap:380, tries:40}]},
+      {color:3, ripple:7, round:3, cover:.265, halo:6, avoid:[0,1], draw:[
+        {ink:'fang', n:3.6, len:[320,500], r:[46,76], arms:[3,4], slope:[-.3,.3], steep:.3, fork:.2, body:.45, hook:1, gap:420, tries:60},
+        {ink:'fang', n:3.4, len:[260,440], r:[24,40], arms:[2,3], slope:[-.4,.4], steep:.2, fork:.2, body:.85, hook:1.5, gap:380, tries:60}]},
+    ],
+  },
+  jigsaw56: {
+    // ベルギーの初版 m/56。実物の特徴 (参照の一辺 600px を縦横に走査し、色の並びと縁の幅を数えた値):
+    //   - 3 色の大きな塊が、丸い突起と湾で噛み合って面を分ける。塊は横に長く、重ね刷りの順は見えない → patches 2 枚で 3 分割
+    //   - 黒は幅 13px (7〜24) の帯で、上下に並ぶ 2 色の境目の 42% に付く。左右の境目では 26%。カーキの上辺にも下辺にも
+    //     同じくらい付くので光の向きは決まらない → 縦だけの shift を場所ごとに反転させる
+    //   - 白は幅 3px (1〜7) の線で境目の 6 割強に付き、所々で途切れる。カーキの上辺では下辺の約 3 倍、左辺は右辺より太い
+    //     → 左上へ寄せた skew。黒の両側にも付く
+    // 参照は権利表記の無い写真なので、ソース図案は作らず目視比較と実測にだけ使う
+    name:'ジグソー m/56 風 (ベルギー)', kind:'layered', ref:'jigsaw56',
+    // 実測: 中央の透かし (y 280〜324) を除いた参照に対して
+    //   node tools/extract-palette.mjs <除いた参照> 6 --core=1 --max-edge=600 --median=3 --chroma=3
+    // 赤褐色は明暗で 2 つに割れるので、面積の大きい方を採る
+    colors:[{name:'グリーン', hex:'#47766a'}, {name:'レッドブラウン', hex:'#8d6361'}, {name:'カーキグリーン', hex:'#b5ad6d'},
+            {name:'ブラック', hex:'#59575e'}, {name:'ホワイト', hex:'#faf8ea'}],
+    // 面積比の実測: 緑 0.325 / 赤褐色 0.315 / カーキ 0.275 / 黒 0.065 / 白 0.02。赤褐色の cover はカーキに覆われる分を含む
+    flat:true, minFrag:1500, warp:[90,60], round:17, oct:3,
+    patches:[
+      {color:1, cover:.47, size:[620,290], zone:0, rough:.68},
+      {color:2, cover:.285, size:[640,290], zone:0, rough:.68},
+    ],
+    marks:[],
+    shade:{color:3, shift:[0,30], size:[280,160], gate:[0,.14], round:8, min:600},
+    glint:{color:4, width:[-10.5,9], hair:2, skew:[-1.2,-2], size:[130,100]},
   },
   flachentarn58: {
     // 東ドイツの Flächentarn (通称 Blumentarn / Kartoffelmuster)。実物の特徴:

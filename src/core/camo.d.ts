@@ -5,7 +5,7 @@ export { PRESETS, type PresetKey } from "../presets/generated/presets.js";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "cells" | "rain" | "grid" | "worm" | "layered" | "vine" | "drip" | "mottle";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "cells" | "rosettes" | "rain" | "grid" | "worm" | "layered" | "vine" | "drip" | "mottle";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;
@@ -103,6 +103,14 @@ export function cellSites(
   /** 0 (最も細かい所) .. 1 (最も大きい所) */
   size: (x: number, y: number) => number;
 };
+/** 豹の斑 (genRosettes) の配置。W×H は 512px・scale 1.0 基準の単位で、画素数に依存しない */
+export function rosetteSites(
+  w: number,
+  h: number,
+  seed: number,
+  scale: number,
+  P: Preset,
+): { W: number; H: number; sites: { x: number; y: number }[] };
 export function rasterShards(
   mesh: ShardMesh,
   w: number,

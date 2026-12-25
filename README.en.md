@@ -53,6 +53,7 @@ The generator uses a different method depending on what characterizes each patte
 | Geometric partition | Divides the plane into straight-edged polygons | Splinter, Sumpfmuster 43 (stippled along one side of the edges) |
 | Shard merging | Merges a distorted triangle mesh into bent bands and large patches | M90 |
 | Scale partition | Divides the plane into rounded scales around unevenly spaced points, separated by a light mesh | wz. 89 Puma |
+| Leopard spots | Divides the plane into one cell per spot, then draws a broken ring or C-shape fitted to each cell | Zairean Leopard |
 | Rain strokes | Scatters short, thin vertical dashes along columns | Strichtarn |
 | Worm stripes | Stretches evenly spaced noise vertically into short stripes that join and fork | wz. 68 Moro |
 | Grid with dropouts | Breaks up a uniform grid with dark blotches | Desert Night Camouflage |

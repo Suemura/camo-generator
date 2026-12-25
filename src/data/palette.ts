@@ -103,3 +103,19 @@ export function libraryById(id: string | undefined): LibraryColor | undefined {
 export function libraryByHex(hex: string): LibraryColor | undefined {
   return BY_HEX.get(hex.toLowerCase());
 }
+/** スロットの色に対応するライブラリ色。id はセッション内でライブラリから選んだ記録 (同 hex の規格色を区別する) */
+export function resolveSlot(hex: string, id: string | undefined): LibraryColor | undefined {
+  const byId = libraryById(id);
+  if (byId && byId.hex.toLowerCase() === hex.toLowerCase()) return byId;
+  return libraryByHex(hex);
+}
+/** パレットファイルに書く色名。ライブラリに無い色は、差し替え後も用途が分かるよう役割名にする */
+export function slotColorName(
+  hex: string,
+  id: string | undefined,
+  role: string,
+  lang: Lang,
+): string {
+  const lib = resolveSlot(hex, id);
+  return lib ? libraryLabel(lib, lang).name : role;
+}

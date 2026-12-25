@@ -11,11 +11,13 @@ import { Preview, type ViewMode } from "@/components/Preview";
 import { ShareSection } from "@/components/ShareSection";
 import { ToastProvider, useToast } from "@/components/Toast";
 import { PRESETS } from "@/core/camo.js";
+import { slotColorName } from "@/data/palette";
 import { PRESET_META } from "@/data/presets-meta";
 import { I18nProvider, useI18n } from "@/i18n";
 import { colorRole } from "@/i18n/color-roles";
 import { downloadBlob, exportFilename, exportRaster, type Format, gridToSvg } from "@/lib/export";
 import { generateAsync } from "@/lib/generate";
+import { type PaletteFormat, paletteBlob, paletteFilename } from "@/lib/palette-file";
 import { canShareUrl, copyLink, shareImage } from "@/lib/share";
 import { type AppState, effectivePalette } from "@/lib/state";
 import { outputPx } from "@/lib/units";
@@ -111,6 +113,20 @@ function Generator() {
     },
     [renderFull, state, palette, toast, t],
   );
+
+  const onExportPalette = (format: PaletteFormat) => {
+    try {
+      const name = paletteFilename(state.preset, format);
+      const colors = palette.map((hex, i) => ({
+        name: slotColorName(hex, slotIds[i], slotNames[i], lang),
+        hex,
+      }));
+      downloadBlob(paletteBlob(format, pick(PRESET_META[state.preset].label), colors), name);
+      toast(t("app.toast.exported", { name }), "success");
+    } catch (e) {
+      toast(t("app.toast.exportFailed", { message: (e as Error).message }), "error");
+    }
+  };
 
   const onCopyLink = useCallback(async () => {
     toast(
@@ -216,7 +232,13 @@ function Generator() {
             />
           </div>
           <div data-section="export">
-            <ExportSection state={state} onChange={update} onExport={onExport} busy={!!busy} />
+            <ExportSection
+              state={state}
+              onChange={update}
+              onExport={onExport}
+              onExportPalette={onExportPalette}
+              busy={!!busy}
+            />
             <ShareSection
               onCopyLink={onCopyLink}
               onShare={shareAvailable ? onShare : undefined}

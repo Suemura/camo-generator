@@ -1,5 +1,5 @@
 import { PRESETS } from "@/core/camo.js";
-import { type LibraryColor, libraryByHex, libraryById, libraryLabel } from "@/data/palette";
+import { libraryLabel, resolveSlot } from "@/data/palette";
 import { useI18n } from "@/i18n";
 import { colorRole } from "@/i18n/color-roles";
 import { type AppState, defaultPalette, effectivePalette } from "@/lib/state";
@@ -13,12 +13,6 @@ interface Props {
   onPickerChange: (slot: number, hex: string) => void;
   onOpenLibrary: (slot: number) => void;
   onOpenExtract: () => void;
-}
-
-export function resolveSlot(hex: string, id: string | undefined): LibraryColor | undefined {
-  const byId = libraryById(id);
-  if (byId && byId.hex.toLowerCase() === hex.toLowerCase()) return byId;
-  return libraryByHex(hex);
 }
 
 export function PaletteSection({

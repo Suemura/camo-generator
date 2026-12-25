@@ -101,6 +101,9 @@ export const en: Record<MessageKey, string> = {
   "export.svgOnlyGrid": "SVG is available for cell-grid (digital) presets only",
   "export.svgHint":
     "SVG is not supported for organic-shape presets (vectorization is future work).",
+  "export.palette": "Palette file",
+  "export.paletteHint":
+    "Saves the current colors with their names. Use ASE for Photoshop, Illustrator etc. and GPL for GIMP, Inkscape etc.",
 
   "share.title": "Share",
   "share.copyLink": "Copy link",

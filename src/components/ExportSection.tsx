@@ -2,6 +2,7 @@ import { useState } from "react";
 import { PRESET_META } from "@/data/presets-meta";
 import { useI18n } from "@/i18n";
 import type { Format } from "@/lib/export";
+import type { PaletteFormat } from "@/lib/palette-file";
 import { type AppState, LIMITS, type Unit } from "@/lib/state";
 import { fromPx, outputPx, PAPER_PRESETS, PX_PRESETS, toPx } from "@/lib/units";
 import styles from "./ExportSection.module.scss";
@@ -10,10 +11,11 @@ interface Props {
   state: AppState;
   onChange: (patch: Partial<AppState>) => void;
   onExport: (format: Format) => void;
+  onExportPalette: (format: PaletteFormat) => void;
   busy: boolean;
 }
 
-export function ExportSection({ state, onChange, onExport, busy }: Props) {
+export function ExportSection({ state, onChange, onExport, onExportPalette, busy }: Props) {
   const { t, pick } = useI18n();
   const [lock, setLock] = useState(true);
   const out = outputPx(state);
@@ -213,6 +215,20 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
         </button>
       </div>
       {!svgOk && <p className="hint">{t("export.svgHint")}</p>}
+      <div className="field" role="group" aria-labelledby="exportPalette">
+        <span id="exportPalette" className="label">
+          {t("export.palette")}
+        </span>
+        <div className={styles.paletteFormats}>
+          <button type="button" className="btn" onClick={() => onExportPalette("ase")}>
+            ASE
+          </button>
+          <button type="button" className="btn" onClick={() => onExportPalette("gpl")}>
+            GPL
+          </button>
+        </div>
+        <p className="hint">{t("export.paletteHint")}</p>
+      </div>
     </div>
   );
 }

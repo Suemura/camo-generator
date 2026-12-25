@@ -5714,6 +5714,30 @@ const AUSCAM_PATTERN = {
   frac: [0.269, 0.207, 0.220, 0.101, 0.202], divw: [1, 1, 1, 1.6, 1],
 };
 
+/* ベトナム人民軍の K17 (2017〜)。資料 (Camopedia) は全配色を同じ原図とするので、海軍型と沿岸警備隊型で図案を共有する。
+   ただし 2 枚の布地写真を重ねても一致する位置は見つからず、版と色の対応は面積比と明るさで決めた。
+   実物の特徴 (海軍型の布の実測面積比: タン 34 / 青 33 / 黒 13 / 淡い水色 21%):
+     - どの色の塊も縦に長く、うねりながら噛み合う → 縦向きの sweep を主にし、短い limb でつなぐ
+     - 淡い水色は、先の尖った縦の筋と、黒や青に載る丸い島の 2 種類 → 縦の腕だけを持つ fang と、短い limb。最後に刷る
+     - 輪郭は丸いが、直線的な部分が少ない → ripple を強くし、rippleSize を塊の幅と同じくらいにする
+   寸法は海軍型の布の一辺を 1024 du とみなした。沿岸警備隊型の写真は同じ柄を約 2 倍の大きさで写している */
+const K17_PATTERN = {
+  flat:true, iso:true, plan:8, minFrag:220, rippleSize:[64,74], patches:[],
+  marks:[
+    {color:1, ripple:13, round:6, cover:.54, draw:[
+      {ink:'sweep', n:13, len:[240,420], r:[30,50], angle:[1.25,1.9], bend:.8, wave:.5, fork:1.4, spread:.9, gap:230, tries:30},
+      {ink:'limb', n:9, len:[70,170], r:[24,38], bend:.8, end:.9, lobes:1.2, arms:.6, armR:[.6,.9], gap:200, tries:30}]},
+    {color:2, ripple:13, round:6, cover:.185, draw:[
+      {ink:'sweep', n:6, len:[240,430], r:[28,44], angle:[1.2,1.95], bend:.8, wave:.5, fork:1.1, spread:.9, gap:300, tries:30},
+      {ink:'limb', n:4, len:[50,120], r:[24,36], bend:.8, end:.9, lobes:1, gap:260, tries:30}]},
+    {color:0, ripple:12, round:5, cover:.09, draw:[
+      {ink:'limb', n:10, len:[70,170], r:[17,32], bend:.8, end:.8, lobes:1.2, arms:.6, armR:[.5,.9], gap:210, tries:30}]},
+    {color:3, ripple:13, round:4, cover:.21, draw:[
+      {ink:'fang', n:7, len:[230,380], r:[26,42], arms:[1,2], slope:[-1.2,1.2], steep:.95, body:.3, gap:240, tries:30},
+      {ink:'sweep', n:5, len:[130,300], r:[18,32], angle:[1.2,1.95], bend:.9, wave:.6, fork:1.1, spread:.9, gap:230, tries:30},
+      {ink:'limb', n:9, len:[30,90], r:[19,32], bend:.8, end:.9, lobes:1, gap:180, tries:30}]},
+  ],
+};
 export const PRESETS = {
   woodland: {
     // topLayer: 黒は実物でも最後に刷る版なので、パッチ輪郭に切られず丸ごと乗る (v21/v22)
@@ -8391,6 +8415,142 @@ export const PRESETS = {
       {name:'ブルーグレー',     hex:'#939cb5'},
       {name:'ブラック',         hex:'#494640'},
     ],
+  },
+  k17_navy: {
+    name:'K17 海軍型 (ベトナム)', kind:'layered', ref:'k17_navy', ...K17_PATTERN,
+    // 実測: node tools/extract-palette.mjs refs/private/k17_navy.jpg 5 --core=2 --max-edge=600 --median=5 --chroma=2 (残る 1 クラスタは透かしの黄)
+    // 青は写真で紫に寄る。中立な別の布の写真が無いので補正しない
+    colors:[{name:'オレンジブラウン', hex:'#ae6937'}, {name:'ネイビーブルー', hex:'#353969'}, {name:'ブラウンブラック', hex:'#322326'}, {name:'ペールブルー', hex:'#b9ccd6'}],
+  },
+  k17_coast: {
+    name:'K17 沿岸警備隊型 (ベトナム)', kind:'layered', ref:'k17_coast', ...K17_PATTERN,
+    // 実測: node tools/extract-palette.mjs refs/private/k17_coast.jpg 5 --core=2 --max-edge=600 --median=5 --chroma=2 (残る 1 クラスタは透かしの黄)
+    // 参照の面積比は灰 39 / 青 26 / 黒 17 / 淡い水色 18%。最も広い灰を海軍型のタンの版に当てる
+    colors:[{name:'ブルーグレー', hex:'#5d8194'}, {name:'ブルー', hex:'#053d70'}, {name:'ブラック', hex:'#192130'}, {name:'ペールブルー', hex:'#95b4b9'}],
+  },
+  // K07 沿岸警備隊型 (ベトナム)。M81 系の 4 色の図形を横へ伸ばした布で、枝のある濃紺が最上層に載る。CCE と同じく M81 の図案を srcAspect で伸ばして作る。
+  //   - 参照の塊は CCE より平たい → srcAspect 1.8
+  //   - 水色は細長い少数の塊で 1 割しか無い → サンドの版に当て、frac を参照の面積比 (11 / 29 / 33 / 26%) に寄せる。
+  //     M81 のサンドはもともと 24% あるので、生成では 1 割台の半ばまでしか下がらない
+  k07_coast: {
+    name:'K07 沿岸警備隊型 (ベトナム)', kind:'quilt', src:'m81', ref:'k07_coast',
+    // M81 と同じ kBase .95 / patchR 185 では、低スケールでパッチの枚数が足りず、青やカーキが 1 割を切るシードがある。図案をやや細かくし、パッチも小さくする
+    kBase:1.1, patchR:150, organic:true, srcAspect:1.8, topLayer:3,
+    frac:[.10,.30,.33,.27], divw:[1,1,1,2.4],
+    // 実測: node tools/extract-palette.mjs refs/private/k07_coast.jpg 5 --core=2 --max-edge=600 --median=5 --chroma=2 (残る 1 クラスタは透かしの黄)
+    colors:[{name:'ライトブルー', hex:'#a8f2ff'}, {name:'ブルー', hex:'#3e5ec6'}, {name:'カーキブラウン', hex:'#a39677'}, {name:'ネイビーブルー', hex:'#3d4471'}],
+  },
+  // ブルーリップル (中国海軍、1990 年代初め)。実物の特徴 (参照の面積比: 淡い灰 5 割台 / 青灰 3 割弱 / 暗緑 1 割台):
+  //   - 青灰は横に流れる不揃いな波で、先が細く尖り、同じ向きの細い筋へ分かれる → 枝の多い sweep と、胴を短くして横の腕だけにした fang
+  //     (胴が長いと縦の塊になり、鳥が飛んでいるように見える)
+  //   - 暗緑は少数の長い筆跡で、片端が太く反対の端が細い → 長い sweep と fang。最後に刷る
+  //   - 縞が途切れて地が広く残る。黒い縞は無い
+  pla_ripple: {
+    name:'ブルーリップル (中国海軍)', kind:'layered', ref:'pla_ripple',
+    // 実測: node tools/extract-palette.mjs refs/private/pla_ripple.jpg 4 --core=2 --max-edge=600 --median=5 --chroma=2
+    // (青灰は 2 つに割れるので、内部画素の多いほうを採る)
+    colors:[{name:'ライトグレー', hex:'#b4ada0'}, {name:'ブルーグレー', hex:'#636b7b'}, {name:'ダークグリーン', hex:'#4a5147'}],
+    flat:true, iso:true, plan:8, minFrag:60, rippleSize:[120,40], patches:[],
+    marks:[
+      {color:1, ripple:4, round:2, cover:.36, draw:[
+        {ink:'sweep', n:13, len:[220,420], r:[16,28], angle:[-.12,.12], bend:.5, wave:.35, fork:2.2, spread:.55, gap:220, tries:30},
+        {ink:'fang', n:15, len:[230,400], r:[16,27], arms:[2,3], slope:[-.14,.14], steep:0, body:.05, fork:.35, gap:170, tries:30}]},
+      {color:2, ripple:4, round:2, cover:.15, draw:[
+        {ink:'sweep', n:4, len:[380,620], r:[22,31], angle:[-.1,.1], bend:.5, wave:.3, fork:.5, spread:.4, gap:280, tries:40},
+        {ink:'fang', n:3, len:[420,640], r:[20,28], arms:[1,2], slope:[-.12,.12], steep:0, body:.05, gap:280, tries:40}]},
+    ],
+  },
+  // 海洋ウッドランド (中国海軍陸戦隊、1990 年代半ば)。実物の特徴 (参照の面積比: 淡色 24 / オリーブ 38 / 青 21 / 黒褐色 17%):
+  //   - M81 の細かい枝や切れ込みが無く、輪郭が滑らかで先の丸い舌が横へ伸びる → M81 の図案は使わず、弱い ripple と強い round の筆で作る
+  //   - 青は少数の大きな塊で、横の舌を持つ。オリーブに覆われる → 最初に置く
+  //   - 黒褐色は長くうねる帯と、離れた丸い斑の 2 種類で、最上層に載る
+  //   - 淡色の細長い抜きがオリーブと青の中に残る → 地色の短い sweep を後から刷る
+  pla_oceanic90: {
+    name:'海洋ウッドランド (中国海軍陸戦隊)', kind:'layered', ref:'pla_oceanic90',
+    // 実測: node tools/extract-palette.mjs refs/private/pla_oceanic90.jpg 5 --core=2 --max-edge=600 --median=5 --chroma=2 (残る 1 クラスタは透かしの黄)
+    colors:[{name:'オフホワイト', hex:'#e1d8d9'}, {name:'オリーブグリーン', hex:'#4b5339'}, {name:'ブルー', hex:'#466374'}, {name:'ブラウンブラック', hex:'#3f3537'}],
+    flat:true, iso:true, plan:8, minFrag:300, rippleSize:[120,100], patches:[],
+    marks:[
+      {color:2, ripple:5, round:10, cover:.43, draw:[
+        {ink:'limb', n:2.6, len:[230,380], r:[80,120], bend:.7, end:.8, lobes:.9, arms:1.6, armR:[.3,.5], gap:520, tries:40},
+        {ink:'sweep', n:1.5, len:[300,430], r:[30,46], angle:[-.2,.2], bend:.4, wave:.2, gap:460, tries:40}]},
+      {color:1, ripple:5, round:10, cover:.46, draw:[
+        {ink:'sweep', n:6.5, len:[380,660], r:[42,68], angle:[-.22,.22], bend:.7, wave:.4, fork:1.8, spread:.8, gap:330, tries:40},
+        {ink:'limb', n:2.5, len:[90,180], r:[36,52], bend:.7, end:.9, lobes:1, gap:380, tries:30}]},
+      {color:0, ripple:4, round:7, cover:.05, draw:[
+        {ink:'sweep', n:3.5, len:[150,280], r:[18,30], angle:[-.25,.25], bend:.6, wave:.3, fork:.6, gap:420, tries:30}]},
+      {color:3, ripple:4, round:9, cover:.17, draw:[
+        {ink:'sweep', n:2.6, len:[520,820], r:[32,46], angle:[-.2,.4], bend:.8, wave:.3, fork:.9, spread:.8, gap:480, tries:40},
+        {ink:'limb', n:2, len:[30,80], r:[40,54], bend:.4, end:1, lobes:.4, gap:430, tries:30}]},
+    ],
+  },
+  // ドレン・ラヤル (インドネシア海軍、2011〜) の暗い配色。実物の特徴 (参照の面積比: 灰 35 / 濃紺 28 / 黒 23 / 灰白 15%):
+  //   - 極端に横長の帯が水平に重なり、縁が細かい縦のぎざぎざに崩れる → 細かいセルの成長で elongX を大きくし、rough で縁を崩す
+  //   - 灰白は短めの帯で、どの色の上にも載る → 最後に成長させる。実物では軍艦の側面の形をしているが、その形は再現しない
+  // 明るい配色もあるが、2 枚の布を重ねても図案が一致しなかったので、色替えとしては足していない
+  doreng_layar: {
+    name:'ドレン・ラヤル (インドネシア海軍)', kind:'growth', ref:'doreng_layar',
+    cell:2, growDither:0, sizeByWidth:true,
+    layers:[
+      {color:1, ratio:.46, eat:[0], brush:2, min:.012, max:.045, compact:1.2, drift:1, elongX:16, jitter:1, wander:.2, rough:{amp:3, w:6, h:3}, stratify:5},
+      {color:2, ratio:.26, eat:[0,1], brush:2, min:.006, max:.018, compact:1.2, drift:1, elongX:16, jitter:1, wander:.2, rough:{amp:3, w:6, h:3}, stratify:5},
+      {color:0, ratio:.05, eat:[1,2], brush:2, min:.002, max:.006, compact:1.2, drift:1, elongX:16, jitter:1, wander:.2, rough:{amp:3, w:6, h:3}, stratify:5},
+      {color:3, ratio:.14, eat:[0,1,2], brush:2, min:.002, max:.008, compact:1.4, drift:1, elongX:14, jitter:1, wander:.2, rough:{amp:3, w:5, h:3}, stratify:5},
+    ],
+    // 実測: node tools/extract-palette.mjs refs/private/doreng_layar.jpg 5 --core=2 --max-edge=600 --median=5 --chroma=2 (残る 1 クラスタは透かしの黄)
+    colors:[{name:'グレー', hex:'#434247'}, {name:'ネイビーブルー', hex:'#2b3446'}, {name:'ブラック', hex:'#28282d'}, {name:'ライトグレー', hex:'#c1bfbd'}],
+  },
+  // MMPU (オーストラリア海軍、2021〜)。マルチカム系の海軍専用図案。実物の特徴:
+  //   - 灰の地が、紫がかった淡い灰と暗い灰へ滑らかに移る → 地の patches 2 枚に階調を付ける
+  //   - 横長の小斑が全面に密に載り、暗い灰とオリーブと炭色が群れになる。マルチカムのような大きい焦茶の枝やクリームの塊は無い
+  //     → 短い brush と dot を、個数を増やして 3 色で重ねる
+  //   - 斜めに立つオリーブの小枝が、まばらに入る → 細い sweep
+  mmpu: {
+    name:'MMPU (オーストラリア海軍)', kind:'layered', ref:'mmpu',
+    // 実測: node tools/extract-palette.mjs refs/private/mmpu.jpg 8 --core=2 --max-edge=600 --median=5 --chroma=2
+    // (透かしの黄と、オリーブと灰の混色は捨てる)。布の写真はわずかに黄色へ寄り、着用写真では全体が青みの灰に見えるが、基準になる色が写っていないので補正しない
+    colors:[{name:'グレー', hex:'#707072'}, {name:'ダークグレー', hex:'#515152'}, {name:'ライトグレー', hex:'#9a9392'}, {name:'ペールグレー', hex:'#aea39d'},
+      {name:'オリーブ', hex:'#5f5d4a'}, {name:'チャコールグレー', hex:'#444341'}],
+    patches:[
+      {color:2, size:[420,170], cover:.52, zone:1.1, rough:.55, soft:[.05,.4,60], to:3, tone:1, ramp:[.1,.6,1]},
+      {color:1, size:[360,150], cover:.22, zone:-1.2, rough:.5, soft:[-.1,.25,80], to:0, tone:0, ramp:[.1,.6,.8]},
+    ],
+    marks:[
+      {color:0, to:1, tone:0, ramp:[0,.5,.5], ripple:8, draw:[{ink:'brush', n:34, len:[80,210], r:[11,20], slope:[-.18,.18], branch:.6, gap:140}]},
+      {color:3, to:2, tone:0, ramp:[0,.5,.6], ripple:8, draw:[{ink:'brush', n:16, len:[80,200], r:[11,20], slope:[-.18,.18], branch:.4, gap:180}]},
+      {color:4, ripple:7, draw:[
+        {ink:'brush', n:34, len:[45,120], r:[12,20], slope:[-.15,.15], branch:.2, gap:130, clump:1.4},
+        {ink:'dot', n:22, r:[9,17], gap:90, clump:1.4}]},
+      {color:1, ripple:7, draw:[
+        {ink:'brush', n:46, len:[55,160], r:[11,19], slope:[-.15,.15], branch:.4, gap:110, clump:.8},
+        {ink:'dot', n:18, r:[9,16], gap:90, clump:.8}]},
+      {color:5, ripple:7, draw:[
+        {ink:'brush', n:26, len:[45,120], r:[11,18], slope:[-.15,.15], branch:.3, gap:140, clump:1.1},
+        {ink:'dot', n:14, r:[9,16], gap:90, clump:1.1}]},
+      {color:4, to:1, tone:0, ramp:[0,.5,.6], ripple:2, draw:[{ink:'sweep', n:2, len:[180,300], r:[7,11], angle:[-1.5,-.7], bend:.2, wave:.1, gap:480}]},
+    ],
+  },
+  // MM-14 海軍型 (ウクライナ、2017 年に確認。Wikimedia Commons の分類名は MM-16F)。資料は陸軍の MM-14 の配色違いとするが、形状は共有しない:
+  // 着用写真では黒に近い版が 15% ほどあり、横長の塊にもなる。MM-14 (mm14) の最暗色は 3% の鎖だけなので、色替えではこの塊が出ない。
+  // 2 枚の布を重ねても、図案が一致する位置は見つからなかった。
+  //   - 紺が地で、淡い青と灰青緑の横長の塊が載る → 層の形は mm14 に合わせ、比率だけを参照に寄せる
+  //   - 最暗色は塊と、対角に伸びる鎖の 2 種類 → 成長の層と chain の層
+  mm14_navy: {
+    name:'MM-14 海軍型 (ウクライナ)', kind:'growth', ref:'mm14_navy',
+    cell:4, growDither:0, growClean:true, sizeByWidth:true,
+    layers:[
+      {color:1, ratio:.32, eat:[0], brush:2, min:.005, max:.026, compact:.45, drift:.8, elongX:1.2, jitter:1.2, wander:.5, stratify:4},
+      {color:2, ratio:.21, eat:[0,1], brush:2, min:.002, max:.016, compact:.45, drift:.8, elongX:1.2, jitter:1.2, wander:.5, stratify:5},
+      {color:3, ratio:.12, eat:[0,1,2], brush:2, min:.002, max:.012, compact:.45, drift:.8, elongX:1.2, jitter:1.2, wander:.5, stratify:5},
+      {color:1, ratio:.04, eat:[0,2,3], brush:2, min:.0003, max:.003, compact:.45, drift:.8, elongX:2.5, jitter:1.2, wander:.5},
+      {color:2, ratio:.025, eat:[0,1], brush:2, min:.0004, max:.002, compact:.45, drift:.8, elongX:1.2, jitter:1.2, wander:.5},
+      {color:0, ratio:.03, eat:[1,2,3], brush:2, min:.0004, max:.002, compact:.45, drift:.8, elongX:1.2, jitter:1.2, wander:.5},
+      {color:3, ratio:.022, eat:[0,1,2], chain:true, min:.003, max:.006},
+      {color:3, ratio:.006, eat:[0,1,2], brush:2, min:.0004, max:.0007},
+    ],
+    // 実測: node tools/extract-palette.mjs refs/private/mm16f_a.jpg 4 --core=2 --max-edge=3240 --median=5 --chroma=2.5 --flatten=150 --crop=200,650,470,500
+    // 日なたの上着を、しわの陰影をならして測った。Camopedia の写真 (mm14_navy.jpg) は日陰で青が強く出るので使わない
+    colors:[{name:'ネイビーブルー', hex:'#253752'}, {name:'ペールブルーグレー', hex:'#8ea4bf'}, {name:'ブルーグレー', hex:'#56708d'}, {name:'ブラック', hex:'#18202b'}],
   },
 };
 

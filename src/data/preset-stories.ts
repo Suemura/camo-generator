@@ -1404,6 +1404,100 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
     },
     sources: [camopedia("China")],
   },
+  k17_navy: {
+    summary: {
+      ja: "ベトナム人民軍が 2017 年に導入した K17 迷彩の海軍型。陸軍・海軍・沿岸警備隊・空軍などの配色があり、同じ原図を色違いで使う。",
+      en: "The Navy version of K17, introduced by the Vietnam People’s Army in 2017. The Army, Navy, Coast Guard and Air Force versions share one design in different colors.",
+    },
+    trivia: {
+      ja: "K17 は期待したほど評判も効果も良くなかったとされ、2019 年に、米軍の ERDL を下敷きにした新しい系列（後の K20）への切り替えが発表された。",
+      en: "K17 is said to have been less popular and effective than hoped. In 2019 a new series loosely based on the US ERDL pattern, later named K20, was announced to replace it.",
+    },
+    sources: [camopedia("Vietnam")],
+  },
+  k17_coast: {
+    summary: {
+      ja: "ベトナム人民軍が 2017 年に導入した K17 迷彩の沿岸警備隊型。淡い水色の地に、黒・青・灰を重ねる。",
+      en: "The Coast Guard version of K17, introduced by the Vietnam People’s Army in 2017. It puts black, blue and grey on pale blue.",
+    },
+    trivia: {
+      ja: "K17 には、国連平和維持活動の要員に支給された乾燥地向けの配色もある。",
+      en: "K17 also has an arid color version, issued to personnel on United Nations peacekeeping missions.",
+    },
+    sources: [camopedia("Vietnam")],
+  },
+  k07_coast: {
+    summary: {
+      ja: "ベトナム人民軍が 2007 年に採用したウッドランド系の K07 を、青く色替えした迷彩。沿岸警備隊が採用し、海軍歩兵も着用した。",
+      en: "A blue version of K07, the woodland-style pattern the Vietnam People’s Army adopted in 2007. The Coast Guard adopted it, and naval infantry wore it too.",
+    },
+    trivia: {
+      ja: "元の陸軍型は、明るい黄緑の地から「ライム・ウッドランド」とも呼ばれる。",
+      en: "The original Army version is sometimes nicknamed “lime woodland” after its lime green base.",
+    },
+    sources: [camopedia("Vietnam")],
+  },
+  pla_ripple: {
+    summary: {
+      ja: "中国海軍が 1990 年代初めに導入したとされる、青い横縞の迷彩。使われたのは数年だけだったと見られている。",
+      en: "A blue, horizontally striped camouflage reportedly introduced by the Chinese navy in the early 1990s. It was probably used for only a few years.",
+    },
+    trivia: {
+      ja: "中国海軍の青い迷彩はその後、ウッドランド系を経て、2007 年にピクセル状の 07 式へ移った。",
+      en: "The Chinese navy’s blue camouflage later moved to woodland styles, and then to the pixelated Type 07 in 2007.",
+    },
+    sources: [camopedia("China")],
+  },
+  pla_oceanic90: {
+    summary: {
+      ja: "中国海軍が 1990 年代半ばに陸戦隊向けに導入した迷彩。当時の標準のウッドランド迷彩とほぼ同じ図案を、海向けの色に替えたもの。",
+      en: "A camouflage introduced for Chinese marines in the mid-1990s. It uses essentially the same design as the standard woodland pattern of the time, recolored for the sea.",
+    },
+    trivia: {
+      ja: "1999 年頃に、米軍の M81 を基にした別の青い迷彩へ置き換えられた。",
+      en: "Around 1999 it was replaced by another blue camouflage, based on the US M81.",
+    },
+    sources: [camopedia("China")],
+  },
+  doreng_layar: {
+    summary: {
+      ja: "インドネシア海軍が 2011 年半ばに艦艇の乗員用として採用した迷彩。名称は「航海迷彩」を意味する。",
+      en: "A camouflage adopted by the Indonesian Navy for ship crews in mid-2011. The name means “sailing camouflage”.",
+    },
+    trivia: {
+      ja: "実物の柄には軍艦のシルエットが隠れている。このアプリでは再現せず、不揃いな横長の帯に置き換えた。",
+      en: "The real pattern hides the silhouette of a warship. This app does not reproduce it and uses irregular bands instead.",
+    },
+    sources: [camopedia("Indonesia")],
+  },
+  mmpu: {
+    summary: {
+      ja: "オーストラリア海軍が DPNU の後継として 2021 年秋から支給した、マルチカム系の専用迷彩。2015 年の調査をきっかけに開発された。",
+      en: "A MultiCam-style camouflage made for the Royal Australian Navy, issued from the fall of 2021 to replace DPNU. It grew out of a survey conducted in 2015.",
+    },
+    trivia: {
+      ja: "オリーブグリーンに濃い青と灰を混ぜた配色で、生地には燃えにくい加工が施されている。",
+      en: "It blends olive green with dark blue and greys, and the fabric is fire-retardant.",
+    },
+    sources: [camopedia("Australia")],
+  },
+  mm14_navy: {
+    summary: {
+      ja: "ウクライナ海軍が採用した青いピクセル迷彩。陸軍の MM-14 を青くしたものとされ、2017 年に初めて確認された。",
+      en: "A blue pixel camouflage adopted by the Ukrainian Navy. It is described as a recolored version of the Army’s MM-14 and was first seen in 2017.",
+    },
+    trivia: {
+      ja: "写真で見ると、最も暗い色の面積は陸軍の MM-14 よりかなり広い。Wikimedia Commons では「MM-16F」の名で分類されている。",
+      en: "In photographs the darkest color covers far more area than in the Army’s MM-14. Wikimedia Commons files it under the name “MM-16F”.",
+    },
+    sources: [
+      camopedia("Ukraine"),
+      {
+        label: "Wikimedia Commons: MM-16F",
+        url: "https://commons.wikimedia.org/wiki/Category:MM-16F",
+      },
+    ],
+  },
 };
 
 /** 関連する迷彩の組 (原型と派生、配色違い、置き換え、強い影響)。どちらの詳細画面にも互いを出すので片方向だけ書く */
@@ -1494,6 +1588,14 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["woodland", "pla99_navy"],
   ["pla99_navy", "pla07_ocean"],
   ["jasdf_digital", "jmsdf_digital"],
+  ["k17_navy", "k17_coast"],
+  ["k07_coast", "k17_coast"],
+  ["woodland", "k07_coast"],
+  ["pla_ripple", "pla_oceanic90"],
+  ["pla_oceanic90", "pla99_navy"],
+  ["dpnu", "mmpu"],
+  ["multicam", "mmpu"],
+  ["mm14", "mm14_navy"],
 ];
 
 export function relatedPresets(key: PresetKey): PresetKey[] {

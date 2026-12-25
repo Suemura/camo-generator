@@ -49,8 +49,10 @@ describe("角片単位のクラスタ成長 (MM-14)", () => {
       "jmsdf_digital",
       "rmn_digital",
       "pcg_blue",
+      "doreng_layar",
+      "mm14_navy",
     ]);
-    expect(usersOf("chain")).toEqual(["mm14"]);
+    expect(usersOf("chain")).toEqual(["mm14", "mm14_navy"]);
     expect(usersOf("growClean")).toEqual([
       "mm14",
       "m10rs",
@@ -58,6 +60,7 @@ describe("角片単位のクラスタ成長 (MM-14)", () => {
       "m2008tr",
       "rmn_digital",
       "pcg_blue",
+      "mm14_navy",
     ]);
   });
 

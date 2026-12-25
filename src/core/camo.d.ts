@@ -101,7 +101,15 @@ export type PresetKey =
   | "rmn_digital"
   | "pcg_blue"
   | "dpnu"
-  | "pla99_navy";
+  | "pla99_navy"
+  | "k17_navy"
+  | "k17_coast"
+  | "k07_coast"
+  | "pla_ripple"
+  | "pla_oceanic90"
+  | "doreng_layar"
+  | "mmpu"
+  | "mm14_navy";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;

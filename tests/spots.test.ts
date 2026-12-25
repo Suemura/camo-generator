@@ -127,3 +127,39 @@ describe("P.dots (六方格子ドット量子化)", () => {
     expect(new Set(r.index).size).toBe(PRESETS[key].colors.length);
   });
 });
+
+describe("m98no (大きな塊を fuse / under / fit で作る)", () => {
+  // 塊が数個しか入らないので、fit と under が無いと面積比がシードで大きく振れる
+  const SIZES = [
+    [512, 512, 1.0],
+    [512, 512, 2.0],
+    [1024, 512, 1.0],
+    [512, 1024, 1.0],
+  ];
+  for (const seed of SEEDS) {
+    it.each(SIZES)(`seed ${seed} %i×%i scale %f: 面積比が目標に収まる`, (w, h, scale) => {
+      const { index } = generate("m98no", w, h, seed, scale);
+      const n = [0, 0, 0];
+      for (const v of index) n[v]++;
+      const [, green, tan] = n.map((x) => (x / (w * h)) * 100);
+      expect(Math.abs(tan - 30.5)).toBeLessThan(1);
+      expect(Math.abs(green - 27)).toBeLessThan(4);
+    });
+  }
+  it("under / fit を使うのは m98no だけ", () => {
+    const has = KEYS.filter((k) =>
+      (PRESETS[k].layers as { under?: number; fit?: number }[]).some(
+        (l) => l.under !== undefined || l.fit !== undefined,
+      ),
+    );
+    expect(has).toEqual(["m98no"]);
+  });
+  it("極端なスケールと tileable: false でも 3 色が残る", () => {
+    for (const scale of [0.4, 10]) {
+      for (const tileable of [true, false]) {
+        const { index } = generate("m98no", 512, 512, 1234, scale, { tileable });
+        expect(new Set(index).size).toBe(3);
+      }
+    }
+  });
+});

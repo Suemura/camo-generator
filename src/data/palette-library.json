@@ -5126,5 +5126,56 @@
     "note": "大きな島状の斑。黄土色寄り",
     "noteEn": "Large island-like patches. Close to ochre",
     "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/telo_mimetico.jpg 3 --core --max-edge=1000)。参照は Wikimedia Commons「Wartime Italian M1929.jpg」(Thimbleweed、CC BY-SA 3.0。実物から図案と色を描き起こした画像) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m98no-dark-olive",
+    "name": "M/98 ダークオリーブ",
+    "nameEn": "M/98 Dark Olive",
+    "std": "M/98 (実測)",
+    "stdEn": "M/98 (measured)",
+    "code": "m98no-1",
+    "hex": "#504a2f",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-m98no", "uniform"],
+      "country": ["no"]
+    },
+    "note": "地色。最大面積",
+    "noteEn": "Ground color. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m98no.jpg 3 --core=3 --max-edge=500 --median=5 --chroma=2)。参照は Wikimedia Commons「M98 camo.jpg」(GTRus、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m98no-green",
+    "name": "M/98 グリーン",
+    "nameEn": "M/98 Green",
+    "std": "M/98 (実測)",
+    "stdEn": "M/98 (measured)",
+    "code": "m98no-2",
+    "hex": "#7d793c",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-m98no", "uniform"],
+      "country": ["no"]
+    },
+    "note": "黄みの緑の大きな塊",
+    "noteEn": "Large yellowish green shapes",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m98no.jpg 3 --core=3 --max-edge=500 --median=5 --chroma=2)。参照は Wikimedia Commons「M98 camo.jpg」(GTRus、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m98no-tan",
+    "name": "M/98 タン",
+    "nameEn": "M/98 Tan",
+    "std": "M/98 (実測)",
+    "stdEn": "M/98 (measured)",
+    "code": "m98no-3",
+    "hex": "#a58054",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-m98no", "uniform"],
+      "country": ["no"]
+    },
+    "note": "最も明るい色。丸い腕を伸ばした大きな塊",
+    "noteEn": "Lightest color. Large shapes with rounded arms",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m98no.jpg 3 --core=3 --max-edge=500 --median=5 --chroma=2)。参照は Wikimedia Commons「M98 camo.jpg」(GTRus、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
   }
 ]

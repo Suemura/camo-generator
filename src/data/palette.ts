@@ -100,6 +100,7 @@ export const USE_LABEL: Record<string, L10n> = {
     en: "Telo mimetico (Italy M1929)",
   },
   "camo-cce": { ja: "CCE (フランス)", en: "CCE (France)" },
+  "camo-m98no": { ja: "M/98 (ノルウェー)", en: "M/98 (Norway)" },
 };
 
 const uniq = (xs: string[]) => Array.from(new Set(xs));

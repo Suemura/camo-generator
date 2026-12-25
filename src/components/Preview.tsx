@@ -6,7 +6,8 @@ import { type MessageKey, useI18n } from "@/i18n";
 import { drawToCanvas } from "@/lib/export";
 import { generateAsync, previewSize } from "@/lib/generate";
 import { MODELS_3D, type Model3D, scale2x, textureRepeat, tileSizeMm } from "@/lib/preview3d-math";
-import { type AppState, effectivePalette } from "@/lib/state";
+import { RELIEF_LIMITS } from "@/lib/relief";
+import { type AppState, effectiveHeights, effectivePalette } from "@/lib/state";
 import { outputPx } from "@/lib/units";
 import styles from "./Preview.module.scss";
 import { Preview3D } from "./Preview3D";
@@ -120,6 +121,17 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
   const texRes = useMemo(() => (mode === "3d" && fits ? scale2x(res) : null), [mode, fits, res]);
   const tile = useMemo(() => tileSizeMm(state), [state.w, state.h, state.unit, state.dpi]);
   const repeat = useMemo(() => textureRepeat(tile), [tile]);
+  const relief = useMemo(() => {
+    // 縁の幅は出力 px の値。3D の貼り付け画像は小さいので、見た目の幅を合わせる (偶数、最小 2)
+    const k = (texRes?.w ?? out.w) / out.w;
+    return {
+      ...state.relief,
+      edge: Math.max(RELIEF_LIMITS.edge.min, Math.round((state.relief.edge * k) / 2) * 2),
+      y: "gl" as const,
+      heights: effectiveHeights(state),
+      tileable: state.tileable,
+    };
+  }, [state.relief, state.preset, state.tileable, out.w, texRes]);
 
   const physical =
     state.unit !== "px" ? `${state.w}×${state.h} ${state.unit} @ ${state.dpi} dpi → ` : "";
@@ -166,6 +178,7 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
               palette={pal}
               model={model}
               repeat={repeat}
+              relief={relief}
               fileName={`camo-${state.preset}-${state.seed}`}
             />
           ) : (

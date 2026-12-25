@@ -1,0 +1,6 @@
+.maps { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-1); }
+.settings > summary { display: list-item; list-style-position: inside; padding: var(--space-1_5) 0; font-size: var(--text-sm); font-weight: 600; line-height: var(--space-3); cursor: pointer; }
+.body { display: flex; flex-direction: column; gap: var(--space-2); }
+.slot { display: grid; grid-template-columns: auto minmax(0, 2fr) minmax(0, 3fr) 3ch; align-items: center; gap: var(--space-1); }
+.name { font-size: var(--text-sm); overflow-wrap: anywhere; }
+.value { font-size: var(--text-xs); text-align: right; }

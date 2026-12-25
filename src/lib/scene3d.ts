@@ -126,6 +126,8 @@ export class Scene3D {
   private crumpleScale = { value: 1 };
   private crumpleAmount = { value: 0.4 };
   private crumpleMap: { value: Texture };
+  private reliefMap: { value: Texture | null } = { value: null };
+  private reliefAmount = { value: 0 };
   private envs = new Map<Stage3D, WebGLRenderTarget>();
   private outdoors = new Map<Stage3D, Promise<Outdoor>>();
   private outdoor: Outdoor | null = null;
@@ -219,13 +221,17 @@ export class Scene3D {
       s.uniforms.crumpleMap = this.crumpleMap;
       s.uniforms.crumpleScale = this.crumpleScale;
       s.uniforms.crumpleAmount = this.crumpleAmount;
+      s.uniforms.reliefMap = this.reliefMap;
+      s.uniforms.reliefAmount = this.reliefAmount;
       s.fragmentShader = s.fragmentShader
         .replace(
           "#include <common>",
           `#include <common>
 uniform sampler2D crumpleMap;
 uniform float crumpleScale;
-uniform float crumpleAmount;`,
+uniform float crumpleAmount;
+uniform sampler2D reliefMap;
+uniform float reliefAmount;`,
         )
         // 裏面はプリントが抜けて薄い
         .replace(
@@ -245,6 +251,10 @@ mapN.xy *= normalScale;
 vec2 cr = texture2D(crumpleMap, vNormalMapUv * crumpleScale).xy * 2.0 - 1.0;
 cr += 0.6 * (texture2D(crumpleMap, vNormalMapUv.yx * crumpleScale * 2.3 + 0.37).yx * 2.0 - 1.0);
 mapN.xy += cr * crumpleAmount;
+#ifdef USE_MAP
+vec3 rl = texture2D(reliefMap, vMapUv).xyz * 2.0 - 1.0;
+mapN.xy += rl.xy / max(rl.z, 0.05) * reliefAmount;
+#endif
 normal = normalize(tbn * mapN);
 #endif`,
         );
@@ -457,6 +467,21 @@ normal = normalize(tbn * mapN);
     this.invalidate();
   }
 
+  /** 模様の凹凸 (柄と同じ位置に貼るノーマルマップ、OpenGL の向き)。null で外す */
+  setRelief(src: HTMLCanvasElement | null) {
+    this.reliefMap.value?.dispose();
+    this.reliefMap.value = null;
+    this.reliefAmount.value = src ? 1 : 0;
+    if (src) {
+      const t = new CanvasTexture(src);
+      t.colorSpace = NoColorSpace;
+      t.wrapS = t.wrapT = RepeatWrapping;
+      t.anisotropy = this.anisotropy();
+      this.reliefMap.value = t;
+    }
+    this.invalidate();
+  }
+
   setRepeat(r: { x: number; y: number }) {
     this.repeat = r;
     this.map?.repeat.set(r.x, r.y);
@@ -664,6 +689,7 @@ normal = normalize(tbn * mapN);
     this.contact.material.map?.dispose();
     this.contact.material.dispose();
     this.crumpleMap.value.dispose();
+    this.reliefMap.value?.dispose();
     this.map?.dispose();
     for (const t of this.textures.values()) t.dispose();
     for (const e of this.envs.values()) e.dispose();

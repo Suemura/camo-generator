@@ -25,6 +25,7 @@ export const en: Record<MessageKey, string> = {
   "app.tab.export": "Export / Share",
   "app.busy.generating": "Generating {w}×{h} px…",
   "app.busy.encoding": "Encoding…",
+  "app.busy.relief": "Computing relief map…",
   "app.busy.shareImage": "Rendering image for sharing…",
   "app.toast.exported": "Exported {name}",
   "app.toast.exportFailed": "Export failed: {message}",
@@ -102,6 +103,26 @@ export const en: Record<MessageKey, string> = {
   "export.svgHint":
     "SVG is not supported for organic-shape presets (vectorization is future work).",
 
+  "relief.title": "Relief maps (for 3D)",
+  "relief.intro":
+    "Images that add relief to the fabric in Blender and other 3D tools. Changing colors does not affect them. Size and DPI follow the Export settings above.",
+  "relief.height": "Height",
+  "relief.normal": "Normal",
+  "relief.heightTitle": "Save the height map as a 16-bit grayscale PNG",
+  "relief.normalTitle": "Save the normal map as a PNG",
+  "relief.colorSpace": "In your 3D tool, load them with the color space set to Non-Color (linear).",
+  "relief.unsupported":
+    "This browser cannot save relief maps. Please update it to the latest version.",
+  "relief.settings": "Relief settings",
+  "relief.heights": "Height per color",
+  "relief.resetHeights": "Reset heights",
+  "relief.edge": "Edge softness",
+  "relief.edgeHint": "Details narrower than the edge get shallower relief.",
+  "relief.strength": "Relief strength",
+  "relief.normalOnly": "(normal map only)",
+  "relief.y": "Normal map Y direction",
+  "relief.yHint": "Blender, Unity and three.js use OpenGL (+Y). Unreal Engine uses DirectX (−Y).",
+
   "share.title": "Share",
   "share.copyLink": "Copy link",
   "share.share": "Share…",
@@ -133,6 +154,8 @@ export const en: Record<MessageKey, string> = {
   "preview3d.stage.studio": "Studio",
   "preview3d.stage.forest": "Forest",
   "preview3d.stage.desert": "Desert",
+  "preview3d.relief": "Relief",
+  "preview3d.reliefLong": "Apply the relief map settings to the 3D model",
   "preview3d.view": "View and save",
   "preview3d.spin": "Rotate",
   "preview3d.spinLong": "Rotate automatically",

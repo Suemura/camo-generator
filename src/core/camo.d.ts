@@ -54,7 +54,8 @@ export type PresetKey =
   | "multicam"
   | "ocp"
   | "mtp"
-  | "telo_mimetico";
+  | "telo_mimetico"
+  | "jasdf_digital";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;

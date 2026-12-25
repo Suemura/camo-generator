@@ -5564,6 +5564,161 @@ export function genMottle(w, h, seed, scale, P, opt={}){
   return {type:'mottle', w, h, index: out};
 }
 
+/* ================= 弾ける斑 (genBurst、Bundeswehr Schneetarn 系) ================= */
+// 雪上迷彩に多い「白地に、縁が粒に崩れる大きな斑がぽつぽつとある」図案。参照画像で見える特徴と、それを担う仕組み:
+//   - 斑は互いに離れ、地が大半を占める → 斑の数を面積から決め、トーラス上で互いに離して置く
+//   - 斑は数個の芯が不揃いにつながった形 → 芯 (lobe) を枝分かれに継ぎ足し、いちばん濃い芯の値を採る
+//   - 芯は塗りつぶしで、外側は濃さを保ったまま粒に崩れ、ある所で急に途切れる → 芯の縁から測った距離の折れ線 (profile) を濃さにする
+//   - 粒は芯から外へ向かう細い筋に並び、筋の先が輪郭から突き出す → 芯の外周に沿った乱数で、濃さと届く距離を変える (streak)。
+//     濃い芯を 1 つだけ選ぶので、芯と芯の境で筋の向きが切り替わる所も実物と同じになる
+//   - 粒は大きさがそろい、固まりすぎない → 格子点ごとに濃さとしきい値を比べる。しきい値はブルーノイズを主にする
+// プリセットの指定:
+//   view 参照の幅 / area 塗る面積の割合 / per 斑 1 個あたりの面積 / grain 粒の間隔 / jitter 粒の位置の揺れ (間隔の倍数)
+//   rough しきい値に混ぜる白色ノイズ。大きいほど粒がつながって固まる
+//   lobes {n 芯の数, r 芯の半径, step 芯の間隔, link 芯どうしを帯でつなぐ確率} / fringe 粒の届く距離
+//   profile [[芯の縁からの距離 (fringe の倍数), 濃さ], ...]
+//   streak {gap 筋の間隔, tuft 筋の束の間隔, amp 濃さの差, len 届く距離の差, core 芯の縁の凹凸}
+// 寸法はすべて参照画像の px (scale 1 のキャンバス幅 = P.view)。斑の配置・面積合わせ・粒の格子は基準寸法 (refSize) から決め、
+// 画素を塗る所だけが出力の画素数を見る。周期的にしか作らないため opt.tileable は見ない。計算量が画素数に線形なので opt.baseMax も見ない。
+export function genBurst(w, h, seed, scale, P, opt={}){
+  const progress = typeof opt.progress === 'function' ? opt.progress : null;
+  const { rw, rh } = refSize(w, h, opt);
+  const W = P.view*scale, H = W*rh/rw, TAU = Math.PI*2;
+  // 粒はプレビューで 1.5px を下回らせない (それより細かいと灰色に潰れる)。間隔だけを広げ、濃さは変えない
+  const grain = Math.max(P.grain, 1.5*previewPx(rw, rh)*W/rw);
+  const nx = Math.max(3, Math.round(W/grain)), ny = Math.max(3, Math.round(H/grain));
+  const rng = mulberry32(seed ^ 0x6b57);
+
+  // 斑の置き場所: 候補のうち、置いた斑から最も遠いものを採る。細長いキャンバスでは長辺に沿って数を増やし、1 つの斑が短辺を巻かないようにする
+  const count = Math.max(Math.round(W*H/P.per), Math.round(Math.max(W/H, H/W)));
+  const spots = [];
+  for(let i=0;i<count;i++){
+    let at = null, far = -1;
+    for(let c=0;c<8;c++){
+      const x = rng()*W, y = rng()*H;
+      let d = Infinity;
+      for(const q of spots) d = Math.min(d, Math.hypot(wrapD(Math.abs(q.x-x), W), wrapD(Math.abs(q.y-y), H)));
+      if(d > far){ far = d; at = {x, y}; }
+    }
+    spots.push(at);
+  }
+  // 外周の位置 0..1 → -1..1 の周期ノイズ。comb は山と谷を交互に並べ、間隔のそろった筋にする (n は偶数)。
+  // 筋の数は粒の下限で変わるので、rng を使わない (使うと、キャンバスの画素数で斑の配置まで変わる)
+  const ring = (n, id, comb) => {
+    const g = Float32Array.from({length: n}, (_, i) => {
+      const v = hash2(i, id, seed ^ 0x3d29);
+      return comb ? (i&1 ? 1 : -1)*(.35 + .65*v) : v*2-1;
+    });
+    return (a) => { const x = a*n, i = Math.floor(x), f = x-i, u = f*f*(3-2*f); return g[i%n]*(1-u) + g[(i+1)%n]*u; };
+  };
+  // 斑の形: 芯を枝分かれに継ぎ足す。継ぐ向きは、ほかの芯から離れる候補を採る (丸く固まらせない)
+  const lobes = [];
+  for(const s of spots){
+    const n = randInt(rng, P.lobes.n[0], P.lobes.n[1]+1), own = [];
+    for(let k=0;k<n;k++){
+      const r = k ? P.lobes.r[0] + (P.lobes.r[1]-P.lobes.r[0])*rng()**1.5 : P.lobes.r[1], fringe = randRange(rng, ...P.fringe);
+      let at = {x: 0, y: 0, dx: 0, dy: 0}, far = -1;
+      for(let c=0;c<3 && k;c++){
+        const q = own[Math.floor(rng()*k)], a = rng()*TAU, d = randRange(rng, ...P.lobes.step);
+        const x = q.x + Math.cos(a)*d, y = q.y + Math.sin(a)*d;
+        let m = Infinity;
+        for(const o of own) m = Math.min(m, Math.hypot(o.x-x, o.y-y));
+        if(m > far){ far = m; at = {x, y, dx: q.x-x, dy: q.y-y, r0: q.r}; }
+      }
+      // 親の芯まで太さの変わる帯でつなぐ (link の確率)。つながない芯は、粒の中に浮く小さな芯になる
+      if(rng() >= P.lobes.link) at.dx = at.dy = 0;
+      const around = TAU*(r + fringe*.7) + 2*Math.hypot(at.dx, at.dy), id = (lobes.length + k)*8;
+      own.push({...at, s, r, fringe, bend: ring(5, id), edge: ring(11, id+1), len: ring(7, id+2),
+        tuft: ring(Math.max(8, Math.round(around/P.streak.tuft)), id+3),
+        streak: ring(2*Math.max(4, Math.round(around/Math.max(P.streak.gap, 4*grain))), id+4, true)});
+    }
+    // 斑の重心を置き場所に合わせる
+    const mx = own.reduce((a, o) => a+o.x, 0)/n, my = own.reduce((a, o) => a+o.y, 0)/n;
+    for(const o of own){ o.x -= mx; o.y -= my; lobes.push(o); }
+  }
+
+  const prof = (t) => {
+    if(t <= P.profile[0][0]) return P.profile[0][1];
+    for(let i=1;i<P.profile.length;i++){
+      const [b, v] = P.profile[i];
+      if(t < b){ const [a, u] = P.profile[i-1]; return u + (v-u)*(t-a)/(b-a); }
+    }
+    return 0;
+  };
+  // gx×gy の格子点に濃さ 0..1 を書く。k = 斑の大きさの倍率 (粒の大きさは変えない)
+  const paint = (gx, gy, k) => {
+    const F = new Float32Array(gx*gy), sx = W/gx, sy = H/gy, end = P.profile.at(-1)[0];
+    for(const L of lobes){
+      const cx = L.s.x + L.x*k, cy = L.s.y + L.y*k, vx = L.dx*k, vy = L.dy*k, len = Math.hypot(vx, vy), ex = len ? vx/len : 1, ey = vy/(len || 1);
+      const E = k*(Math.max(L.r, L.r0 ?? 0)*1.45 + L.fringe*1.7*end), R = k*(L.r + L.fringe*.7), around = 2*len + TAU*R;
+      for(let j=Math.floor((Math.min(cy, cy+vy)-E)/sy); j<=(Math.max(cy, cy+vy)+E)/sy; j++){
+        const y = (j+.5)*sy - cy, row = wrapI(j, gy)*gx;
+        for(let i=Math.floor((Math.min(cx, cx+vx)-E)/sx); i<=(Math.max(cx, cx+vx)+E)/sx; i++){
+          // 芯の軸 (親へ向かう線分) から見た位置。u = 軸に沿った位置、v = 軸からの横のずれ
+          const x = (i+.5)*sx - cx, u = x*ex + y*ey, v = y*ex - x*ey, m = Math.max(0, Math.min(len, u)), d = Math.hypot(u-m, v);
+          if(d > E) continue;
+          // a = 帯の外周に沿った位置 0..1。筋と凹凸はこの上の周期ノイズにするので、輪郭に垂直に並ぶ
+          const cap = m === 0 ? R*Math.atan2(v, -u) : m === len ? len + R*(Math.PI - Math.atan2(v, u-m)) : v > 0 ? R*TAU/4 + m : R*TAU*.75 + 2*len - m;
+          const a = Math.min(.999999, (cap < 0 ? cap + around : cap)/around);
+          const q = row + wrapI(i, gx), z = (L.streak(a) + L.tuft(a))*.6;
+          const core = k*(L.r + ((L.r0 ?? 0) - L.r)*(len ? m/len : 0))*(1 + .3*L.bend(a) + .15*L.edge(a));
+          const t = (d - core - k*P.streak.core*z)/(k*L.fringe*(1 + .5*L.len(a) + P.streak.len*z));
+          if(t >= end) continue;
+          const c = prof(t)*(1 + P.streak.amp*z*Math.min(1, Math.max(0, .3 + t*1.5)));
+          if(c > F[q]) F[q] = c;
+        }
+      }
+    }
+    return F;
+  };
+  // 面積合わせ: 斑の数はシードと丸めで振れるので、斑の大きさで地の割合を揃える。scale を下げてキャンバスが斑 1 個ぶんより
+  // 狭くなったときも、斑のほうが縮んで地が残る (粒の大きさは scale に従う)
+  const mx = Math.min(nx, 180), my = Math.min(ny, Math.max(24, Math.round(mx*Math.min(4, H/W))));
+  let lo = .05, hi = 3;
+  for(let i=0;i<9;i++){
+    const k = Math.sqrt(lo*hi), F = paint(mx, my, k);
+    let sum = 0;
+    for(let q=0;q<F.length;q++) sum += Math.min(1, F[q]);
+    if(sum/F.length > P.area) hi = k; else lo = k;
+  }
+  if(progress) progress(.2);
+  const F = paint(nx, ny, Math.sqrt(lo*hi)), on = new Uint8Array(nx*ny), px = new Float32Array(nx*ny), py = new Float32Array(nx*ny);
+  const blue = blueNoise();
+  for(let q=0;q<on.length;q++){
+    const i = q%nx, j = (q/nx)|0;
+    on[q] = blue[(j&63)*64 + (i&63)] + P.rough*(hash2(i, j, seed ^ 0x51c3)-.5) < F[q]*(1+P.rough) - P.rough/2 ? 1 : 0;
+    px[q] = i + .5 + P.jitter*(hash2(i, j, seed ^ 0x1f3b) - .5);
+    py[q] = j + .5 + P.jitter*(hash2(i, j, seed ^ 0x2e75) - .5);
+  }
+  if(progress) progress(.4);
+
+  // 粒: 揺らした格子点を、近いほど重く混ぜた多数決で塗る。つながった粒は丸く溶け、孤立した粒も残る
+  const out = new Uint8Array(w*h);
+  for(let y=0;y<h;y++){
+    const Y = (y+.5)*ny/h, iy = Math.floor(Y);
+    for(let x=0;x<w;x++){
+      const X = (x+.5)*nx/w, ix = Math.floor(X);
+      let v = 0, n = 0;
+      for(let dj=-1;dj<=1;dj++){
+        const row = wrapI(iy+dj, ny)*nx;
+        for(let di=-1;di<=1;di++) n += on[row + wrapI(ix+di, nx)];
+      }
+      if(n === 0) continue;
+      if(n < 9) for(let dj=-1;dj<=1;dj++){
+        const j = wrapI(iy+dj, ny);
+        for(let di=-1;di<=1;di++){
+          const i = wrapI(ix+di, nx), q = j*nx+i, dx = px[q] + ix+di-i - X, dy = py[q] + iy+dj-j - Y, t = 1.7 - dx*dx - dy*dy;
+          if(t > 0){ const e = t*t*t*t; v += on[q] ? e : -e; }
+        }
+      }
+      if(n === 9 || v > 0) out[y*w+x] = 1;
+    }
+    if(progress && (y & 63) === 63) progress(.4 + .55*y/h);
+  }
+  if(progress) progress(1);
+  return {type:'burst', w, h, index: out};
+}
+
 export { PRESETS };
 
 /* ================= 生成入口 ================= */
@@ -5585,6 +5740,7 @@ export function generate(key, w, h, seed, scale, opt={}){
     case 'vine':   return genVine(w, h, seed, scale, P, opt);
     case 'drip':   return genDrip(w, h, seed, scale, P, opt);
     case 'mottle': return genMottle(w, h, seed, scale, P, opt);
+    case 'burst':  return genBurst(w, h, seed, scale, P, opt);
     default: throw new Error('unknown kind: ' + P.kind);
   }
 }

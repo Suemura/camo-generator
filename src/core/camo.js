@@ -3922,19 +3922,10 @@ const INK = {
 // 図形と地は間引いた格子の「符号付き距離」として作り、出力画素では B-spline 補間して重ねる。
 // 輪郭が出力解像度によらず滑らかで、8192px でも全画素分の実数配列を持たない
 const LAYER_GRID_MAX = 1536;
-// 布の縦横比 (H/W)。画素数からそのまま決めると、書き出しとプレビューで辺の丸めだけ縦横比がずれ (1668×2388 に対する
-// 536×768)、図形の個数やノイズの格子数の四捨五入が割れて別の絵になる。P.aspectEdge があるときは、長辺がそれを超える
-// 出力を src/lib/generate.ts の previewSize と同じ式で縮めて丸め、プレビューと同じ比にする。布と画素の縦横の縮尺は
-// 最大で 0.5px / 短辺 だけずれるが、継ぎ目は布の周期 (W, H) で閉じるので切れない。
-// 縮小版を作る側が元の寸法を opt.full で渡せば、短辺の下限 64px に当たる寸法や 192px の粗いプレビューでも比がそろう
-function clothAspect(w, h, edge, full){
-  const {w: fw, h: fh} = full ?? {w, h}, k = Math.min(1, edge/Math.max(fw, fh));
-  return Math.max(1, Math.round(fh*k)) / Math.max(1, Math.round(fw*k));
-}
 export function genLayered(w, h, seed, scale, P, opt={}){
   const wrap = opt.tileable !== false;
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
-  const u = (w/512) / scale / 2, W = w/u, H = P.aspectEdge ? W*clothAspect(w, h, P.aspectEdge, opt.full) : h/u;   // u: 1 du の画素数
+  const u = (w/512) / scale / 2, W = w/u, H = h/u;                    // u: 1 du の画素数
   const node = Math.max(1, 2*u, Math.sqrt(w*h)/LAYER_GRID_MAX);
   const gw = Math.max(4, Math.round(w/node)), gh = Math.max(4, Math.round(h/node)), N = gw*gh;
   const sx = W/gw, sy = H/gh;
@@ -6724,7 +6715,7 @@ export const PRESETS = {
     // 暗色は収集家の呼び名がマホガニーブラウンだが、どちらの写真でもほぼ無彩色なので、実測値に合う名前にする
     // 面積比 (jgsdf1.jpg と上の画像の平均): 地 0.38 / 緑 0.21 / 赤茶 0.145 / チャコール 0.27
     colors:[{name:'ペールグレーグリーン', hex:'#b2b6ad'}, {name:'グリーン', hex:'#546d66'}, {name:'レッドブラウン', hex:'#7b564f'}, {name:'チャコールグレー', hex:'#515150'}],
-    flat:true, plan:8, aspectEdge:768, minFrag:220, rippleSize:[62,50],   // aspectEdge は Preview.tsx の PREVIEW_EDGE と同じ値
+    flat:true, plan:8, minFrag:220, rippleSize:[62,50],
     patches:[],
     // 版ごとに「太い胴から腕が出る塊」と「曲がった帯」を混ぜる。塊だけでは同じ形の繰り返しに見え、帯だけでは広い面が出ない。
     // 後の版は先の版を避けて置く (avoid)。重ねると腕が他の色の塊を横切り、縁を接して並ぶ実物の配置にならない。

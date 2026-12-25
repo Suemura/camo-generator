@@ -636,7 +636,7 @@ describe("bme (濃淡の地と三角片)", () => {
   it("tri を使うのは bme だけ", () => {
     expect(keys.filter((k) => inkOf(PRESETS[k]).includes("tri"))).toEqual(["bme"]);
   });
-  // 参照の実測: 青緑 0.179 / 茶 0.137 / 白 0.042、地 (2 色の濃淡) は約 0.46
+  // 参照の実測: 青緑 0.179 / 茶 0.137 / 淡い灰緑 (グレーグリーンと白の 3:1) 0.136 / 白 0.042、地 (2 色の濃淡) は約 0.46
   it.each([
     [512, 512, 1, 0.08],
     [512, 512, 2, 0.08],
@@ -654,11 +654,12 @@ describe("bme (濃淡の地と三角片)", () => {
       for (const [got, want] of [
         [r(3), 0.179],
         [r(4), 0.137],
+        [r(blendIndex(7, 2, 5, 3)), 0.136],
         [r(5), 0.042],
         [ground, 0.46],
       ])
         expect(Math.abs(got - want), `seed ${seed}`).toBeLessThan(tol);
-      for (const v of [0, 1, ...mid]) expect(n[v], `段 ${v}`).toBeGreaterThan(0);
+      for (const v of [0, 1, 2, 6, ...mid]) expect(n[v], `段 ${v}`).toBeGreaterThan(0);
     }
   });
 });

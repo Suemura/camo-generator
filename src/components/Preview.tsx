@@ -5,6 +5,7 @@ import { type GenResult, PRESETS } from "@/core/camo.js";
 import { type MessageKey, useI18n } from "@/i18n";
 import { drawToCanvas } from "@/lib/export";
 import { generateAsync, previewSize } from "@/lib/generate";
+import { patternSize } from "@/lib/pattern-size";
 import { MODELS_3D, type Model3D, scale2x, textureRepeat, tileSizeMm } from "@/lib/preview3d-math";
 import { type AppState, effectivePalette } from "@/lib/state";
 import { outputPx } from "@/lib/units";
@@ -46,6 +47,7 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
   const [model, setModel] = useState<Model3D>("jacket");
   const out = outputPx(state);
   const pal = effectivePalette(state);
+  const { scale, cells } = patternSize(state);
 
   // 形状生成 (パレット変更では再生成しない: 形状と色の分離)
   useEffect(() => {
@@ -58,7 +60,8 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
         const req = {
           preset: state.preset,
           seed: state.seed,
-          scale: state.scale,
+          scale,
+          cells,
           tileable: state.tileable,
         };
         // 1. 粗いプレビュー (数十 ms) を先に出してフリーズ感を消す
@@ -90,7 +93,7 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
       alive = false;
       clearTimeout(timer);
     };
-  }, [state.preset, state.seed, state.scale, state.tileable, out.w, out.h]);
+  }, [state.preset, state.seed, scale, cells?.gw, cells?.gh, state.tileable, out.w, out.h]);
 
   // 着色・描画
   useEffect(() => {

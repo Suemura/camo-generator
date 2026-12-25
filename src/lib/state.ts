@@ -1,5 +1,6 @@
 // アプリ状態と URL クエリの相互変換。URL が状態の正本 (docs/02-spec.md §2.6)。
 import { PRESETS, type PresetKey } from "@/core/camo.js";
+import { PATTERN_CALIBRATION } from "@/data/pattern-calibration";
 import { PRESET_KEYS } from "@/data/presets-meta";
 
 export type Unit = "px" | "mm" | "in";
@@ -16,6 +17,8 @@ export interface AppState {
   unit: Unit;
   dpi: number;
   tileable: boolean;
+  /** 模様を実物大にする。unit が px 以外で、校正値のあるプリセットだけに効く */
+  realSize: boolean;
 }
 
 export const LIMITS = {
@@ -35,7 +38,13 @@ export const DEFAULT_STATE: AppState = {
   unit: "px",
   dpi: 300,
   tileable: true,
+  realSize: false,
 };
+
+/** 実物大が効いているか。効いている間、模様スケール (scale) は使わない */
+export function realSizeActive(s: Pick<AppState, "preset" | "unit" | "realSize">): boolean {
+  return s.realSize && s.unit !== "px" && PATTERN_CALIBRATION[s.preset] !== undefined;
+}
 
 export function defaultPalette(preset: PresetKey): string[] {
   return PRESETS[preset].colors.map((c) => c.hex);
@@ -87,6 +96,8 @@ export function parseState(search: string, seedFallback = DEFAULT_STATE.seed): A
     unit,
     dpi: num(q.get("d"), DEFAULT_STATE.dpi, LIMITS.dpi.min, LIMITS.dpi.max, true),
     tileable: q.get("t") !== "0",
+    // 未校正のプリセットでは無視する。後から校正値が付いたときに、古い URL の模様が変わらないように
+    realSize: realSizeActive({ preset, unit, realSize: q.get("r") === "1" }),
   };
 }
 
@@ -95,7 +106,8 @@ export function serializeState(s: AppState): string {
   const q = new URLSearchParams();
   if (s.preset !== DEFAULT_STATE.preset) q.set("p", s.preset);
   q.set("s", String(s.seed)); // シードは既定がランダムなので常に書く
-  if (s.scale !== DEFAULT_STATE.scale) q.set("k", String(+s.scale.toFixed(2)));
+  const real = realSizeActive(s);
+  if (!real && s.scale !== DEFAULT_STATE.scale) q.set("k", String(+s.scale.toFixed(2)));
   if (s.palette) {
     const def = defaultPalette(s.preset);
     if (s.palette.some((c, i) => c.toLowerCase() !== def[i].toLowerCase())) {
@@ -109,6 +121,7 @@ export function serializeState(s: AppState): string {
   if (s.h !== defH) q.set("h", String(s.h));
   if (s.unit !== "px" && s.dpi !== DEFAULT_STATE.dpi) q.set("d", String(s.dpi));
   if (!s.tileable) q.set("t", "0");
+  if (real) q.set("r", "1");
   const str = q.toString();
   return str ? `?${str}` : "";
 }

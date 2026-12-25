@@ -3,7 +3,8 @@ import type { PresetKey } from "@/core/camo.js";
 import { COUNTRY_LABEL } from "@/data/countries";
 import { PRESET_META } from "@/data/presets-meta";
 import { pickOr, useI18n } from "@/i18n";
-import { type AppState, LIMITS } from "@/lib/state";
+import { patternSize } from "@/lib/pattern-size";
+import { type AppState, LIMITS, realSizeActive } from "@/lib/state";
 import { ConfirmDialog } from "./ConfirmDialog";
 import styles from "./PatternSection.module.scss";
 import { PresetPickerDrawer } from "./PresetPickerDrawer";
@@ -39,8 +40,10 @@ export function PatternSection({ state, onChange }: Props) {
     setScaleDraft(v);
     if (v < HEAVY) onChange({ scale: v });
   };
+  const real = realSizeActive(state);
+  const shownScale = real ? patternSize(state).scale : scaleDraft;
   const commitScale = () => {
-    if (scaleDraft < HEAVY || scaleDraft === state.scale || heavyPending !== null) return;
+    if (real || scaleDraft < HEAVY || scaleDraft === state.scale || heavyPending !== null) return;
     if (state.scale >= HEAVY) onChange({ scale: scaleDraft });
     else setHeavyPending(scaleDraft);
   };
@@ -130,7 +133,7 @@ export function PatternSection({ state, onChange }: Props) {
       </div>
       <div className="field">
         <label className="label" htmlFor="scale">
-          {t("pattern.scale")} <span className="mono">×{scaleDraft.toFixed(2)}</span>
+          {t("pattern.scale")} <span className="mono">×{shownScale.toFixed(2)}</span>
         </label>
         <input
           id="scale"
@@ -139,13 +142,16 @@ export function PatternSection({ state, onChange }: Props) {
           min={LIMITS.scale.min}
           max={LIMITS.scale.max}
           step={0.05}
-          value={scaleDraft}
+          value={shownScale}
+          disabled={real}
           onChange={(e) => moveScale(Number(e.target.value))}
           onPointerUp={commitScale}
           onKeyUp={commitScale}
           onBlur={commitScale}
         />
-        <p className="hint">{t("pattern.scaleHint", { heavy: LIMITS.scale.heavy })}</p>
+        <p className="hint">
+          {real ? t("pattern.scaleReal") : t("pattern.scaleHint", { heavy: LIMITS.scale.heavy })}
+        </p>
       </div>
       <ConfirmDialog
         open={heavyPending !== null}

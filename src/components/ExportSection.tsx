@@ -1,10 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PRESET_META } from "@/data/presets-meta";
 import { useI18n } from "@/i18n";
 import type { Format } from "@/lib/export";
+import { realSizeHeavy } from "@/lib/pattern-size";
 import { type AppState, LIMITS, type Unit } from "@/lib/state";
 import { fromPx, outputPx, PAPER_PRESETS, PX_PRESETS, toPx } from "@/lib/units";
 import styles from "./ExportSection.module.scss";
+import { RealSizeField } from "./RealSizeField";
+
+/** 重い寸法の入力が止まったとみなすまでの時間 (ms) */
+const SIZE_COMMIT_MS = 800;
 
 interface Props {
   state: AppState;
@@ -20,8 +25,35 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
   const svgOk = PRESET_META[state.preset].svg;
   const ratio = state.w / state.h;
 
-  const setW = (w: number) => onChange(lock ? { w, h: round(w / ratio, state.unit) } : { w });
-  const setH = (h: number) => onChange(lock ? { h, w: round(h * ratio, state.unit) } : { h });
+  // 重い模様スケールになる寸法は、入力の途中では反映しない。反映するたびに取り消せない生成要求が積み上がるため、
+  // 入力が止まるか欄を離れた時点で 1 回だけ確定する
+  const [draft, setDraft] = useState<Partial<Pick<AppState, "w" | "h">> | null>(null);
+  const size = { w: state.w, h: state.h, ...draft };
+  const setSize = (patch: Partial<Pick<AppState, "w" | "h">>) => {
+    const next = { ...draft, ...patch };
+    if (realSizeHeavy({ ...state, ...next })) {
+      setDraft(next);
+    } else {
+      setDraft(null);
+      onChange(next);
+    }
+  };
+  const commitSize = () => {
+    if (!draft) return;
+    setDraft(null);
+    onChange(draft);
+  };
+  useEffect(() => {
+    if (!draft) return;
+    const timer = setTimeout(() => {
+      setDraft(null);
+      onChange(draft);
+    }, SIZE_COMMIT_MS);
+    return () => clearTimeout(timer);
+  }, [draft, onChange]);
+
+  const setW = (w: number) => setSize(lock ? { w, h: round(w / ratio, state.unit) } : { w });
+  const setH = (h: number) => setSize(lock ? { h, w: round(h * ratio, state.unit) } : { h });
 
   const switchUnit = (unit: Unit) => {
     if (unit === state.unit) return;
@@ -56,8 +88,9 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
             className="input mono"
             type="number"
             step={state.unit === "px" ? 1 : 0.1}
-            value={state.w}
+            value={size.w}
             onChange={(e) => setW(Number(e.target.value) || 1)}
+            onBlur={commitSize}
           />
         </div>
         <button
@@ -78,8 +111,9 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
             className="input mono"
             type="number"
             step={state.unit === "px" ? 1 : 0.1}
-            value={state.h}
+            value={size.h}
             onChange={(e) => setH(Number(e.target.value) || 1)}
+            onBlur={commitSize}
           />
         </div>
       </div>
@@ -169,6 +203,7 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
             </span>
             {t("export.outputSuffix")}
           </p>
+          <RealSizeField state={state} onChange={onChange} />
         </>
       )}
       {out.over && (

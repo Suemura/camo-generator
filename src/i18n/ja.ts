@@ -43,6 +43,8 @@ export const ja = {
   "pattern.random": "ランダム",
   "pattern.scale": "模様スケール",
   "pattern.scaleHint": "×{heavy} 以上は生成に時間がかかります (細かさの 2 乗で増加。数十秒〜数分)",
+  "pattern.scaleReal":
+    "実物大にしているため自動で決まります。変えるには「出力」の「模様を実物大にする」をオフにしてください。",
   "pattern.heavyTitle": "生成に時間がかかります",
   "pattern.heavyBody":
     "模様スケール ×{scale} はプレビューと書き出しの計算量が大きく、PC に負荷がかかります。生成が終わるまで数十秒〜数分かかることがあります。",
@@ -96,6 +98,19 @@ export const ja = {
   "export.outputSuffix": "。PNG には DPI を埋め込みます (Photoshop 等で実寸として開けます)。",
   "export.overMax": "長辺が {max}px を超えています。サイズか DPI を下げてください。",
   "export.underMin": "短辺が {min}px 未満です。小さすぎると模様が破綻します。",
+  "real.toggle": "模様を実物大にする",
+  "real.uncalibrated":
+    "この迷彩は未校正です。実物の寸法を示す資料が見つかっていないため、実物大にはできません。大きさは「模様スケール」で調整してください。",
+  "real.confidence": "校正の確度: {level}",
+  "real.medium": "中 (資料の画像や寸法からの換算。2〜3 割ずれることがあります)",
+  "real.low": "低 (写真からの概算)",
+  "real.scale":
+    "模様スケールは ×{scale} です。出力サイズや DPI を変えても、斑の大きさは実物に合わせたままです (配置は変わることがあります)。",
+  "real.formats":
+    "寸法は PNG と SVG に記録します。JPG / WebP には記録しないので、印刷するときに大きさを指定してください。",
+  "real.cell": "1 セル {mm} mm (実物は約 {real} mm)。",
+  "real.clamped":
+    "模様は実物の {pct}% の大きさになります。模様スケールの範囲 (×{min}〜×{max}) を超えるためです。出力サイズを変えると実物大にできます。",
   "export.svgOk": "セル矩形を結合した SVG",
   "export.svgOnlyGrid": "SVG はセルグリッド系 (デジタル) プリセットのみ",
   "export.svgHint": "SVG は有機形状プリセットでは未対応 (ベクタ化は今後の課題)。",

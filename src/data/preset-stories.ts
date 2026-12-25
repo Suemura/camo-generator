@@ -844,6 +844,137 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
     },
     sources: [wikipedia("Leibermuster"), camopedia("Germany_(Third_Reich)")],
   },
+  jgsdf1: {
+    summary: {
+      ja: "陸上自衛隊の最初の迷彩服の柄。採用時期は資料により 1960 年代後半とも 1970 年代初めともされる。1990 年代に、斑点柄の 2 型へ替わった。",
+      en: "The pattern of the Japan Ground Self-Defense Force's first camouflage uniform. Sources date its adoption to either the late 1960s or the early 1970s. The dotted Type 2 replaced it in the 1990s.",
+    },
+    trivia: {
+      ja: "北海道に多い熊笹と赤土に溶け込む色とされ、「熊笹迷彩」の名で知られる。海外の収集家は、尖った形から「ファング (牙)」と呼ぶことがある。",
+      en: "Its colors are said to suit the bamboo grass (kumazasa) and red soil of Hokkaido, and Japanese enthusiasts call it “kumazasa camo”. Collectors abroad sometimes call it “Fang”.",
+    },
+    sources: [
+      {
+        label: "Wikipedia (ja): 迷彩服1型",
+        url: "https://ja.wikipedia.org/wiki/%E8%BF%B7%E5%BD%A9%E6%9C%8D1%E5%9E%8B",
+      },
+      {
+        label: "ナナシノミコト: 陸上自衛隊 旧迷彩作業服",
+        url: "https://nanashinomikoto.com/%e7%86%8a%e7%ac%b9%e6%9f%84%e3%81%a8%e5%86%b7%e6%88%a6%e6%9c%9f-%ef%bd%9e-%e9%99%b8%e4%b8%8a%e8%87%aa%e8%a1%9b%e9%9a%8a-%e6%97%a7%e8%bf%b7%e5%bd%a9%e4%bd%9c%e6%a5%ad%e6%9c%8d-%e3%83%8e%e3%83%bc",
+      },
+      {
+        label: "Wikipedia (ja): 迷彩服2型",
+        url: "https://ja.wikipedia.org/wiki/%E8%BF%B7%E5%BD%A9%E6%9C%8D2%E5%9E%8B",
+      },
+      camopedia("Japan"),
+    ],
+  },
+  jigsaw56: {
+    summary: {
+      ja: "ベルギー軍が 1956 年に採用した迷彩の、最初の版。当初は主に空挺コマンド部隊が使い、のちに柄を変えながらベルギー軍全体へ広まった。",
+      en: "The first version of the camouflage adopted by the Belgian military in 1956. Paracommandos were its main users at first; it later spread across the Belgian forces in several revised versions.",
+    },
+    trivia: {
+      ja: "「ジグソー」は通称。改版を重ねて 60 年以上使われ、2022 年からマルチカムへの置き換えが始まった。",
+      en: "“Jigsaw” is a nickname. Revised several times, the family stayed in use for more than 60 years before MultiCam began to replace it in 2022.",
+    },
+    sources: [wikipedia("Jigsaw_camouflage")],
+  },
+  flachentarn58: {
+    summary: {
+      ja: "東ドイツの国家人民軍と内務省が 1950 年代後半から使った迷彩。採用年は 1956 年とする資料と 1958 年とする資料がある。1965 年からシュトリヒタルンへ置き換えられ、生地の生産は 1967 年に終わった。",
+      en: "Used by East Germany’s National People’s Army and Interior Ministry from the late 1950s. Sources give either 1956 or 1958 as the year of adoption. Strichtarn began to replace it in 1965, and production of the fabric ended in 1967.",
+    },
+    trivia: {
+      ja: "兵士の間では「ブルーメンタルン（花の迷彩）」、ほかに「ジャガイモ柄」とも呼ばれた。第二次大戦期の武装親衛隊の「オークの葉」柄を下敷きにしたとされる。",
+      en: "Soldiers called it “Blumentarn” (flower camouflage), and it is also known as the “potato pattern”. It is said to derive from the Waffen-SS “oak leaf” pattern of World War II.",
+    },
+    sources: [
+      { label: "Wikipedia (de): Flecktarn", url: "https://de.wikipedia.org/wiki/Flecktarn" },
+      { label: "Wikipedia (de): Splittertarn", url: "https://de.wikipedia.org/wiki/Splittertarn" },
+      wikipedia("List_of_military_clothing_camouflage_patterns"),
+    ],
+  },
+  vsr93: {
+    summary: {
+      ja: "ロシア軍が 1990 年代に広く使った 3 色迷彩。1991 年ごろに空挺軍などから配備が始まり、1994 年までに地上部隊の多くへ行き渡ったとされる。",
+      en: "A three-color camouflage worn widely by the Russian armed forces in the 1990s. It is said to have reached units such as the Airborne Forces around 1991 and most ground units by 1994.",
+    },
+    trivia: {
+      ja: "「VSR-93」は制式名ではなく、研究書から広まった呼び名とされる。ロシアでは縦向きの模様から「ヴェルチカルカ（縦柄）」とも呼ばれ、1998 年に模様が横向きのフローラが導入されて姿を消していった。",
+      en: "“VSR-93” is reportedly not an official name but one popularized by a reference book. Russians also called it “vertikalka” for its vertical shapes. It declined after Flora, whose shapes run horizontally, arrived in 1998.",
+    },
+    sources: [
+      camopedia("Russia"),
+      {
+        label: "Wikipedia (ru): Флора (камуфляж)",
+        url: "https://ru.wikipedia.org/wiki/Флора_(камуфляж)",
+      },
+    ],
+  },
+  nfp_green: {
+    summary: {
+      ja: "オランダ応用科学研究機構（TNO）と国防省が共同で開発した迷彩。それまで軍が使っていた複数の迷彩を置き換えるために作られ、グリーンはヨーロッパの森林と市街地を想定する。",
+      en: "Developed by the research organisation TNO and the Dutch Ministry of Defence to replace the various patterns the Dutch military had been using. The green version is meant for woods and urban areas in Europe.",
+    },
+    trivia: {
+      ja: "NFP は「Netherlands Fractal Pattern」の略。さまざまな土地の背景写真をもとに設計され、開発には 10 年以上かかった。他国の迷彩と見分けがつくことも、選定の条件だった。",
+      en: "NFP stands for “Netherlands Fractal Pattern”. It was designed from photographs of many kinds of terrain and took more than ten years to develop. Being distinct from other countries' patterns was one of the selection criteria.",
+    },
+    sources: [wikipedia("Netherlands_Fractal_Pattern")],
+  },
+  nfp_navy: {
+    summary: {
+      ja: "NFP のうち、艦艇で働く要員のための配色。ベルギー海軍も 2021 年からオランダの被服計画に加わり、同じ迷彩を採用した。",
+      en: "The NFP color scheme for personnel serving aboard ships. The Belgian Navy joined the Dutch clothing project in 2021 and adopted the same pattern.",
+    },
+    trivia: {
+      ja: "オランダ国防省が公開した見本を重ねると、斑の形と位置はグリーンとほぼ一致し、違うのは色だけ。グリーンでは目立たない灰茶の小斑が、こちらでは明るいグレーベージュになっている。",
+      en: "In the swatches published by the Dutch Ministry of Defence, the specks line up almost exactly with the green version; only the colors differ. The grey-brown specks that barely show in green become a light grey-beige here.",
+    },
+    sources: [
+      wikipedia("Netherlands_Fractal_Pattern"),
+      {
+        label: "Wikimedia Commons",
+        url: "https://commons.wikimedia.org/wiki/File:M19_NFP_Blue_-_Dutch_pattern.jpg",
+      },
+    ],
+  },
+  flora98: {
+    summary: {
+      ja: "ロシア軍が 1998 年ごろに導入し、EMR に替わるまで標準としていた迷彩。軍のほか内務省でも使われた。",
+      en: "Introduced around 1998 as the standard camouflage of the Russian Armed Forces, and also used by the Interior Ministry, until EMR replaced it.",
+    },
+    trivia: {
+      ja: "縞に見える柄から「アルブース（スイカ）」と呼ばれる。「VSR-98」とも呼ばれるが、公式の名称ではないとされる。",
+      en: "Its stripe-like look earned it the nickname “Arbuz” (watermelon). It is also called “VSR-98”, though that is said not to be an official designation.",
+    },
+    sources: [
+      camopedia("Russia"),
+      wikipedia("Flora_camouflage"),
+      {
+        label: "Wikipedia (ru): Флора (камуфляж)",
+        url: "https://ru.wikipedia.org/wiki/%D0%A4%D0%BB%D0%BE%D1%80%D0%B0_(%D0%BA%D0%B0%D0%BC%D1%83%D1%84%D0%BB%D1%8F%D0%B6)",
+      },
+    ],
+  },
+  ttsko84: {
+    summary: {
+      ja: "ソ連が 1980 年代前半の装備の近代化で導入した 3 色の柄。Camopedia は正式な生産の開始を 1984 年とするが、採用を 1981 年や 1983 年とする資料もある。初期には海軍歩兵、空挺部隊、特殊部隊（スペツナズ）の服に使われた。",
+      en: "A three-color pattern introduced by the Soviet Union as it modernized its equipment in the early 1980s. Camopedia gives 1984 as the first year of official production, while other sources date its adoption to 1981 or 1983. Early issue went to naval infantry, airborne and spetsnaz troops.",
+    },
+    trivia: {
+      ja: "TTsKO は「三色迷彩服」にあたるロシア語の略で、本来は柄ではなく服の名前。柄の正式名は見つかっておらず、開発計画の名とされる「ブタン」のほか、「バルヴィハ」、ウクライナでの「ドゥボク」（小さな樫）などの通称で呼ばれる。ただし後の 2 つは、VSR-93 の通称とする資料もある。配色の違う布も多いが、意図した違いか、布地や染料のばらつきかは分かっていない。",
+      en: "TTsKO abbreviates the Russian for “three-color camouflage clothing”, so it names the garment rather than the pattern. No official pattern name has been found; nicknames include Butan, reportedly the name of the development project, Barvikha, and Dubok (“little oak”) in Ukraine, though some sources apply the last two to VSR-93. Many color variations exist, but whether they were intended or came from differences in fabric and dye is unclear.",
+    },
+    sources: [
+      camopedia("USSR"),
+      {
+        label: "MegaCamo: Soviet and Russian Camouflage Nomenclature",
+        url: "https://megacamo.com/russian-camouflage-nomenclature/",
+      },
+    ],
+  },
 };
 
 /** 関連する迷彩の組 (原型と派生、配色違い、置き換え、強い影響)。どちらの詳細画面にも互いを出すので片方向だけ書く */
@@ -874,6 +1005,7 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["multicam", "ucp"],
   ["pla07", "pla07_ocean"],
   ["splinter", "strichtarn"],
+  ["flachentarn58", "strichtarn"],
   ["flecktarn", "wuestentarn"],
   ["flecktarn", "m84"],
   ["flecktarn", "jgsdf2"],
@@ -894,6 +1026,7 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["pla07_ocean", "pla07_urban"],
   ["tibetarn", "pla07_arid"],
   ["emr", "emr_desert"],
+  ["flora98", "emr"],
   ["flecktarn", "emr"],
   ["splinter", "m90"],
   ["multicam", "mtp"],
@@ -907,6 +1040,11 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["abu", "ocp"],
   ["splinter", "sumpfmuster43"],
   ["leibermuster45", "taz83"],
+  ["jgsdf1", "jgsdf2"],
+  ["vsr93", "emr"],
+  ["vsr93", "flora98"],
+  ["nfp_green", "nfp_navy"],
+  ["berezka", "ttsko84"],
 ];
 
 export function relatedPresets(key: PresetKey): PresetKey[] {

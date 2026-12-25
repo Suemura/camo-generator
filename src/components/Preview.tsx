@@ -5,16 +5,15 @@ import { type GenResult, PRESETS } from "@/core/camo.js";
 import { type MessageKey, useI18n } from "@/i18n";
 import { drawToCanvas } from "@/lib/export";
 import type { FabricLayer } from "@/lib/fabric";
-import { generateScaled, previewSize } from "@/lib/generate";
+import { generateAsync } from "@/lib/generate";
 import { MODELS_3D, type Model3D, scale2x, textureRepeat, tileSizeMm } from "@/lib/preview3d-math";
+import { generateRequest } from "@/lib/request";
 import { type AppState, effectivePalette } from "@/lib/state";
 import { outputPx } from "@/lib/units";
 import styles from "./Preview.module.scss";
 import { Preview3D } from "./Preview3D";
 
 export type ViewMode = "single" | "tile" | "3d";
-export const PREVIEW_EDGE = 768;
-const COARSE_EDGE = 192; // まず粗い結果を即表示してフリーズ感を消す
 
 const MODEL_LABEL: Record<Model3D, MessageKey> = {
   jacket: "preview.jacket",
@@ -60,24 +59,17 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
           colors: PRESETS[state.preset].colors.length,
           seed: state.seed,
         };
-        const req = {
-          preset: state.preset,
-          w: out.w,
-          h: out.h,
-          seed: state.seed,
-          scale: state.scale,
-          tileable: state.tileable,
-        };
         // 1. 粗いプレビュー (数十 ms) を先に出してフリーズ感を消す
-        const cz = previewSize(out.w, out.h, COARSE_EDGE);
-        const coarseRes = await generateScaled(req, cz);
+        const coarseRes = await generateAsync(generateRequest(state, "coarse"));
         if (!alive) return;
         setRes({ ...coarseRes, ...tag });
         setCoarse(true);
         // 2. 本プレビュー (進捗つき)
-        const sz = previewSize(out.w, out.h, PREVIEW_EDGE);
         const t0 = performance.now();
-        const r = await generateScaled(req, sz, (f) => alive && setProgress(f));
+        const r = await generateAsync(
+          generateRequest(state, "preview"),
+          (f) => alive && setProgress(f),
+        );
         if (!alive) return;
         setMs(Math.round(performance.now() - t0));
         setRes({ ...r, ...tag });

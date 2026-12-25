@@ -37,7 +37,7 @@ self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
     let lastSent = -1;
     const res = generate(req.preset, req.w, req.h, req.seed, req.scale, {
       tileable: req.tileable,
-      full: req.full,
+      ref: req.ref,
       progress: (fraction) => {
         // 進捗は 2% 刻みで間引く
         if (fraction - lastSent < 0.02 && fraction < 1) return;

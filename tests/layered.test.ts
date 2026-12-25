@@ -259,3 +259,147 @@ describe("jgsdf1 (尖った腕の塊)", () => {
     }
   });
 });
+
+describe("jigsaw56 (片側の縁)", () => {
+  const SEEDS = [1234, 777, 211025];
+  const [BLACK, WHITE] = [3, 4];
+  const gen = (w: number, h: number, seed: number, scale: number, opt = {}) =>
+    generate("jigsaw56", w, h, seed, scale, opt).index;
+  const ratios = (index: Uint8Array) => {
+    const n = [0, 0, 0, 0, 0];
+    for (const v of index) n[v]++;
+    return n.map((c) => c / index.length);
+  };
+
+  it("shade / glint を使うのは jigsaw56 だけ", () => {
+    const uses = (Object.keys(PRESETS) as PresetKey[]).filter(
+      (k) => PRESETS[k].shade || PRESETS[k].glint,
+    );
+    expect(uses).toEqual(["jigsaw56"]);
+  });
+
+  it.each([
+    [512, 512, 0.7],
+    [512, 512, 1],
+    [512, 512, 2],
+    [512, 1024, 1],
+    [1024, 512, 1],
+  ])("%s×%s ×%s: 面積比が参照の実測に近い", (w, h, scale) => {
+    for (const seed of SEEDS) {
+      const r = ratios(gen(w, h, seed, scale));
+      [0.325, 0.315, 0.275, 0.065, 0.02].forEach((want, c) => {
+        expect(Math.abs(r[c] - want), `seed ${seed} 色 ${c}`).toBeLessThan(c < 3 ? 0.12 : 0.04);
+      });
+    }
+  });
+
+  it.each([0.4, 5, 10])("×%s でも黒と白の縁が残る", (scale) => {
+    for (const seed of SEEDS) {
+      const r = ratios(gen(512, 512, seed, scale));
+      expect(r[BLACK]).toBeGreaterThan(0.02);
+      expect(r[WHITE]).toBeGreaterThan(0.01);
+      expect(r[WHITE]).toBeLessThan(0.06);
+    }
+  });
+
+  it("縁は大塊の上に載るだけで、番号の大きい色の側には食い込まない", () => {
+    const P = PRESETS.jigsaw56;
+    const a = gen(512, 512, 777, 1);
+    PRESETS.jigsaw56 = { ...P, shade: undefined, glint: undefined };
+    const b = gen(512, 512, 777, 1);
+    PRESETS.jigsaw56 = { ...P, glint: undefined };
+    const c = gen(512, 512, 777, 1);
+    PRESETS.jigsaw56 = P;
+    const pairs = (from: Uint8Array, to: Uint8Array) => {
+      const seen = new Set<string>();
+      to.forEach((v, k) => {
+        if (v !== from[k]) seen.add(`${from[k]}>${v}`);
+      });
+      return [...seen].sort();
+    };
+    expect([...new Set(b)].sort()).toEqual([0, 1, 2]);
+    // 白は、影まで刷った面のうち下の色だけを塗る (最上位の黒には載らない)
+    expect(pairs(c, a)).toEqual([`0>${WHITE}`, `1>${WHITE}`, `2>${WHITE}`]);
+    // 影は緑と赤褐色の側だけに落ちる (最上位のカーキには落ちない)。残りは小さな切れ端の片付け
+    expect(pairs(b, c)).toEqual(expect.arrayContaining([`0>${BLACK}`, `1>${BLACK}`]));
+    expect(pairs(b, c)).not.toContain(`2>${BLACK}`);
+  });
+
+  it("progress の有無で index が変わらない", () => {
+    for (const seed of SEEDS)
+      expect(gen(512, 512, seed, 1, { progress: () => {} })).toEqual(gen(512, 512, seed, 1));
+  });
+
+  // 塊が縦に詰まる横長の布では、影のずれも同じ比で縮める。縮めないと塊の間が黒で埋まる
+  it.each([
+    [1024, 256, 0.7],
+    [512, 512, 0.4],
+  ])("%s×%s ×%s: 塊が詰まっても黒が増えない", (w, h, scale) => {
+    const black = SEEDS.map((seed) => ratios(gen(w, h, seed, scale))[BLACK]);
+    expect(black.reduce((a, b) => a + b) / SEEDS.length).toBeLessThan(0.075);
+  });
+
+  it("影を刷った面に細かい切れ端が残らない", () => {
+    const P = PRESETS.jigsaw56;
+    PRESETS.jigsaw56 = { ...P, glint: undefined };
+    const n = 512;
+    const index = gen(n, n, 777, 1);
+    PRESETS.jigsaw56 = P;
+    const seen = new Uint8Array(n * n);
+    let smallest = n * n;
+    for (let i = 0; i < n * n; i++) {
+      if (seen[i]) continue;
+      const stack = [i];
+      seen[i] = 1;
+      let area = 0;
+      for (let k = stack.pop(); k !== undefined; k = stack.pop()) {
+        area++;
+        const x = k % n;
+        const y = (k - x) / n;
+        for (const q of [
+          y * n + ((x + 1) % n),
+          y * n + ((x + n - 1) % n),
+          ((y + 1) % n) * n + x,
+          ((y + n - 1) % n) * n + x,
+        ])
+          if (!seen[q] && index[q] === index[i]) {
+            seen[q] = 1;
+            stack.push(q);
+          }
+      }
+      smallest = Math.min(smallest, area);
+    }
+    // 600 は PRESETS.jigsaw56 の shade.min (512px・scale 1 での px²)
+    expect(smallest).toBeGreaterThanOrEqual(600);
+  });
+
+  // 768px のプレビューと書き出しを画素ごとに比べ、不一致率と白の面積比 (書き出し / プレビュー) を返す
+  const versusPreview = (w: number, h: number, scale: number) => {
+    const k = 768 / Math.max(w, h);
+    const [pw, ph] = [Math.round(w * k), Math.round(h * k)];
+    const a = gen(pw, ph, 777, scale);
+    const b = gen(w, h, 777, scale, { ref: { w: pw, h: ph } });
+    let diff = 0;
+    for (let y = 0; y < ph; y++)
+      for (let x = 0; x < pw; x++) {
+        const q = Math.floor(((y + 0.5) * h) / ph) * w + Math.floor(((x + 0.5) * w) / pw);
+        if (a[y * pw + x] !== b[q]) diff++;
+      }
+    return { diff: diff / (pw * ph), white: ratios(b)[WHITE] / ratios(a)[WHITE] };
+  };
+
+  // 1170×2532 ×2.65 は、出力の画素数から格子数を決めると 1 つずれて別の絵になる (不一致 約 30%)
+  it.each([
+    [1024, 1024, 1],
+    [1170, 2532, 2.65],
+  ])("%s×%s ×%s: 768px のプレビューと書き出しが同じ絵になる", (w, h, scale) => {
+    expect(versusPreview(w, h, scale).diff).toBeLessThan(0.1);
+  });
+
+  // 線の下限を出力画素で決めると、書き出しの白がプレビューの半分ほどに減る
+  it.each([5, 10])("×%s でも白の量がプレビューと書き出しで揃う", (scale) => {
+    const { white } = versusPreview(1536, 1536, scale);
+    expect(white).toBeGreaterThan(0.7);
+    expect(white).toBeLessThan(1.4);
+  });
+});

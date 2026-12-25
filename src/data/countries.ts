@@ -24,6 +24,7 @@ export const COUNTRY_LABEL: Record<string, L10n> = {
   se: { ja: "スウェーデン", en: "Sweden" },
   za: { ja: "南アフリカ", en: "South Africa" },
   id: { ja: "インドネシア", en: "Indonesia" },
+  be: { ja: "ベルギー", en: "Belgium" },
   kr: { ja: "韓国", en: "South Korea" },
   at: { ja: "オーストリア", en: "Austria" },
   rs: { ja: "セルビア", en: "Serbia" },

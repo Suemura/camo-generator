@@ -3997,6 +3997,60 @@ const INK = {
 // 長さの単位 du: 512px・scale 1.0 で 1024 du 四方 (1 du = 0.5px)。P の寸法はすべて du。
 // 図形と地は間引いた格子の「符号付き距離」として作り、出力画素では B-spline 補間して重ねる。
 // 輪郭が出力解像度によらず滑らかで、8192px でも全画素分の実数配列を持たない
+/* ---- 境界の片側だけに付く縁 (ジグソー系。P.flat の図案だけで使う) ----
+   どちらも「番号の大きい色が上に載る」とみなし、下の色の側だけを塗る。上の色の輪郭は動かない。長さは du。
+   P.shade {color, shift:[x,y], size, gate:[a,b], round, min}: 影。上の色の形を shift だけずらして重ね、下の色へはみ出した
+     部分だけを残す。ずらす量は低周波の場 (size) で変え、符号も反転させる (|場| が a 以下で 0、b 以上で shift いっぱい)。
+     縦向きにずらすと水平に近い境界だけに付き、縦の境界へ回り込む所で先細りになって消える。
+     round は端を丸める半径、min より小さい切れ端 (512px・scale 1 基準の px²) は周りの色に戻す
+   P.glint {color, width:[min,max], hair, skew:[x,y], size}: 白い細線。上の色の縁を幅 width の円でなぞり、円の中心を skew だけ
+     ずらす。skew の側は太く、反対側は細くなるか途切れる (width の下限が負の所も途切れる)。hair は線が付く所での最小の幅。
+     影の版より後に刷り、影の縁にも付く */
+const GLINT_THIN = 3.5;   // 間引きで残す線の、本来の太さの上限 (du)
+// px: 線幅の下限 (出力 px)。view: 長辺 768px の画面での 1px にあたる出力の画素数 (1 未満もある)
+function printGlint(out, w, h, u, G, f, wrap, px, view){
+  const src = out.slice(), skew = Math.hypot(G.skew[0], G.skew[1])*u, hair = G.hair*u;
+  // 線は px より細くできない。高スケールで白が増えないよう、本来の太さが足りない所は線を付けない。
+  // 768px 未満の出力でも 768px のときと同じ所を間引く (小さい画像だけ線の位置が変わるのを防ぐ)
+  const thin = Math.max(hair, Math.min(view, GLINT_THIN/.6*u))*.6;
+  const nbs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const put = (x, y, c) => {
+    if(wrap){ x = wrapI(x, w); y = wrapI(y, h); }
+    else if(x < 0 || y < 0 || x >= w || y >= h) return;
+    if(src[y*w + x] < c) out[y*w + x] = G.color;
+  };
+  const disc = (cx, cy, R, c) => {
+    for(let y=Math.ceil(cy-R);y<=cy+R;y++){
+      const d = Math.sqrt(R*R - (y-cy)*(y-cy));
+      for(let x=Math.ceil(cx-d);x<=cx+d;x++) put(x, y, c);
+    }
+  };
+  // 輪郭の向きは周りの円周 16 点で見る。隣の画素だけで決めると、階段の段ごとに線が付いたり消えたりして点が散る
+  const ring = Array.from({length:16}, (_, k) => {
+    const dx = Math.cos(k*Math.PI/8), dy = Math.sin(k*Math.PI/8), R = Math.max(2*px, 6*u);
+    return [dx, dy, Math.round(dx*R), Math.round(dy*R)];
+  });
+  const lower = (x, y, c) => {
+    if(wrap){ x = wrapI(x, w); y = wrapI(y, h); }
+    else if(x < 0 || y < 0 || x >= w || y >= h) return false;
+    return src[y*w + x] < c;
+  };
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const c = src[y*w + x];
+    if(!c || !nbs.some(([dx, dy]) => lower(x+dx, y+dy, c))) continue;
+    const r = Math.max(0, G.width[0] + (G.width[1]-G.width[0])*(.5 + f(x, y)))*u;
+    let nx = 0, ny = 0;
+    for(const [dx, dy, ax, ay] of ring) if(lower(x+ax, y+ay, c)){ nx += dx; ny += dy; }
+    const l = Math.hypot(nx, ny);
+    if(r + (l > .01 ? (G.skew[0]*nx + G.skew[1]*ny)/l*u : 0) <= thin) continue;
+    // 線が付く所では、模様をどれだけ細かくしてもプレビューの 1px は必ず塗る
+    disc(x, y, Math.max(px, hair), c);
+    // 円の中心は半径より遠くへずらさない。細い所で円が輪郭から離れ、線の端が千切れるのを防ぐ
+    const k = Math.min(1, r/skew)*u;
+    if(r > 0) disc(x + G.skew[0]*k, y + G.skew[1]*k, r + .5*px, c);
+  }
+}
+
 const LAYER_GRID_MAX = 1536;
 export function genLayered(w, h, seed, scale, P, opt={}){
   const wrap = opt.tileable !== false;
@@ -4354,6 +4408,38 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   // 下限は画面の 2% まで。低スケールの小さい布で、版の唯一の図形まで欠片とみなして消さないため
   const minFrag = P.flat && P.minFrag ? Math.min(P.minFrag*4*u*u, w*h*.02) : 0;
   if(minFrag) for(let p=0;p<8;p++) if(!cleanupFragments(out, w, h, minFrag, wrap, n, guard)) break;
+  // 縁の版は欠片除去の後に刷る。細い線は面積が小さく、欠片と見分けがつかない
+  // 格子上の場を画素の位置で引く (双一次)
+  const pick = (f, x, y) => {
+    const gx = x/w*gw, gy = y/h*gh, i = Math.floor(gx), j = Math.floor(gy), a = gx-i, b = gy-j;
+    return (f[at(i, j)]*(1-a) + f[at(i+1, j)]*a)*(1-b) + (f[at(i, j+1)]*(1-a) + f[at(i+1, j+1)]*a)*b;
+  };
+  if(P.shade){
+    // 低い布では大塊が縦に詰まる (格子数の下限)。影も同じ比で薄くしないと、塊の間が影で埋まる
+    const squash = wrap ? Math.min(1, ...P.patches.map(L => H/2/L.size[1])) : 1;
+    const S = P.shade, src = out.slice(), f = noise(S.size[0], S.size[1], 0xc1, 2, .35);
+    const color = (x, y) => wrap ? src[wrapI(Math.round(y), h)*w + wrapI(Math.round(x), w)]
+      : src[Math.min(h-1, Math.max(0, Math.round(y)))*w + Math.min(w-1, Math.max(0, Math.round(x)))];
+    const base = new Uint8Array(N), hit = new Float32Array(N);
+    for(let j=0;j<gh;j++) for(let i=0;i<gw;i++){
+      const k = j*gw+i, x = i/gw*w, y = j/gh*h, t = sstep(S.gate[0], S.gate[1], Math.abs(f[k]))*Math.sign(f[k])*squash*u;
+      base[k] = color(x, y);
+      hit[k] = color(x - S.shift[0]*t, y - S.shift[1]*t) > base[k] ? 1 : -1;
+    }
+    const near = rounded(hit, 1, S.round*squash);
+    // 影と上の色をまとめた面を丸める。影だけを丸めると、上の色との間に隙間が空く
+    for(let c=0;c<P.colors.length;c++){
+      if(!P.patches.some(L => L.color > c)) continue;
+      const m = rounded(hit.map((v, k) => base[k] > c || (base[k] === c && v > 0) ? 1 : -1), 1, S.round*squash);
+      for(let y=0;y<h;y++) for(let x=0;x<w;x++)
+        if(src[y*w + x] === c && pick(m, x, y) > 0 && pick(near, x, y) > -.98) out[y*w + x] = S.color;
+    }
+    cleanupFragments(out, w, h, S.min*squash*squash*4*u*u, wrap, n);
+  }
+  if(P.glint){
+    const f = noise(P.glint.size[0], P.glint.size[1], 0xc2, 2, .35);
+    printGlint(out, w, h, u, P.glint, (x, y) => pick(f, x, y), wrap, Math.max(1, previewPx(rw, rh)*w/rw), Math.max(rw, rh)/768*w/rw);
+  }
   if(progress) progress(1);
   return { w, h, index: out };
 }
@@ -6807,6 +6893,30 @@ export const PRESETS = {
         {ink:'fang', n:3.6, len:[320,500], r:[46,76], arms:[3,4], slope:[-.3,.3], steep:.3, fork:.2, body:.45, hook:1, gap:420, tries:60},
         {ink:'fang', n:3.4, len:[260,440], r:[24,40], arms:[2,3], slope:[-.4,.4], steep:.2, fork:.2, body:.85, hook:1.5, gap:380, tries:60}]},
     ],
+  },
+  jigsaw56: {
+    // ベルギーの初版 m/56。実物の特徴 (参照の一辺 600px を縦横に走査し、色の並びと縁の幅を数えた値):
+    //   - 3 色の大きな塊が、丸い突起と湾で噛み合って面を分ける。塊は横に長く、重ね刷りの順は見えない → patches 2 枚で 3 分割
+    //   - 黒は幅 13px (7〜24) の帯で、上下に並ぶ 2 色の境目の 42% に付く。左右の境目では 26%。カーキの上辺にも下辺にも
+    //     同じくらい付くので光の向きは決まらない → 縦だけの shift を場所ごとに反転させる
+    //   - 白は幅 3px (1〜7) の線で境目の 6 割強に付き、所々で途切れる。カーキの上辺では下辺の約 3 倍、左辺は右辺より太い
+    //     → 左上へ寄せた skew。黒の両側にも付く
+    // 参照は権利表記の無い写真なので、ソース図案は作らず目視比較と実測にだけ使う
+    name:'ジグソー m/56 風 (ベルギー)', kind:'layered', ref:'jigsaw56',
+    // 実測: 中央の透かし (y 280〜324) を除いた参照に対して
+    //   node tools/extract-palette.mjs <除いた参照> 6 --core=1 --max-edge=600 --median=3 --chroma=3
+    // 赤褐色は明暗で 2 つに割れるので、面積の大きい方を採る
+    colors:[{name:'グリーン', hex:'#47766a'}, {name:'レッドブラウン', hex:'#8d6361'}, {name:'カーキグリーン', hex:'#b5ad6d'},
+            {name:'ブラック', hex:'#59575e'}, {name:'ホワイト', hex:'#faf8ea'}],
+    // 面積比の実測: 緑 0.325 / 赤褐色 0.315 / カーキ 0.275 / 黒 0.065 / 白 0.02。赤褐色の cover はカーキに覆われる分を含む
+    flat:true, minFrag:1500, warp:[90,60], round:17, oct:3,
+    patches:[
+      {color:1, cover:.47, size:[620,290], zone:0, rough:.68},
+      {color:2, cover:.285, size:[640,290], zone:0, rough:.68},
+    ],
+    marks:[],
+    shade:{color:3, shift:[0,30], size:[280,160], gate:[0,.14], round:8, min:600},
+    glint:{color:4, width:[-10.5,9], hair:2, skew:[-1.2,-2], size:[130,100]},
   },
 };
 

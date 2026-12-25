@@ -344,7 +344,7 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       en: "The US Navy's working uniform pattern from late 2008 to 2019. It was not meant to hide anyone, but to mask paint and oil stains and give the Navy its own look.",
     },
     trivia: {
-      ja: "愛称は「ブルーベリー」。艦上で着るには燃えにくさが足りず、青い柄は陸上の戦術的な環境にも向かないため、陸上用は緑の AOR2 柄に統一された。",
+      ja: "愛称は「ブルーベリー」。艦上で着るには燃えにくさが足りなかった。陸上でも青い柄が戦術的な環境に向かず、緑の AOR2 柄に統一された。",
       en: "Nicknamed “blueberries”, it lacked the flame resistance needed aboard ship, and its blue pattern did not suit tactical settings ashore, where the green AOR2 uniform took over.",
     },
     sources: [wikipedia("Navy_Working_Uniform"), camopedia("USA")],
@@ -549,8 +549,8 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
   },
   pla07_woodland: {
     summary: {
-      ja: "中国軍の 07 式迷彩のうち、緑の濃い林地向けの版。戦略ミサイル部隊の一部が着用した。",
-      en: "The green woodland version of China's Type 07 camouflage. It was worn by some strategic rocket units.",
+      ja: "中国軍が 2007 年から導入した 07 式迷彩のうち、緑の濃い林地向けの版。戦略ミサイル部隊の一部が着用した。",
+      en: "The green woodland version of Type 07, the camouflage family China introduced from 2007. It was worn by some strategic rocket units.",
     },
     trivia: {
       ja: "布の写真を比べると、柄の形は汎用型ではなく海洋型と重なる (このアプリの制作時の照合による)。",
@@ -560,8 +560,8 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
   },
   pla07_urban: {
     summary: {
-      ja: "中国軍の 07 式迷彩のうち、市街地向けとされる青灰色の版。主に空軍と、その空挺部隊が使った。",
-      en: "The blue-grey “urban” version of China's Type 07 camouflage, used mainly by the air force and its airborne troops.",
+      ja: "中国軍が 2007 年から導入した 07 式迷彩のうち、市街地向けとされる青灰色の版。主に空軍と、その空挺部隊が使った。",
+      en: "The blue-grey “urban” version of Type 07, the camouflage family China introduced from 2007, used mainly by the air force and its airborne troops.",
     },
     trivia: {
       ja: "名前は「城市 (都市)」迷彩だが、使う部隊から「空軍迷彩」とも呼ばれる。",
@@ -608,8 +608,8 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       en: "The Ukrainian military's standard digital pattern, introduced in 2014. It replaced the earlier “Dubok” camouflage across the armed forces.",
     },
     trivia: {
-      ja: "通称は「ピクセル」。2025 年にマルチカム系の後継 MM-25 が発表されたが、その後も MM-14 が使われている。",
-      en: "It is commonly called “pixel”. A MultiCam-style successor, MM-25, was announced in 2025, but MM-14 remains in use.",
+      ja: "通称は「ピクセル」。2025 年にマルチカム系の MM-25 も発表されたが、2026 年に調達の中止が伝えられ、MM-14 が使われ続けている。",
+      en: "It is commonly called “pixel”. A MultiCam-style pattern, MM-25, was announced in 2025, but its procurement was reported halted in 2026 and MM-14 remains in use.",
     },
     sources: [camopedia("Ukraine"), wikipedia("MM-14"), wikipedia("Dubok_(camouflage)")],
   },
@@ -690,7 +690,6 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["multicam", "mtp"],
   ["dpm", "mtp"],
   ["ddpm", "mtp"],
-  ["telo_mimetico", "vegetato"],
 ];
 
 export function relatedPresets(key: PresetKey): PresetKey[] {

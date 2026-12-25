@@ -52,6 +52,8 @@ export const USE_LABEL: Record<string, L10n> = {
   uniform: { ja: "被服 / 装具", en: "Uniforms / gear" },
   "camo-m81": { ja: "M81 ウッドランド", en: "M81 Woodland" },
   "camo-erdl": { ja: "ERDL (米国)", en: "ERDL (US)" },
+  "camo-vegetato": { ja: "ベジェタート (イタリア)", en: "Vegetato (Italy)" },
+  "camo-wz93": { ja: "wz.93 パンテラ (ポーランド)", en: "wz. 93 Pantera (Poland)" },
   "camo-marpat": { ja: "MARPAT 系", en: "MARPAT family" },
   "camo-aor": { ja: "AOR 系", en: "AOR family" },
   "camo-ucp": { ja: "UCP", en: "UCP" },

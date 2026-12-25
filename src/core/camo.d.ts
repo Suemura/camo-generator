@@ -75,7 +75,8 @@ export type PresetKey =
   | "vsr93"
   | "nfp_green"
   | "nfp_navy"
-  | "flora98";
+  | "flora98"
+  | "ttsko84";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;

@@ -6727,5 +6727,56 @@
     "note": "段違いに重なった塊。布の写真の実測で、彩度は低めに出ている",
     "noteEn": "Stepped, stacked patches. Measured from a photo, so it reads less saturated than its name",
     "source": "app プリセット実測値 (src/core/camo.js、参照中央の透かしの帯 (y 284〜325) を除いた画像に node tools/extract-palette.mjs <画像> 3 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Russia10.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/2/2f/Russia10.jpg)"
+  },
+  {
+    "id": "ttsko84-khaki",
+    "name": "TTsKO カーキ",
+    "nameEn": "TTsKO Khaki",
+    "std": "TTsKO (実測)",
+    "stdEn": "TTsKO (measured)",
+    "code": "ttsko84-1",
+    "hex": "#b0af8d",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-ttsko84", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "地色。丸い塊に分かれて残る。最も明るく、面積は最小",
+    "noteEn": "Ground color, left as rounded patches. Lightest and smallest area",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 300〜343 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 3 --core=3 --max-edge=600 --median=9 --chroma=5)。参照は Camopedia「Ussr9.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/3/3b/Ussr9.jpg)"
+  },
+  {
+    "id": "ttsko84-olivegreen",
+    "name": "TTsKO オリーブグリーン",
+    "nameEn": "TTsKO Olive Green",
+    "std": "TTsKO (実測)",
+    "stdEn": "TTsKO (measured)",
+    "code": "ttsko84-2",
+    "hex": "#807f6a",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-ttsko84", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "広くつながる面。最も暗く、面積は最大",
+    "noteEn": "Broad connected areas. Darkest and largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 300〜343 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 3 --core=3 --max-edge=600 --median=9 --chroma=5)。参照は Camopedia「Ussr9.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/3/3b/Ussr9.jpg)"
+  },
+  {
+    "id": "ttsko84-redbrown",
+    "name": "TTsKO レッドブラウン",
+    "nameEn": "TTsKO Red Brown",
+    "std": "TTsKO (実測)",
+    "stdEn": "TTsKO (measured)",
+    "code": "ttsko84-3",
+    "hex": "#a28b75",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-ttsko84", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "枝分かれして全体を貫く帯。一番上に載る",
+    "noteEn": "Branching bands that run across the whole pattern, printed on top",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 300〜343 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 3 --core=3 --max-edge=600 --median=9 --chroma=5)。参照は Camopedia「Ussr9.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/3/3b/Ussr9.jpg)"
   }
 ]

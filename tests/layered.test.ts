@@ -564,3 +564,66 @@ describe("flora98 (横へ流れる塊)", () => {
       expect(gen(512, 512, seed, 1, { progress: () => {} })).toEqual(gen(512, 512, seed, 1));
   });
 });
+
+describe("ttsko84 (枝の太い帯)", () => {
+  const SEEDS = [1234, 777, 211025];
+  const P = PRESETS.ttsko84;
+  const gen = (seed: number, scale: number) => generate("ttsko84", 256, 256, seed, scale).index;
+
+  it("3 色だけを使い、面積比が参照に近い", () => {
+    for (const seed of SEEDS) {
+      const m = gen(seed, 1);
+      const area = [0, 0, 0];
+      for (const v of m) area[v]++;
+      expect(area[0] + area[1] + area[2]).toBe(m.length);
+      [0.18, 0.46, 0.35].forEach((v, c) => {
+        expect(Math.abs(area[c] / m.length - v), `seed ${seed} color ${c}`).toBeLessThan(0.07);
+      });
+    }
+  });
+
+  it("どのスケールでも 3 色が残る", () => {
+    for (const seed of SEEDS)
+      for (const scale of [0.4, 0.7, 2, 5, 10])
+        expect(new Set(gen(seed, scale)).size, `${seed} ×${scale}`).toBe(3);
+  });
+
+  it("赤褐色は、カーキに掛かる位置へ寄せて刷る (beside)", () => {
+    /** 赤褐色の輪郭のうち、カーキに接する割合 (3 シードの平均) */
+    const touch = () => {
+      let khaki = 0;
+      let all = 0;
+      for (const seed of SEEDS) {
+        const m = gen(seed, 1);
+        m.forEach((v, i) => {
+          if (v !== 2 || i % 256 === 255) return;
+          if (m[i + 1] !== 2) all++;
+          if (m[i + 1] === 0) khaki++;
+        });
+      }
+      return khaki / all;
+    };
+    const on = touch();
+    PRESETS.ttsko84 = {
+      ...P,
+      marks: (P.marks as { draw: object[] }[]).map((M) => ({
+        ...M,
+        draw: M.draw.map((D) => ({ ...D, beside: undefined })),
+      })),
+    };
+    try {
+      expect(on).toBeGreaterThan(touch());
+    } finally {
+      PRESETS.ttsko84 = P;
+    }
+  });
+
+  it("limb の armR を使うのは ttsko84 だけ", () => {
+    for (const k of keys) {
+      const uses = (PRESETS[k].marks as { draw?: { armR?: 1 }[] }[]).some((M) =>
+        M.draw?.some((D) => D.armR),
+      );
+      expect(uses, k).toBe(k === "ttsko84");
+    }
+  });
+});

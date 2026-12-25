@@ -55,11 +55,18 @@ export type PresetKey =
   | "ocp"
   | "mtp"
   | "telo_mimetico"
+  | "jasdf_digital"
+  | "erbsentarn57"
+  | "m10rs"
+  | "ttsmkk44"
+  | "platanenmuster"
+  | "erbsenmuster44"
+  | "puma89"
   | "moro68";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "rain" | "grid" | "worm" | "layered";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "cells" | "rain" | "grid" | "worm" | "layered";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;
@@ -93,6 +100,14 @@ export function hasSources(key: PresetKey): boolean;
 export function generate(key: PresetKey, w: number, h: number, seed: number, scale: number, opt?: GenerateOptions): GenResult;
 /** 斑点配置エンジン本体。テストで P.dots など単一の knob を外した出力と比較する用途に公開している */
 export function genGrowth(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
+/** 成長系の層 flow が使う流れの角度の場 (セル座標 → ラジアン、右上がりが正)。gw×gh のトーラス上で連続 */
+export function flowField(
+  F: { angle?: number; sway?: number; waves?: number } | undefined,
+  gw: number,
+  gh: number,
+  seed: number,
+  scale: number,
+): (x: number, y: number) => number;
 export function genSpots(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 /** 2 色 lo < hi の中間を表す index (step 1..11、大きいほど hi 寄り)。n = 色数 (7 以下) */
 export function blendIndex(n: number, lo: number, hi: number, step: number): number;
@@ -116,6 +131,20 @@ export function shardMesh(
   P: Preset,
   rng?: () => number,
 ): ShardMesh;
+/** 鱗図案 (genCells) の点群と密度の場。W×H は 512px・scale 1.0 基準の単位で、画素数に依存しない */
+export function cellSites(
+  w: number,
+  h: number,
+  seed: number,
+  scale: number,
+  P: Preset,
+): {
+  W: number;
+  H: number;
+  sites: { x: number; y: number; r: number }[];
+  /** 0 (最も細かい所) .. 1 (最も大きい所) */
+  size: (x: number, y: number) => number;
+};
 export function rasterShards(
   mesh: ShardMesh,
   w: number,

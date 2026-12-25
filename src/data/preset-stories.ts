@@ -1099,8 +1099,8 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       en: "A pattern adopted by the Czechoslovak army in 1960. Camopedia says it was issued to the 22nd Airborne Brigade, and the Czech army's website shows it on a paratrooper blouse dated 1960–1966. Other sources say more units wore it too.",
     },
     trivia: {
-      ja: "mlok はサラマンダーのこと。鮮やかな配色から、収集家には「ピエロ柄（clown pattern）」とも呼ばれる。同じ「vz.60」の名には「針」（jehličí）と呼ばれる別の柄もあり、そちらが長く使われた。",
-      en: "Mlok means salamander, and collectors also call it the “clown pattern” for its bright colors. The vz. 60 name covers another pattern too, known as jehličí (needles), which stayed in use far longer.",
+      ja: "mlok はサラマンダーのこと。鮮やかな配色から、収集家には「ピエロ柄（clown pattern）」とも呼ばれる。同じ「vz.60」の名には「針」（jehličí）と呼ばれる別の柄もあり、そちらが長く使われた。資料は 4 色とするが、布の写真では黄が 2 色に分かれるため、このプリセットは 5 色にしている。",
+      en: "Mlok means salamander, and collectors also call it the “clown pattern” for its bright colors. The vz. 60 name covers another pattern too, known as jehličí (needles), which stayed in use far longer. Sources describe four colors, but photos of the fabric show two distinct yellows, so this preset uses five.",
     },
     sources: [
       camopedia("Czechoslovakia"),

@@ -668,7 +668,8 @@ describe("vz60 (黒地に大きな塊と、砂色の内側の島)", () => {
     [256, 256, 1],
     [384, 128, 0.7],
   ])("タンの島は砂色の内側だけに載る (%dx%d ×%d)", (w, h, scale) => {
-    for (const seed of [...SEEDS, 1, 2, 3, 4, 5, 6]) {
+    // 29: 載せる前の小片除去 (rim) が無いと、横長で島がはみ出すシード
+    for (const seed of [...SEEDS, 1, 2, 3, 4, 5, 6, 29]) {
       const m = generate("vz60", w, h, seed, scale).index;
       let stray = 0;
       m.forEach((v, i) => {

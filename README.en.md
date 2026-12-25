@@ -33,7 +33,7 @@ Every preset is *inspired by* the characteristics of a real pattern. None is a r
 
 | Family | Presets |
 | --- | --- |
-| Woodland | Woodland (M81) / ERDL (US, lowland and highland) / Vegetato (Italy) / wz. 93 Pantera (Poland) / CCE (France) / Australian DPCU (Auscam) / TAZ 83 Alpenflage (Switzerland) / JGSDF Type 2 (Japan) / Frog Skin (jungle side) / DPM (UK) / Flecktarn (Germany) / M/84 (Denmark) / Flectar-D (Russia) / M05 woodland (Finland) / Telo mimetico (Italy) / Erbsentarn M57 (Austria) / Plane tree pattern, summer side (Germany, 1937) / Erbsenmuster 44 (Germany) / Soldier 2000 (South Africa) / M/98 (Norway) / Leibermuster 45 (Germany) |
+| Woodland | Woodland (M81) / ERDL (US, lowland and highland) / Vegetato (Italy) / wz. 93 Pantera (Poland) / CCE (France) / Australian DPCU (Auscam) / TAZ 83 Alpenflage (Switzerland) / JGSDF Type 2 (Japan) / Frog Skin (jungle side) / DPM (UK) / Flecktarn (Germany) / M/84 (Denmark) / Flectar-D (Russia) / M05 woodland (Finland) / Telo mimetico (Italy) / Erbsentarn M57 (Austria) / Plane tree pattern, summer side (Germany, 1937) / Erbsenmuster 44 (Germany) / Soldier 2000 (South Africa) / M/98 (Norway) / Leibermuster 45 (Germany) / JGSDF Type 1 (Japan) |
 | Desert | 3-Color Desert (DCU) / 6-Color Desert (DBDU) / Frog Skin (beach side) / Desert DPM (UK) / Wüstentarn (Germany) / Tibetarn (China) / Arid Flecktarn / M/01 and T/99 (Denmark) |
 | Digital | MARPAT (woodland and desert) / AOR1 / AOR2 / UCP / CADPAT (Canada) / Type 07 Universal, Ocean, Arid, Woodland, and Urban (China) / EMR (standard and desert, Russia) / NWU Type I (US Navy) / MM-14 (Ukraine) / Granite B (South Korea) / JASDF Digital (Japan) / M-MDU-10 (Serbia) / ABU (US Air Force) |
 | Stroke | Tigerstripe / Rhodesian Brushstroke / Lizard TAP47 (France) / Strichtarn (East Germany) / wz. 68 Moro (Poland) | Loreng Darah Mengalir (Indonesia) |
@@ -56,7 +56,7 @@ The generator uses a different method depending on what characterizes each patte
 | Worm stripes | Stretches evenly spaced noise vertically into short stripes that join and fork | wz. 68 Moro |
 | Grid with dropouts | Breaks up a uniform grid with dark blotches | Desert Night Camouflage |
 | Dripping overprint | Overlaps vertically frayed patches, then adds dripping black arches and highlighted pebbles | Leibermuster 45 |
-| Layered gradients | Places brushstroke-like shapes over a smoothly shifting ground | MultiCam, OCP, MTP, Telo mimetico and Soldier 2000 (flat colors) |
+| Layered gradients | Places brushstroke-like shapes over a smoothly shifting ground | MultiCam, OCP, MTP, Telo mimetico, Soldier 2000 and JGSDF Type 1 (flat colors) |
 | Vine stripes | Overlaps meandering vertical strands into stripes with branches and gaps | Loreng Darah Mengalir |
 
 For how methods are chosen and what was tried along the way, see the [method catalog](docs/01-tech-verification.md) (in Japanese).

@@ -6146,5 +6146,73 @@
     "note": "最上層。滴の垂れる弧",
     "noteEn": "Topmost layer. Dripping arches",
     "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/leibermuster45_2.png 6 --core=2 --max-edge=600)。参照は Camopedia「Leibermuster1.png」(https://www.camopedia.org/images/4/44/Leibermuster1.png、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "jgsdf1-ground",
+    "name": "陸自迷彩 1 型 ペールグレーグリーン",
+    "nameEn": "JGSDF Type 1 Pale Grey Green",
+    "std": "陸自迷彩 1 型 (実測)",
+    "stdEn": "JGSDF Type 1 (measured)",
+    "code": "jgsdf1-1",
+    "hex": "#b2b6ad",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-jgsdf1", "uniform"],
+      "country": ["jp"]
+    },
+    "note": "地色。最大面積",
+    "noteEn": "Ground color. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <後期の布の部分> 4 --core=2 --max-edge=700 --median=5 --chroma=3)。参照は Camopedia「Japan_comp3.jpg」の 2nd (https://www.camopedia.org/index.php/Japan。使う範囲は camo.js のコメントに記載、透かしは除く) で、測色値ではない。色の呼び名は https://www.military-spec-an.com/entry/JGSDF1STcamouniformPXitemdeadstock による。画像はリポジトリに含めない"
+  },
+  {
+    "id": "jgsdf1-green",
+    "name": "陸自迷彩 1 型 グリーン",
+    "nameEn": "JGSDF Type 1 Green",
+    "std": "陸自迷彩 1 型 (実測)",
+    "stdEn": "JGSDF Type 1 (measured)",
+    "code": "jgsdf1-2",
+    "hex": "#546d66",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-jgsdf1", "uniform"],
+      "country": ["jp"]
+    },
+    "note": "曲がった帯と、腕の出る塊。青み寄り",
+    "noteEn": "Curved bands and branching shapes. Slightly bluish",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <後期の布の部分> 4 --core=2 --max-edge=700 --median=5 --chroma=3)。参照は Camopedia「Japan_comp3.jpg」の 2nd (https://www.camopedia.org/index.php/Japan。使う範囲は camo.js のコメントに記載、透かしは除く) で、測色値ではない。色の呼び名は https://www.military-spec-an.com/entry/JGSDF1STcamouniformPXitemdeadstock による。画像はリポジトリに含めない"
+  },
+  {
+    "id": "jgsdf1-redbrown",
+    "name": "陸自迷彩 1 型 レッドブラウン",
+    "nameEn": "JGSDF Type 1 Red Brown",
+    "std": "陸自迷彩 1 型 (実測)",
+    "stdEn": "JGSDF Type 1 (measured)",
+    "code": "jgsdf1-3",
+    "hex": "#7b564f",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-jgsdf1", "uniform"],
+      "country": ["jp"]
+    },
+    "note": "4 色の中で最も面積が小さい",
+    "noteEn": "Smallest area of the four colors",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <後期の布の部分> 4 --core=2 --max-edge=700 --median=5 --chroma=3)。参照は Camopedia「Japan_comp3.jpg」の 2nd (https://www.camopedia.org/index.php/Japan。使う範囲は camo.js のコメントに記載、透かしは除く) で、測色値ではない。色の呼び名は https://www.military-spec-an.com/entry/JGSDF1STcamouniformPXitemdeadstock による。画像はリポジトリに含めない"
+  },
+  {
+    "id": "jgsdf1-charcoal",
+    "name": "陸自迷彩 1 型 チャコールグレー",
+    "nameEn": "JGSDF Type 1 Charcoal Grey",
+    "std": "陸自迷彩 1 型 (実測)",
+    "stdEn": "JGSDF Type 1 (measured)",
+    "code": "jgsdf1-4",
+    "hex": "#515150",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-jgsdf1", "uniform"],
+      "country": ["jp"]
+    },
+    "note": "収集家の呼び名はマホガニーブラウン、Camopedia では黒。参照写真ではほぼ無彩色",
+    "noteEn": "Called mahogany brown by a collector and black by Camopedia. Nearly neutral in the reference photo",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <後期の布の部分> 4 --core=2 --max-edge=700 --median=5 --chroma=3)。参照は Camopedia「Japan_comp3.jpg」の 2nd (https://www.camopedia.org/index.php/Japan。使う範囲は camo.js のコメントに記載、透かしは除く) で、測色値ではない。色の呼び名は https://www.military-spec-an.com/entry/JGSDF1STcamouniformPXitemdeadstock による。画像はリポジトリに含めない"
   }
 ]

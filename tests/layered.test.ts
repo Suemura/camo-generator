@@ -727,7 +727,7 @@ describe("mkk38 (突起のある大きな塊)", () => {
       }
     }
   });
-  it("塊は離れて並び、突起の間に深い湾がある", () => {
+  it("塊の大半は独立し、突起の間に深い湾がある", () => {
     const S = 512;
     for (const seed of [1234, 777, 211025]) {
       const { index } = generate("mkk38", S, S, seed, 2);

@@ -1022,8 +1022,8 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       en: "The pattern of the MKK, introduced in 1938 and described as the first mass-produced Soviet camouflage uniform. Snipers, engineers, airborne and reconnaissance units used it through the Second World War.",
     },
     trivia: {
-      ja: "MKK は服の名前で、柄は形から「アメーバ」と呼ばれる。配色は工場や季節で違い、これはカーキ地に赤褐色の版にあたる。登場の時期は資料で割れ、アメーバ形の柄自体は 1920 年代の迷彩服にもあったとする資料もある。",
-      en: "MKK names the garment; the pattern is called “amoeba” for its shapes. Colors varied by factory and season, and this is the red-brown on khaki version. Sources differ on its origin, and one traces amoeba shapes to camouflage robes of the 1920s.",
+      ja: "MKK は服の名前で、柄は形から「アメーバ」と呼ばれる。配色は工場によって違い、季節向けの版もあったとみられる。これはカーキ地に赤褐色の版にあたる。登場の時期は資料で割れ、アメーバ形の柄自体は 1920 年代の迷彩服にもあったとする資料もある。",
+      en: "MKK names the garment; the pattern is called “amoeba” for its shapes. Colors varied by factory, and evidence suggests seasonal versions as well; this is the red-brown on khaki version. Sources differ on its origin, and one traces amoeba shapes to camouflage robes of the 1920s.",
     },
     sources: [
       camopedia("USSR"),

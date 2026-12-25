@@ -4647,7 +4647,7 @@ function genLayered(w, h, seed, scale, P, opt={}){
         for(let q=0;q<shape.length;q+=3){
           const px = shape[q][0]+x, py = shape[q][1]+y, k = cellIn(PG, px, py);
           if(D.clear == null){ if(F[k] > -18) hit++; }
-          else for(let a=0;a<8;a++){   // clear: 円の中心ではなく縁で見て、先に置いた図形との間を 18 + clear du 以上空ける
+          else for(let a=0;a<8;a++){   // clear: 円の中心ではなく縁で見て、先に置いた図形との間が 18 + clear du 以上空く位置を優先する (空きが無ければ近づく)
             if(F[cellIn(PG, px + Math.cos(a*Math.PI/4)*(shape[q][2]+D.clear), py + Math.sin(a*Math.PI/4)*(shape[q][2]+D.clear))] > -18){ hit++; break; }
           }
           if(avoid) for(const A of avoid) if(A[k] > -4) hit += .6;

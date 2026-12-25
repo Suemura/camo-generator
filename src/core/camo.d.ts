@@ -93,7 +93,9 @@ export type PresetKey =
   | "taz90"
   | "taz07"
   | "mut16"
-  | "dpdu";
+  | "dpdu"
+  | "cadpat_ar"
+  | "daguet";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
@@ -138,6 +140,7 @@ export function generate(key: PresetKey, w: number, h: number, seed: number, sca
 export function cellGrid(w: number, h: number, scale: number, P: Preset): { gw: number; gh: number };
 /** 斑点配置エンジン本体。テストで P.dots など単一の knob を外した出力と比較する用途に公開している */
 export function genGrowth(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
+export function genLayered(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 /** genLayered の saw の歯の長さ。テストで周期を確かめるために公開する */
 export function sawTooth(
   len: [number, number],

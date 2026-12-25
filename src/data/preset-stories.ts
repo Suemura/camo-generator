@@ -1276,6 +1276,35 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
     },
     sources: [camopedia("Australia"), wikipedia("Disruptive_Pattern_Camouflage_Uniform")],
   },
+  cadpat_ar: {
+    summary: {
+      ja: "カナダ軍のデジタル迷彩 CADPAT の、砂漠やサバンナに向けた版。アフガニスタン派遣で支給が前倒しされ、2002 年に導入された。",
+      en: "The version of Canada's CADPAT digital camouflage for desert and savannah. The deployment to Afghanistan sped up its issue, and it was introduced in 2002.",
+    },
+    trivia: {
+      ja: "温帯林型の色違いに見えるが、布の写真を比べると模様の形も違う（このアプリの制作時の照合による）。2020 年代半ばから、温帯林型とともに多地形型 (MT) へ置き換えられている。",
+      en: "It looks like a recolor of the temperate woodland version, but photos of the fabric show different shapes too (according to a comparison made for this app). Since the mid-2020s both have been giving way to the multi-terrain (MT) version.",
+    },
+    sources: [wikipedia("CADPAT"), camopedia("Canada")],
+  },
+  daguet: {
+    summary: {
+      ja: "フランス軍の砂漠迷彩。1989 年に採用されたとされる (1988 年や 1990 年頃とする資料もある)。通称は、湾岸戦争でのフランス軍の作戦名「ダゲ」から。",
+      en: "France's desert camouflage, said to have been adopted in 1989 (other accounts give 1988 or about 1990). Its nickname comes from Operation Daguet, the French part of the Gulf War.",
+    },
+    trivia: {
+      ja: "ヨーロッパの森林向けの CCE の砂漠版とされるが、色は 4 色から 3 色に減り、形は CCE より大きい。2024 年から新しい迷彩への置き換えが予定されていた。",
+      en: "It is described as the desert variant of the woodland CCE, but with three colors instead of four and larger shapes. It was due to be replaced by a new pattern from 2024.",
+    },
+    sources: [
+      wikipedia("Camouflage_Daguet"),
+      {
+        label: "Wikipédia: Bariolage zone désertique",
+        url: "https://fr.wikipedia.org/wiki/Bariolage_zone_d%C3%A9sertique",
+      },
+      camopedia("France"),
+    ],
+  },
 };
 
 /** 関連する迷彩の組 (原型と派生、配色違い、置き換え、強い影響)。どちらの詳細画面にも互いを出すので片方向だけ書く */
@@ -1359,6 +1388,8 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["taz90", "taz07"],
   ["taz90", "mut16"],
   ["auscam", "dpdu"],
+  ["cadpat", "cadpat_ar"],
+  ["cce", "daguet"],
 ];
 
 export function relatedPresets(key: PresetKey): PresetKey[] {

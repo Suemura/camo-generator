@@ -1214,6 +1214,30 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "2000s",
     svg: false,
   },
+  cadpat_ar: {
+    label: { ja: "CADPAT 風 (乾燥地)", en: "CADPAT-inspired (arid regions)" },
+    note: {
+      ja: "2002〜 3 色。広い 2 色の面に、暗い小片が散るピクセル",
+      en: "2002– 3 colors. Pixelated broad areas in 2 colors with scattered dark patches",
+    },
+    country: "ca",
+    group: "digital",
+    env: ["arid"],
+    era: "2000s",
+    svg: true,
+  },
+  daguet: {
+    label: { ja: "ダゲ風 (フランス)", en: "Daguet-inspired (France)" },
+    note: {
+      ja: "1989〜 3 色。明るい地に、太い横縞",
+      en: "1989– 3 colors. Broad horizontal bands on a light ground",
+    },
+    country: "fr",
+    group: "desert",
+    env: ["arid"],
+    era: "1980s",
+    svg: false,
+  },
 };
 
 export const PRESET_KEYS = Object.keys(PRESET_META) as PresetKey[];

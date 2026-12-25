@@ -8,7 +8,7 @@ description: PR 作業ブランチへ origin/main を merge して競合を解�
 対象 PR／ブランチを特定し、`AGENTS.md` と `.agents/rules/workflow-orchestration.md` を読む。省略時は競合中の PR と現在の作業文脈を照合し、複数候補なら確認する。
 
 1. `git worktree list --porcelain` と PR の headRefName を照合して作業場所を選ぶ。Issue 番号からパスを組み立てない。未コミット変更・進行中の別操作・locked worktree があれば保護し、勝手な stash、reset、unlock はしない。別 worktree で使用中のブランチを二重 checkout しない。
-2. worktree の依存とマージドライバを `pnpm install --frozen-lockfile` で準備し、`git fetch origin` 後に `git merge origin/main`。rebase／force push は使用しない。失敗した場合は状態を調べ、残っている競合を正確に把握する。
+2. worktree の依存と Git hooks を `pnpm install --frozen-lockfile` で準備し、`git fetch origin` 後に `git merge origin/main`。rebase／force push は使用しない。失敗した場合は状態を調べ、残っている競合を正確に把握する。
 3. 双方の変更意図を履歴と仕様から理解して統合する。
    - プリセットの追加どうしは新規ファイルだけなので衝突しない。分割前のブランチが `camo.js` の `PRESETS`・`presets-meta.ts`・`preset-stories.ts`・`palette-library.json` などに足したエントリは、`src/presets/<key>/` へ移す（`docs/04-add-preset.md` §2）。`prototype/index.html` と `src/presets/generated/` は git 管理外なので、削除側を採る。`prototype/refs.js` は空を保つ。
    - 文書は重複を統合する。`docs/01-tech-verification.md` は同じ節の箇条書きを両側残し、重複する知見は 1 つにまとめる。

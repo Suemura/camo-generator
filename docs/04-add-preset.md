@@ -33,7 +33,7 @@ Issue（#21 のサブ Issue）
 |---|------|--------|------|
 | 1 | 生成パラメータ | `src/presets/<key>/preset.js`（`PRESETS[key]` になる） | 外部依存ゼロの JS。import できるのは `src/presets/_shared/` の共有図案だけ（`prototype/build.mjs` が import 行を取り除いて展開するので、1 行で書く）。`kind` で生成関数にディスパッチ。`ref` は参照画像のキー（= `key`）。コメントには「実物のどの特徴を再現する意図か」を書く。`kind: 'layered'` だけは色数 n 以上の index を 2 色の中間に使うため（復号は `toRGBA`、Uint8 に収まるよう色数 7 以下）、index を色とみなす後処理は掛けられない（平塗りの `flat` は色数の上限も含めて例外） |
 | 2 | 表示メタ | `src/presets/<key>/meta.ts`（`PRESET_META[key]`）、`src/presets/<key>/story.ts`（`PRESET_STORIES[key]`） | `label`（`{ ja, en }` 型。ja は「〜風」表記、en は `"<Name>-inspired (<designation>)"`）/ `note`（`{ ja, en }` 型。年代・色数・形状など）/ `country`（国コード: `us`, `fr`, `jp` など）/ `group`（系統: `woodland`/`desert`/`digital`/`stroke`/`geometric`/`other`）/ `env`（配備地域: 配列、1 件以上。`forest`/`jungle`/`arid`/`urban`/`marine`/`snow`/`transitional` から選択）/ `era`（採用年代: `1920s`/`1930s`/`1940s`/`1950s`/`1960s`/`1980s`/`1990s`/`2000s`/`2010s`/`2020s` から選択。入口の棚の年代の列になる）/ `svg`。`note.en` 先頭が `1981– ` の形（採用年 + en ダッシュ）なら、棚の年代の中の並び順と「1981 年〜」表示に使われる。年は `era` の 10 年内に置く。`1980s– ` の形は年代表示のまま。`PRESET_STORIES[key]` は由来の説明で、`summary`（国・時期・目的、1〜2 文）/ `trivia`（1 つ）が `{ ja, en }`、`sources`（1 件以上の `{ label, url }`）、`related`（関連する迷彩のキー。相手側にも自動で出るので、既存側は編集しない）。史実は出典で確認できることだけを書き、資料で割れる点・推測はその旨を本文に明記する。商用図案（軍の制式でないもの）は、その旨を本文に明記する |
-| 3 | 参照画像 | `refs/private/<key>.<ext>`（手元のみ・非コミット） | ファイル名は `PRESETS` のキーに一致させる |
+| 3 | 参照画像 | `refs/private/<key>.<ext>`（手元のみ・非コミット） | ファイル名はプリセットキー（`src/presets/<key>/` のディレクトリ名）に一致させる |
 | 4 | パレット既定値 | `PRESETS[key].colors` | `node tools/extract-palette.mjs refs/private/<key>.<ext> <k>` の実測値。感覚で決めない。`k` は色数と一致させるのが基本だが、小面積の色が分離しないときは大きめの `k` で測って選ぶ（DBDU は k=8） |
 | 5 | **カラーライブラリ登録** | `src/presets/<key>/colors.json` | §3 参照。**PR に含める**（後追いにしない） |
 | 6 | **サムネイル生成** | `public/thumbs/<key>.jpg` | `node tools/gen-thumbs.mjs [--force] [--preset=key]`。既定は既存ファイルを skip。既存プリセットは再生成不要（JPEG エンコーダ差での無意味な diff を避けるため）。生成手法を変えて見た目が変わったときだけ `--force` で全体再生成。入口の棚の反物と選んだ柄の見本にも使われ、無いと空の絵になる。生成条件（512px・シード 1234・スケール 1）は `Shelf.tsx` の `THUMB` と揃える |
@@ -118,7 +118,7 @@ node tools/render.mjs /tmp/camo-render/hi 1234 --size=2048x2048 --crop=512 --pre
 - **`kind: 'rain'` のプリセット限定**: `node tools/analyze-rain.mjs ref refs/private/<key>.jpg` で参照の縦ダッシュ幾何を測定し、`node tools/analyze-rain.mjs gen <key> 0.7 1.0 2.0` で生成と比較する。目視では列位相・列内非重複・統計的ばらつきの再現性を検出できない
 - 性能: 512px の生成時間を既存プリセットと比較し、PR 本文に書く
 - 新しい手法・後処理は、画面と書き出しで同じ絵になるように、数と配置を基準寸法（`opt.ref`）で決める（`docs/01-tech-verification.md`「決定性と互換」）
-- **記録の置き場所**: パラメータの値と根拠は `PRESETS[key]` のコメント。検証したシード・スケール・面積比・性能は PR 本文。残課題は Issue。`docs/01-tech-verification.md` には**新しい知見だけ**を該当する節（手法の選び方 / 既知アーティファクト / 試して捨てた案 / 参照画像とパレット実測 / 計測と指標 / 決定性と互換）へ箇条書きで足す。時系列の節（vN）や作業報告は書かない。既存プリセットと同じ手順で同じ結果が出ただけなら追記しない
+- **記録の置き場所**: パラメータの値と根拠は `src/presets/<key>/preset.js` のコメント。検証したシード・スケール・面積比・性能は PR 本文。残課題は Issue。`docs/01-tech-verification.md` には**新しい知見だけ**を該当する節（手法の選び方 / 既知アーティファクト / 試して捨てた案 / 参照画像とパレット実測 / 計測と指標 / 決定性と互換）へ箇条書きで足す。時系列の節（vN）や作業報告は書かない。既存プリセットと同じ手順で同じ結果が出ただけなら追記しない
 - **`pnpm test -t 回帰スナップショット -u` は目視確認の後**。先にスナップショットを更新しない
 
 ### 布地写真をソースにするときの前処理（`--blur` / `--flatten`）とパラメータの決め方

@@ -43,9 +43,12 @@ function longestVerticalEdge(cell: Uint8Array, gw: number, gh: number): number {
 }
 
 describe("セル格子上のクイルト (cells)", () => {
-  it("cells / spread を持つのは abu だけ", () => {
+  it("クイルト系で cells / spread を持つのは abu だけ", () => {
     const keys = (Object.keys(PRESETS) as PresetKey[]).filter(
-      (k) => PRESETS[k].cells !== undefined || PRESETS[k].spread !== undefined,
+      // cells は他の手法 (鱗分割など) も別の意味で使う
+      (k) =>
+        PRESETS[k].kind === "quilt" &&
+        (PRESETS[k].cells !== undefined || PRESETS[k].spread !== undefined),
     );
     expect(keys).toEqual(["abu"]);
   });

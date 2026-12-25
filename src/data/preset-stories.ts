@@ -1006,7 +1006,7 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
     },
     trivia: {
       ja: "「HunCam」とも呼ばれる。開発ではマルチカムの配色が参考にされたとされるが、柄は複製ではないと評されている。",
-      en: "It is also known as “HunCam”. MultiCam's colors are said to have informed its development, though reviewers describe the pattern as influenced by MultiCam rather than a copy.",
+      en: "It is also known as “HunCam”. MultiCam's colors are said to have informed its development, though a reviewer describes the pattern as influenced by MultiCam rather than a copy.",
     },
     sources: [
       wikipedia("Hungarian_camouflage_pattern_2015M"),

@@ -1,4 +1,4 @@
-// メイン 1 画面 (docs/02-spec.md §2)。/about のみ別ページ。
+// 入口の棚と編集画面 (docs/02-spec.md §2)。/about のみ別ページ。
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ColorPanel } from "@/components/ColorPanel";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -8,8 +8,10 @@ import { FabricPanel } from "@/components/FabricPanel";
 import { fits, Preview, type Tagged, tileEdge, type ViewMode } from "@/components/Preview";
 import { Sample } from "@/components/Sample";
 import { PANEL_ID, type Panel, Selvage, Ticker } from "@/components/Selvage";
+import { Shelf, type ShelfState } from "@/components/Shelf";
 import { ToastProvider, useToast } from "@/components/Toast";
 import { TopBar } from "@/components/TopBar";
+import type { PresetKey } from "@/core/camo.js";
 import { PRESET_META } from "@/data/presets-meta";
 import { I18nProvider, type MessageKey, useI18n } from "@/i18n";
 import { areaShares } from "@/lib/area";
@@ -19,7 +21,13 @@ import { type Model3D, tileSizeMm } from "@/lib/preview3d-math";
 import { generateRequest } from "@/lib/request";
 import { canShareUrl, copyLink, shareImage } from "@/lib/share";
 import { slotsOf } from "@/lib/slots";
-import { type AppState, defaultPalette, effectivePalette } from "@/lib/state";
+import {
+  type AppState,
+  DEFAULT_STATE,
+  defaultPalette,
+  effectivePalette,
+  hasState,
+} from "@/lib/state";
 import { outputPx } from "@/lib/units";
 import { About } from "./About";
 import styles from "./App.module.scss";
@@ -36,7 +44,7 @@ export function App() {
       ) : (
         <ErrorBoundary>
           <ToastProvider>
-            <Generator />
+            <Screens />
           </ToastProvider>
         </ErrorBoundary>
       )}
@@ -50,10 +58,69 @@ const PANEL_TITLE: Record<Panel, MessageKey> = {
   export: "export.title",
 };
 
-function Generator() {
+/** 入口の棚と編集画面の切替。設定つきの URL なら編集画面、何も無ければ棚を出す */
+function Screens() {
+  const theme = useTheme();
+  const [editing, setEditing] = useState(() => hasState(window.location.search));
+  const [shelf, setShelf] = useState<ShelfState>({
+    preset: DEFAULT_STATE.preset,
+    env: null,
+    q: "",
+  });
+  const change = useCallback((p: Partial<ShelfState>) => setShelf((s) => ({ ...s, ...p })), []);
+  // 編集画面で別の柄に替えたら、棚ではその柄が見えるよう絞り込みを外す
+  const onPreset = useCallback(
+    (preset: PresetKey) =>
+      setShelf((s) => (s.preset === preset ? s : { preset, env: null, q: "" })),
+    [],
+  );
+
+  useEffect(() => {
+    // 「戻る」での位置は下のフォーカス移動が決める。ブラウザの復元が後から上書きしないようにする
+    window.history.scrollRestoration = "manual";
+    const onPop = () => setEditing(hasState(window.location.search));
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  // 「戻る」で行き来できるよう、画面の切替だけは履歴に積む
+  const go = (url: string) => {
+    window.history.pushState(null, "", url);
+    setEditing(hasState(window.location.search));
+  };
+
+  // 画面が替わると押したボタンが消えるので、棚では選んだ反物、編集画面では柄名へフォーカスを移す
+  const shown = useRef(editing);
+  useEffect(() => {
+    if (shown.current === editing) return;
+    shown.current = editing;
+    if (editing) window.scrollTo(0, 0);
+    const bolt = document.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]:enabled');
+    (bolt ?? document.querySelector("h1"))?.focus();
+  }, [editing]);
+
+  return editing ? (
+    <Generator theme={theme} onPreset={onPreset} onHome={() => go("/")} />
+  ) : (
+    <Shelf
+      value={shelf}
+      onChange={change}
+      onOpen={go}
+      theme={theme.theme}
+      onToggleTheme={theme.toggle}
+    />
+  );
+}
+
+interface GeneratorProps {
+  theme: ReturnType<typeof useTheme>;
+  /** 使っている柄。棚へ戻ったときに同じ柄を選んでおくため */
+  onPreset: (key: PresetKey) => void;
+  onHome: () => void;
+}
+
+function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProps) {
   const [state, update] = useUrlState();
   const { t, lang, pick } = useI18n();
-  const { theme, toggle } = useTheme();
   const toast = useToast();
   const [mode, setMode] = useState<ViewMode>("single");
   // 3D モデル (表示モードと同様に URL には含めない)
@@ -67,6 +134,8 @@ function Generator() {
   const [busyProgress, setBusyProgress] = useState<number | null>(null);
   // ライブラリから選んだ色の id (スロット別)。同 hex が複数規格にある場合の表示名確定用
   const [slotIds, setSlotIds] = useState<(string | undefined)[]>([]);
+
+  useEffect(() => onPreset(state.preset), [state.preset, onPreset]);
 
   const palette = effectivePalette(state);
   const slots = slotsOf(state, slotIds, lang);
@@ -217,6 +286,7 @@ function Generator() {
           onCopyLink={onCopyLink}
           theme={theme}
           onToggleTheme={toggle}
+          onHome={onHome}
         />
       </main>
       {panel && (

@@ -17,6 +17,7 @@ A web app that generates camouflage patterns from a seed value. Create patterns 
 
 ## Features
 
+- **Browse by decade**: Camouflage from around the world is stacked by the decade it was adopted, with the story behind each pattern
 - **Reproducible**: The same seed and settings always produce the same pattern. All settings are stored in the URL, so you can share a pattern by sending a link
 - **Recolorable**: Change the colors without changing the shapes. Pick from a color library that includes standards such as FS 595, RAL and BS 381C, or extract a palette from your own image
 - **Fabric effects**: Lay a ripstop grid, twill weave, fading and dirt over the pattern without changing its shape. They appear at the same scale on screen, in 3D and in exported images (not in SVG)
@@ -134,4 +135,4 @@ Other assets and references:
 - 3D preview backgrounds: [Forest Slope](https://polyhaven.com/a/forest_slope) (Andreas Mischok) and [Goegap](https://polyhaven.com/a/goegap) (Greg Zaal) from Poly Haven (CC0, modified)
 - 3D rendering: [three.js](https://threejs.org/) (MIT)
 - Parts of `prototype/experimental/`: informed by the algorithms in [camogen](https://github.com/glederrey/camogen) (MIT)
-- Typeface: [Murecho](https://github.com/positype/Murecho-Project) (SIL OFL 1.1)
+- Typefaces: [Murecho](https://github.com/positype/Murecho-Project), [Shippori Antique B1](https://github.com/fontdasu/ShipporiAntique) (SIL OFL 1.1)

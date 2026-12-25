@@ -39,7 +39,7 @@ export const ja = {
     "模様スケール ×{scale} はプレビューと書き出しの計算量が大きく、PC に負荷がかかります。生成が終わるまで数十秒〜数分かかることがあります。",
   "pattern.heavyConfirm": "このまま進めますか?",
   "pattern.tileable": "継ぎ目なく並べられる柄にする",
-  "pattern.since": "{year}年〜",
+  "pattern.since": "{year} 年〜",
   "pattern.origin": "{country}、{era}",
 
   "confirm.continue": "続ける",
@@ -87,6 +87,14 @@ export const ja = {
   "library.count": "{n} 色",
   "library.filter": "絞り込み",
   "library.empty": "該当する色がありません。",
+
+  "shelf.title": "迷彩を選んで、\n自分の一枚を作る。",
+  "shelf.search": "名前、国、年で検索",
+  "shelf.searchLabel": "迷彩を検索",
+  "shelf.decade": "{year} 年代",
+  "shelf.make": "この柄で作る",
+  "shelf.selected": "選んだ迷彩",
+  "shelf.empty": "該当する迷彩がありません。",
 
   "picker.title": "迷彩プリセット",
   "picker.search": "検索 (名称 / 国 / 用途…)",

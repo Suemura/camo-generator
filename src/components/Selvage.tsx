@@ -3,9 +3,9 @@
 import { type CSSProperties, type MouseEvent, useEffect, useRef, useState } from "react";
 import type { Theme } from "@/app/useTheme";
 import type { PresetKey } from "@/core/camo.js";
-import { COUNTRY_LABEL } from "@/data/countries";
-import { ERA_LABEL, PRESET_META } from "@/data/presets-meta";
-import { pickOr, useI18n } from "@/i18n";
+import { PRESET_META } from "@/data/presets-meta";
+import { useI18n } from "@/i18n";
+import { useOrigin } from "@/lib/preset-text";
 import { needsLightText, type Slot } from "@/lib/slots";
 import { type AppState, LIMITS } from "@/lib/state";
 import { ConfirmDialog } from "./ConfirmDialog";
@@ -43,14 +43,11 @@ const textUnits = (s: string) => [...s].reduce((n, c) => n + (c > "\u2e80" ? 1 :
 
 export function Selvage(props: Props) {
   const { state, onChange, slots, slot, onSlot, shares, panel, onPanel } = props;
-  const { t, lang, pick } = useI18n();
+  const { t, pick } = useI18n();
+  const origin = useOrigin();
   const meta = PRESET_META[state.preset];
   const label = pick(meta.label);
   const [name, sub] = splitLabel(label);
-  const country = pickOr(COUNTRY_LABEL[meta.country], lang, meta.country);
-  // 採用年が分かる柄は年、分からない柄は年代
-  const year = pick(meta.note).match(/^\d{4}(?=[〜–])/)?.[0];
-  const era = year ? t("pattern.since", { year }) : pick(ERA_LABEL[meta.era]);
 
   const [picker, setPicker] = useState<"list" | "detail" | null>(null);
   const change = useRef<HTMLButtonElement>(null);
@@ -77,7 +74,10 @@ export function Selvage(props: Props) {
     <div className={styles.band}>
       <div className={styles.main}>
         <div className={styles.name}>
-          <h1 style={{ "--units": textUnits(sub ? `${name} ${sub}` : name) } as CSSProperties}>
+          <h1
+            tabIndex={-1}
+            style={{ "--units": textUnits(sub ? `${name} ${sub}` : name) } as CSSProperties}
+          >
             {name}
             {sub && <span> {sub}</span>}
           </h1>
@@ -91,7 +91,7 @@ export function Selvage(props: Props) {
             >
               {t("pattern.change")}
             </button>
-            <span>{t("pattern.origin", { country, era })}</span>
+            <span>{origin(state.preset)}</span>
             <button
               ref={more}
               type="button"

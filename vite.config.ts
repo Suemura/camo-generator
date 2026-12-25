@@ -13,7 +13,7 @@ export default defineConfig({
     target: "es2022",
     sourcemap: true,
     chunkSizeWarningLimit: 800,
-    assetsInlineLimit: (file) => (file.endsWith(".woff2") ? false : undefined),
+    assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
   },
   worker: { format: "es" }, // worker 内の動的 import (digsrc) を分割チャンクにする
   // 生成テストは CPU 律速で、遅いランナーや並行作業中の手元では 1 件に 1 分以上かかることがある

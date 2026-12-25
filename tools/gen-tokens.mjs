@@ -32,7 +32,10 @@ for (const s of Object.values(tokens)) if (typeof s === "object") delete s.__las
 
 const colors = tokens.colors;
 const typeScale = tokens.typography.sourceScale.split("/").map(Number);
-const fonts = { body: tokens.typography.body.fontFamily };
+const fonts = {
+  body: tokens.typography.body.fontFamily,
+  headline: tokens.typography.headline.fontFamily,
+};
 const radius = tokens.rounded;
 
 // ニュートラル階調: 迷彩の色の見えに影響しないよう、色相を持たせない
@@ -59,7 +62,7 @@ for (const [k, v] of Object.entries(neutral)) out += `$neutral-${k}: ${v};\n`;
 out += "\n";
 for (const [k, v] of Object.entries(fonts)) out += `$font-${k}: "${v}";\n`;
 out += "\n// 文字スケール (px → rem)\n";
-const names = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"];
+const names = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl"];
 typeScale.forEach((px, i) => {
   out += `$text-${names[i]}: ${px / 16}rem;\n`;
 });

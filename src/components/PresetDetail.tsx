@@ -10,7 +10,7 @@ import styles from "./PresetDetail.module.scss";
 
 interface Props {
   preset: PresetKey;
-  current: PresetKey;
+  current: PresetKey | null;
   /** 開いた迷彩の名前が読み上げられるよう、表示時に呼び出し側がフォーカスする見出し */
   headingRef: RefObject<HTMLHeadingElement | null>;
   onPick: (key: PresetKey) => void;

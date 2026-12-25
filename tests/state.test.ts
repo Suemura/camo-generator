@@ -1,12 +1,19 @@
 // URL ⇄ 状態: 往復で情報が失われない / 不正値は既定値に戻る / 既定値は URL に出ない
 import { describe, expect, it } from "vitest";
-import { DEFAULT_STATE, parseState, serializeState } from "../src/lib/state";
+import { DEFAULT_STATE, hasState, parseState, serializeState } from "../src/lib/state";
 import { outputPx } from "../src/lib/units";
 
 describe("URL 状態", () => {
   it("既定状態は空クエリ", () => {
     expect(serializeState(DEFAULT_STATE)).toBe(`?s=${DEFAULT_STATE.seed}`);
     expect(parseState("")).toEqual(DEFAULT_STATE);
+  });
+  it("設定つきの URL だけを編集画面で開く", () => {
+    expect(hasState("")).toBe(false);
+    expect(hasState("?utm_source=x&fbclid=abc")).toBe(false);
+    expect(hasState(serializeState(DEFAULT_STATE))).toBe(true);
+    for (const q of ["?p=m81", "?k=2", "?c=ffffff", "?u=mm", "?fx=r40", "?t=0"])
+      expect(hasState(q)).toBe(true);
   });
   it("往復で一致する", () => {
     const s = {

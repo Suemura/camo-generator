@@ -27,13 +27,24 @@ interface Props {
   onCopyLink: () => void;
   theme: Theme;
   onToggleTheme: () => void;
+  /** 入口の棚へ戻る */
+  onHome: () => void;
 }
 
-export function TopBar({ mode, onMode, model, onModel, onCopyLink, theme, onToggleTheme }: Props) {
+export function TopBar(props: Props) {
+  const { mode, onMode, model, onModel, onCopyLink, theme, onToggleTheme, onHome } = props;
   const { t } = useI18n();
   return (
     <header className={styles.bar}>
-      <a href="/" className={styles.brand}>
+      <a
+        href="/"
+        className={styles.brand}
+        onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          onHome();
+        }}
+      >
         Camo Generator
       </a>
       <div className={styles.groups}>

@@ -975,6 +975,41 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       },
     ],
   },
+  m89yu: {
+    summary: {
+      ja: "ユーゴスラビア人民軍 (JNA) の 5 色迷彩で、通称は「オークリーフ」（オークの葉）。1989 年に作られ、1990 年に支給が始まった。連邦の解体後もセルビア側の部隊が 2003 年ごろまで使った。",
+      en: "A five-color pattern of the Yugoslav People's Army (JNA), nicknamed “oak leaf”. It was designed in 1989 and first issued in 1990. After the federation broke up, Serbian forces kept using it until around 2003.",
+    },
+    trivia: {
+      ja: "1993 年に採用された M93 は新しい型の野戦服で、柄は M89 と同じ版で刷られている。軍用のほかに、内務省 (MUP) の特別警察が着た青い配色もあった。",
+      en: "The M93, adopted in 1993, was a new series of field uniforms printed from the same screens as the M89. There was also a blue version, worn by the Interior Ministry (MUP) special police.",
+    },
+    sources: [
+      camopedia("Yugoslavia"),
+      camopedia("Serbia"),
+      {
+        label: "Joint Forces News: Serbian M-MDU-10 Camo",
+        url: "https://www.joint-forces.com/kit-camo/28956-serbian-m-mdu-10-camo-unficyp",
+      },
+    ],
+  },
+  mmdu02: {
+    summary: {
+      ja: "セルビアで 2001 年ごろに登場した、M89「オークリーフ」の配色替え。緑の 1 つが明るいタンに置き換わった。第 63 空挺旅団などが最初に使ったが、Camopedia は、製造費が高く正式には採用されなかったとしている。",
+      en: "A recoloring of the M89 “oak leaf” that appeared in Serbia around 2001, with one of the greens replaced by light tan. The 63rd Parachute Brigade was among its first users, but according to Camopedia it was never officially adopted because it was expensive to produce.",
+    },
+    trivia: {
+      ja: "名前は「2002 年型 迷彩柄 制服」にあたるセルビア語の略。後に配色を変えたものも作られ、2010 年にはこの柄を縮めてピクセル化した M-MDU-10 が登場した。",
+      en: "The name abbreviates the Serbian for “Model 2002 camouflage design uniform”. A second color variation followed, and in 2010 the pattern was scaled down and pixelated to make M-MDU-10.",
+    },
+    sources: [
+      camopedia("Serbia"),
+      {
+        label: "Joint Forces News: Serbian M-MDU-10 Camo",
+        url: "https://www.joint-forces.com/kit-camo/28956-serbian-m-mdu-10-camo-unficyp",
+      },
+    ],
+  },
 };
 
 /** 関連する迷彩の組 (原型と派生、配色違い、置き換え、強い影響)。どちらの詳細画面にも互いを出すので片方向だけ書く */
@@ -1045,6 +1080,8 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["vsr93", "flora98"],
   ["nfp_green", "nfp_navy"],
   ["berezka", "ttsko84"],
+  ["m89yu", "mmdu02"],
+  ["mmdu02", "m10rs"],
 ];
 
 export function relatedPresets(key: PresetKey): PresetKey[] {

@@ -627,3 +627,32 @@ describe("ttsko84 (枝の太い帯)", () => {
     }
   });
 });
+
+describe("m89yu / mmdu02 (同じ図案の色替え)", () => {
+  const SEEDS = [1234, 777, 211025];
+  const gen = (key: "m89yu" | "mmdu02", seed: number, scale: number) =>
+    generate(key, 256, 256, seed, scale).index;
+
+  it("2 つは同じ形で、色だけが違う", () => {
+    for (const seed of SEEDS) expect(gen("mmdu02", seed, 1)).toEqual(gen("m89yu", seed, 1));
+    expect(PRESETS.mmdu02.colors).not.toEqual(PRESETS.m89yu.colors);
+  });
+
+  it("5 色だけを使い、どの色も面積がほぼ揃う", () => {
+    for (const seed of SEEDS) {
+      const m = gen("m89yu", seed, 1);
+      const area = [0, 0, 0, 0, 0];
+      for (const v of m) area[v]++;
+      expect(area.reduce((a, b) => a + b)).toBe(m.length);
+      [0.19, 0.24, 0.19, 0.2, 0.18].forEach((v, c) => {
+        expect(Math.abs(area[c] / m.length - v), `seed ${seed} color ${c}`).toBeLessThan(0.07);
+      });
+    }
+  });
+
+  it("どのスケールでも 5 色が残る", () => {
+    for (const seed of SEEDS)
+      for (const scale of [0.4, 0.7, 2, 5, 10])
+        expect(new Set(gen("m89yu", seed, scale)).size, `${seed} ×${scale}`).toBe(5);
+  });
+});

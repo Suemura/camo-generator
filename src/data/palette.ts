@@ -152,6 +152,7 @@ export const USE_LABEL: Record<string, L10n> = {
   "camo-taz90": { ja: "TAZ 90 (スイス)", en: "TAZ 90 (Switzerland)" },
   "camo-taz07": { ja: "TAZ 07 (スイス)", en: "TAZ 07 (Switzerland)" },
   "camo-mut16": { ja: "MUT 16 (スイス)", en: "MUT 16 (Switzerland)" },
+  "camo-dpdu": { ja: "DPDU (オーストラリア)", en: "DPDU (Australia)" },
   "camo-cce": { ja: "CCE (フランス)", en: "CCE (France)" },
   "camo-jasdf_digital": { ja: "空自デジタル迷彩", en: "JASDF Digital" },
   "camo-nfp": { ja: "NFP (オランダ)", en: "NFP (Netherlands)" },

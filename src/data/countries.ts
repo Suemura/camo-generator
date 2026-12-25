@@ -38,6 +38,7 @@ export const COUNTRY_LABEL: Record<string, L10n> = {
   my: { ja: "マレーシア", en: "Malaysia" },
   bg: { ja: "ブルガリア", en: "Bulgaria" },
   ph: { ja: "フィリピン", en: "Philippines" },
+  sy: { ja: "シリア", en: "Syria" },
   // ISO 3166-1 から削除されたコード。迷彩を制定した当時の国名で示す (yu: 旧ユーゴスラビア、rh: 現ジンバブエ、dd: 東ドイツ、cs: 現チェコとスロバキア)
   yu: { ja: "ユーゴスラビア", en: "Yugoslavia" },
   rh: { ja: "ローデシア", en: "Rhodesia" },

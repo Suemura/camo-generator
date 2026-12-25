@@ -4329,6 +4329,63 @@ const INK = {
     }
     return out;
   },
+  // 弧を描く刷毛縞 1 本 (シリアの赤いリザード)。背骨に沿って太さの変わる胴に、背骨と平行な短い棒の列を足す。
+  // broom は毛がすべて真下を向くので、横へ流れながら曲がる縞の掠れを作れない。胴の上側と下側の縁は別々に波打つ。
+  //   tail: 胴を途中で止めて棒の束に置き換える端の長さ (全長比) と、端ごとにそうする割合
+  //   side: 縁の外に棒の列が並ぶ割合 (上下別々) と、その列数。1 列外へ行くごとに棒がまばらになる
+  //   rod: 棒の半径・長さ・間の隙間 (du)。pitch: 列の間隔 (半径の倍数)。fan: 束が背骨から開く角度
+  swath(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), sl = randRange(r, L.slope[0], L.slope[1]);
+    const bow = len*randRange(r, L.bow[0], L.bow[1]), snake = th*randRange(r, -.35, .35), out = [];
+    const wave = () => { const a = r()*6.28, b = r()*6.28, f = randRange(r, 2.5, 5), g = randRange(r, 9, 15); return t => 1 + .3*Math.sin(a + t*f) + .16*Math.sin(b + t*g); };
+    const half = [wave(), wave()], blunt = [randRange(r, .35, .8), randRange(r, .35, .8)];
+    const env = t => { const v = Math.max(0, Math.min(1, t)); return Math.min(1, Math.pow(v*3.2, blunt[0]), Math.pow((1-v)*3.2, blunt[1])); };   // 紡錘形
+    const mid = t => [(t-.5)*len, (t-.5)*len*sl - bow*(1-4*(t-.5)*(t-.5)) + snake*Math.sin(t*9.4)];
+    const dir = t => { const a = mid(t-.01), b = mid(t+.01), d = Math.hypot(b[0]-a[0], b[1]-a[1]); return [(b[0]-a[0])/d, (b[1]-a[1])/d]; };
+    const at = (t, v) => { const [x, y] = mid(t), [c, s] = dir(t); return [x - s*v, y + c*v]; };   // v: 背骨からの距離 (正が下側)
+    const width = (t, s) => th*env(t)*half[s](t);
+    const tail = [0, 1].map(() => r() < L.tail[2] ? randRange(r, L.tail[0], L.tail[1]) : 0);
+    // 胴: 上下の縁の中間を通る円の列
+    const t0 = tail[0], t1 = 1-tail[1], m = Math.max(4, Math.round((t1-t0)*len/24)), pts = [], rad = [];
+    for(let i=0;i<=m;i++){
+      const t = t0 + (t1-t0)*i/m, a = width(t, 0), b = width(t, 1);
+      pts.push(at(t, (b-a)/2)); rad.push(Math.max(3, (a+b)/2));
+    }
+    // 円の間隔は半径の 0.3 倍まで広げる (輪郭の誤差は 1 du 以下)。高スケールでは円の数がそのまま描画時間になる
+    let last = null;
+    for(const c of inkLine(pts, rad, [])) if(!last || Math.hypot(c[0]-last[0], c[1]-last[1]) >= c[2]*.3){ out.push(c); last = c; }
+    const rod = (t, v, l, R, tilt) => {   // 背骨と平行な棒 1 本。tilt だけ外へ開く
+      const n = Math.max(1, Math.ceil(l/(R*1.3)));
+      for(let i=0;i<=n;i++){ const q = l*(i/n-.5); out.push([...at(t + q/len, v + q*tilt), R*(i===0 || i===n ? .8 : 1), 1]); }
+    };
+    // ta から tb へ棒を並べる。keep(進み 0..1) は棒を残す割合
+    const row = (ta, tb, v, tilt, keep) => {
+      let t = ta + r()*L.rod.gap[1]/len;
+      while(t < tb){
+        const l = randRange(r, L.rod.len[0], L.rod.len[1]), R = randRange(r, L.rod.r[0], L.rod.r[1]), k = (t-ta)/(tb-ta);
+        if(r() < keep(k)) rod(t + l/2/len, v(t) + randRange(r, -.25, .25)*R, l*(1 - .35*r()), R, tilt);
+        t += (l + randRange(r, L.rod.gap[0], L.rod.gap[1]))/len;
+      }
+    };
+    const pitch = (L.rod.r[0] + L.rod.r[1])/2*L.pitch;
+    for(const e of [0, 1]) if(tail[e]){
+      const edge = e ? t1 : t0, sgn = e ? 1 : -1, w = [width(edge, 0), width(edge, 1)], fan = randRange(r, 0, L.fan), n = Math.max(2, Math.round((w[0]+w[1])/pitch));
+      for(let i=0;i<=n;i++){
+        // 束は元の縞の幅のまま続き、列ごとに違う長さで終わる
+        const v0 = -w[0] + (w[0]+w[1])*i/n, reach = (tail[e] + .05)*randRange(r, .45, 1.1), tilt = fan*(2*i/n-1)*sgn;
+        const v = t => v0 + (t-edge)*len*tilt;
+        if(e) row(edge - 12/len, edge + reach, v, tilt, k => 1 - .55*k*k); else row(edge - reach, edge + 12/len, v, tilt, k => 1 - .55*(1-k)*(1-k));
+      }
+    }
+    for(const s of [0, 1]) if(r() < L.side[2]){
+      const n = Math.round(randRange(r, L.side[0], L.side[1])), a = randRange(r, t0, t0 + (t1-t0)*.45), b = Math.min(t1, a + randRange(r, .3, .65)), sg = s ? 1 : -1;
+      for(let i=0;i<n;i++){
+        const in0 = i*randRange(r, .01, .04), k0 = 1 - .5*i/n;   // 外の列ほど短く、まばら
+        row(a+in0, b-in0, t => sg*(width(t, s) + (i+.35)*pitch), 0, () => k0);
+      }
+    }
+    return out;
+  },
   // 枝状の塊 (Soldier 2000 系): 向きを決めずに曲がる太い背骨に、こぶと腕が付く。
   // comb: 端の片側が裂けて、ほぼ平行な細い指が並ぶ確率。teeth: 縁から出る短い歯の数
   // armR: 腕の太さ (背骨の太さ比の範囲)。指定すると腕の先も背骨と同じ end で丸く止まり、先細りしない
@@ -4885,6 +4942,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
         const prev = z;
         z = Math.max(M.resize[0], Math.min(M.resize[1], z*Math.sqrt(M.cover*T.length/Math.max(1, on))));
         if(z === prev) break;   // 上限か下限に張り付いたら、T はもうこの大きさで描いてある
+        if(M.resize[2] && Math.abs(z/prev - 1) < M.resize[2]) break;   // 3 番目の値: 変化がこの割合より小さくなったら止める (円の多い図形では描き直しが時間の大半を占める)
         T.fill(-40);
         for(const [shape, x, y] of held) draw(T, sized(shape, z), x, y, PG);
       }

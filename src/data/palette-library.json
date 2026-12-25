@@ -4310,5 +4310,73 @@
     "note": "最後に刷る大きな塊。参照写真では紫がかって写る",
     "noteEn": "Large patches printed last. Looks purplish in the reference photo",
     "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の布写真「Vegetato.jpg」Public domain (Menelicche) を Lab の k-means (k=4) で分け、領域内部の中央値を採った値 (コマンドは PRESETS.vegetato のコメント)。公的な測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Vegetato.jpg)"
+  },
+  {
+    "id": "wz93-khaki",
+    "name": "wz.93 カーキ",
+    "nameEn": "wz. 93 Khaki",
+    "std": "wz.93 パンテラ (実測)",
+    "stdEn": "wz. 93 Pantera (measured)",
+    "code": "wz93-1",
+    "hex": "#747558",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-wz93", "uniform"],
+      "country": ["pl"]
+    },
+    "note": "最大面積の地色",
+    "noteEn": "Ground color. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の布写真「WZ.93 Pantera.jpg」CC BY-SA 3.0 (Tranquillizer) を Lab の k-means (k=4) で分け、領域内部の中央値を採った値 (コマンドは PRESETS.wz93 のコメント)。公的な測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:WZ.93_Pantera.jpg)"
+  },
+  {
+    "id": "wz93-brown",
+    "name": "wz.93 ブラウン",
+    "nameEn": "wz. 93 Brown",
+    "std": "wz.93 パンテラ (実測)",
+    "stdEn": "wz. 93 Pantera (measured)",
+    "code": "wz93-2",
+    "hex": "#503e2b",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-wz93", "uniform"],
+      "country": ["pl"]
+    },
+    "note": "内側にカーキの窓が抜ける塊。最も面積が小さい",
+    "noteEn": "Shapes with khaki windows inside. Smallest area",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の布写真「WZ.93 Pantera.jpg」CC BY-SA 3.0 (Tranquillizer) を Lab の k-means (k=4) で分け、領域内部の中央値を採った値 (コマンドは PRESETS.wz93 のコメント)。公的な測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:WZ.93_Pantera.jpg)"
+  },
+  {
+    "id": "wz93-darkgreen",
+    "name": "wz.93 ダークグリーン",
+    "nameEn": "wz. 93 Dark Green",
+    "std": "wz.93 パンテラ (実測)",
+    "stdEn": "wz. 93 Pantera (measured)",
+    "code": "wz93-3",
+    "hex": "#35422e",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-wz93", "uniform"],
+      "country": ["pl"]
+    },
+    "note": "カーキと指状に食い込み合う大きな面",
+    "noteEn": "Large areas interlocking with the khaki",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の布写真「WZ.93 Pantera.jpg」CC BY-SA 3.0 (Tranquillizer) を Lab の k-means (k=4) で分け、領域内部の中央値を採った値 (コマンドは PRESETS.wz93 のコメント)。公的な測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:WZ.93_Pantera.jpg)"
+  },
+  {
+    "id": "wz93-black",
+    "name": "wz.93 ブラック",
+    "nameEn": "wz. 93 Black",
+    "std": "wz.93 パンテラ (実測)",
+    "stdEn": "wz. 93 Pantera (measured)",
+    "code": "wz93-4",
+    "hex": "#1e2022",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-wz93", "uniform"],
+      "country": ["pl"]
+    },
+    "note": "最後に刷る鉤形・枝状の塊",
+    "noteEn": "Hooked and branching shapes printed last",
+    "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の布写真「WZ.93 Pantera.jpg」CC BY-SA 3.0 (Tranquillizer) を Lab の k-means (k=4) で分け、領域内部の中央値を採った値 (コマンドは PRESETS.wz93 のコメント)。公的な測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:WZ.93_Pantera.jpg)"
   }
 ]

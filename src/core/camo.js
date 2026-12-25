@@ -11,9 +11,10 @@ import { BRUSHSTROKE_SRC_W, BRUSHSTROKE_SRC_H, BRUSHSTROKE_SRC_RLE } from './bru
 import { LIZARD_SRC_W, LIZARD_SRC_H, LIZARD_SRC_RLE } from './lizardsrc.js';
 import { ERDL_SRC_W, ERDL_SRC_H, ERDL_SRC_RLE } from './erdlsrc.js';
 import { VEGETATO_SRC_W, VEGETATO_SRC_H, VEGETATO_SRC_RLE } from './vegetatosrc.js';
+import { WZ93_SRC_W, WZ93_SRC_H, WZ93_SRC_RLE } from './wz93src.js';
 // 静的 import の目安: m81src (24KB) / dcusrc (18KB) / jgsdf2src (24KB) / dpmsrc (22KB) /
 // auscamsrc (20KB) / tigerstripesrc (45KB) / brushstrokesrc (46KB) / lizardsrc (47KB) / erdlsrc (52KB) /
-// vegetatosrc (45KB) は数十 KB オーダーで初期バンドルへの影響が小さいため静的 import する。
+// vegetatosrc (45KB) / wz93src (21KB) は数十 KB オーダーで初期バンドルへの影響が小さいため静的 import する。
 // AOR1/AOR2 の実物マップ (digsrc.js, 約 280KB) は 1 桁大きく初期バンドルを膨らませるため、
 // 利用側が動的 import して registerSources() で渡す (ブラウザ: src/lib/generate.ts、Node: tools/render.mjs)。
 
@@ -729,6 +730,7 @@ const SRCS = {
   lizard: () => decodeSrc('lizard', LIZARD_SRC_RLE, LIZARD_SRC_W, LIZARD_SRC_H), // 47KB
   erdl: () => decodeSrc('erdl', ERDL_SRC_RLE, ERDL_SRC_W, ERDL_SRC_H), // 52KB
   vegetato: () => decodeSrc('vegetato', VEGETATO_SRC_RLE, VEGETATO_SRC_W, VEGETATO_SRC_H), // 45KB
+  wz93: () => decodeSrc('wz93', WZ93_SRC_RLE, WZ93_SRC_W, WZ93_SRC_H), // 21KB
 };
 // 外部ソースマップの登録: registerSources(await import('./digsrc.js'))
 export function registerSources(mod){
@@ -953,7 +955,44 @@ function applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, top, targetFrac, see
     comps.push({id, u0, u1, v0, v1, area, ring: rc});
   }
   if(!comps.length) return;
-  // --- 2. 下刷り: 黒を消して周囲の色で埋める。
+  // --- 2. 刷れる成分を選ぶ。
+  // キャンバス上の footprint (半径) と、トーラスで自分自身と重ならない大きさに絞る
+  const target = Math.round(targetFrac * w * h);
+  const usable = [];
+  let wsum = 0;
+  for(const c of comps){
+    // ソース画像の縁に接する成分はそこで切れている (図案ではなくスキャンの縁) ので使わない。
+    // 丸ごと刷ると直線的な断面がそのまま出る
+    if(c.u0 === 0 || c.v0 === 0 || c.u1 === SWm-1 || c.v1 === SHm-1) continue;
+    const hx = ((c.u1 - c.u0)/2 + 1) / kmX, hy = ((c.v1 - c.v0)/2 + 1) / kmY;
+    if(2*hx > 0.9*w || 2*hy > 0.9*h) continue;                 // 大きすぎる枝 (キャンバスに収まらない)
+    const canvasArea = c.area / (kmX*kmY);
+    if(canvasArea < 12) continue;                              // 点になる欠片は刷らない
+    // 1 枚で目標面積の 6 割を超える成分は使わない (残りが素抜けになる)。
+    // M81 の黒は bbox 充填率 0.25 程度の枝分かれ形状で、大きい成分ほど画面に広く散るため
+    // 面積の上限は緩めでよい (固まりの抑制は密度ペナルティと使用回数の平準化が担う)
+    if(canvasArea > target * 0.6) continue;
+    wsum += canvasArea;
+    usable.push({c, hx, hy, canvasArea, acc: wsum, used: 0});
+  }
+  // 1 つも残らないとき (大きな塊しか無い wz93 の低スケール・横長キャンバス) は、上の 2 つの上限を緩めて選び直す。
+  // 刷るものが無いまま下刷りの黒だけ消すと、黒が丸ごと失われるため。
+  //   - はみ出しは許す: トーラス上で成分が自分自身と重なっても同じ色なので、断面は出ない
+  //   - 最小の成分でも目標面積を超えるなら、黒の版だけを目標に収まる大きさまで縮める
+  //     (パッチ合成の黒を残す案は、塊が継ぎ目で切れるうえ、面積が 0〜7 割まで振れた)
+  if(!usable.length){
+    const whole = comps.filter(c => !(c.u0 === 0 || c.v0 === 0 || c.u1 === SWm-1 || c.v1 === SHm-1));
+    if(!whole.length) return;
+    const zoom = Math.sqrt(Math.max(1, Math.min(...whole.map(c => c.area)) / (kmX*kmY) / target));
+    kmX *= zoom; kmY *= zoom;
+    for(const c of whole){
+      const canvasArea = c.area / (kmX*kmY);
+      if(canvasArea > target * 1.6) continue;                  // 下の抽選が許す行き過ぎと同じ
+      wsum += canvasArea;
+      usable.push({c, hx: ((c.u1 - c.u0)/2 + 1) / kmX, hy: ((c.v1 - c.v0)/2 + 1) / kmY, canvasArea, acc: wsum, used: 0});
+    }
+  }
+  // --- 3. 下刷り: 黒を消して周囲の色で埋める。
   // 「最近傍の色を BFS で伝播」だと細い黒枝が回廊になり、遠くの色が領域の内部へ幅 1〜2px の筋として
   // 引き込まれる (平行に走る細線として見える。実際にユーザー指摘で出た)。
   // → 8 近傍の多数決で 1 層ずつ膨張させる。回廊の壁は領域自身の色なので多数決では筋が生き残らない。
@@ -990,28 +1029,8 @@ function applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, top, targetFrac, see
     if(!ft) break;
     for(let k=0;k<ft;k++) out[fill[k] & 0x0fffffff] = fill[k] >>> 28;
   }
-  // --- 3. 黒成分を丸ごと刷る。面積比が目標に達するまで
+  // --- 4. 黒成分を丸ごと刷る。面積比が目標に達するまで
   const rng = mulberry32(seed ^ 0x51ed);
-  // キャンバス上の footprint (半径) と、トーラスで自分自身と重ならない大きさに絞る
-  const target = Math.round(targetFrac * w * h);
-  const usable = [];
-  let wsum = 0;
-  for(const c of comps){
-    // ソース画像の縁に接する成分はそこで切れている (図案ではなくスキャンの縁) ので使わない。
-    // 丸ごと刷ると直線的な断面がそのまま出る
-    if(c.u0 === 0 || c.v0 === 0 || c.u1 === SWm-1 || c.v1 === SHm-1) continue;
-    const hx = ((c.u1 - c.u0)/2 + 1) / kmX, hy = ((c.v1 - c.v0)/2 + 1) / kmY;
-    if(2*hx > 0.9*w || 2*hy > 0.9*h) continue;                 // 大きすぎる枝 (キャンバスに収まらない)
-    const canvasArea = c.area / (kmX*kmY);
-    if(canvasArea < 12) continue;                              // 点になる欠片は刷らない
-    // 1 枚で目標面積の 6 割を超える成分は使わない (残りが素抜けになる)。
-    // M81 の黒は bbox 充填率 0.25 程度の枝分かれ形状で、大きい成分ほど画面に広く散るため
-    // 面積の上限は緩めでよい (固まりの抑制は密度ペナルティと使用回数の平準化が担う)
-    if(canvasArea > target * 0.6) continue;
-    wsum += canvasArea;
-    usable.push({c, hx, hy, canvasArea, acc: wsum, used: 0});
-  }
-  if(!usable.length) return;
   let painted = 0;
   for(let i=0;i<w*h;i++) if(out[i] === top) painted++;
   // 黒の分布を粗い格子で数え、密な場所への重ね置きを避ける (実物の黒は画面全体に散る)
@@ -2764,6 +2783,38 @@ export const PRESETS = {
       {name:'ブラウン',       hex:'#a17a6a'},
       {name:'グリーン',       hex:'#959166'},
       {name:'ダークブラウン', hex:'#644b5f'},
+    ],
+  },
+  wz93: {
+    // wz.93 Pantera (ポーランド軍、1993 年〜)。実物の特徴:
+    //   - カーキとダークグリーンの大きな面の上に、ブラウンとブラックの独立した塊が載る 4 色
+    //   - ブラックは塊ごとに形が違う: 鉤形に折れ曲がる枝、瘤が連なる山形、横枝の出る縦長の塊
+    //   - ブラウンは内側にカーキの窓が抜けた塊と、途中に突起のある横長の塊
+    //   - 輪郭は丸く膨らんだ指状。DPM の筆致 (尖った先端・掠れ) は無い
+    name: 'wz.93 パンテラ風', kind: 'quilt', src: 'wz93', ref: 'wz93',
+    // ソース図案は米陸軍の写真 (パブリックドメイン) に写る 2 人の背中から起こす。Commons の布見本・
+    // 作図はどれも CC BY-SA で、起こしたマップが派生物になるため目視比較と実測にだけ使う。
+    //   写真: https://commons.wikimedia.org/wiki/File:Battle_Group_Poland_US_National_Guard_citizen_soldiers_teach_active_threat_response_(6904272).jpg
+    //   1. 線形 RGB の log(R/G)・log(B/G)・明度で 4 版に分類し、照明成分 (滑らかな場) と交互に推定する
+    //   2. 半径 7px のオープニングで残らない細い縁 (版と版の混色) を最寄りの版へ吸収する
+    //   3. 図案は縦に反復するので、同じモチーフの間隔が一定になる 3 次多項式で背中の丸みを伸ばす。
+    //      横の縮尺は布見本で測ったモチーフ長とリピート長の比に合わせる
+    //   4. 2 人ぶんを重なる範囲で継ぎ、肩線で欠ける所と縦 1400px までを 1 リピート隣から埋める
+    //   5. node tools/gen-src.mjs refs/private/wz93_map.png src/core/wz93src.js 4 WZ93 --resize=800
+    // kBase 1.2: 512px に縦 1.4 リピートが入る
+    // patchR 220: ブラウンの塊がパッチに丸ごと収まる。150〜200 では塊が切れて継ぎ目の欠片が増える
+    // topLayer 3: ブラックは塊の形が識別点なので、丸ごと刷ってパッチの輪郭で切らせない
+    kBase: 1.2, patchR: 220, organic: true, topLayer: 3,
+    // frac はソース図案の実測面積比 (tools/gen-src.mjs の出力)。別作者の作図 (Wz. 93 Pantera.png) の
+    // 実測 [0.406, 0.130, 0.323, 0.141] とも 1pt 以内で一致する
+    frac: [0.410, 0.123, 0.324, 0.143], divw: [1, 1, 1, 1],
+    // 実測: node tools/extract-palette.mjs refs/private/wz93.jpg 4 --max-edge=700 --median=9 --chroma=3 --core=6
+    //   (布の接写 WZ.93 Pantera.jpg。織り目の明暗が強く、RGB のままだと 4 色とも明度で割れる)
+    colors: [
+      {name:'カーキ',         hex:'#747558'},
+      {name:'ブラウン',       hex:'#503e2b'},
+      {name:'ダークグリーン', hex:'#35422e'},
+      {name:'ブラック',       hex:'#1e2022'},
     ],
   },
   marpat: {

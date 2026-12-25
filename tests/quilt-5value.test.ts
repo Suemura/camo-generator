@@ -26,11 +26,11 @@ describe("クイルトの 5 値化 (Auscam / TAZ 83)", () => {
     }
   });
 
-  it("5 値以上の図案を持つのは auscam と taz83 だけ (他は 4 値のまま = 従来経路)", () => {
+  it("5 値以上の図案を持つのは auscam の図案と taz83 だけ (他は 4 値のまま = 従来経路)", () => {
     for (const [key, P] of Object.entries(PRESETS)) {
       if (P.kind !== "quilt") continue;
       const frac = P.frac as number[];
-      expect(frac.length, key).toBe(key === "auscam" ? 5 : key === "taz83" ? 6 : 4);
+      expect(frac.length, key).toBe(P.src === "auscam" ? 5 : key === "taz83" ? 6 : 4);
     }
   });
 

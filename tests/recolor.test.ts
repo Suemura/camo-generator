@@ -1,4 +1,4 @@
-// 配色替え派生 (growth): 形状を共有元と参照で共有し、色だけを替えていること
+// 配色替え派生: 形状を共有元と参照で共有し、色だけを替えていること
 import { describe, expect, it } from "vitest";
 import { generate, PRESETS, type PresetKey } from "../src/core/camo.js";
 
@@ -23,4 +23,13 @@ describe.each(pairs)("%s は %s の配色替え", (key, base, remap) => {
       expect(new Set(a.index).size).toBe(PRESETS[key].colors.length);
     },
   );
+});
+
+// quilt は grid を持たず、SVG も出さないので、index だけを比べる
+it.each<[PresetKey, PresetKey]>([["dpdu", "auscam"]])("%s は %s の配色替え", (key, base) => {
+  for (const opt of [{ tileable: false }, { tileable: true }]) {
+    const a = generate(key, 192, 160, 1234, 1, opt);
+    expect(a.index).toEqual(generate(base, 192, 160, 1234, 1, opt).index);
+    expect(new Set(a.index).size).toBe(PRESETS[key].colors.length);
+  }
 });

@@ -7,55 +7,21 @@
   },
   "colors": [
     {
-      "id": "m05frost-sand",
-      "name": "M05 霜柄 サンド",
-      "nameEn": "M05 Frost Sand",
+      "id": "m05frost-brown",
+      "name": "M05 霜柄 ブラウン",
+      "nameEn": "M05 Frost Brown",
       "std": "M05 霜柄 (実測)",
       "stdEn": "M05 Frost (measured)",
       "code": "m05frost-1",
-      "hex": "#b89366",
+      "hex": "#806643",
       "tags": {
-        "hue": "tan",
+        "hue": "brown",
         "use": ["camo-m05-frost", "uniform"],
         "country": ["fi"]
       },
-      "note": "地色 (写真の約 43%)。森林型のカーキに当たる",
-      "noteEn": "Ground color (about 43% of the photo). Takes the place of the woodland khaki",
-      "source": "app プリセット実測値 (preset.js)。Camopedia「Finland」の防寒服の布地写真 Finland10.jpg (権利表記なし。目視と色の実測だけに使用) を色相と彩度で 4 版に分け、透かしと輪郭を除いた内側の画素の中央値。照明の補正はしていない。公的な測色値ではない。画像はリポジトリに含めない"
-    },
-    {
-      "id": "m05frost-green",
-      "name": "M05 霜柄 グリーン",
-      "nameEn": "M05 Frost Green",
-      "std": "M05 霜柄 (実測)",
-      "stdEn": "M05 Frost (measured)",
-      "code": "m05frost-2",
-      "hex": "#697739",
-      "tags": {
-        "hue": "green",
-        "use": ["camo-m05-frost", "uniform"],
-        "country": ["fi"]
-      },
-      "note": "中くらいの斑 (約 22%)",
-      "noteEn": "Medium blotches (about 22%)",
-      "source": "app プリセット実測値 (preset.js)。Camopedia「Finland」の防寒服の布地写真 Finland10.jpg (権利表記なし。目視と色の実測だけに使用) を色相と彩度で 4 版に分け、透かしと輪郭を除いた内側の画素の中央値。照明の補正はしていない。公的な測色値ではない。画像はリポジトリに含めない"
-    },
-    {
-      "id": "m05frost-darkgrey",
-      "name": "M05 霜柄 ダークグレー",
-      "nameEn": "M05 Frost Dark Grey",
-      "std": "M05 霜柄 (実測)",
-      "stdEn": "M05 Frost (measured)",
-      "code": "m05frost-3",
-      "hex": "#545456",
-      "tags": {
-        "hue": "grey",
-        "use": ["camo-m05-frost", "uniform"],
-        "country": ["fi"]
-      },
-      "note": "中くらいの斑 (約 21%)。最も暗い色",
-      "noteEn": "Medium blotches (about 21%). Darkest color",
-      "source": "app プリセット実測値 (preset.js)。Camopedia「Finland」の防寒服の布地写真 Finland10.jpg (権利表記なし。目視と色の実測だけに使用) を色相と彩度で 4 版に分け、透かしと輪郭を除いた内側の画素の中央値。照明の補正はしていない。公的な測色値ではない。画像はリポジトリに含めない"
+      "note": "地色 (約 28%)。森林型のカーキに当たる",
+      "noteEn": "Ground color (about 28%). Takes the place of the woodland khaki",
+      "source": "app プリセット値 (preset.js)。Origo (origopro.com) と Salainen Agentti (salainenagentti.fi) の M05 pakkaskuvio の商品写真 10 か所を、背景の白で色温度をそろえてから 4 版に分け、内側の画素の中央値を写真どうしでならした値。写真は目視と色の実測だけに使用し、公的な測色値ではない。画像はリポジトリに含めない"
     },
     {
       "id": "m05frost-palegrey",
@@ -63,16 +29,50 @@
       "nameEn": "M05 Frost Pale Grey",
       "std": "M05 霜柄 (実測)",
       "stdEn": "M05 Frost (measured)",
-      "code": "m05frost-4",
-      "hex": "#dfdfdc",
+      "code": "m05frost-2",
+      "hex": "#c6cbc1",
       "tags": {
         "hue": "grey",
         "use": ["camo-m05-frost", "uniform"],
         "country": ["fi"]
       },
-      "note": "小さめの斑 (約 14%)。森林型のライトグリーンに当たる",
-      "noteEn": "Smaller blotches (about 14%). Takes the place of the woodland light green",
-      "source": "app プリセット実測値 (preset.js)。Camopedia「Finland」の防寒服の布地写真 Finland10.jpg (権利表記なし。目視と色の実測だけに使用) を色相と彩度で 4 版に分け、透かしと輪郭を除いた内側の画素の中央値。照明の補正はしていない。公的な測色値ではない。画像はリポジトリに含めない"
+      "note": "小さめの斑 (約 13%)。森林型のライトグリーンに当たる",
+      "noteEn": "Smaller blotches (about 13%). Takes the place of the woodland light green",
+      "source": "app プリセット値 (preset.js)。Origo (origopro.com) と Salainen Agentti (salainenagentti.fi) の M05 pakkaskuvio の商品写真 10 か所を、背景の白で色温度をそろえてから 4 版に分け、内側の画素の中央値を写真どうしでならした値。写真は目視と色の実測だけに使用し、公的な測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "m05frost-green",
+      "name": "M05 霜柄 グリーン",
+      "nameEn": "M05 Frost Green",
+      "std": "M05 霜柄 (実測)",
+      "stdEn": "M05 Frost (measured)",
+      "code": "m05frost-3",
+      "hex": "#464f36",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-m05-frost", "uniform"],
+        "country": ["fi"]
+      },
+      "note": "最も広い色 (約 39%)",
+      "noteEn": "Largest area (about 39%)",
+      "source": "app プリセット値 (preset.js)。Origo (origopro.com) と Salainen Agentti (salainenagentti.fi) の M05 pakkaskuvio の商品写真 10 か所を、背景の白で色温度をそろえてから 4 版に分け、内側の画素の中央値を写真どうしでならした値。写真は目視と色の実測だけに使用し、公的な測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "m05frost-charcoal",
+      "name": "M05 霜柄 チャコールグレー",
+      "nameEn": "M05 Frost Charcoal Grey",
+      "std": "M05 霜柄 (実測)",
+      "stdEn": "M05 Frost (measured)",
+      "code": "m05frost-4",
+      "hex": "#3a393b",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-m05-frost", "uniform"],
+        "country": ["fi"]
+      },
+      "note": "中くらいの斑 (約 20%)。最も暗い色",
+      "noteEn": "Medium blotches (about 20%). Darkest color",
+      "source": "app プリセット値 (preset.js)。Origo (origopro.com) と Salainen Agentti (salainenagentti.fi) の M05 pakkaskuvio の商品写真 10 か所を、背景の白で色温度をそろえてから 4 版に分け、内側の画素の中央値を写真どうしでならした値。写真は目視と色の実測だけに使用し、公的な測色値ではない。画像はリポジトリに含めない"
     }
   ]
 }

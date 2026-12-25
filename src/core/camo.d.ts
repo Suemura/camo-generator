@@ -72,11 +72,15 @@ export type PresetKey =
   | "jgsdf1"
   | "jigsaw56"
   | "flachentarn58"
+  | "vsr93"
+  | "nfp_green"
+  | "nfp_navy"
+  | "flora98"
   | "ttsko84";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "cells" | "rain" | "grid" | "worm" | "layered" | "vine" | "drip";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "cells" | "rain" | "grid" | "worm" | "layered" | "vine" | "drip" | "mottle";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;

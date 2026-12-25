@@ -3753,10 +3753,15 @@ export function rosetteSites(w, h, seed, scale, P){
       const c = Math.cos(s.ang), t = Math.sin(s.ang), ia = 1/(s.m*s.asp), ib = s.asp/s.m, R = r*1.6*s.m;
       const nx = Math.min(gw>>1, Math.ceil(R/sx)), ny = Math.min(gh>>1, Math.ceil(R/sy));
       const cx = Math.floor(s.x/sx), cy = Math.floor(s.y/sy);
-      for(let j=cy-ny; j<=cy+ny; j++) for(let i=cx-nx; i<=cx+nx; i++){
-        const dx = (i+0.5)*sx - s.x, dy = (j+0.5)*sy - s.y, u = (dx*c + dy*t)*ia, v = (dy*c - dx*t)*ib;
-        const d = u*u + v*v, g = wrapI(j, gh)*gw + wrapI(i, gw);
-        if(d < best[g]){ best[g] = d; own[g] = s.n; }
+      // 斑の数 × 升の数だけ回るので、折り返しは行と列の先頭で 1 回だけ計算する
+      const i0 = wrapI(cx-nx, gw);
+      for(let j=cy-ny; j<=cy+ny; j++){
+        const row = wrapI(j, gh)*gw, dy = (j+0.5)*sy - s.y, dyt = dy*t, dyc = dy*c;
+        for(let i=cx-nx, k=i0; i<=cx+nx; i++){
+          const dx = (i+0.5)*sx - s.x, u = (dx*c + dyt)*ia, v = (dyc - dx*t)*ib, d = u*u + v*v;
+          if(d < best[row+k]){ best[row+k] = d; own[row+k] = s.n; }
+          if(++k === gw) k = 0;
+        }
       }
       s.a = s.mx = s.my = s.xx = s.yy = s.xy = 0;
     }
@@ -3834,10 +3839,11 @@ function shapeRosette(s, rng, P, unit){
   s.bare = q[15] < P.brown.bare;
   s.reach = Math.max(...s.R) + t*1.6;
 }
+// opt.owner (Int32Array、w×h) を渡すと、斑の画素に斑の番号、地に -1 を書く。斑どうしの接続をテストで調べるため
 export function genRosettes(w, h, seed, scale, P, opt={}){
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
   const { rw, rh } = refSize(w, h, opt);
-  const { W, H, sites } = rosetteSites(rw, rh, seed, scale, P);
+  const { W, H, sites } = rosetteSites(rw, rh, seed, scale, P), owner = opt.owner?.fill(-1);
   if(progress) progress(0.2);
   const ux = W/w, uy = H/h, out = new Uint8Array(w*h), lane = new Uint8Array(w*h), Z = P.zone, K = P.brown;
   const z1 = periodicNoise(W, H, Z.cell, seed ^ 0x11d3, true), z2 = periodicNoise(W, H, Z.cell.map(c => c*0.45), seed ^ 0x52f7, true);
@@ -3875,16 +3881,20 @@ export function genRosettes(w, h, seed, scale, P, opt={}){
       for(let y=y0; y<y1; y++) for(let x=x0; x<x1; x++){
         const px = (x+0.5)*ux, py = (y+0.5)*uy;
         const rg = P.rag.amp*(rag(px, py) + 0.7*rag2(px, py))*2;
-        let d1 = 14, d2 = 14;
+        let d1 = 14, d2 = 14, who = -1;
         for(const c of cand){
           if(!c.segs.length) continue;
           const qx = px-c.kx, qy = py-c.ky;
           let d = 14;
           for(const g of c.segs){ const e = segDist(g, qx, qy); if(e < d) d = e; }
-          if(d < d1){ d2 = d1; d1 = d; } else if(d < d2) d2 = d;
+          if(d < d1){ d2 = d1; d1 = d; who = c.s.n; } else if(d < d2) d2 = d;
         }
         // 隣の斑との間は必ず空ける。重なる所は両方から等しい位置で分かれる
-        if(d1 + rg + P.edge*bend(px, py) < 0 && d2 - d1 > Math.max(gmin, P.minGap*(1 + 1.2*bend(px, py)))){ out[y*w + x] = 2; continue; }
+        if(d1 + rg + P.edge*bend(px, py) < 0 && d2 - d1 > Math.max(gmin, P.minGap*(1 + 1.2*bend(px, py)))){
+          out[y*w + x] = 2;
+          if(owner) owner[y*w + x] = who;
+          continue;
+        }
         const zone = (raw(px, py) - cut)/span, bare = sstep(0, 0.15, zone);
         let fill = 0, hole = 0;
         for(const c of cand){

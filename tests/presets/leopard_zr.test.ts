@@ -4,7 +4,7 @@
 //   - 面積比が実物の範囲にあり、カーキの面でも輪の中は赤茶になる
 //   - 低スケール・細長い画像でも崩れない
 import { describe, expect, it } from "vitest";
-import { generate, PRESETS, rosetteSites } from "../../src/core/camo.js";
+import { generate, genRosettes, PRESETS, rosetteSites } from "../../src/core/camo.js";
 import { testSamePictureMore } from "../helpers/same-picture";
 
 const KEY = "leopard_zr";
@@ -12,18 +12,18 @@ const P = PRESETS[KEY];
 const W = 512;
 const [BROWN, KHAKI, SPOT] = [0, 1, 2];
 
-/** トーラス上の 4 近傍連結成分のうち、色 c の (画素の数, 隣り合う色ごとの画素数) */
-function parts(a: Uint8Array, w: number, h: number, c: number) {
+/** トーラス上の 4 近傍連結成分のうち、色 c のものの (隣り合う色ごとの画素数, 含まれる斑の番号) */
+function parts(a: Uint8Array, w: number, h: number, c: number, owner?: Int32Array) {
   const seen = new Uint8Array(w * h);
-  const out: { area: number; near: number[] }[] = [];
+  const out: { near: number[]; owners: Set<number> }[] = [];
   for (let i = 0; i < w * h; i++) {
     if (seen[i] || a[i] !== c) continue;
     const stack = [i];
     seen[i] = 1;
-    const part = { area: 0, near: [0, 0, 0] };
+    const part = { near: [0, 0, 0], owners: new Set<number>() };
     while (stack.length > 0) {
       const p = stack.pop() as number;
-      part.area++;
+      if (owner && owner[p] >= 0) part.owners.add(owner[p]);
       const x = p % w;
       const y = (p - x) / w;
       for (const q of [
@@ -46,15 +46,23 @@ function parts(a: Uint8Array, w: number, h: number, c: number) {
 const share = (a: Uint8Array, c: number) => a.reduce((n, v) => n + (v === c ? 1 : 0), 0) / a.length;
 
 describe("leopard_zr の豹の斑", () => {
-  it("隣の斑とつながらない (100 シード)", () => {
-    for (let seed = 1; seed <= 100; seed++) {
-      const { sites } = rosetteSites(W, W, seed, 1, P);
-      const spots = parts(generate(KEY, W, W, seed, 1).index, W, W, SPOT);
-      // 割れた輪があるので、つながりが無ければ塊の数は斑の数以上になる
-      expect(spots.length, `seed ${seed}`).toBeGreaterThanOrEqual(sites.length);
-      // 最も大きい輪でも 1 個分の面積に収まる
-      expect(Math.max(...spots.map((s) => s.area)), `seed ${seed}`).toBeLessThan(3400);
-    }
+  // 1 つの塊に含まれる斑の番号を直接数える。塊の数や面積では、1 組だけの接続を見逃す。
+  // 512px の ×10 では隙間が 1 画素より細くなり、斑を残す方を採るのでつながる (対象外)
+  it("隣の斑と 1 組もつながらない (×1 は 100 シード、×0.7 と ×2 は 20 シード)", () => {
+    const owner = new Int32Array(W * W);
+    for (const [scale, seeds] of [
+      [1, 100],
+      [0.7, 20],
+      [2, 20],
+    ])
+      for (let seed = 1; seed <= seeds; seed++) {
+        const { index } = genRosettes(W, W, seed, scale, P, { owner });
+        const joined = parts(index, W, W, SPOT, owner).filter((s) => s.owners.size > 1);
+        expect(
+          joined.map((s) => [...s.owners]),
+          `seed ${seed} / scale ${scale}`,
+        ).toEqual([]);
+      }
   }, 120_000);
 
   it("面積比が実測 (赤茶 0.37〜0.43 / カーキ 0.18 / 斑 0.39〜0.45) の近くに収まる (30 シード)", () => {

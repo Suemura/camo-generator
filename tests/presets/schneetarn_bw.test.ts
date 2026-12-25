@@ -18,11 +18,23 @@ describe("genBurst (連邦軍 Schneetarn)", () => {
     [1024, 256, 1],
     [256, 1024, 0.7],
     [1024, 64, 1],
+    [1024, 64, 0.4],
+    [4096, 64, 1],
+    [4096, 64, 0.4],
   ])("%i×%i ×%f: どのシードでも塗る面積は 0.19〜0.225", (w, h, scale) => {
     for (let seed = 1; seed <= 20; seed++) {
       const a = share(generate(KEY, w, h, seed * 37, scale));
       expect(a, `seed ${seed * 37}`).toBeGreaterThan(0.19);
       expect(a, `seed ${seed * 37}`).toBeLessThan(0.225);
+    }
+  });
+
+  it("横長の書き出し (8192×512) を小さいスケールで出しても、地が残る", () => {
+    // 斑の数を縦横比だけで決めると、狭い図案に斑を詰め込みすぎて地が埋まる
+    for (const seed of [1234, 777]) {
+      const a = share(generate(KEY, 8192, 512, seed, 0.4, { ref: { w: 1024, h: 64 } }));
+      expect(a, `seed ${seed}`).toBeGreaterThan(0.18);
+      expect(a, `seed ${seed}`).toBeLessThan(0.23);
     }
   });
 

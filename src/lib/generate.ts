@@ -8,6 +8,12 @@ import {
   registerSources,
 } from "@/core/camo.js";
 import type { WorkerRequest, WorkerResponse } from "@/workers/generate.worker";
+import { LIMITS } from "./state";
+
+export interface Size {
+  w: number;
+  h: number;
+}
 
 export interface GenerateRequest {
   preset: PresetKey;
@@ -16,8 +22,8 @@ export interface GenerateRequest {
   seed: number;
   scale: number;
   tileable: boolean;
-  /** 縮小版のときの元の出力寸法 (generateScaled が付ける) */
-  full?: { w: number; h: number };
+  /** 絵を決める寸法。画面・書き出し・共有画像で同じ絵にするため、どれにも referenceSize() を渡す */
+  ref?: Size;
 }
 
 let sourcesLoading: Promise<void> | null = null;
@@ -84,8 +90,8 @@ async function generateOnMain(req: GenerateRequest, onProgress?: Progress): Prom
       resolve(
         generate(req.preset, req.w, req.h, req.seed, req.scale, {
           tileable: req.tileable,
+          ref: req.ref,
           progress: onProgress,
-          full: req.full,
         }),
       );
     }, 0);
@@ -108,20 +114,31 @@ export function generateAsync(req: GenerateRequest, onProgress?: Progress): Prom
   });
 }
 
-/**
- * 出力 req (w × h) の縮小版を size の寸法で作る (プレビュー・共有画像)。
- * 元の寸法を添えて渡し、縮小時の丸めや短辺の下限で縦横比がずれても、書き出しと同じ絵にする
- */
-export function generateScaled(
-  req: GenerateRequest,
-  size: { w: number; h: number },
-  onProgress?: Progress,
-): Promise<GenResult> {
-  return generateAsync({ ...req, ...size, full: { w: req.w, h: req.h } }, onProgress);
+export const PREVIEW_EDGE = 768;
+const SHARE_EDGE = 2048;
+/** 短辺の下限。これより細いと図案が潰れるので、細長い出力では長辺が上限を超えてもよい */
+const MIN_EDGE = 64;
+
+/** 比率を保ったまま、長辺を上限に収める (拡大はしない) */
+function fit({ w, h }: Size, k: number): Size {
+  const r = Math.min(1, k);
+  return { w: Math.max(1, Math.round(w * r)), h: Math.max(1, Math.round(h * r)) };
 }
 
-/** プレビュー用: 出力比率を保ちつつ長辺を上限に収める */
-export function previewSize(w: number, h: number, maxEdge: number): { w: number; h: number } {
-  const k = Math.min(1, maxEdge / Math.max(w, h));
-  return { w: Math.max(64, Math.round(w * k)), h: Math.max(64, Math.round(h * k)) };
+/** プレビューの画素数。長辺 maxEdge、ただし短辺が MIN_EDGE を下回らない大きさ */
+export function previewSize(w: number, h: number, maxEdge: number): Size {
+  const long = Math.max(w, h);
+  // 書き出せない大きさ (LIMITS.px.max 超) の細長い寸法でも、プレビューの長辺は書き出し上限で止める
+  const k = Math.min(Math.max(maxEdge / long, MIN_EDGE / Math.min(w, h)), LIMITS.px.max / long);
+  return fit({ w, h }, k);
+}
+
+/** 出力寸法 → 絵を決める寸法。本プレビューの画素数そのもの (画面に出ている絵が正本) */
+export function referenceSize(w: number, h: number): Size {
+  return previewSize(w, h, PREVIEW_EDGE);
+}
+
+/** 共有画像の画素数 */
+export function shareSize(w: number, h: number): Size {
+  return fit({ w, h }, SHARE_EDGE / Math.max(w, h));
 }

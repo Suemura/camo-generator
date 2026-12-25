@@ -16,8 +16,9 @@ import { PRESET_META } from "@/data/presets-meta";
 import { I18nProvider, useI18n } from "@/i18n";
 import { colorRole } from "@/i18n/color-roles";
 import { downloadBlob, exportFilename, exportRaster, type Format, gridToSvg } from "@/lib/export";
-import { generateAsync, generateScaled } from "@/lib/generate";
+import { generateAsync } from "@/lib/generate";
 import { tileSizeMm } from "@/lib/preview3d-math";
+import { generateRequest } from "@/lib/request";
 import { canShareUrl, copyLink, shareImage } from "@/lib/share";
 import { type AppState, effectivePalette } from "@/lib/state";
 import { outputPx } from "@/lib/units";
@@ -75,17 +76,7 @@ function Generator() {
     setBusy(t("app.busy.generating", { w: px.w, h: px.h }));
     setBusyProgress(0);
     try {
-      return await generateAsync(
-        {
-          preset: state.preset,
-          w: px.w,
-          h: px.h,
-          seed: state.seed,
-          scale: state.scale,
-          tileable: state.tileable,
-        },
-        setBusyProgress,
-      );
+      return await generateAsync(generateRequest(state, "export"), setBusyProgress);
     } finally {
       setBusy(null);
       setBusyProgress(null);
@@ -130,21 +121,8 @@ function Generator() {
 
   const onShare = useCallback(async () => {
     try {
-      // 共有用画像は長辺 2048px 上限
-      const px = outputPx(state);
-      const k = Math.min(1, 2048 / Math.max(px.w, px.h));
       setBusy(t("app.busy.shareImage"));
-      const res = await generateScaled(
-        {
-          preset: state.preset,
-          w: px.w,
-          h: px.h,
-          seed: state.seed,
-          scale: state.scale,
-          tileable: state.tileable,
-        },
-        { w: Math.round(px.w * k), h: Math.round(px.h * k) },
-      );
+      const res = await generateAsync(generateRequest(state, "share"));
       const blob = await exportRaster(res, palette, "png", undefined, {
         settings: state.fabric,
         seed: state.seed,

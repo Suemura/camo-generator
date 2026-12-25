@@ -8,9 +8,8 @@
 //   - 既定では向かい合う端がつながり、tileable:false ではつながらない
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { PREVIEW_EDGE } from "../src/components/Preview";
 import { generate, PRESETS, type PresetKey, wormGrid } from "../src/core/camo.js";
-import { previewSize } from "../src/lib/generate";
+import { PREVIEW_EDGE, previewSize } from "../src/lib/generate";
 import { PAPER_PRESETS, PX_PRESETS, toPx } from "../src/lib/units";
 
 const SEEDS = [1234, 777, 211025];

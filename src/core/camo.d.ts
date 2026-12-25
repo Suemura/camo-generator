@@ -78,7 +78,8 @@ export type PresetKey =
   | "flora98"
   | "ttsko84"
   | "bme"
-  | "m2015hu";
+  | "m2015hu"
+  | "mkk38";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;

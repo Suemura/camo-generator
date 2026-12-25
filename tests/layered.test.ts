@@ -701,3 +701,67 @@ describe("m2015hu (硬い境界の重ね刷りと途切れた枝)", () => {
     expect(users).toEqual(["m2015hu"]);
   });
 });
+
+describe("mkk38 (突起のある大きな塊)", () => {
+  it("amoeba / clear / resize を使うのは mkk38 だけ", () => {
+    type M = { resize?: number[]; draw?: { ink: string; clear?: number }[] };
+    const uses = keys.filter((k) =>
+      (PRESETS[k].marks as M[]).some(
+        (m) => m.resize || m.draw?.some((d) => d.ink === "amoeba" || d.clear != null),
+      ),
+    );
+    expect(uses).toEqual(["mkk38"]);
+  });
+  it.each([
+    [512, 512, 1],
+    [512, 512, 0.4],
+    [512, 512, 10],
+    [256, 1024, 1],
+    [1024, 256, 1],
+  ])("%i×%i ×%f: 赤褐色の面積比が目標に合う", (w, h, scale) => {
+    for (const seed of [1234, 777, 211025]) {
+      for (const tileable of [true, false]) {
+        const { index } = generate("mkk38", w, h, seed, scale, { tileable });
+        const red = index.reduce((n, v) => n + v, 0) / index.length;
+        expect(Math.abs(red - 0.32), `seed ${seed}`).toBeLessThan(0.02);
+      }
+    }
+  });
+  it("塊の大半は独立し、突起の間に深い湾がある", () => {
+    const S = 512;
+    for (const seed of [1234, 777, 211025]) {
+      const { index } = generate("mkk38", S, S, seed, 2);
+      const seen = new Uint8Array(S * S);
+      let blobs = 0;
+      let area = 0;
+      let edge = 0;
+      for (let s = 0; s < index.length; s++) {
+        if (seen[s] || !index[s]) continue;
+        blobs++;
+        const stack = [s];
+        seen[s] = 1;
+        while (stack.length) {
+          const i = stack.pop() as number;
+          const x = i % S;
+          area++;
+          for (const j of [
+            i - x + ((x + 1) % S),
+            i - x + ((x + S - 1) % S),
+            (i + S) % index.length,
+            (i + index.length - S) % index.length,
+          ]) {
+            if (!index[j]) edge++;
+            else if (!seen[j]) {
+              seen[j] = 1;
+              stack.push(j);
+            }
+          }
+        }
+      }
+      // 15 個を置く。いくつかは触れてよいが、大半は独立している
+      expect(blobs, `seed ${seed}`).toBeGreaterThanOrEqual(10);
+      // 周長² ÷ 面積 (塊 1 個あたり)。画素の辺で数えた円は 20 前後で、突起が多いほど増える
+      expect(edge ** 2 / area / blobs, `seed ${seed}`).toBeGreaterThan(45);
+    }
+  });
+});

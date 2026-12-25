@@ -7016,5 +7016,39 @@
     "note": "最も明るい細片と小石状の群れ",
     "noteEn": "Lightest color. Slivers and pebble-like clusters",
     "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m2015hu.jpg 8 --core --max-edge=500)。参照は Wikimedia Commons「HunCam-2015.jpg」(https://commons.wikimedia.org/wiki/File:HunCam-2015.jpg、CC BY-SA 4.0、Duke83。図案の画像) の 500px 版で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "mkk38-khaki",
+    "name": "MKK アメーバ カーキ",
+    "nameEn": "MKK Amoeba Khaki",
+    "std": "MKK アメーバ (実測)",
+    "stdEn": "MKK Amoeba (measured)",
+    "code": "mkk38-1",
+    "hex": "#bea164",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-mkk38", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "地色。広い無地の面",
+    "noteEn": "Ground color. Broad plain areas",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <透かしの帯 y 280〜325 を除いた refs/private/mkk38.jpg> 2 --core=3 --median=7 --chroma=3 --max-edge=600)。参照は Camopedia「Ussr1.jpg」(https://www.camopedia.org/images/d/d5/Ussr1.jpg、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "mkk38-redbrown",
+    "name": "MKK アメーバ レッドブラウン",
+    "nameEn": "MKK Amoeba Red Brown",
+    "std": "MKK アメーバ (実測)",
+    "stdEn": "MKK Amoeba (measured)",
+    "code": "mkk38-2",
+    "hex": "#8f6f5d",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-mkk38", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "突起を伸ばした大きな塊",
+    "noteEn": "Large lobed blobs",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <透かしの帯 y 280〜325 を除いた refs/private/mkk38.jpg> 2 --core=3 --median=7 --chroma=3 --max-edge=600)。参照は Camopedia「Ussr1.jpg」(https://www.camopedia.org/images/d/d5/Ussr1.jpg、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
   }
 ]

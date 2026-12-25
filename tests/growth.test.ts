@@ -1,6 +1,7 @@
 // 成長系 (genGrowth) の層オプション。既定では無効で、有効にしたプリセットにだけ効くことを固定する。
 //   rim         — 別の版から指定セル離す (花崗岩デジタルのベージュは地にしか接さない)
 //   sizeByWidth — 塊の大きさを幅基準にし、縦横比を変えても粒度と面積比を保つ
+//   flow        — 塊を flowField の向きへ伸ばす (TTsMKK の斜めの流れ)
 import { describe, expect, it } from "vitest";
 import { type GenResult, generate, genGrowth, PRESETS, type PresetKey } from "../src/core/camo.js";
 
@@ -88,9 +89,9 @@ describe("genGrowth の rim", () => {
 });
 
 describe("genGrowth の sizeByWidth", () => {
-  it("有効なのは rok_granite だけ (他は共有 URL の絵が変わるので無効のまま)", () => {
+  it("有効なのは rok_granite と ttsmkk44 だけ (先にあったプリセットは共有 URL の絵が変わるので無効のまま)", () => {
     const on = (Object.keys(PRESETS) as PresetKey[]).filter((k) => PRESETS[k].sizeByWidth);
-    expect(on).toEqual(["rok_granite"]);
+    expect(on).toEqual(["rok_granite", "ttsmkk44"]);
   });
   it("正方形では有効・無効の出力が同じ", () => {
     for (const key of ["marpat", "rok_granite"] as const) {
@@ -124,6 +125,56 @@ describe("genGrowth の sizeByWidth", () => {
         const s = stats(generate("rok_granite", 512, h, seed, scale));
         expect(maxAreaDiff(s.area, sq.area)).toBeLessThan(0.02);
       }
+    }
+  });
+});
+
+describe("genGrowth の flow", () => {
+  type FlowOpt = { flow?: number; elongX?: number; elongY?: number };
+  const T = PRESETS.ttsmkk44;
+  /** 1 色だけを育て、右上がりの対角と右下がりの対角で自己相関を比べる (正 = 右上がりに流れる) */
+  const slant = (opt: FlowOpt, flowField?: object) => {
+    const layer = { color: 1, ratio: 0.4, eat: [0], min: 0.01, max: 0.03, compact: 0.8, ...opt };
+    let diff = 0;
+    for (const seed of SEEDS) {
+      const { grid } = genGrowth(512, 512, seed, 1, { ...T, flowField, layers: [layer] });
+      if (!grid) throw new Error("grid が無い");
+      const { gw, gh, cellColor: g } = grid;
+      const D = 6;
+      for (let y = 0; y < gh; y++) {
+        for (let x = 0; x < gw; x++) {
+          if (!g[y * gw + x]) continue;
+          const nx = (x + D) % gw;
+          diff += g[((y - D + gh) % gh) * gw + nx] - g[((y + D) % gh) * gw + nx];
+        }
+      }
+    }
+    // 1 色の面積で割って比率にする
+    return diff / (512 / 6) ** 2 / 0.4 / SEEDS.length;
+  };
+  it("flow を持つのは ttsmkk44 だけ", () => {
+    const on = (Object.keys(PRESETS) as PresetKey[]).filter(
+      (k) => PRESETS[k].flowField || (layersOf(k) as FlowOpt[]).some((l) => l.flow),
+    );
+    expect(on).toEqual(["ttsmkk44"]);
+  });
+  it("指定した角度に流れ、角度の符号で向きが反転する", () => {
+    expect(slant({ flow: 4 }, { angle: Math.PI / 4 })).toBeGreaterThan(0.2);
+    expect(slant({ flow: 4 }, { angle: -Math.PI / 4 })).toBeLessThan(-0.2);
+  });
+  it("flow: 0 は指定なしと同じ出力", () => {
+    const base = PRESETS.marpat;
+    const zero = { ...base, layers: layersOf("marpat").map((l) => ({ ...l, flow: 0 })) };
+    expect(genGrowth(256, 256, 1234, 1, zero).index).toEqual(
+      generate("marpat", 256, 256, 1234, 1).index,
+    );
+  });
+  it("プレビューと書き出しの寸法で同じ絵になる", () => {
+    const base = generate("ttsmkk44", 512, 512, 1234, 1).grid;
+    for (const n of [768, 1024, 2048]) {
+      const g = generate("ttsmkk44", n, n, 1234, 1).grid;
+      expect([g?.gw, g?.gh]).toEqual([base?.gw, base?.gh]);
+      expect(g?.cellColor).toEqual(base?.cellColor);
     }
   });
 });

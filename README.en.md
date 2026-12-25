@@ -38,7 +38,7 @@ Every preset is *inspired by* the characteristics of a real pattern. None is a r
 | Digital | MARPAT (woodland and desert) / AOR1 / AOR2 / UCP / CADPAT (Canada) / Type 07 Universal, Ocean, Arid, Woodland, and Urban (China) / EMR (standard and desert, Russia) / NWU Type I (US Navy) / MM-14 (Ukraine) / Granite B (South Korea) |
 | Stroke | Tigerstripe / Rhodesian Brushstroke / Lizard TAP47 (France) / Strichtarn (East Germany) |
 | Geometric / linear | Splinter (Germany) / M90 (Sweden) / Desert Night Camouflage (US) |
-| Other | MultiCam / OCP (Scorpion W2, US) / MTP (UK) / Berezka KLMK (Soviet Union) / Schneetarn (snow) / M/84 Urban / M05 snow (Finland) |
+| Other | MultiCam / OCP (Scorpion W2, US) / MTP (UK) / Berezka KLMK (Soviet Union) / TTsMKK (Soviet Union, 1944) / Schneetarn (snow) / M/84 Urban / M05 snow (Finland) |
 
 ## How it works
 

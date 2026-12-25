@@ -5126,5 +5126,56 @@
     "note": "大きな島状の斑。黄土色寄り",
     "noteEn": "Large island-like patches. Close to ochre",
     "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/telo_mimetico.jpg 3 --core --max-edge=1000)。参照は Wikimedia Commons「Wartime Italian M1929.jpg」(Thimbleweed、CC BY-SA 3.0。実物から図案と色を描き起こした画像) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ttsmkk44-darkgreen",
+    "name": "TTsMKK ダークグリーン",
+    "nameEn": "TTsMKK Dark Green",
+    "std": "TTsMKK (実測)",
+    "stdEn": "TTsMKK (measured)",
+    "code": "ttsmkk44-1",
+    "hex": "#51592c",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-ttsmkk44", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "最も広く、図案全体につながって見える色",
+    "noteEn": "Largest area; the color that visually connects the whole pattern",
+    "source": "app プリセット実測値 (src/core/camo.js、参照画像から中央の透かしの帯を除き、node tools/extract-palette.mjs <画像> 3 --max-edge=600 --core=3 --median=5 --flatten=200)。参照は Camopedia「USSR」(https://www.camopedia.org/index.php/USSR) の布地スウォッチ Ussr2.jpg (権利表記なし)。照明を補正した写真の値で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ttsmkk44-foliagegreen",
+    "name": "TTsMKK フォリッジグリーン",
+    "nameEn": "TTsMKK Foliage Green",
+    "std": "TTsMKK (実測)",
+    "stdEn": "TTsMKK (measured)",
+    "code": "ttsmkk44-2",
+    "hex": "#6e7743",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-ttsmkk44", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "中間の緑。黄褐色の塊に食い込んで切り分ける。色の呼び名は Camopedia の説明による",
+    "noteEn": "Mid green that cuts into the yellow-tan shapes. The color name follows Camopedia",
+    "source": "app プリセット実測値 (src/core/camo.js、参照画像から中央の透かしの帯を除き、node tools/extract-palette.mjs <画像> 3 --max-edge=600 --core=3 --median=5 --flatten=200)。参照は Camopedia「USSR」(https://www.camopedia.org/index.php/USSR) の布地スウォッチ Ussr2.jpg (権利表記なし)。照明を補正した写真の値で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ttsmkk44-tan",
+    "name": "TTsMKK タン",
+    "nameEn": "TTsMKK Tan",
+    "std": "TTsMKK (実測)",
+    "stdEn": "TTsMKK (measured)",
+    "code": "ttsmkk44-3",
+    "hex": "#edba8c",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-ttsmkk44", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "黄褐色の布地の色。桃色寄り。参照が古い布の写真なので、退色や変色を含む可能性がある",
+    "noteEn": "Yellow-tan cloth color, leaning pink. The reference is a photo of old cloth, so fading or discoloration may be included",
+    "source": "app プリセット実測値 (src/core/camo.js、参照画像から中央の透かしの帯を除き、node tools/extract-palette.mjs <画像> 3 --max-edge=600 --core=3 --median=5 --flatten=200)。参照は Camopedia「USSR」(https://www.camopedia.org/index.php/USSR) の布地スウォッチ Ussr2.jpg (権利表記なし)。照明を補正した写真の値で、測色値ではない。画像はリポジトリに含めない"
   }
 ]

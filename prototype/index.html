@@ -863,6 +863,13 @@ function growCluster(grid, gw, gh, rng, sx, sy, o){
   if(brush > 1) thicken(sx, sy);
   let drift = randRange(rng, 0, Math.PI*2);
   let cx = sx, cy = sy;
+  // flow: 任意の向きへの伸び (TTsMKK の斜めに流れる塊)。種の位置の流れの角度を 1 塊で 1 つ使い、流れの軸から横へ離れた
+  // セルほど減点する。elongX / elongY は重心からの方位で加点するので、両方を上げても 4 つの対角が等しく有利になるだけで
+  // 斜めには流れない。横方向の距離で減点すると幅が揃い、強めるほど細長い枝になる。距離は同じ面積の円の半径で割り、塊の大小で効き方を揃える
+  const flow = o.flow ?? 0;
+  const flowA = flow ? o.flowAt(sx, sy) : 0;
+  const flowX = Math.cos(flowA), flowY = -Math.sin(flowA);   // 角度は右上がりが正 (画面の y は下向き)
+  const flowR = Math.sqrt(Math.max(1, o.target)/Math.PI);
   while(placed < o.target && frontier.length){
     drift += (rng()-0.5) * (o.wander ?? 0.35);
     const dxu = Math.cos(drift), dyu = Math.sin(drift);
@@ -872,11 +879,12 @@ function growCluster(grid, gw, gh, rng, sx, sy, o){
       const idx = randInt(rng, 0, frontier.length);
       const f = frontier[idx];
       const fx = dX(f.x), fy = dY(f.y), fd = Math.max(1, Math.hypot(fx, fy));
-      const score = (o.compact ?? 1.0) * sameNbr(f.x, f.y)
+      let score = (o.compact ?? 1.0) * sameNbr(f.x, f.y)
         + (o.drift ?? 0) * (fx*dxu + fy*dyu) / fd
         + (o.elongX ?? 0) * Math.abs(fx) / fd
         + (o.elongY ?? 0) * Math.abs(fy) / fd
         + rng() * (o.jitter ?? 1.0);
+      if(flow) score -= flow * Math.abs(fy*flowX - fx*flowY) / flowR;
       if(score > bestScore){ bestScore = score; bestIdx = idx; }
     }
     const {x, y} = frontier[bestIdx];
@@ -955,6 +963,7 @@ function growLayer(grid, gw, gh, rng, o){
       color: o.color, target: size, canEat: o.canEat,
       compact: o.compact, drift: o.drift, jitter: o.jitter,
       wander: o.wander, elongX: o.elongX, elongY: o.elongY, wrap: o.wrap, brush: o.brush, rim: o.rim,
+      flow: o.flow, flowAt: o.flowAt,
     });
   }
 }
@@ -976,6 +985,22 @@ function speckleGrow(grid, gw, gh, rng, {on, dot, density}, wrap){
     }
   }
 }
+// 層の flow が使う流れの角度の場 (セル座標 → ラジアン、右上がりが正)。
+//   angle — 基準の角度。sway が無ければ全面この向き
+//   sway  — 場所による振れ幅。基準から ±sway の間を低周波で行き来する
+//   waves — 振れの細かさ (scale 1.0 で幅あたりの格子数)
+// 層をまたいで 1 つの場を共有するので、重なる版どうしの向きが揃う。
+// 値ノイズは中央に寄るので 2 倍して切り、±sway に届かせる (届かないと基準の向きばかりになる)。
+// 周期ノイズなので継ぎ目でも向きが飛ばず、rng を使わないので flow の無い層の出力は変わらない
+function flowField(F, gw, gh, seed, scale){
+  if(!F?.sway) return () => F?.angle ?? 0;
+  const nx = Math.max(1, Math.round((F.waves ?? 3)*scale));
+  const ny = Math.max(1, Math.round((F.waves ?? 3)*scale*gh/gw));
+  return (x, y) => {
+    const v = 2*pvnoise(x/gw*nx, y/gh*ny, nx, ny, seed ^ 0x5f10) - 1;
+    return (F.angle ?? 0) + F.sway*Math.max(-1, Math.min(1, 2*v));
+  };
+}
 /* ---- 汎用 成長エンジン: P.layers でパターン別に構成 ---- */
 function genGrowth(w, h, seed, scale, P, opt={}){
   const wrap = opt.tileable !== false;
@@ -995,6 +1020,7 @@ function genGrowth(w, h, seed, scale, P, opt={}){
   const sizeA = P.sizeByWidth ? gw*gw : A;
   const maxTries = P.sizeByWidth ? Math.ceil(4000 * Math.max(1, gh/gw)) : 4000;
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
+  const flowAt = flowField(P.flowField, gw, gh, seed, scale);
   let li = 0;
   for(const L of P.layers){
     if(progress) progress(0.8 * (li++) / P.layers.length);
@@ -1007,6 +1033,7 @@ function genGrowth(w, h, seed, scale, P, opt={}){
       minSize: cells(L.min), maxSize: cells(L.max), maxTries,
       compact: L.compact, drift: L.drift, jitter: L.jitter,
       wander: L.wander, elongX: L.elongX, elongY: L.elongY, wrap, brush: L.brush, chain: L.chain, rim: L.rim,
+      flow: L.flow, flowAt,
     });
   }
   const lo = wrap ? 0 : 1;
@@ -4873,6 +4900,35 @@ const PRESETS = {
         {ink:'brush', n:3.5, len:[240,360], r:[50,70], slope:[-.5,-.05], lobes:.45, gap:460}]},
       {color:0, ripple:3, round:10, cover:.13, avoid:1, draw:[
         {ink:'brush', n:3.6, len:[280,480], r:[19,40], slope:[-.6,-.1], branch:.9, lobes:.4, gap:480}]},
+    ],
+  },
+  ttsmkk44: {
+    // TTsMKK (ТЦМКК、三色迷彩服)、ソ連 1944。参照は布地スウォッチ (refs/private/ttsmkk44.jpg)。再現する特徴:
+    //   - 輪郭が全て水平・垂直の階段。段は 600px 幅の参照で約 7px → cell 6 (512px 基準)、境界に点描は無い → growDither 0
+    //   - 3 色とも大きな塊で、つながって見えるのはダークグリーン (最大の連結成分が 36%)。黄褐色は布の地だが、
+    //     最大でも 4% の塊に分かれて散る → ダークグリーンを index 0 に置き、黄褐色を後から載せる。
+    //     黄褐色を地にすると残った隙間が全面につながり、塊に見えない
+    //   - 塊は斜めに流れる。右上がりの区画と右下がりの区画があり、全体を平均すると向きは残らない
+    //     → flowField は水平を基準に ±57 度で振る
+    //   - 中間緑は黄褐色の塊に食い込み、流れに沿って細長く切り分ける (黄褐色の輪郭の約半分が中間緑に接する)
+    //     → seedNear と強い flow の層。残りの中間緑は大きな塊
+    //   - 中間緑の中に黄褐色の細い斜めの枝が残る → 最後に flow の最も強い小片の層で刷る
+    name: 'TTsMKK 風 (ソ連 1944)', kind: 'growth', ref: 'ttsmkk44',
+    cell: 6, growDither: 0, growClean: true, sizeByWidth: true,
+    flowField: {angle: 0, sway: 1.0, waves: 3},
+    layers: [
+      {color: 2, ratio: 0.42, eat: [0], min: 0.004, max: 0.035, compact: 0.8, drift: 1.6, jitter: 0.9, wander: 0.4, flow: 1.2, stratify: 5},
+      {color: 1, ratio: 0.12, eat: [0,2], seedNear: 2, min: 0.0015, max: 0.006, compact: 0.8, drift: 0.8, jitter: 0.9, wander: 0.4, flow: 4},
+      {color: 1, ratio: 0.18, eat: [0,2], min: 0.004, max: 0.025, compact: 0.8, drift: 1.2, jitter: 0.9, wander: 0.4, flow: 1.4, stratify: 4},
+      {color: 0, ratio: 0.03, eat: [1,2], min: 0.0008, max: 0.003, compact: 0.8, drift: 0.8, jitter: 0.9, wander: 0.4, flow: 3},
+      {color: 2, ratio: 0.04, eat: [0,1], seedNear: 1, min: 0.0006, max: 0.003, compact: 0.8, drift: 0.8, jitter: 0.9, wander: 0.4, flow: 6},
+    ],
+    // 実測: 参照から中央の透かしの帯 (y 283〜325) を除いた画像に
+    // node tools/extract-palette.mjs <画像> 3 --max-edge=600 --core=3 --median=5 --flatten=200
+    colors: [
+      {name:'ダークグリーン',     hex:'#51592c'},
+      {name:'フォリッジグリーン', hex:'#6e7743'},
+      {name:'タン',               hex:'#edba8c'},
     ],
   },
 };

@@ -304,8 +304,8 @@ docs/design/DESIGN.md                 トークンの素の値の原本
 
 ### 5.3 CI
 
-- `.github/workflows/ci.yml`（`pull_request`）: `pnpm install --frozen-lockfile` → `pnpm check` → `pnpm test` → `pnpm build`
-- `.github/workflows/deploy.yml`（`push` to `main` / `workflow_dispatch`）: 同じ検証を再実行してから `cloudflare/wrangler-action` で `wrangler deploy`。マージコミットが PR 時点と異なりうるため CI の結果は再利用しない。`concurrency` で直列化し途中キャンセルはしない
+- `.github/workflows/ci.yml`（`pull_request`）: 共通の検証 `.github/workflows/verify.yml` を呼ぶ。検証は `pnpm check`・`pnpm build` と、テストを分割したジョブで並列に行う
+- `.github/workflows/deploy.yml`（`push` to `main` / `workflow_dispatch`）: 同じ検証（`verify.yml`）を再実行してから `cloudflare/wrangler-action` で `wrangler deploy`。マージコミットが PR 時点と異なりうるため CI の結果は再利用しない。`concurrency` で直列化し途中キャンセルはしない
 - Secrets: `CLOUDFLARE_API_TOKEN`（最小権限の Custom Token）/ `CLOUDFLARE_ACCOUNT_ID`。権限一覧・運用手順・障害対処は `docs/03-deploy.md`
 - 決定性テストが落ちたら生成結果が変わったことを意味する。意図した変更なら目視確認のうえスナップショット更新（`docs/04-add-preset.md` §4）
 

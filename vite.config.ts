@@ -16,6 +16,12 @@ export default defineConfig({
     assetsInlineLimit: (file) => (file.endsWith(".woff2") ? false : undefined),
   },
   worker: { format: "es" }, // worker 内の動的 import (digsrc) を分割チャンクにする
-  // 生成テストは CPU 律速で GitHub Actions ランナーでは 5〜12 秒かかる（既定 5 秒だと落ちる）
-  test: { environment: "node", include: ["tests/**/*.test.ts"], testTimeout: 60_000 },
+  // 生成テストは CPU 律速で、遅いランナーや並行作業中の手元では 1 件に 1 分以上かかることがある
+  test: {
+    environment: "node",
+    include: ["tests/**/*.test.ts"],
+    testTimeout: 120_000,
+    // CI だけが設定する。詳しくは tests/helpers/shard-runner.ts
+    runner: process.env.TEST_SHARD ? "./tests/helpers/shard-runner.ts" : undefined,
+  },
 });

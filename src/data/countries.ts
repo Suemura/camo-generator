@@ -22,6 +22,7 @@ export const COUNTRY_LABEL: Record<string, L10n> = {
   pl: { ja: "ポーランド", en: "Poland" },
   ua: { ja: "ウクライナ", en: "Ukraine" },
   se: { ja: "スウェーデン", en: "Sweden" },
+  za: { ja: "南アフリカ", en: "South Africa" },
   kr: { ja: "韓国", en: "South Korea" },
   // ISO 3166-1 から削除されたコード。迷彩を制定した当時の国名で示す (rh: 現ジンバブエ、dd: 東ドイツ)
   rh: { ja: "ローデシア", en: "Rhodesia" },

@@ -143,3 +143,60 @@ describe("telo_mimetico の面積比 (代表シード)", () => {
     expect(Math.min(...ratios(w, h, seed, 0.4))).toBeGreaterThan(0.02);
   });
 });
+
+describe("soldier2000 (塊の群れと小斑)", () => {
+  const SEEDS = [1234, 777, 211025];
+  const gen = (w: number, h: number, seed: number, scale: number, opt = {}) =>
+    generate("soldier2000", w, h, seed, scale, opt).index;
+
+  it.each([
+    [512, 512, 0.7, 0.08],
+    [512, 512, 1, 0.06],
+    [512, 512, 2, 0.06],
+    [512, 1024, 1, 0.06],
+    [1024, 512, 1, 0.06],
+  ])("%s×%s ×%s: 面積比が参照の実測に近い", (w, h, scale, tol) => {
+    for (const seed of SEEDS) {
+      const n = [0, 0, 0, 0, 0];
+      for (const v of gen(w, h, seed, scale)) n[v]++;
+      [0.59, 0.17, 0.05, 0.14, 0.05].forEach((want, c) => {
+        expect(Math.abs(n[c] / (w * h) - want), `seed ${seed} 色 ${c}`).toBeLessThan(tol);
+      });
+    }
+  });
+
+  it("progress の有無で index が変わらない", () => {
+    for (const seed of SEEDS)
+      expect(gen(512, 512, seed, 1, { progress: () => {} })).toEqual(gen(512, 512, seed, 1));
+  });
+
+  // 描く格子の粗さは ×1.5 を超えるとプレビューと書き出しで変わる。配置まで変わると別の絵になる
+  it.each([1, 3])("×%s: 768px のプレビューと 1024px の書き出しが同じ絵になる", (scale) => {
+    for (const seed of SEEDS) {
+      const a = gen(768, 768, seed, scale);
+      const b = gen(1024, 1024, seed, scale);
+      let diff = 0;
+      for (let y = 0; y < 768; y++)
+        for (let x = 0; x < 768; x++) {
+          const q = Math.floor(((y + 0.5) * 4) / 3) * 1024 + Math.floor(((x + 0.5) * 4) / 3);
+          if (a[y * 768 + x] !== b[q]) diff++;
+        }
+      expect(diff / 768 ** 2, `seed ${seed}`).toBeLessThan(0.03);
+    }
+  });
+
+  it("小斑は載る塊の内側に収まり、外すと塊の輪郭は変わらない", () => {
+    const P = PRESETS.soldier2000;
+    const marks = P.marks as { on?: number }[];
+    const a = gen(512, 512, 777, 1);
+    PRESETS.soldier2000 = { ...P, marks: marks.filter((m) => m.on == null) };
+    const b = gen(512, 512, 777, 1);
+    PRESETS.soldier2000 = P;
+    const pairs = new Set<string>();
+    a.forEach((v, i) => {
+      if (v !== b[i]) pairs.add(`${b[i]}>${v}`);
+    });
+    // 淡緑に暗緑、暗緑に淡緑、地に暗緑の 3 通りだけ
+    expect([...pairs].sort()).toEqual(["0>4", "3>4", "4>3"]);
+  });
+});

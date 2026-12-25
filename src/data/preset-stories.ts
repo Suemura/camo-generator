@@ -635,6 +635,17 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
     },
     sources: [wikipedia("Telo_mimetico"), camopedia("Italy")],
   },
+  soldier2000: {
+    summary: {
+      ja: "南アフリカ国防軍の迷彩。国内のさまざまな地形と季節で使えることを目指し、科学産業研究評議会 (CSIR) が開発した。1994 年に大規模な支給が始まった。",
+      en: "The camouflage of the South African National Defence Force, developed by the CSIR research council to work across the country's varied terrain and seasons. Large-scale issue began in 1994.",
+    },
+    trivia: {
+      ja: "それまでの制服は「ニュートリア」と呼ばれる茶色の無地で、この迷彩も茶を地色にしている。2022 年に発表された新しい作戦用の迷彩は、別の図案。",
+      en: "It replaced a plain brown uniform known as “nutria”, and keeps brown as its base color. The new operational camouflage announced in 2022 is a different design.",
+    },
+    sources: [wikipedia("Soldier_2000"), camopedia("South_Africa")],
+  },
 };
 
 /** 関連する迷彩の組 (原型と派生、配色違い、置き換え、強い影響)。どちらの詳細画面にも互いを出すので片方向だけ書く */

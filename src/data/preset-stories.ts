@@ -988,7 +988,7 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       camopedia("Spain"),
       {
         label: "Gagomilitaria: El camuflaje español",
-        url: "http://gagomilitaria.blogspot.com/2015/12/el-camuflaje-espanol.html",
+        url: "https://gagomilitaria.blogspot.com/2015/12/el-camuflaje-espanol.html",
       },
     ],
   },

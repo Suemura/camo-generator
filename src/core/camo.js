@@ -10,9 +10,10 @@ import { TIGERSTRIPE_SRC_W, TIGERSTRIPE_SRC_H, TIGERSTRIPE_SRC_RLE } from './tig
 import { BRUSHSTROKE_SRC_W, BRUSHSTROKE_SRC_H, BRUSHSTROKE_SRC_RLE } from './brushstrokesrc.js';
 import { LIZARD_SRC_W, LIZARD_SRC_H, LIZARD_SRC_RLE } from './lizardsrc.js';
 import { ERDL_SRC_W, ERDL_SRC_H, ERDL_SRC_RLE } from './erdlsrc.js';
+import { VEGETATO_SRC_W, VEGETATO_SRC_H, VEGETATO_SRC_RLE } from './vegetatosrc.js';
 // 静的 import の目安: m81src (24KB) / dcusrc (18KB) / jgsdf2src (24KB) / dpmsrc (22KB) /
-// auscamsrc (20KB) / tigerstripesrc (45KB) / brushstrokesrc (46KB) / lizardsrc (47KB) / erdlsrc (52KB) は
-// 数十 KB オーダーで初期バンドルへの影響が小さいため静的 import する。
+// auscamsrc (20KB) / tigerstripesrc (45KB) / brushstrokesrc (46KB) / lizardsrc (47KB) / erdlsrc (52KB) /
+// vegetatosrc (45KB) は数十 KB オーダーで初期バンドルへの影響が小さいため静的 import する。
 // AOR1/AOR2 の実物マップ (digsrc.js, 約 280KB) は 1 桁大きく初期バンドルを膨らませるため、
 // 利用側が動的 import して registerSources() で渡す (ブラウザ: src/lib/generate.ts、Node: tools/render.mjs)。
 
@@ -727,6 +728,7 @@ const SRCS = {
   brushstroke: () => decodeSrc('brushstroke', BRUSHSTROKE_SRC_RLE, BRUSHSTROKE_SRC_W, BRUSHSTROKE_SRC_H), // 46KB
   lizard: () => decodeSrc('lizard', LIZARD_SRC_RLE, LIZARD_SRC_W, LIZARD_SRC_H), // 47KB
   erdl: () => decodeSrc('erdl', ERDL_SRC_RLE, ERDL_SRC_W, ERDL_SRC_H), // 52KB
+  vegetato: () => decodeSrc('vegetato', VEGETATO_SRC_RLE, VEGETATO_SRC_W, VEGETATO_SRC_H), // 45KB
 };
 // 外部ソースマップの登録: registerSources(await import('./digsrc.js'))
 export function registerSources(mod){
@@ -917,7 +919,9 @@ function pasteBlob(out, w, h, p, cx, cy, bbInX, bbInY, bbX0, bbY0, rad, outHi, a
 // 置く位置は「ソースでその成分の周りにあった色」がキャンバス側にもある場所を優先する
 // (実物では黒枝は茶や暗部の上に乗るため、無作為に置くと下地との関係が壊れる)。
 // nc: 色数 (既定 4)。5 値以上の図案で topLayer を使う場合に周囲色の集計を色数へ合わせる
-function applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, top, targetFrac, seed, wrap, nc=4){
+// turn (P.topTurn): 成分を 90 度回した向きでも刷る (向きが 4 通り → 8 通り)。使える成分が少ないソースで
+// 同じ形が同じ向きに並んで見えるのを防ぐ。縞のように向きに意味がある図案と srcAspect には使えない
+function applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, top, targetFrac, seed, wrap, nc=4, turn=false){
   const N4 = [[-1,0],[1,0],[0,-1],[0,1]];
   // --- 1. ソースの黒成分をラベリング (bbox・面積・周囲の代表色つき)
   const lab = new Int32Array(SWm*SHm).fill(-1);
@@ -1015,16 +1019,16 @@ function applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, top, targetFrac, see
   const densAt = (x, y) => dens[Math.min(GC-1, (y*GC/h)|0)*GC + Math.min(GC-1, (x*GC/w)|0)];
   const densAdd = (x, y) => { dens[Math.min(GC-1, (y*GC/h)|0)*GC + Math.min(GC-1, (x*GC/w)|0)]++; };
   const cellArea = (w*h)/(GC*GC);
-  const stampAt = (e, cx, cy, mx, my, apply, step) => {
-    const {c, hx, hy} = e;
+  const stampAt = (e, cx, cy, mx, my, sw, apply, step) => {
+    const {c} = e;
+    const hx = sw ? e.hy : e.hx, hy = sw ? e.hx : e.hy;
     const uc = (c.u0 + c.u1)/2, vc = (c.v0 + c.v1)/2;
     let hit = 0, over = 0, ringN = 0, ringOk = 0;
     for(let dy=-Math.ceil(hy); dy<=Math.ceil(hy); dy+=step){
-      const v = vc + my*dy*kmY;
-      if(v < 0 || v > SHm-1) continue;
+      if(!sw && (vc + my*dy*kmY < 0 || vc + my*dy*kmY > SHm-1)) continue;
       for(let dx=-Math.ceil(hx); dx<=Math.ceil(hx); dx+=step){
-        const u = uc + mx*dx*kmX;
-        if(u < 0 || u > SWm-1) continue;
+        const u = uc + mx*(sw ? dy : dx)*kmX, v = vc + my*(sw ? dx : dy)*kmY;
+        if(u < 0 || u > SWm-1 || v < 0 || v > SHm-1) continue;
         const si = ((v|0)*SWm + (u|0));
         const i = idx(Math.round(cx+dx), Math.round(cy+dy));
         if(i < 0) continue;
@@ -1063,17 +1067,20 @@ function applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, top, targetFrac, see
     // 置き場所は 10 候補から選ぶ (走査は 3px 間隔の粗サンプル)。
     // 下地がソースでの周囲色と一致するほど良く、既存の黒との重なり・その区画の黒密度は減点
     // (減点が無いと下地一致の良い場所へ集中し、黒が一箇所に固まって残りが素抜けになる)
-    let bx = 0, by = 0, bmx = 1, bmy = 1, bs = -Infinity;
+    let bx = 0, by = 0, bmx = 1, bmy = 1, bsw = false, bs = -Infinity;
     for(let cand=0; cand<10; cand++){
       const cx = randRange(rng, 0, w), cy = randRange(rng, 0, h);
       const mx = rng()<0.5 ? -1 : 1, my = rng()<0.5 ? -1 : 1;
-      const r2 = stampAt(e, cx, cy, mx, my, false, 3);
+      // turn なしでは rng を消費しない (既存プリセットの出力を変えない)。回すと幅と高さが入れ替わるので、
+      // 非正方キャンバスで短辺を超える成分は回さない。rng() を先に評価して消費列は向きによらず揃える
+      const sw = turn && rng()<0.5 && 2*e.hx <= 0.9*h && 2*e.hy <= 0.9*w;
+      const r2 = stampAt(e, cx, cy, mx, my, sw, false, 3);
       const s = r2.ringMatch
         - 1.6 * (r2.hit ? r2.over/r2.hit : 1)
         - 2.5 * Math.min(1.5, densAt(cx, cy) / (cellArea * targetFrac));
-      if(s > bs){ bs = s; bx = cx; by = cy; bmx = mx; bmy = my; }
+      if(s > bs){ bs = s; bx = cx; by = cy; bmx = mx; bmy = my; bsw = sw; }
     }
-    stampAt(e, bx, by, bmx, bmy, true, 1);
+    stampAt(e, bx, by, bmx, bmy, bsw, true, 1);
   }
 }
 export function genQuilt(w, h, seed, scale, P, opt={}){
@@ -1339,7 +1346,7 @@ export function genQuilt(w, h, seed, scale, P, opt={}){
   }
   // 最上層の版を刷り直す (黒がパッチ輪郭に切られる問題。applyTopLayer のコメント参照)
   if(P.topLayer != null){
-    applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, P.topLayer, TARGET_FRAC[P.topLayer], seed, wrap, NC);
+    applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, P.topLayer, TARGET_FRAC[P.topLayer], seed, wrap, NC, P.topTurn === true);
   }
   if(progress) progress(0.8);
   let sm = out;
@@ -1390,7 +1397,9 @@ export function genQuilt(w, h, seed, scale, P, opt={}){
     if(smoothR) sm = modeFilter(sm, w, h, smoothR, 1, NC, wrap, kFull > 1.05 ? protect : null);
     if(progress) progress(0.92);
     // 微小フラグメント除去 (画面上で点に見えるサイズの絶対下限つき)
-    const minFrag = Math.round(Math.max(70 * (w/512)*(w/512),
+    // P.fragK (既定 1): 下限の倍率。ベジェタートのように径 8px 前後の丸い飛沫が設計として散る図案では、
+    // 既定の下限だと飛沫が全部消える。thinLineMask は細長い形しか守らないので、下限のほうを下げる
+    const minFrag = Math.round((P.fragK ?? 1) * Math.max(70 * (w/512)*(w/512),
                                         110 * (w/512)*(w/512) / (scale*scale)));
     cleanupFragments(sm, w, h, minFrag, wrap, NC, protect);
     cleanupSlivers(sm, w, h, wrap, protect);   // 幅 1px の筋 (輪郭交差の残り) を除去
@@ -2718,6 +2727,43 @@ export const PRESETS = {
       {name:'ブラウン',   hex:'#5f5345'},
       {name:'グリーン',   hex:'#4c5f49'},
       {name:'ブラック',   hex:'#393d3c'},
+    ],
+  },
+  vegetato: {
+    // Vegetato (イタリア陸軍、2004 年に一般支給)。実物の特徴:
+    //   - 縁が苔・葉状に細かく波打つ不定形のパッチ。M81 のような枝分かれや長い掃引は無い
+    //   - グリーンとブラウンは同程度の面積で互いに食い込み、島と飛沫を散らす
+    //   - カーキは輪郭のはっきりした塊で、内側に暗色やブラウンの点が抜ける
+    //   - 最後に刷るダークブラウンは画面に散る大きな塊
+    name: 'ベジェタート風', kind: 'quilt', src: 'vegetato', ref: 'vegetato',
+    // ソース図案は砂漠版 (Vegetato deserto) の布写真から起こす。森林版の参照は 284×275px しかなく、
+    // 縁で切れた塊ばかりでパッチが取れない。両者が同一図案という確証は無い (回転・鏡映・倍率を
+    // 振った重ね合わせで一致しなかった) が、輪郭の作り・飛沫・4 版の役割は共通で、対応は縁の性質で決めた:
+    //   白 → カーキ (縁がはっきりした塊)、タン → ブラウン・黄土 → グリーン (互いに食い込む 2 版)、焦茶 → 焦茶
+    //   1. 元画像の (10,10) から 1970×1712 を切り出す (外周の余白を落とす)
+    //   2. node tools/gen-src.mjs <切り出し> src/core/vegetatosrc.js 4 VEGETATO \
+    //        --resize=1200 --median=9 --chroma=3 --thin=4
+    //   白とタンは明度差が小さく、RGB の量子化では照明ムラで場所ごとに入れ替わるため --chroma が要る
+    // kBase 1.2: 512px が森林版の参照 1 枚ぶんの範囲に当たる。両写真のリップストップの格子間隔
+    //   (森林版 15.5px、砂漠版は 1200px 幅で 33px。同じ織り仕様と仮定) から換算した
+    // patchR 80: カーキの塊がソースの右端に偏るので、パッチが大きいと中心がそこへ届かない。185 では 1〜4% しか出ず、
+    //   110 でも scale 0.4〜0.6 や横長のキャンバスでほぼ消える。60 まで下げると輪郭が細切れになり比率も安定しない
+    // topTurn: 縁に接しない焦茶の大きな塊が 4 つしかなく、反転だけでは同じ形の反復が目立つ
+    // fragK 0.25: 径 8px 前後の飛沫を残す。scale 2 以上の絶対下限にも掛けるのは意図どおり
+    //   (高スケールでも砂目状にはならず、飛沫が残るほうが図案らしい)
+    kBase: 1.2, patchR: 80, organic: true, topLayer: 3, topTurn: true, fragK: 0.25,
+    // frac は森林版の参照の実測面積比 (ソースの砂漠版は [0.091, 0.241, 0.421, 0.246] でカーキが少ない):
+    //   node tools/gen-src.mjs refs/private/vegetato.jpg /dev/null 4 VW --median=5 --chroma=3
+    //   出力は明度降順でグリーンが 2 番目・ブラウンが 3 番目に出るので、colors の並びに合わせて入れ替えている
+    //   (ダークブラウンの 0.199 は合計が 1 になるよう 0.200)
+    // divw[0] 4: ソースに少ないカーキを含むパッチを優先して、面積比を参照へ寄せる
+    frac: [0.179, 0.278, 0.343, 0.200], divw: [4, 1, 1, 1],
+    // 実測: node tools/extract-palette.mjs refs/private/vegetato.jpg 4 --max-edge=284 --median=5 --chroma=3 --core=2
+    colors: [
+      {name:'カーキ',         hex:'#e1dcc5'},
+      {name:'ブラウン',       hex:'#a17a6a'},
+      {name:'グリーン',       hex:'#959166'},
+      {name:'ダークブラウン', hex:'#644b5f'},
     ],
   },
   marpat: {

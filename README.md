@@ -32,7 +32,7 @@
 
 | 系統 | プリセット |
 | --- | --- |
-| ウッドランド系 | ウッドランド (M81) / ERDL（米国 lowland・highland） / CCE（フランス） / オーストラリア DPCU (Auscam) / 陸自迷彩 2 型 / フロッグスキン（ジャングル面） / DPM（英国） / フレックターン（ドイツ） / M/84（デンマーク） / Flectar-D（ロシア） / M05 森林型（フィンランド） |
+| ウッドランド系 | ウッドランド (M81) / ERDL（米国 lowland・highland） / ベジェタート（イタリア） / CCE（フランス） / オーストラリア DPCU (Auscam) / 陸自迷彩 2 型 / フロッグスキン（ジャングル面） / DPM（英国） / フレックターン（ドイツ） / M/84（デンマーク） / Flectar-D（ロシア） / M05 森林型（フィンランド） |
 | デザート系 | 3 カラーデザート (DCU) / 6 カラーデザート (DBDU) / フロッグスキン（ビーチ面） / デザート DPM（英国） / ヴュステンターン（ドイツ） / Tibetarn（中国） / Arid フレックターン / M/01・T/99（デンマーク） |
 | デジタル系 | MARPAT（ウッドランド・デザート） / AOR1 / AOR2 / UCP / CADPAT（カナダ） / 07 式 通用迷彩・海洋迷彩（中国） / EMR（ロシア） / NWU Type I（米海軍） |
 | ストローク系 | タイガーストライプ / ローデシアン・ブラッシュストローク / リザード TAP47（フランス） / シュトリヒタルン（東ドイツ） |
@@ -114,6 +114,7 @@ MARPAT、MultiCam などの名称は、それぞれの権利者の商標です�
 
 - `src/core/m81src.js`（ウッドランド / CCE）、`src/core/dcusrc.js`（DCU / DBDU）: 米国政府の図案（パブリックドメイン）
 - `src/core/erdlsrc.js`（ERDL）: Wikimedia Commons のスウォッチ画像（Illegitimate Barrister 作成、パブリックドメイン）
+- `src/core/vegetatosrc.js`（ベジェタート）: Wikimedia Commons の布写真「Vegetato deserto.jpg」（Menelicche 撮影、パブリックドメイン）
 - `src/core/auscamsrc.js`（オーストラリア DPCU）: [DPCU closeup, 2005.jpg](https://commons.wikimedia.org/wiki/File:DPCU_closeup,_2005.jpg)（Larry Edmond 撮影、U.S. Army、パブリックドメイン）
 - `src/core/lizardsrc.js`（リザード TAP47）: [French Lizard Pattern Swatch from the 1950s.png](https://commons.wikimedia.org/wiki/File:French_Lizard_Pattern_Swatch_from_the_1950s.png)（CC0）
 

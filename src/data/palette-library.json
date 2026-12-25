@@ -7863,8 +7863,8 @@
       "use": ["camo-m64pt", "uniform"],
       "country": ["pt"]
     },
-    "note": "縦の縞と、右下がりの太い帯",
-    "noteEn": "Vertical stripes and broad bands falling to the right",
+    "note": "縦の縞と、右下がりの太い帯。Camopedia は紫がかった茶と説明する",
+    "noteEn": "Vertical stripes and broad bands falling to the right. Camopedia describes it as purplish brown",
     "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m64pt.jpg 4 --core=2 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Portugal」の布地写真 (https://www.camopedia.org/index.php/Portugal の Portugal2.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
   },
   {

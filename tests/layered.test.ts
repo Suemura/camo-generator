@@ -1125,6 +1125,20 @@ describe("m64pt (縦に引いた平筆と、重なりの色)", () => {
     }
   });
 
+  // 毛先の指・離れた短い線・面の中の抜けが無くなると、滑らかな帯だけの別の図案に見える
+  it("引き終わりが割れて、輪郭が細かく入り組む", () => {
+    const edges = (index: Uint8Array) =>
+      index.reduce((n, v, i) => (v === index[i + 1] ? n : n + 1), 0);
+    const smooth = marks.map((M) => ({
+      ...M,
+      draw: M.draw?.map((D) => ({ ...D, fray: [0, 0], dash: 0, fringe: 0, slit: 0 })),
+    }));
+    for (const seed of SEEDS) {
+      const ratio = edges(gen(seed, 1)) / edges(gen(seed, 1, { marks: smooth }));
+      expect(ratio, `seed ${seed}`).toBeGreaterThan(1.4);
+    }
+  });
+
   it("縦の図案: 縦の境目が横の境目の 1.4 倍以上ある", () => {
     for (const seed of SEEDS) {
       const index = gen(seed, 1);

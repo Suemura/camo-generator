@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@fontsource/shippori-antique-b1':
+        specifier: ^5.3.1
+        version: 5.3.1
       react:
         specifier: ^19.2.8
         version: 19.2.8
@@ -327,6 +330,9 @@ packages:
 
   '@fontsource-variable/murecho@5.3.2':
     resolution: {integrity: sha512-3mc1OMosPycMQV/hU29V5rtlit+XmvUz8SXuau1tl7isUsL9R26dH1xU8q+0FIbsnWdEh5CrvEcEoOTF29fBWQ==}
+
+  '@fontsource/shippori-antique-b1@5.3.1':
+    resolution: {integrity: sha512-k028AVd+krksZcDZbAQmVFXBkRR+dFrEqnQXAYMTv/DgnVSGokSrt5W3awazt1+UngdXOZ+jMLT+cD4da7dqGQ==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -1707,6 +1713,8 @@ snapshots:
     optional: true
 
   '@fontsource-variable/murecho@5.3.2': {}
+
+  '@fontsource/shippori-antique-b1@5.3.1': {}
 
   '@img/colour@1.1.0': {}
 

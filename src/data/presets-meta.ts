@@ -30,6 +30,16 @@ export const ENV_LABEL: Record<PresetEnv, L10n> = {
   snow: { ja: "雪上 / 寒冷地", en: "Snow / arctic" },
   transitional: { ja: "汎用 / 移行帯", en: "Universal / transitional" },
 };
+/** 入口の絞り込みに 1 行で並べる短い名前 */
+export const ENV_SHORT: Record<PresetEnv, L10n> = {
+  forest: { ja: "森林", en: "Forest" },
+  jungle: { ja: "ジャングル", en: "Jungle" },
+  arid: { ja: "砂漠", en: "Desert" },
+  urban: { ja: "市街地", en: "Urban" },
+  marine: { ja: "海", en: "Sea" },
+  snow: { ja: "雪", en: "Snow" },
+  transitional: { ja: "汎用", en: "Universal" },
+};
 export const ALL_ENVS = Object.keys(ENV_LABEL) as PresetEnv[];
 
 /** 制式採用年代 (10 年刻み)。note 冒頭の年代表記と一致させる */

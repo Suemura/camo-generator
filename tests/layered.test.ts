@@ -980,6 +980,13 @@ describe("m59es (地色の抜きに半透明の版を重ねる)", () => {
       }
   });
 
+  it("面積の狭い重なり (黄緑、緑+赤) も出る", () => {
+    for (const seed of SEEDS) {
+      const seen = new Set(gen(seed, 2));
+      for (const c of [3, 6]) expect(seen.has(c), `seed ${seed} 色 ${c}`).toBe(true);
+    }
+  });
+
   it("平塗りで重なりを持つのは m59es だけ", () => {
     expect(keys.filter((k) => PRESETS[k].overprint)).toEqual(["m59es"]);
   });

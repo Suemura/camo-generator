@@ -4547,7 +4547,8 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   const n = P.colors.length, out = new Uint8Array(w*h), wt = new Float64Array(n), bn = blueNoise(), base = P.base;
   const nf = fields.length, rows = fields.map(() => new Float32Array(gw+3)), v = new Float32Array(nf);
   // overprint (flat 専用): 半透明の版。書式と意味は genSpots と同じ (overprintTable)。刷り順が marks の並びで決まっているので、
-  // 1 つの色を複数の組に使ってよい。重なりの色を次の版の下の色にもできる (白 → 白+赤 → その上の黒)
+  // 1 つの色を複数の組に使ってよい。重なりの色を次の版の下の色にもできる (白 → 白+赤 → その上の黒)。
+  // どの画素も 1 色だけを持つことが前提なので、base や to (2 色の混色) とは併用できない
   if(P.flat && P.overprint) for(const L of layers) L.mix = overprintTable(P, L.color);
   const guard = P.marks.some(M => M.on != null) ? new Uint8Array(w*h) : null;   // 小斑と、輪の穴を欠片除去から守る
   const spline = t => [(1-t)*(1-t)*(1-t)/6, (3*t*t*t-6*t*t+4)/6, (-3*t*t*t+3*t*t+3*t+1)/6, t*t*t/6];
@@ -7570,10 +7571,10 @@ export const PRESETS = {
   },
   m59es: {
     // スペイン陸軍の M59 rocoso。実物の特徴 (参照の一辺 600px を 9 色に色分けして測った値):
-    //   - 白は一番上の飛沫ではなく、地色を刷っていない布の抜き。白に緑が載ると黄緑、赤が載ると橙に、下から明るく透ける
+    //   - Camopedia は白を「重ね刷り」と書くが、参照の布では一番上の飛沫ではなく、地色を刷っていない布の抜きに見える。白に緑が載ると黄緑、赤が載ると橙に、下から明るく透ける
     //     → 白の版を先に置き、緑・赤・黒を半透明の版として重ねる (overprint)
     //   - 白の抜きは 2 種類。向きの揃った横長の短い線が群れて並び、少数の大きい抜きは赤に掛かる (赤の 2 割弱が橙)
-    //     → leaf と limb の 2 版。赤は大きい抜きに掛かる位置へ寄せる (beside)
+    //     → brush と limb の 2 版。赤は大きい抜きに掛かる位置へ寄せる (beside)
     //   - 赤は太い塊が縦横につながる。緑は赤とほとんど重ならない (緑の版の 6%) → 緑を赤の後に置いて避けさせる (avoid)
     //   - 黒は太い胴から丸い指を何本も出し、面積の 3 割が赤に掛かって紫がかる → limb + beside
     //   - 緑は小さめの三角に近い塊で、先が尖る → 太く短い fang
@@ -7581,7 +7582,7 @@ export const PRESETS = {
     name:'M59 ロコソ風 (スペイン)', kind:'layered', ref:'m59es',
     // 実測: node tools/extract-palette.mjs refs/private/m59es.jpg 10 --core=2 --max-edge=600 --median=5 --chroma=3
     // (残る 2 つはタンの明部と境目の混色なので捨てる)。緑と赤の重なりは狭くて独立しないため、内側の 14×10px だけを
-    // --median=3 --crop=132,440,14,10 で測った
+    // k=1 --median=3 --crop=132,440,14,10 で測った
     colors:[{name:'タン', hex:'#daaf8e'}, {name:'オフホワイト', hex:'#fdfbea'}, {name:'オリーブグリーン', hex:'#ada469'}, {name:'ライム', hex:'#cadd6d'},
             {name:'レッドブラウン', hex:'#b07463'}, {name:'オレンジ', hex:'#d67f62'}, {name:'ブラウン', hex:'#a98972'},
             {name:'チャコールグリーン', hex:'#767b6e'}, {name:'チャコールブラウン', hex:'#756965'}],

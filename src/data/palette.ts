@@ -99,8 +99,13 @@ export const USE_LABEL: Record<string, L10n> = {
     ja: "テロ・ミメティコ (イタリア M1929)",
     en: "Telo mimetico (Italy M1929)",
   },
+  "camo-erbsentarn57": {
+    ja: "エルプセンタルン M57 (オーストリア)",
+    en: "Erbsentarn M57 (Austria)",
+  },
   "camo-jgsdf1": { ja: "陸自迷彩 1 型", en: "JGSDF Type 1" },
   "camo-cce": { ja: "CCE (フランス)", en: "CCE (France)" },
+  "camo-jasdf_digital": { ja: "空自デジタル迷彩", en: "JASDF Digital" },
 };
 
 const uniq = (xs: string[]) => Array.from(new Set(xs));

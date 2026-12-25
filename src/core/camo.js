@@ -7289,6 +7289,119 @@ export const PRESETS = {
       {color:0, ripple:0, round:0, avoid:[4,5], draw:[{ink:'tri', n:4, r:[32,42], gap:420}]},
     ],
   },
+  // 海自デジタル迷彩風 (海上自衛隊の青紫系の作業服)。識別点 (参照の実測面積比 54 / 36 / 5 / 5%) と再現:
+  //   - 暗い青紫が地で、青灰の塊が横へ長く連なる → index 0 を地にし、大きい塊と小片の 2 段で elongX を強めて成長させる
+  //   - 明るい色は青灰の塊に沿って細く走る → 青灰を種にした筋 (seedNear) と、青灰の内側の小片
+  //   - 最暗色は地の側に、短い横長の片で点在する → 地だけを食わせる
+  //   - ピクセルが細かく、輪郭に 1〜2 マスの刻みが並ぶ → cell 2 と、最後の微小な 3 層
+  jmsdf_digital: {
+    name: '海自デジタル迷彩 (海上自衛隊)', kind: 'growth', ref: 'jmsdf_digital',
+    cell: 2, growDither: 0, sizeByWidth: true,
+    layers: [
+      {color: 1, ratio: 0.310, eat: [0], brush: 2, min: 0.004, max: 0.022, compact: 0.2, drift: 1.2, elongX: 2.6, jitter: 1.4, wander: 0.6, rough: {amp: 5, w: 14, h: 4}, stratify: 5},
+      {color: 1, ratio: 0.100, eat: [0], brush: 2, min: 0.0003, max: 0.003, compact: 0.2, drift: 1.2, elongX: 2.6, jitter: 1.4, wander: 0.6, rough: {amp: 5, w: 14, h: 4}, stratify: 8},
+      {color: 3, ratio: 0.043, eat: [0], brush: 2, min: 0.0009, max: 0.0022, compact: 0, drift: 1.4, elongX: 3.4, jitter: 1.4, wander: 0.5, rough: {amp: 4, w: 8, h: 4}, stratify: 5},
+      {color: 2, ratio: 0.034, eat: [0,1], seedNear: 1, brush: 2, min: 0.0008, max: 0.0024, compact: -0.3, drift: 1.2, elongX: 2.4, jitter: 1.6, wander: 0.6, rough: {amp: 5, w: 8, h: 4}, stratify: 4},
+      {color: 2, ratio: 0.014, eat: [1], brush: 2, min: 0.0001, max: 0.0006, compact: -0.2, drift: 1.2, elongX: 2.0, jitter: 1.6, wander: 0.6, stratify: 7},
+      {color: 0, ratio: 0.016, eat: [1,2], brush: 2, min: 0.00005, max: 0.0002, compact: 1.0, drift: 1.0, elongX: 1.0, jitter: 1.2},
+      {color: 1, ratio: 0.010, eat: [0,3], brush: 2, min: 0.00005, max: 0.0002, compact: 1.0, drift: 1.0, elongX: 1.0, jitter: 1.2},
+      {color: 3, ratio: 0.006, eat: [0], brush: 2, min: 0.00005, max: 0.0003, compact: 1.0, drift: 1.0, elongX: 1.0, jitter: 1.2},
+    ],
+    // 実測: node tools/extract-palette.mjs refs/private/jmsdf_digital.jpg 4 --core=1 --max-edge=600 --median=3 --chroma=2 --flatten=80 --crop=0,0,600,290
+    // (透かしより上だけを使う)。資料は「青」と書くが、参照の布地写真では紫に寄る。別の写真で色かぶりを確かめられていないので、補正せず実測値のまま使う
+    colors: [
+      {name:'パープルブルー',   hex:'#5c5375'},
+      {name:'ブルーグレー',     hex:'#757a99'},
+      {name:'ペールブルー',     hex:'#abb0cc'},
+      {name:'ダークグレー',     hex:'#3f3c4c'},
+    ],
+  },
+  // マレーシア海軍デジタル迷彩風。識別点 (参照の実測面積比 41 / 33 / 24 / 3%) と再現:
+  //   - 砂漠用に見える灰茶とオフホワイトがほぼ同量で入り組み、どちらが地とも言えない → 灰茶を初期値にし、
+  //     オフホワイトを食い込む形 (compact 負) で成長させてから、灰茶で少し食い戻す
+  //   - 青は数マスの塊から細片まで連続した大きさで全面に散る → 大・中・小の 3 段に分ける
+  //   - 濃い青は最小面積で、丸くまとまった小さな塊 → compact を高くして最後に刷る
+  //   - 横長の偏りが弱い → elongX はほぼ 1
+  rmn_digital: {
+    name: 'マレーシア海軍デジタル迷彩', kind: 'growth', ref: 'rmn_digital',
+    cell: 4, growDither: 0, growClean: true, sizeByWidth: true,
+    layers: [
+      {color: 2, ratio: 0.130, eat: [0], brush: 2, min: 0.008, max: 0.020, compact: 0.4, drift: 1.2, elongX: 1.2, jitter: 1.4, wander: 0.6, rough: {amp: 4, w: 8, h: 6}, stratify: 3},
+      {color: 1, ratio: 0.270, eat: [0,2], brush: 2, min: 0.002, max: 0.012, compact: -0.3, drift: 1.2, elongX: 1.0, jitter: 1.6, wander: 0.8, rough: {amp: 5, w: 6, h: 5}, stratify: 6},
+      {color: 2, ratio: 0.170, eat: [0,1], brush: 2, min: 0.0010, max: 0.006, compact: -0.3, drift: 1.2, elongX: 1.0, jitter: 1.6, wander: 0.8, rough: {amp: 5, w: 6, h: 5}, stratify: 8},
+      {color: 0, ratio: 0.050, eat: [1,2], brush: 2, min: 0.0005, max: 0.003, compact: -0.3, drift: 1.2, elongX: 1.0, jitter: 1.6, wander: 0.8, stratify: 7},
+      {color: 1, ratio: 0.100, eat: [0,2], brush: 2, min: 0.0004, max: 0.0024, compact: 0, drift: 1.2, elongX: 1.0, jitter: 1.4, wander: 0.7, stratify: 8},
+      {color: 1, ratio: 0.075, eat: [0,2], min: 0.0002, max: 0.0012, compact: -0.2, drift: 1.4, elongX: 1.0, jitter: 1.6, wander: 0.7, stratify: 10},
+      {color: 2, ratio: 0.080, eat: [0,1], brush: 2, min: 0.0003, max: 0.0020, compact: 0, drift: 1.2, elongX: 1.0, jitter: 1.4, wander: 0.7, stratify: 9},
+      {color: 3, ratio: 0.027, eat: [0,1,2], brush: 2, min: 0.0004, max: 0.0013, compact: 1.4, drift: 0.8, jitter: 1.0, stratify: 6},
+    ],
+    // 実測: node tools/extract-palette.mjs refs/private/rmn_digital.jpg 4 --core=2 --max-edge=600 --median=5 --chroma=2 --crop=0,0,600,270
+    // ネイビーブルーは小さく混色に埋もれるので、その塊がある範囲だけで測る: 4 --core=1 --max-edge=600 --chroma=1.5 --crop=400,370,200,130
+    colors: [
+      {name:'グレーブラウン', hex:'#a5988c'},
+      {name:'オフホワイト',   hex:'#d3d2ca'},
+      {name:'ブルー',         hex:'#73849e'},
+      {name:'ネイビーブルー', hex:'#565f7c'},
+    ],
+  },
+  // フィリピン沿岸警備隊デジタル迷彩風。識別点 (参照 2 区画の実測面積比 43〜45 / 28〜41 / 6〜14 / 10〜13%) と再現:
+  //   - 灰緑と紺が大きく組み合い、面積が近い → 灰緑を初期値にして紺の大きな塊を重ね、小片で境を崩す
+  //   - 明灰と黒はどちらも横へ流れる中くらいの塊 → elongX を 2 以上にする。黒のほうがまとまりが強いので compact を上げる
+  //   - 黒は明灰を避け、灰緑と紺の上に載る → eat: [0,1]
+  //   - 明灰の周りに細かい片が散る → 最後の小片の層
+  pcg_blue: {
+    name: 'フィリピン沿岸警備隊デジタル迷彩', kind: 'growth', ref: 'pcg_blue',
+    cell: 4, growDither: 0, growClean: true, sizeByWidth: true,
+    layers: [
+      {color: 1, ratio: 0.360, eat: [0], brush: 2, min: 0.006, max: 0.030, compact: 0.1, drift: 1.4, elongX: 1.6, jitter: 1.4, wander: 0.6, rough: {amp: 4, w: 9, h: 5}, stratify: 4},
+      {color: 1, ratio: 0.130, eat: [0], min: 0.0002, max: 0.003, compact: 0, drift: 1.4, elongX: 1.4, jitter: 1.4, wander: 0.7, stratify: 8},
+      {color: 0, ratio: 0.040, eat: [1], min: 0.0002, max: 0.002, compact: 0, drift: 1.2, elongX: 1.4, jitter: 1.4, wander: 0.7},
+      {color: 2, ratio: 0.078, eat: [0,1], min: 0.0010, max: 0.006, compact: -0.2, drift: 1.6, elongX: 2.2, jitter: 1.4, wander: 0.6, rough: {amp: 4, w: 9, h: 4}, stratify: 5},
+      {color: 3, ratio: 0.110, eat: [0,1], brush: 2, min: 0.0010, max: 0.007, compact: 0.4, drift: 1.6, elongX: 2.4, jitter: 1.2, wander: 0.5, stratify: 5},
+      {color: 0, ratio: 0.012, eat: [1,3], min: 0.0001, max: 0.0005, compact: 0.6, drift: 1.0, elongX: 1.2, jitter: 1.2},
+      {color: 2, ratio: 0.025, eat: [0,1], min: 0.0001, max: 0.0010, compact: 0.2, drift: 1.0, elongX: 1.6, jitter: 1.2, stratify: 6},
+    ],
+    // 実測: node tools/extract-palette.mjs refs/private/pcg_blue.jpg 4 --core=2 --max-edge=600 --median=5 --chroma=2 --crop=0,0,600,255 (透かしより上だけを使う)
+    colors: [
+      {name:'グレーグリーン', hex:'#647174'},
+      {name:'ネイビーブルー', hex:'#304156'},
+      {name:'ライトグレー',   hex:'#b3b2b2'},
+      {name:'ブラック',       hex:'#262624'},
+    ],
+  },
+  // DPNU 風 (オーストラリア海軍)。陸軍の DPCU (auscam) と同じ丸い斑点の構成を灰色系に替えたものとされるため、図案とパラメータは
+  // auscam と共有し、色だけを替える。図案が同一だとは参照画像の位置合わせでは確かめられなかった。
+  //   - 版と色の対応は、版どうしの接し方の近さで決めた (中間灰はミッドブラウンと同じく他の全色の間に挟まる)。緑は色相で決めた
+  //   - 参照では中間灰が 2 割ほどあるが、形状を共有するため生成では 1 割に満たない
+  dpnu: {
+    name: 'DPNU (オーストラリア海軍)', kind: 'quilt', src: 'auscam', ref: 'dpnu',
+    kBase: 1.0, patchR: 150, organic: true,
+    frac: [0.269, 0.207, 0.220, 0.101, 0.202], divw: [1, 1, 1, 1.6, 1],
+    // 実測: node tools/extract-palette.mjs refs/private/dpnu.jpg 6 --core=3 --max-edge=600 --median=5 --chroma=2 (残る 1 クラスタは透かしの黄)
+    colors: [
+      {name:'ペールグレー',   hex:'#a7a9a9'},
+      {name:'オリーブグリーン', hex:'#666e63'},
+      {name:'ライトグレー',   hex:'#888b8b'},
+      {name:'グレー',         hex:'#6d7072'},
+      {name:'ダークグレー',   hex:'#434b55'},
+    ],
+  },
+  // 99 式 海洋迷彩風 (中国海軍)。M81 ウッドランドの図案を青系に替えたものとされるため、図案とパラメータは woodland と共有し、色だけを替える。
+  // 図案が同一だとは参照画像の位置合わせでは確かめられなかった。
+  //   - 版と色の対応は面積比で決めた (参照 19 / 27 / 37 / 16% に対し、サンド 24 / グリーン 27 / ブラウン 33 / ブラック 16%)
+  //   - 淡いラベンダーが最も明るく、黒い枝が最上層に載る → サンドとブラックの版に当てる
+  pla99_navy: {
+    name: '99 式 海洋迷彩 (中国海軍)', kind: 'quilt', src: 'm81', ref: 'pla99_navy',
+    kBase: 0.95, patchR: 185, organic: true, topLayer: 3,
+    frac: [0.24, 0.27, 0.333, 0.157], divw: [1, 1, 1, 2.4],
+    // 実測: node tools/extract-palette.mjs refs/private/pla99_navy.jpg 5 --core=3 --max-edge=600 --median=5 --chroma=2 (残る 1 クラスタは透かしの黄)
+    colors: [
+      {name:'ペールラベンダー', hex:'#d3dbec'},
+      {name:'スレートブルー',   hex:'#59586d'},
+      {name:'ブルーグレー',     hex:'#939cb5'},
+      {name:'ブラック',         hex:'#494640'},
+    ],
+  },
 };
 
 /* ================= 生成入口 ================= */

@@ -83,6 +83,9 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   イエローグリーン: "Yellow Green",
   ダークベージュ: "Dark Beige",
   パープル: "Purple",
+  パープルブルー: "Violet Blue",
+  ペールブルー: "Pale Blue",
+  ペールラベンダー: "Pale Lavender",
 };
 
 /** 色役割名の表示。en で未定義なら ja 名をそのまま返す (URL 由来のカスタム名など) */

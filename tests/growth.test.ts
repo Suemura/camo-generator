@@ -114,7 +114,15 @@ describe("genGrowth の rim", () => {
 describe("genGrowth の sizeByWidth", () => {
   it("有効なのは rok_granite 以降に足したプリセットだけ (以前のものは共有 URL の絵が変わるので無効のまま)", () => {
     const on = (Object.keys(PRESETS) as PresetKey[]).filter((k) => PRESETS[k].sizeByWidth);
-    expect(on).toEqual(["rok_granite", "jasdf_digital", "m10rs", "ttsmkk44"]);
+    expect(on).toEqual([
+      "rok_granite",
+      "jasdf_digital",
+      "m10rs",
+      "ttsmkk44",
+      "jmsdf_digital",
+      "rmn_digital",
+      "pcg_blue",
+    ]);
   });
   it("正方形では有効・無効の出力が同じ", () => {
     for (const key of ["marpat", "rok_granite"] as const) {
@@ -166,12 +174,12 @@ describe("genGrowth の fray", () => {
     ),
   };
 
-  it("fray / rough を持つのは m10rs だけ", () => {
+  it("fray / rough を持つのは m10rs と海洋デジタル 3 種だけ", () => {
     const on = (Object.keys(PRESETS) as PresetKey[]).filter(
       (k) =>
         PRESETS[k].kind === "growth" && /"(fray|rough)":/.test(JSON.stringify(PRESETS[k].layers)),
     );
-    expect(on).toEqual(["m10rs"]);
+    expect(on).toEqual(["m10rs", "jmsdf_digital", "rmn_digital", "pcg_blue"]);
   });
   it("崩れが途切れる長い縁が無く、面積は大きく変わらない", () => {
     for (const seed of SEEDS) {

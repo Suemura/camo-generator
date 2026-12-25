@@ -140,6 +140,11 @@ export const USE_LABEL: Record<string, L10n> = {
   "camo-jasdf_digital": { ja: "空自デジタル迷彩", en: "JASDF Digital" },
   "camo-nfp": { ja: "NFP (オランダ)", en: "NFP (Netherlands)" },
   "camo-m98no": { ja: "M/98 (ノルウェー)", en: "M/98 (Norway)" },
+  "camo-jmsdf_digital": { ja: "海自デジタル迷彩", en: "JMSDF Digital" },
+  "camo-rmn_digital": { ja: "マレーシア海軍デジタル", en: "Malaysian Navy Digital" },
+  "camo-pcg_blue": { ja: "フィリピン沿岸警備隊デジタル", en: "Philippine Coast Guard Digital" },
+  "camo-dpnu": { ja: "DPNU (オーストラリア海軍)", en: "DPNU (Royal Australian Navy)" },
+  "camo-pla99_navy": { ja: "99 式 海洋迷彩 (中国)", en: "Type 99 Navy (China)" },
 };
 
 const uniq = (xs: string[]) => Array.from(new Set(xs));

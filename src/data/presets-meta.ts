@@ -1016,6 +1016,70 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "2020s",
     svg: false,
   },
+  jmsdf_digital: {
+    // 導入年は二次資料で 2010〜2013 年に割れるため、年代だけを書く
+    label: { ja: "海自デジタル迷彩風 (日本)", en: "JMSDF Digital-inspired (Japan)" },
+    note: {
+      ja: "2010 年代〜 4 色。暗い青紫の地に、横長の青灰と淡い青の細かいピクセル",
+      en: "2010s– 4 colors. Fine sideways blue-grey and pale blue pixels on dark violet-blue",
+    },
+    country: "jp",
+    group: "digital",
+    env: ["marine"],
+    era: "2010s",
+    svg: true,
+  },
+  rmn_digital: {
+    label: { ja: "マレーシア海軍デジタル迷彩風", en: "Royal Malaysian Navy Digital-inspired" },
+    note: {
+      ja: "2016〜 4 色。灰茶とオフホワイトの地に青が散る",
+      en: "2016– 4 colors. Blue scattered over grey-brown and off-white",
+    },
+    country: "my",
+    group: "digital",
+    env: ["marine"],
+    era: "2010s",
+    svg: true,
+  },
+  pcg_blue: {
+    label: {
+      ja: "フィリピン沿岸警備隊デジタル迷彩風",
+      en: "Philippine Coast Guard Digital-inspired",
+    },
+    note: {
+      ja: "2018〜 4 色。灰緑と紺の地に、黒と明るい灰の横長の塊",
+      en: "2018– 4 colors. Sideways black and light grey clusters over grey-green and navy",
+    },
+    country: "ph",
+    group: "digital",
+    env: ["marine"],
+    era: "2010s",
+    svg: true,
+  },
+  dpnu: {
+    label: { ja: "DPNU 風 (オーストラリア海軍)", en: "DPNU-inspired (Royal Australian Navy)" },
+    note: {
+      ja: "2008〜 5 色。DPCU の丸い斑点を灰色系に",
+      en: "2008– 5 colors. DPCU’s round spots in greys",
+    },
+    country: "au",
+    group: "woodland",
+    env: ["marine"],
+    era: "2000s",
+    svg: false,
+  },
+  pla99_navy: {
+    label: { ja: "99 式 海洋迷彩風 (中国海軍)", en: "Type 99 Navy-inspired (PLA Navy)" },
+    note: {
+      ja: "1999 年頃〜2007 4 色。ウッドランドの青版",
+      en: "c. 1999–2007 4 colors. Woodland in blue",
+    },
+    country: "cn",
+    group: "woodland",
+    env: ["marine"],
+    era: "1990s",
+    svg: false,
+  },
 };
 
 export const PRESET_KEYS = Object.keys(PRESET_META) as PresetKey[];

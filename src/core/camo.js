@@ -1745,7 +1745,8 @@ function makeSpot(rng, cx, cy, R, L){
 }
 // 斑点をトーラス上に塗る。塗った画素数を返す (面積目標の進捗に使う)。
 // grow > 0 で輪郭を相似拡大する (halo = 暗色の斑をひと回り大きく別の版で先に刷る用途)
-function stampSpot(out, w, h, s, color, wrap, grow=0){
+// mix (overprintTable) を渡すと、下にある色に応じて重なりの色を書く
+function stampSpot(out, w, h, s, color, wrap, grow=0, mix=null){
   const g = 1 + grow;
   const rMaxG = s.rMax*g, rMinG = s.rMin*g;
   const x0 = Math.floor(s.cx - rMaxG), x1 = Math.ceil(s.cx + rMaxG);
@@ -1766,7 +1767,74 @@ function stampSpot(out, w, h, s, color, wrap, grow=0){
         const r = s.lut[Math.min(N-1, (th * N / (Math.PI*2)) | 0)] * g;
         if(d2 > r*r) continue;
       }
-      out[yy*w + xx] = color; n++;
+      const i = yy*w + xx;
+      out[i] = mix ? mix[out[i]] : color; n++;
+    }
+  }
+  return n;
+}
+// 重ね刷りの対応表: 「下の色 → 色 color を刷った後の色」。P.overprint に color を含む組が無ければ null。
+// 組 [a, b, c] は a と b のどちらを先に刷っても交わりを c にする。c の上に同じ組の色を重ねても c のまま
+// (同じ版の斑どうしが触れた所で重なりが消えない)。組に無い色どうしは従来どおり後の版が覆う
+// 組どうしで色を共有すると 3 枚重なりの結果が刷り順で変わるので、checkOverprint が拒否する
+function checkOverprint(P){
+  const used = new Set(), layered = new Set(P.layers.map(L => L.color));
+  for(const [a, b, c] of P.overprint ?? []){
+    for(const v of [a, b, c]){
+      if(used.has(v)) throw new Error(`overprint: 色 ${v} が重複している`);
+      used.add(v);
+    }
+    if(layered.has(c)) throw new Error(`overprint: 重なりの色 ${c} が層にも使われている`);
+  }
+}
+function overprintTable(P, color){
+  const hit = P.overprint?.filter(([a, b]) => a === color || b === color);
+  if(!hit?.length) return null;
+  const mix = new Uint8Array(256).fill(color);
+  for(const [a, b, c] of hit){ mix[a === color ? b : a] = c; mix[c] = c; }
+  return mix;
+}
+/* 房つきの斑 (L.lobes)。
+   極座標の輪郭 1 個では楕円・豆型までしか作れない。オーストリア M57 のえび茶と藤色の斑は、
+   大小の楕円が 2〜3 個くっついて「くびれは浅く丸いまま」1 つの塊になった形なので、
+   主斑の縁に小さい斑を付け、距離の滑らかな最小値 (smooth min) で溶け合わせて刷る。
+   円を重ねるだけだと、つなぎ目に実物に無い鋭い切れ込みが残る。 */
+function makeLobes(rng, s, L){
+  const B = L.lobes, out = [s], n = randInt(rng, B.n[0], B.n[1] + 1);
+  let th = rng() * Math.PI*2;
+  for(let i=0;i<n;i++){
+    const r = s.R * randRange(rng, B.r[0], B.r[1]);
+    const at = s.lut[Math.floor(th / (Math.PI*2) * s.lut.length) % s.lut.length] + r * (B.out ?? 0.2);
+    out.push(makeSpot(rng, s.cx + Math.cos(th)*at, s.cy + Math.sin(th)*at, r, L));
+    th = (th + randRange(rng, 1.3, 2.6)) % (Math.PI*2);   // 房どうしが重なりきらない間隔
+  }
+  return out;
+}
+function stampLobes(out, w, h, parts, color, wrap, k, mix){
+  const pad = k * parts.length / 4;   // smooth min は 1 個ごとに最大 k/4 だけ外へ膨らむ
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for(const s of parts){
+    x0 = Math.min(x0, s.cx - s.rMax - pad); x1 = Math.max(x1, s.cx + s.rMax + pad);
+    y0 = Math.min(y0, s.cy - s.rMax - pad); y1 = Math.max(y1, s.cy + s.rMax + pad);
+  }
+  let n = 0;
+  for(let y=Math.floor(y0); y<=y1; y++){
+    const yy = wrap ? wrapI(y, h) : y;
+    if(yy < 0 || yy >= h) continue;
+    for(let x=Math.floor(x0); x<=x1; x++){
+      const xx = wrap ? wrapI(x, w) : x;
+      if(xx < 0 || xx >= w) continue;
+      let f = Infinity;
+      for(const s of parts){
+        const dx = x - s.cx, dy = y - s.cy, N = s.lut.length;
+        let th = Math.atan2(dy, dx); if(th < 0) th += Math.PI*2;
+        const d = Math.sqrt(dx*dx + dy*dy) - s.lut[Math.min(N-1, (th * N / (Math.PI*2)) | 0)];
+        const t = Math.max(0, k - Math.abs(f - d));
+        f = Math.min(f, d) - (f === Infinity ? 0 : t*t / (4*k));
+      }
+      if(f > 0) continue;
+      const i = yy*w + xx;
+      out[i] = mix ? mix[out[i]] : color; n++;
     }
   }
   return n;
@@ -1827,6 +1895,7 @@ function applyDots(out, w, h, u, P, wrap){
   // 版の優先順 = layers の刷り順 (地色 0 と層を持たない色は最下位)
   const prio = new Uint8Array(256);
   for(let li=0; li<P.layers.length; li++) prio[P.layers[li].color] = li + 1;
+  for(const [a, b, c] of P.overprint ?? []) prio[c] = Math.max(prio[a], prio[b]);
   const res = new Uint8Array(w*h).fill(255);   // 255 = 未塗布 (どの円板にも覆われない画素の番兵)
   for(let j=0;j<ny;j++){
     const sy = (j + 0.5) * py;
@@ -1866,6 +1935,11 @@ function applyDots(out, w, h, u, P, wrap){
 // clump {cells, thr, soft, field} なら斑の中心を低周波の密度場で間引く (上記 clumpField 参照)。
 //   field を同じ値にした層は同一の密度場を共有する (フレックターンの黒とダークグリーンが
 //   同じ暗色域に固まる構造)。省略時は層 index ごとに独立した場になる /
+// halo.p (既定 1) は halo を付ける斑の割合 /
+// lobes {n [min,max], r [min,max], out, smooth} なら主斑の縁に小さい斑を n 個付けて溶け合わせる (上記 makeLobes)。
+//   n の下限を負にすると房なしの割合が増える。r は主斑に対する半径比、out は縁から外へ出す量 (房の半径比)、smooth は溶け合う幅 (主斑の半径比) /
+// P.overprint [[a, b, c], ...] なら色 a と b が重なった所を独立した色 c にする (上記 overprintTable)。
+//   色は組の中でも組の間でも重複させず、c は層に使わない (違反は例外)。c も colors の 1 色なので、配色を変えても重なりの形は残り、色だけを差し替えられる /
 // P.dots {pitch, r} なら全層のスタンプ後に六方格子のドットで描き直す (M05 の点描輪郭。上記 applyDots 参照)
 export function genSpots(w, h, seed, scale, P, opt={}){
   const wrap = opt.tileable !== false;
@@ -1877,6 +1951,7 @@ export function genSpots(w, h, seed, scale, P, opt={}){
     const dx = wrap ? wrapD(ax-bx, w) : ax-bx, dy = wrap ? wrapD(ay-by, h) : ay-by;
     return dx*dx + dy*dy;
   };
+  checkOverprint(P);
   const placed = [];                          // {cx, cy, R, li, patch}
   const layers = P.layers;
   for(let li=0; li<layers.length; li++){
@@ -1889,6 +1964,7 @@ export function genSpots(w, h, seed, scale, P, opt={}){
     const failLimit = L.clump ? 2000 : 400;
     // 密度場のシード。L.clump.field が同じ層は同一の場を共有する
     const clumpSeed = L.clump ? (seed ^ 0x9e37 ^ Math.imul((L.clump.field ?? li) + 1, 0x2545)) : 0;
+    const mix = overprintTable(P, L.color), haloMix = L.halo ? overprintTable(P, L.halo.color) : null;
     let painted = 0, fails = 0;
     // 候補 8 点から「既存斑点との最短距離が最大」のものを採る (Mitchell's best-candidate)。
     // 一様なダーツ投げより間隔が均され、捺染図案の「斑点が散在するが偏らない」配置になる
@@ -1914,11 +1990,18 @@ export function genSpots(w, h, seed, scale, P, opt={}){
       }
       if(!best){ fails++; continue; }
       const s = makeSpot(rng, best.cx, best.cy, R, L);
+      const halo = L.halo && hash2(best.cx|0, best.cy|0, seed ^ 0x71a3) < (L.halo.p ?? 1) ? L.halo : null;
+      // 縁取りを持つ斑には房を付けない (実物の輪の中は単純な楕円)
+      const parts = L.lobes && !halo ? makeLobes(rng, s, L) : [s];
+      const stamp = (color, grow, mix) => parts.length > 1
+        ? stampLobes(out, w, h, parts, color, wrap, Math.max(1, R * (L.lobes.smooth ?? 0.4)), mix)
+        : stampSpot(out, w, h, s, color, wrap, grow, mix);
       // halo は先に刷る (下の版)。halo の画素は自層の面積目標には数えない
-      if(L.halo) stampSpot(out, w, h, s, L.halo.color, wrap, L.halo.grow);
-      painted += stampSpot(out, w, h, s, L.color, wrap);
+      if(halo) stamp(halo.color, halo.grow, haloMix);
+      painted += stamp(L.color, 0, mix);
       // 間隔判定は halo を含んだ外形で行う (縁まで含めて他の斑と離す)
-      placed.push({cx: s.cx, cy: s.cy, R: R * (1 + (L.halo?.grow ?? 0)), li, patch: !!L.patch});
+      for(const q of parts)
+        placed.push({cx: q.cx, cy: q.cy, R: q.R * (1 + (halo?.grow ?? 0)), li, patch: !!L.patch});
     }
   }
   // 後の版の斑点 2 個が前の版の斑点を挟むと、前の色が細い三日月や微小片として残る
@@ -4647,6 +4730,44 @@ export const PRESETS = {
       {name:'グレー',         hex:'#636069'},
       {name:'レッドブラウン',   hex:'#654438'},
       {name:'ブラウンブラック', hex:'#362c31'},
+    ],
+  },
+  erbsentarn57: {
+    // オーストリア連邦軍 Kampfanzug 57 の初版 (1957〜)。実物の特徴:
+    //   - 滑らかでやや横長の楕円斑。単独の楕円と、2〜3 個が浅いくびれで溶け合った塊が混ざる → lobes
+    //   - 斑どうしの重なりに、どちらの版とも違う濃さが見える → overprint。色を独立させるので配色を変えても残る
+    //   - 暗い楕円を緑が輪のように囲む箇所が点在する → 一部の斑だけの halo (p)
+    // 参照は CC BY-SA と権利不明の画像なので、ソース図案は作らず目視比較とパレット実測にだけ使う
+    name: 'エルプセンタルン M57 風 (オーストリア)', kind: 'spots', ref: 'erbsentarn57',
+    // r は「512px・scale 1.0」基準。参照 (500px 幅) を 512px に揃えた塊の等価半径の中央値は 23〜33px。
+    // frac は後の版に覆われる分を含む。参照の可視面積比 (重なりは近い版に算入) は
+    // 地 0.26 / 緑 0.18 / グレーグリーン 0.19 / 藤色 0.13 / えび茶 0.24
+    // clump は使わない: 参照 1 枚では地が偏って見えるが、広く写る布では一様で、掛けると大きな空白ができる
+    layers: [
+      {color: 2, frac: 0.265, r: [23, 40], elong: [0.08, 0.28], lobe: [0.02, 0.10], wobble: 0.04, gap: -0.1, over: 0.6, orient: 0, orientJitter: 0.7,
+       lobes: {n: [0, 1], r: [0.5, 0.85]}},
+      {color: 1, frac: 0.215, r: [24, 42], elong: [0.12, 0.34], lobe: [0.02, 0.10], wobble: 0.04, gap: 0, over: 0.6, orient: 0, orientJitter: 0.6,
+       lobes: {n: [0, 1], r: [0.5, 0.8]}},
+      {color: 3, frac: 0.16, r: [22, 36], elong: [0.08, 0.28], lobe: [0.02, 0.10], wobble: 0.04, gap: 0.1, over: 0.6, orient: 0, orientJitter: 0.7,
+       lobes: {n: [-1, 2], r: [0.45, 0.8]}},
+      {color: 4, frac: 0.24, r: [21, 34], elong: [0.08, 0.30], lobe: [0.02, 0.10], wobble: 0.04, gap: 0, over: 0.6, orient: 0, orientJitter: 0.7,
+       lobes: {n: [-1, 2], r: [0.5, 0.9]}, halo: {color: 1, grow: 0.8, p: 0.07}},
+    ],
+    // [版, 版, 重なりの色]
+    overprint: [[1, 2, 5], [3, 4, 6]],
+    minFrag: 60,
+    // 実測: node tools/extract-palette.mjs refs/private/erbsentarn57.jpg 6 --core=3 --max-edge=681 --median=9 --chroma=3
+    // (緑の重なりも k=6 で独立したクラスタに分かれる)。重なりブラウンは面積が小さく藤色に吸収されるため、
+    // 藤色とえび茶が重なる左上の 100×100px (原点 70,95) を切り出し、k=6 --core=2 --median=9 --chroma=2 で測った。
+    // 文献の色数は斑 3 色だが、グレーグリーンは地の上に単独でも現れるので版として扱う
+    colors: [
+      {name:'ピンクグレー', hex:'#8b7066'},
+      {name:'ピーグリーン', hex:'#646450'},
+      {name:'グレーグリーン', hex:'#675f54'},
+      {name:'モーブブラウン', hex:'#5e4f49'},
+      {name:'ダークマルーン', hex:'#494039'},
+      {name:'重なりグリーン', hex:'#535445'},
+      {name:'重なりブラウン', hex:'#524741'},
     ],
   },
 };

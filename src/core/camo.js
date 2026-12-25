@@ -2850,6 +2850,179 @@ export function rasterShards(mesh, w, h, fill){
   }
 }
 
+/* ================= 鱗図案 (genCells、wz.89 Puma 系) ================= */
+// ポーランド wz.89 Puma: 明るい網目が暗いセルを区切る 2 色の爬虫類図案。実物の布地写真で見える特徴と、それを担う仕組み:
+//   - 鱗の大きさが場所で連続的に変わり、大きい鱗の帯と細かい鱗の帯ができる
+//     → 低周波の周期ノイズ (size) で最小間隔 r を変えた点群 (ポアソンディスク) を置き、最寄りの点で平面を分ける
+//   - 大きい鱗の間は細い線、細かい鱗の間は太い地になり、最も細かい所では離れた粒に見える
+//     → 線の半幅 line を size に連動させ、別の低周波ノイズと鱗ごとの差 (vary) で揺らす
+//   - 角は丸く、辺は少し曲がり、くびれた鱗や細長い鱗が混じる
+//     → 「2 番目に近い鱗までの距離」を滑らかな最小値で取って角を丸め (round)、座標を小さく歪ませ (warp)、
+//       隣り合う 2 点を 1 枚の鱗にまとめる (merge)
+//   線の判定は (2 番目に近い鱗までの距離 − 最寄りの鱗までの距離) / 2。辺の中ほどでは二等分線までの距離に等しく、
+//   鱗の角に近づくほど小さくなるので、線が 3 本集まる所が自然に太る。まとめた鱗の内側でも段差が出ない
+// genSplinter のパワー図は輪郭が直線で、間隔もキャンバス全体で一定 (ジッタ格子) なので使えない。
+// 図案は u ではなく「512px・scale 1.0 基準の単位」の W×H トーラス上で組み、画素数はラスタ化にだけ使う。
+// 点の取捨が画素数に左右されないので、縦横比の丸め (cellSites) が一致する限りプレビューと書き出しの配置は同じになる。
+// トーラス上で閉じるので opt.tileable は参照せず、縮小生成もしないので opt.baseMax も参照しない。
+export function cellSites(w, h, seed, scale, P){
+  // 縦横比は 2 の対数で 1/24 刻みに丸める (丸めによる伸縮は最大 1.5%)。縮小プレビューは高さの丸めで縦横比が
+  // 僅かにずれ、そのまま使うと点の採否が変わって別の配置になる。よく使う比 (1:1 / 5:4 / 4:3 / √2 / 3:2 / 16:9 / 2:1 /
+  // Letter) は境目から離れているが、丸めの境目に近い比 (1200×1024 など) ではプレビューと書き出しが両側に分かれうる。
+  // ここには出力の縦横比が届かないので、これ以上は防げない
+  const ar = 2 ** (Math.round(Math.log2(h/w)*24)/24);
+  // 短辺に大きい鱗が 1 枚は収まる広さを確保する。短辺が足りない横長と低スケールでは、その分だけ図案を縮める。
+  // この間はスケールを変えても絵が変わらない。範囲は「横 ÷ 縦 × 0.29」以下 (16:9 は ×0.52、4:1 は ×1.17、8:1 は ×2.3、16:1 は ×4.7 まで)
+  const W = 512*scale*Math.max(1, (P.minSpan ?? 150) / (512*scale*Math.min(1, ar))), H = W*ar;
+  // 周期ノイズの格子数。軸ごとに 3 以上を保証し、低スケールや細長いキャンバスで場が一定値に潰れるのを防ぐ
+  const gx = c => Math.max(3, Math.round(W/c)), gy = c => Math.max(3, Math.round(H/c));
+  // grad: 値ではなく勾配を補間する (-1..1)。輪郭の歪みに値の補間を使うと、縦横に引き伸ばされた鱗が目立つ
+  const noise = (cell, salt, grad) => {
+    // 1 画素で 7 回引くので、pvnoise と同じ補間を格子点の値を先に並べた表で行う
+    const nx = gx(cell), ny = gy(cell), s = seed ^ salt, ax = nx/W, ay = ny/H;
+    const tab = new Float64Array(nx*ny);
+    for(let j=0; j<ny; j++) for(let i=0; i<nx; i++) tab[j*nx+i] = hash2(i, j, s);
+    const gc = tab.map(v => Math.cos(v*Math.PI*2)*1.5), gs = tab.map(v => Math.sin(v*Math.PI*2)*1.5);
+    return (x, y) => {
+      const X = x*ax, Y = y*ay, ix = Math.floor(X), iy = Math.floor(Y);
+      const i0 = wrapI(ix, nx), i1 = i0+1 < nx ? i0+1 : 0, j0 = wrapI(iy, ny)*nx, j1 = j0+nx < tab.length ? j0+nx : 0;
+      const fx = X-ix, fy = Y-iy, u = fade(fx), v = fade(fy);
+      if(grad){
+        const g = (k, dx, dy) => gc[k]*dx + gs[k]*dy;
+        const p = g(j0+i0, fx, fy), q = g(j1+i0, fx, fy-1);
+        const t = p + (g(j0+i1, fx-1, fy) - p)*u;
+        return t + (q + (g(j1+i1, fx-1, fy-1) - q)*u - t)*v;
+      }
+      const a = tab[j0+i0], c = tab[j1+i0];
+      const t = a + (tab[j0+i1]-a)*u;
+      return t + (c + (tab[j1+i1]-c)*u - t)*v;
+    };
+  };
+  const n1 = noise(P.size.cell, 0x4d1b), n2 = noise(P.size.cell*0.5, 0x2e97);
+  const raw = (x, y) => n1(x, y) + 0.35*n2(x, y);
+  // 順位で 0..1 の一様分布に直す。シードや格子数によらず、細かい所と大きい所が必ず同じ割合で出る
+  const Q = 64, smp = new Float64Array(Q*Q);
+  for(let j=0; j<Q; j++) for(let i=0; i<Q; i++) smp[j*Q+i] = raw((i+0.5)/Q*W, (j+0.5)/Q*H);
+  smp.sort();
+  const lo = smp[0], step = (smp[Q*Q-1] - lo)/255 || 1, rank = new Float64Array(257);
+  for(let b=0, k=0; b<257; b++){
+    while(k < Q*Q && smp[k] < lo + b*step) k++;
+    rank[b] = k/(Q*Q);
+  }
+  const size = (x, y) => {                       // 0 = 最も細かい所、1 = 最も大きい所
+    const t = Math.min(255.999, Math.max(0, (raw(x, y) - lo)/step)), b = t | 0;
+    return sstep(P.size.lo, P.size.hi, rank[b] + (rank[b+1] - rank[b])*(t - b));
+  };
+  const [r0, r1] = P.r, spread = P.spread ?? 0;
+  // 最小間隔つきの点群。候補数を先に決め、候補ごとの乱数消費を一定にする
+  const rng = mulberry32(seed ^ 0x71c5);
+  const B = r1*(1 + spread)*1.25, bx = Math.max(1, Math.floor(W/B)), by = Math.max(1, Math.floor(H/B));
+  const bins = Array.from({length: bx*by}, () => []);
+  const sites = [];
+  const binAt = (x, y) => Math.min(by-1, (y/H*by) | 0)*bx + Math.min(bx-1, (x/W*bx) | 0);
+  // (x, y) の周囲 ring 区画にある点を、周期像 (mx, my) つきで渡す。fn が false を返したら打ち切る
+  const around = (x, y, ring, fn) => {
+    const ix = Math.floor(x/W*bx), iy = Math.floor(y/H*by);
+    for(let j=iy-ring; j<=iy+ring; j++) for(let i=ix-ring; i<=ix+ring; i++){
+      const mx = Math.floor(i/bx), my = Math.floor(j/by);
+      for(const s of bins[(j-my*by)*bx + i-mx*bx]) if(fn(s, s.x + mx*W, s.y + my*H, mx, my) === false) return false;
+    }
+    return true;
+  };
+  const tries = Math.ceil((P.tries ?? 9)*W*H/(r0*r0));
+  for(let k=0; k<tries; k++){
+    const x = rng()*W, y = rng()*H, r = r0*(r1/r0)**size(x, y)*(1 + spread*(2*rng() - 1));
+    if(!around(x, y, 1, (s, X, Y) => (X-x)**2 + (Y-y)**2 >= (r + s.r)**2/4)) continue;
+    const s = {x, y, r, g: sites.length, kx: 0, ky: 0};
+    sites.push(s); bins[binAt(x, y)].push(s);
+  }
+  // merge: 最寄りの点と 2 つで 1 枚にする。g は鱗の番号、(kx, ky) は相手から見た周期のずれ
+  const paired = new Uint8Array(sites.length);
+  for(const s of sites){
+    if(paired[s.g] || hash2(s.g, 1, seed ^ 0x5b3d) >= (P.merge ?? 0)) continue;
+    let best = null, bd = Infinity, bmx = 0, bmy = 0;
+    around(s.x, s.y, 1, (o, X, Y, mx, my) => {
+      const d = (X-s.x)**2 + (Y-s.y)**2;
+      if(o !== s && !paired[o.g] && d < bd){ bd = d; best = o; bmx = mx; bmy = my; }
+    });
+    if(!best) continue;
+    paired[s.g] = paired[best.g] = 1;
+    best.g = s.g; best.kx = bmx; best.ky = bmy;
+  }
+  return {W, H, sites, around, binAt, size, noise};
+}
+export function genCells(w, h, seed, scale, P, opt={}){
+  const progress = typeof opt.progress === 'function' ? opt.progress : null;
+  const { W, H, around, binAt, size, noise } = cellSites(w, h, seed, scale, P);
+  if(progress) progress(0.2);
+  const warps = P.warp.map(({cell, amp}, i) => ({
+    amp, u: noise(cell, 0x1a35 + i*17, true), v: noise(cell, 0x6c71 + i*17, true)}));
+  const reach = P.warp.reduce((a, q) => a + q.amp, 0)*Math.SQRT2;
+  const [k0, k1] = P.round, kmax = Math.max(k0, k1);
+  const [t0, t1] = P.line, wob = noise(P.wobble.cell, 0x3f09), wa = P.wobble.amp, vary = P.vary ?? 0;
+  // 線の幅は 1 画素を下回らせない。画素の中心 1 点で判定するので、細いと線が途切れて鱗どうしがつながる
+  const tmin = 0.5*Math.max(W/w, H/h);
+  const tmax = Math.max(tmin, Math.max(t0, t1)*(1 + vary)*(1 + wa)), w0 = P.warpMin ?? 1;
+  const ux = W/w, uy = H/h, out = new Uint8Array(w*h);
+  // 画素を区画に分け、届きうる点だけへ候補を絞ってから塗る。点の格子 1 マス分の候補は使い回す
+  const bw = Math.max(4, Math.round(12/ux)), pool = new Map();
+  // 番号が同じでも周期像が違えば別の鱗
+  const same = (a, b) => a.g === b.g && a.kx === b.kx && a.ky === b.ky;
+  const cand = [], cx = [], cy = [], cg = [], cv = [], gd = [];
+  for(let y0=0; y0<h; y0+=bw){
+    const y1 = Math.min(h, y0+bw);
+    for(let x0=0; x0<w; x0+=bw){
+      const x1 = Math.min(w, x0+bw);
+      const mx = (x0+x1)/2*ux, my = (y0+y1)/2*uy, home = binAt(mx, my);
+      let near = pool.get(home);
+      if(!near){
+        near = [];
+        around(mx, my, 2, (s, X, Y, ix, iy) => { near.push({X, Y, g: s.g, kx: ix-s.kx, ky: iy-s.ky, d: 0}); });
+        pool.set(home, near);
+      }
+      let first = near[0], second = Infinity;
+      for(const a of near){ a.d = Math.hypot(a.X-mx, a.Y-my); if(a.d < first.d) first = a; }
+      for(const a of near) if(a.d < second && !same(a, first)) second = a.d;
+      const lim = second + Math.hypot((x1-x0)*ux, (y1-y0)*uy) + 2*reach + 5*kmax;
+      let n = 0, ng = 0;
+      for(const a of near){
+        if(a.d > lim) continue;
+        let g = -1;
+        for(let i=0; i<n && g < 0; i++) if(same(a, cand[i])) g = cg[i];
+        cx[n] = a.X; cy[n] = a.Y; cand[n] = a;
+        cg[n++] = g < 0 ? ng : g;
+        if(g < 0) cv[ng++] = 1 + vary*(2*hash2(a.g, 2, seed ^ 0x5b3d) - 1);
+      }
+      for(let y=y0; y<y1; y++) for(let x=x0; x<x1; x++){
+        const px = (x+0.5)*ux, py = (y+0.5)*uy;
+        let qx = px, qy = py;
+        const f = size(px, py), m = w0 + (1 - w0)*f;
+        for(const q of warps){ qx += m*q.amp*q.u(px, py); qy += m*q.amp*q.v(px, py); }
+        for(let i=0; i<ng; i++) gd[i] = Infinity;
+        for(let i=0; i<n; i++){
+          const dx = cx[i]-qx, dy = cy[i]-qy, d = dx*dx + dy*dy;
+          if(d < gd[cg[i]]) gd[cg[i]] = d;
+        }
+        let a = 0;
+        for(let i=1; i<ng; i++) if(gd[i] < gd[a]) a = i;
+        const da = Math.sqrt(gd[a]);
+        let b = Infinity;
+        for(let i=0; i<ng; i++) if(i !== a && gd[i] < b) b = gd[i];
+        // 滑らかな最小値は本来の最小値より最大でも k·ln(枚数) しか小さくならない。鱗の奥はここで決まる
+        if((Math.sqrt(b) - da - kmax*Math.log(ng))/2 > tmax) continue;
+        const k = k0 + (k1 - k0)*f;
+        let sum = 0;
+        for(let i=0; i<ng; i++) if(i !== a) sum += Math.exp((da - Math.sqrt(gd[i]))/k);
+        const half = Math.max(tmin, (t1 + (t0 - t1)*f) * cv[a] * (1 + wa*2*(wob(px, py) - 0.5)));
+        // 他の鱗が無い (キャンバス全体が 1 枚) ときは線を引かない
+        out[y*w + x] = sum > 0 && -k*Math.log(sum)/2 < half ? 1 : 0;
+      }
+    }
+    if(progress) progress(0.2 + 0.8*y1/h);
+  }
+  return {type:'cells', w, h, index: out};
+}
+
 /* ================= 雨線図案 (genRain、シュトリヒタルン系) ================= */
 // 東ドイツ Strichtarn / ポーランド Deszczyk などの「レインパターン」: 無地の地色の上に、
 // 細く短い縦ダッシュ (Strich) を 1 方向へ密に刷った 2 色図案。参照写真 (refs/private/strichtarn.jpg
@@ -5257,6 +5430,24 @@ export const PRESETS = {
       {name:'グリーン', hex:'#7d8066'},
     ],
   },
+  puma89: {
+    // ポーランド軍 wz.89 Puma (通称 Żaba = 蛙)。実物の特徴 (布地写真で確認): 明るい網目が暗い鱗を区切る 2 色図案。
+    // 鱗の大きさが連続的に変わり、大きい所は細い線で敷き詰まり、細かい所は地が広がって離れた粒に見える
+    // → kind: 'cells' (genCells)。参照は CC BY-SA 3.0 と権利不明の写真なので、目視比較と実測だけに使い派生データは作らない
+    // 形の目標は refs/private/puma89.jpg を照明補正して 2 値化した実測 (短辺 720px = 512 単位)。
+    //   暗色の面積比 0.64 / 鱗の面積の中央値 740、下位 10% 370、上位 10% 4400 / 線の太さの中央値 8 / 512×512 に 108 枚
+    // 別の布の写真 (puma89_2) でも暗色は 0.60 で、鱗の大小の比も同じ桁
+    name:'wz.89 Puma 風 (ポーランド)', kind:'cells', ref:'puma89',
+    // r: 点の最小間隔 [細かい所, 大きい所]。size: 大小の帯の幅 cell と、最小・最大に張り付く割合 lo / hi
+    r:[27, 110], spread:0.18, size:{cell:190, lo:0.28, hi:1.02}, merge:0.22,
+    // line: 線の半幅。並びは [大きい所, 細かい所] で、細かい所ほど太い (逆にすると細かい所が潰れて暗い塊になる)
+    line:[2.6, 5.6], wobble:{cell:120, amp:0.4}, vary:0.25, round:[2.2, 3.5],
+    // 大きい歪みが辺の曲がりとくびれ、小さい歪みが縁のがたつきを作る。細かい鱗に同じ歪みを掛けると千切れるので warpMin で弱める
+    warp:[{cell:46, amp:14}, {cell:16, amp:3.5}], warpMin:0.35,
+    // 実測: node tools/extract-palette.mjs refs/private/puma89.jpg 2 --core=2 --max-edge=960 --blur=3 --flatten=200
+    // 織り目の明暗が 2 色の差より大きく、ぼかさないと織り目の明部と暗部に割れる
+    colors:[{name:'ダークグリーン', hex:'#726c59'}, {name:'ライトカーキ', hex:'#928869'}],
+  },
 };
 
 /* ================= 生成入口 ================= */
@@ -5270,6 +5461,7 @@ export function generate(key, w, h, seed, scale, opt={}){
     case 'spots':  return genSpots(w, h, seed, scale, P, opt);
     case 'splinter': return genSplinter(w, h, seed, scale, P, opt);
     case 'shards': return genShards(w, h, seed, scale, P, opt);
+    case 'cells':  return genCells(w, h, seed, scale, P, opt);
     case 'rain':   return genRain(w, h, seed, scale, P, opt);
     case 'grid':   return genGrid(w, h, seed, scale, P, opt);
     case 'layered': return genLayered(w, h, seed, scale, P, opt);

@@ -5602,5 +5602,39 @@
     "note": "面積が最も小さい。文献にある 2 段の緑は写真では分けられなかった",
     "noteEn": "Smallest area. The two greens named in the literature could not be separated in the photo",
     "source": "app プリセット実測値 (src/core/camo.js)。実物布地の写真 (Camopedia「Erbsenmuster.png」https://camopedia.org/index.php/Germany_(Third_Reich) ) から透かしの帯 (y 275〜330) を除き、node tools/extract-palette.mjs <結合画像> 4 --median=7 --chroma=3 --core --max-edge=600 で抽出。測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "puma89-darkgreen",
+    "name": "wz.89 プーマ ダークグリーン",
+    "nameEn": "wz. 89 Puma Dark Green",
+    "std": "wz.89 プーマ (実測)",
+    "stdEn": "wz. 89 Puma (measured)",
+    "code": "puma89-1",
+    "hex": "#726c59",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-puma89", "uniform"],
+      "country": ["pl"]
+    },
+    "note": "鱗の色。最大面積。参照写真では灰みの強いオリーブに写る",
+    "noteEn": "Color of the scales. Largest area. Looks like a greyish olive in the reference photo",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/puma89.jpg 2 --core=2 --max-edge=960 --blur=3 --flatten=200)。参照は Wikimedia Commons の布写真「Kamuflaż wz. 89 \"Puma\".jpg」(MAx 92、CC BY-SA 3.0) で、公的な測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Kamufla%C5%BC_wz._89_%22Puma%22.jpg)"
+  },
+  {
+    "id": "puma89-khaki",
+    "name": "wz.89 プーマ ライトカーキ",
+    "nameEn": "wz. 89 Puma Light Khaki",
+    "std": "wz.89 プーマ (実測)",
+    "stdEn": "wz. 89 Puma (measured)",
+    "code": "puma89-2",
+    "hex": "#928869",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-puma89", "uniform"],
+      "country": ["pl"]
+    },
+    "note": "鱗を区切る明るい網目",
+    "noteEn": "The light mesh between the scales",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/puma89.jpg 2 --core=2 --max-edge=960 --blur=3 --flatten=200)。参照は Wikimedia Commons の布写真「Kamuflaż wz. 89 \"Puma\".jpg」(MAx 92、CC BY-SA 3.0) で、公的な測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Kamufla%C5%BC_wz._89_%22Puma%22.jpg)"
   }
 ]

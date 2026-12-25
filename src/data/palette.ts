@@ -113,6 +113,7 @@ export const USE_LABEL: Record<string, L10n> = {
     ja: "エルプセンムスター 44 (ドイツ 1944)",
     en: "Erbsenmuster 44 (Germany 1944)",
   },
+  "camo-puma89": { ja: "wz.89 プーマ (ポーランド)", en: "wz. 89 Puma (Poland)" },
   "camo-cce": { ja: "CCE (フランス)", en: "CCE (France)" },
   "camo-jasdf_digital": { ja: "空自デジタル迷彩", en: "JASDF Digital" },
 };

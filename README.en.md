@@ -38,7 +38,7 @@ Every preset is *inspired by* the characteristics of a real pattern. None is a r
 | Digital | MARPAT (woodland and desert) / AOR1 / AOR2 / UCP / CADPAT (Canada) / Type 07 Universal, Ocean, Arid, Woodland, and Urban (China) / EMR (standard and desert, Russia) / NWU Type I (US Navy) / MM-14 (Ukraine) / Granite B (South Korea) / JASDF Digital (Japan) / M-MDU-10 (Serbia) |
 | Stroke | Tigerstripe / Rhodesian Brushstroke / Lizard TAP47 (France) / Strichtarn (East Germany) |
 | Geometric / linear | Splinter (Germany) / M90 (Sweden) / Desert Night Camouflage (US) |
-| Other | MultiCam / OCP (Scorpion W2, US) / MTP (UK) / Berezka KLMK (Soviet Union) / TTsMKK (Soviet Union, 1944) / Schneetarn (snow) / M/84 Urban / M05 snow (Finland) |
+| Other | MultiCam / OCP (Scorpion W2, US) / MTP (UK) / Berezka KLMK (Soviet Union) / TTsMKK (Soviet Union, 1944) / Schneetarn (snow) / M/84 Urban / M05 snow (Finland) / wz. 89 Puma (Poland) |
 
 ## How it works
 
@@ -51,6 +51,7 @@ The generator uses a different method depending on what characterizes each patte
 | Spot placement | Overprints spots on a ground color, one color at a time | Flecktarn, Frog Skin, M05, Plane tree pattern, Erbsenmuster 44 |
 | Geometric partition | Divides the plane into straight-edged polygons | Splinter |
 | Shard merging | Merges a distorted triangle mesh into bent bands and large patches | M90 |
+| Scale partition | Divides the plane into rounded scales around unevenly spaced points, separated by a light mesh | wz. 89 Puma |
 | Rain strokes | Scatters short, thin vertical dashes along columns | Strichtarn |
 | Grid with dropouts | Breaks up a uniform grid with dark blotches | Desert Night Camouflage |
 | Layered gradients | Places brushstroke-like shapes over a smoothly shifting ground | MultiCam, OCP, MTP, Telo mimetico (flat colors) |

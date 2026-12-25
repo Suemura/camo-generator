@@ -742,6 +742,17 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       wikipedia("German_World_War_II_camouflage_patterns"),
     ],
   },
+  puma89: {
+    summary: {
+      ja: "ポーランド軍が 1989 年に採用した迷彩。爬虫類の皮膚のような柄で、1993 年頃から wz.93 パンテラに置き換えられた。",
+      en: "Adopted by the Polish military in 1989, with a design like reptile skin. The wz. 93 Pantera began to replace it around 1993.",
+    },
+    trivia: {
+      ja: "ポーランド語で「蛙」を意味する「ジャバ (Żaba)」の名でも知られる。英語圏の収集家は「レプタイル（爬虫類）」と呼ぶ。",
+      en: "It is also known as Żaba, Polish for “frog”. English-speaking collectors call it the “reptile” pattern.",
+    },
+    sources: [camopedia("Poland"), wikipedia("Wz._89_Puma")],
+  },
 };
 
 /** 関連する迷彩の組 (原型と派生、配色違い、置き換え、強い影響)。どちらの詳細画面にも互いを出すので片方向だけ書く */
@@ -799,6 +810,7 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["ddpm", "mtp"],
   ["berezka", "ttsmkk44"],
   ["flecktarn", "platanenmuster"],
+  ["wz93", "puma89"],
 ];
 
 export function relatedPresets(key: PresetKey): PresetKey[] {

@@ -912,6 +912,69 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       },
     ],
   },
+  nfp_green: {
+    summary: {
+      ja: "オランダ応用科学研究機構（TNO）と国防省が共同で開発した迷彩。それまで軍が使っていた複数の迷彩を置き換えるために作られ、グリーンはヨーロッパの森林と市街地を想定する。",
+      en: "Developed by the research organisation TNO and the Dutch Ministry of Defence to replace the various patterns the Dutch military had been using. The green version is meant for woods and urban areas in Europe.",
+    },
+    trivia: {
+      ja: "NFP は「Netherlands Fractal Pattern」の略。さまざまな土地の背景写真をもとに設計され、開発には 10 年以上かかった。他国の迷彩と見分けがつくことも、選定の条件だった。",
+      en: "NFP stands for “Netherlands Fractal Pattern”. It was designed from photographs of many kinds of terrain and took more than ten years to develop. Being distinct from other countries' patterns was one of the selection criteria.",
+    },
+    sources: [wikipedia("Netherlands_Fractal_Pattern")],
+  },
+  nfp_navy: {
+    summary: {
+      ja: "NFP のうち、艦艇で働く要員のための配色。ベルギー海軍も 2021 年からオランダの被服計画に加わり、同じ迷彩を採用した。",
+      en: "The NFP color scheme for personnel serving aboard ships. The Belgian Navy joined the Dutch clothing project in 2021 and adopted the same pattern.",
+    },
+    trivia: {
+      ja: "オランダ国防省が公開した見本を重ねると、斑の形と位置はグリーンとほぼ一致し、違うのは色だけ。グリーンでは目立たない灰茶の小斑が、こちらでは明るいグレーベージュになっている。",
+      en: "In the swatches published by the Dutch Ministry of Defence, the specks line up almost exactly with the green version; only the colors differ. The grey-brown specks that barely show in green become a light grey-beige here.",
+    },
+    sources: [
+      wikipedia("Netherlands_Fractal_Pattern"),
+      {
+        label: "Wikimedia Commons",
+        url: "https://commons.wikimedia.org/wiki/File:M19_NFP_Blue_-_Dutch_pattern.jpg",
+      },
+    ],
+  },
+  flora98: {
+    summary: {
+      ja: "ロシア軍が 1998 年ごろに導入し、EMR に替わるまで標準としていた迷彩。軍のほか内務省でも使われた。",
+      en: "Introduced around 1998 as the standard camouflage of the Russian Armed Forces, and also used by the Interior Ministry, until EMR replaced it.",
+    },
+    trivia: {
+      ja: "縞に見える柄から「アルブース（スイカ）」と呼ばれる。「VSR-98」とも呼ばれるが、公式の名称ではないとされる。",
+      en: "Its stripe-like look earned it the nickname “Arbuz” (watermelon). It is also called “VSR-98”, though that is said not to be an official designation.",
+    },
+    sources: [
+      camopedia("Russia"),
+      wikipedia("Flora_camouflage"),
+      {
+        label: "Wikipedia (ru): Флора (камуфляж)",
+        url: "https://ru.wikipedia.org/wiki/%D0%A4%D0%BB%D0%BE%D1%80%D0%B0_(%D0%BA%D0%B0%D0%BC%D1%83%D1%84%D0%BB%D1%8F%D0%B6)",
+      },
+    ],
+  },
+  ttsko84: {
+    summary: {
+      ja: "ソ連が 1980 年代前半の装備の近代化で導入した 3 色の柄。Camopedia は正式な生産の開始を 1984 年とするが、採用を 1981 年や 1983 年とする資料もある。初期には海軍歩兵、空挺部隊、特殊部隊（スペツナズ）の服に使われた。",
+      en: "A three-color pattern introduced by the Soviet Union as it modernized its equipment in the early 1980s. Camopedia gives 1984 as the first year of official production, while other sources date its adoption to 1981 or 1983. Early issue went to naval infantry, airborne and spetsnaz troops.",
+    },
+    trivia: {
+      ja: "TTsKO は「三色迷彩服」にあたるロシア語の略で、本来は柄ではなく服の名前。柄の正式名は見つかっておらず、開発計画の名とされる「ブタン」のほか、「バルヴィハ」、ウクライナでの「ドゥボク」（小さな樫）などの通称で呼ばれる。ただし後の 2 つは、VSR-93 の通称とする資料もある。配色の違う布も多いが、意図した違いか、布地や染料のばらつきかは分かっていない。",
+      en: "TTsKO abbreviates the Russian for “three-color camouflage clothing”, so it names the garment rather than the pattern. No official pattern name has been found; nicknames include Butan, reportedly the name of the development project, Barvikha, and Dubok (“little oak”) in Ukraine, though some sources apply the last two to VSR-93. Many color variations exist, but whether they were intended or came from differences in fabric and dye is unclear.",
+    },
+    sources: [
+      camopedia("USSR"),
+      {
+        label: "MegaCamo: Soviet and Russian Camouflage Nomenclature",
+        url: "https://megacamo.com/russian-camouflage-nomenclature/",
+      },
+    ],
+  },
   bme: {
     summary: {
       ja: "フランス軍が 2022 年に発表した汎用迷彩。名称は「多環境迷彩」を意味する。森林用と砂漠用に分かれていた従来の 2 種類を 1 つに置き換えるもので、部隊への支給は 2024 年 12 月開始と報じられた。",
@@ -987,6 +1050,7 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["pla07_ocean", "pla07_urban"],
   ["tibetarn", "pla07_arid"],
   ["emr", "emr_desert"],
+  ["flora98", "emr"],
   ["flecktarn", "emr"],
   ["splinter", "m90"],
   ["multicam", "mtp"],
@@ -1002,6 +1066,9 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["leibermuster45", "taz83"],
   ["jgsdf1", "jgsdf2"],
   ["vsr93", "emr"],
+  ["vsr93", "flora98"],
+  ["nfp_green", "nfp_navy"],
+  ["berezka", "ttsko84"],
   ["cce", "bme"],
 ];
 

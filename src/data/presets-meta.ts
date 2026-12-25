@@ -946,6 +946,54 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "1990s",
     svg: false,
   },
+  nfp_green: {
+    label: { ja: "NFP グリーン風 (オランダ)", en: "NFP Green-inspired (Netherlands)" },
+    note: {
+      ja: "2010 年代〜 8 色。四角い画素を使わず、丸みのある小斑の集まりだけで大小の塊を作る",
+      en: "2010s– 8 colors. Small rounded specks, never square pixels, gather into shapes of every size",
+    },
+    country: "nl",
+    group: "woodland",
+    env: ["forest", "urban"],
+    era: "2010s",
+    svg: false,
+  },
+  nfp_navy: {
+    label: { ja: "NFP ネイビー風 (オランダ海軍)", en: "NFP Navy-inspired (Dutch Navy)" },
+    note: {
+      ja: "2020 年代〜 8 色。NFP グリーンと同じ図案の艦上用配色。青の濃淡にグレーベージュの小斑が散る",
+      en: "2020s– 8 colors. NFP Green recolored for shipboard use, with grey-beige specks over shades of blue",
+    },
+    country: "nl",
+    group: "other",
+    env: ["marine"],
+    era: "2020s",
+    svg: false,
+  },
+  flora98: {
+    label: { ja: "フローラ風 (ロシア 1998)", en: "Flora-inspired (Russia, 1998)" },
+    note: {
+      ja: "1998〜 3 色。黄緑の地に、暗緑と赤褐色の塊が横へ流れる。スイカの皮にたとえられる",
+      en: "1998– 3 colors. Dark green and red-brown patches flow horizontally across a yellow-green ground, likened to watermelon rind",
+    },
+    country: "ru",
+    group: "woodland",
+    env: ["forest"],
+    era: "1990s",
+    svg: false,
+  },
+  ttsko84: {
+    label: { ja: "TTsKO 風 (ソ連 1984)", en: "TTsKO-inspired (USSR 1984)" },
+    note: {
+      ja: "1984 年〜 3 色。明るいカーキとオリーブグリーンの滑らかな塊の上を、枝分かれする赤褐色の帯が貫く",
+      en: "1984– 3 colors. Branching red-brown bands run across smooth patches of light khaki and olive green",
+    },
+    country: "ru",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1980s",
+    svg: false,
+  },
   bme: {
     label: { ja: "BME 風 (フランス)", en: "BME-inspired (France)" },
     note: {

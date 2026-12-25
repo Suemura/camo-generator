@@ -6420,6 +6420,366 @@
     "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <透かしの帯 y 284〜330 を除いた refs/private/vsr93.jpg> 3 --core --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Russia1.jpg」(https://www.camopedia.org/images/7/7f/Russia1.jpg、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
   },
   {
+    "id": "nfp_green-darkgreen",
+    "name": "NFP グリーン ダークグリーン",
+    "nameEn": "NFP Green Dark Green",
+    "std": "NFP グリーン (実測)",
+    "stdEn": "NFP Green (measured)",
+    "code": "nfp_green-1",
+    "hex": "#373a35",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-nfp", "uniform"],
+      "country": ["nl"]
+    },
+    "note": "黒に近い最暗色。大きな塊になる",
+    "noteEn": "Near-black darkest color, forming large shapes",
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/nfp_green.jpg と nfp_navy.jpg の同じ位置の画素を組にして 8 色に分け、5×5 が同じ色の画素だけの中央値)。参照は Wikimedia Commons「M19 NFP Green - Dutch pattern.jpg」(Defensie Nederlands、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "nfp_green-bottle",
+    "name": "NFP グリーン ボトルグリーン",
+    "nameEn": "NFP Green Bottle Green",
+    "std": "NFP グリーン (実測)",
+    "stdEn": "NFP Green (measured)",
+    "code": "nfp_green-2",
+    "hex": "#404c3e",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-nfp", "uniform"],
+      "country": ["nl"]
+    },
+    "note": "青みのある暗い緑",
+    "noteEn": "Dark bluish green",
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/nfp_green.jpg と nfp_navy.jpg の同じ位置の画素を組にして 8 色に分け、5×5 が同じ色の画素だけの中央値)。参照は Wikimedia Commons「M19 NFP Green - Dutch pattern.jpg」(Defensie Nederlands、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "nfp_green-olive",
+    "name": "NFP グリーン オリーブグリーン",
+    "nameEn": "NFP Green Olive Green",
+    "std": "NFP グリーン (実測)",
+    "stdEn": "NFP Green (measured)",
+    "code": "nfp_green-3",
+    "hex": "#4e553e",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-nfp", "uniform"],
+      "country": ["nl"]
+    },
+    "note": "面積が最も広い 2 色の 1 つ",
+    "noteEn": "One of the two most widespread colors",
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/nfp_green.jpg と nfp_navy.jpg の同じ位置の画素を組にして 8 色に分け、5×5 が同じ色の画素だけの中央値)。参照は Wikimedia Commons「M19 NFP Green - Dutch pattern.jpg」(Defensie Nederlands、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "nfp_green-grey",
+    "name": "NFP グリーン グレー",
+    "nameEn": "NFP Green Grey",
+    "std": "NFP グリーン (実測)",
+    "stdEn": "NFP Green (measured)",
+    "code": "nfp_green-4",
+    "hex": "#585b50",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-nfp", "uniform"],
+      "country": ["nl"]
+    },
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/nfp_green.jpg と nfp_navy.jpg の同じ位置の画素を組にして 8 色に分け、5×5 が同じ色の画素だけの中央値)。参照は Wikimedia Commons「M19 NFP Green - Dutch pattern.jpg」(Defensie Nederlands、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "nfp_green-greybrown",
+    "name": "NFP グリーン グレーブラウン",
+    "nameEn": "NFP Green Grey Brown",
+    "std": "NFP グリーン (実測)",
+    "stdEn": "NFP Green (measured)",
+    "code": "nfp_green-5",
+    "hex": "#565445",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-nfp", "uniform"],
+      "country": ["nl"]
+    },
+    "note": "小斑としてだけ散る",
+    "noteEn": "Appears only as small specks",
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/nfp_green.jpg と nfp_navy.jpg の同じ位置の画素を組にして 8 色に分け、5×5 が同じ色の画素だけの中央値)。参照は Wikimedia Commons「M19 NFP Green - Dutch pattern.jpg」(Defensie Nederlands、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "nfp_green-russet",
+    "name": "NFP グリーン レッドブラウン",
+    "nameEn": "NFP Green Russet Brown",
+    "std": "NFP グリーン (実測)",
+    "stdEn": "NFP Green (measured)",
+    "code": "nfp_green-6",
+    "hex": "#715d45",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-nfp", "uniform"],
+      "country": ["nl"]
+    },
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/nfp_green.jpg と nfp_navy.jpg の同じ位置の画素を組にして 8 色に分け、5×5 が同じ色の画素だけの中央値)。参照は Wikimedia Commons「M19 NFP Green - Dutch pattern.jpg」(Defensie Nederlands、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "nfp_green-pea",
+    "name": "NFP グリーン ピーグリーン",
+    "nameEn": "NFP Green Pea Green",
+    "std": "NFP グリーン (実測)",
+    "stdEn": "NFP Green (measured)",
+    "code": "nfp_green-7",
+    "hex": "#6b734b",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-nfp", "uniform"],
+      "country": ["nl"]
+    },
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/nfp_green.jpg と nfp_navy.jpg の同じ位置の画素を組にして 8 色に分け、5×5 が同じ色の画素だけの中央値)。参照は Wikimedia Commons「M19 NFP Green - Dutch pattern.jpg」(Defensie Nederlands、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "nfp_green-lightgrey",
+    "name": "NFP グリーン ライトグレー",
+    "nameEn": "NFP Green Light Grey",
+    "std": "NFP グリーン (実測)",
+    "stdEn": "NFP Green (measured)",
+    "code": "nfp_green-8",
+    "hex": "#76786a",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-nfp", "uniform"],
+      "country": ["nl"]
+    },
+    "note": "最も明るい色",
+    "noteEn": "Lightest color",
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/nfp_green.jpg と nfp_navy.jpg の同じ位置の画素を組にして 8 色に分け、5×5 が同じ色の画素だけの中央値)。参照は Wikimedia Commons「M19 NFP Green - Dutch pattern.jpg」(Defensie Nederlands、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "nfp_navy-darknavy",
+    "name": "NFP ネイビー ダークネイビー",
+    "nameEn": "NFP Navy Dark Navy",
+    "std": "NFP ネイビー (実測)",
+    "stdEn": "NFP Navy (measured)",
+    "code": "nfp_navy-1",
+    "hex": "#161b2f",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-nfp", "uniform"],
+      "country": ["nl"]
+    },
+    "note": "最暗色。グリーン版の最暗色と同じ位置",
+    "noteEn": "Darkest color, in the same places as the darkest green",
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/nfp_green.jpg と nfp_navy.jpg の同じ位置の画素を組にして 8 色に分け、5×5 が同じ色の画素だけの中央値)。参照は Wikimedia Commons「M19 NFP Blue - Dutch pattern.jpg」(Defensie Nederlands、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "nfp_navy-slateblue",
+    "name": "NFP ネイビー スレートブルー",
+    "nameEn": "NFP Navy Slate Blue",
+    "std": "NFP ネイビー (実測)",
+    "stdEn": "NFP Navy (measured)",
+    "code": "nfp_navy-2",
+    "hex": "#333c64",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-nfp", "uniform"],
+      "country": ["nl"]
+    },
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/nfp_green.jpg と nfp_navy.jpg の同じ位置の画素を組にして 8 色に分け、5×5 が同じ色の画素だけの中央値)。参照は Wikimedia Commons「M19 NFP Blue - Dutch pattern.jpg」(Defensie Nederlands、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "nfp_navy-navy",
+    "name": "NFP ネイビー ネイビー",
+    "nameEn": "NFP Navy Navy",
+    "std": "NFP ネイビー (実測)",
+    "stdEn": "NFP Navy (measured)",
+    "code": "nfp_navy-3",
+    "hex": "#202542",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-nfp", "uniform"],
+      "country": ["nl"]
+    },
+    "note": "面積が最も広い 2 色の 1 つ",
+    "noteEn": "One of the two most widespread colors",
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/nfp_green.jpg と nfp_navy.jpg の同じ位置の画素を組にして 8 色に分け、5×5 が同じ色の画素だけの中央値)。参照は Wikimedia Commons「M19 NFP Blue - Dutch pattern.jpg」(Defensie Nederlands、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "nfp_navy-navyblue",
+    "name": "NFP ネイビー ネイビーブルー",
+    "nameEn": "NFP Navy Navy Blue",
+    "std": "NFP ネイビー (実測)",
+    "stdEn": "NFP Navy (measured)",
+    "code": "nfp_navy-4",
+    "hex": "#293155",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-nfp", "uniform"],
+      "country": ["nl"]
+    },
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/nfp_green.jpg と nfp_navy.jpg の同じ位置の画素を組にして 8 色に分け、5×5 が同じ色の画素だけの中央値)。参照は Wikimedia Commons「M19 NFP Blue - Dutch pattern.jpg」(Defensie Nederlands、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "nfp_navy-grey-beige",
+    "name": "NFP ネイビー グレーベージュ",
+    "nameEn": "NFP Navy Grey Beige",
+    "std": "NFP ネイビー (実測)",
+    "stdEn": "NFP Navy (measured)",
+    "code": "nfp_navy-5",
+    "hex": "#787976",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-nfp", "uniform"],
+      "country": ["nl"]
+    },
+    "note": "小斑としてだけ散る",
+    "noteEn": "Appears only as small specks",
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/nfp_green.jpg と nfp_navy.jpg の同じ位置の画素を組にして 8 色に分け、5×5 が同じ色の画素だけの中央値)。参照は Wikimedia Commons「M19 NFP Blue - Dutch pattern.jpg」(Defensie Nederlands、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "nfp_navy-blue",
+    "name": "NFP ネイビー ブルー",
+    "nameEn": "NFP Navy Blue",
+    "std": "NFP ネイビー (実測)",
+    "stdEn": "NFP Navy (measured)",
+    "code": "nfp_navy-6",
+    "hex": "#3d4972",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-nfp", "uniform"],
+      "country": ["nl"]
+    },
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/nfp_green.jpg と nfp_navy.jpg の同じ位置の画素を組にして 8 色に分け、5×5 が同じ色の画素だけの中央値)。参照は Wikimedia Commons「M19 NFP Blue - Dutch pattern.jpg」(Defensie Nederlands、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "nfp_navy-lightblue",
+    "name": "NFP ネイビー ライトブルー",
+    "nameEn": "NFP Navy Light Blue",
+    "std": "NFP ネイビー (実測)",
+    "stdEn": "NFP Navy (measured)",
+    "code": "nfp_navy-7",
+    "hex": "#4a5779",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-nfp", "uniform"],
+      "country": ["nl"]
+    },
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/nfp_green.jpg と nfp_navy.jpg の同じ位置の画素を組にして 8 色に分け、5×5 が同じ色の画素だけの中央値)。参照は Wikimedia Commons「M19 NFP Blue - Dutch pattern.jpg」(Defensie Nederlands、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "nfp_navy-paleblue",
+    "name": "NFP ネイビー ペールブルーグレー",
+    "nameEn": "NFP Navy Pale Blue Grey",
+    "std": "NFP ネイビー (実測)",
+    "stdEn": "NFP Navy (measured)",
+    "code": "nfp_navy-8",
+    "hex": "#636a81",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-nfp", "uniform"],
+      "country": ["nl"]
+    },
+    "note": "最も明るい青",
+    "noteEn": "Lightest blue",
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/nfp_green.jpg と nfp_navy.jpg の同じ位置の画素を組にして 8 色に分け、5×5 が同じ色の画素だけの中央値)。参照は Wikimedia Commons「M19 NFP Blue - Dutch pattern.jpg」(Defensie Nederlands、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "flora98-yellowgreen",
+    "name": "フローラ イエローグリーン",
+    "nameEn": "Flora Yellow Green",
+    "std": "フローラ (実測)",
+    "stdEn": "Flora (measured)",
+    "code": "flora98-1",
+    "hex": "#acb47a",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-flora98", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "地色。最大面積",
+    "noteEn": "Ground color. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、参照中央の透かしの帯 (y 284〜325) を除いた画像に node tools/extract-palette.mjs <画像> 3 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Russia10.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/2/2f/Russia10.jpg)"
+  },
+  {
+    "id": "flora98-darkgreen",
+    "name": "フローラ ダークグリーン",
+    "nameEn": "Flora Dark Green",
+    "std": "フローラ (実測)",
+    "stdEn": "Flora (measured)",
+    "code": "flora98-2",
+    "hex": "#708073",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-flora98", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "横へ長く流れる塊。布の写真の実測で、呼び名より明るく出ている",
+    "noteEn": "Long patches that flow horizontally. Measured from a photo, so it reads lighter than its name",
+    "source": "app プリセット実測値 (src/core/camo.js、参照中央の透かしの帯 (y 284〜325) を除いた画像に node tools/extract-palette.mjs <画像> 3 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Russia10.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/2/2f/Russia10.jpg)"
+  },
+  {
+    "id": "flora98-redbrown",
+    "name": "フローラ レッドブラウン",
+    "nameEn": "Flora Red Brown",
+    "std": "フローラ (実測)",
+    "stdEn": "Flora (measured)",
+    "code": "flora98-3",
+    "hex": "#978171",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-flora98", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "段違いに重なった塊。布の写真の実測で、彩度は低めに出ている",
+    "noteEn": "Stepped, stacked patches. Measured from a photo, so it reads less saturated than its name",
+    "source": "app プリセット実測値 (src/core/camo.js、参照中央の透かしの帯 (y 284〜325) を除いた画像に node tools/extract-palette.mjs <画像> 3 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Russia10.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/2/2f/Russia10.jpg)"
+  },
+  {
+    "id": "ttsko84-khaki",
+    "name": "TTsKO カーキ",
+    "nameEn": "TTsKO Khaki",
+    "std": "TTsKO (実測)",
+    "stdEn": "TTsKO (measured)",
+    "code": "ttsko84-1",
+    "hex": "#b0af8d",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-ttsko84", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "地色。丸い塊に分かれて残る。最も明るく、面積は最小",
+    "noteEn": "Ground color, left as rounded patches. Lightest and smallest area",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 300〜343 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 3 --core=3 --max-edge=600 --median=9 --chroma=5)。参照は Camopedia「Ussr9.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/3/3b/Ussr9.jpg)"
+  },
+  {
+    "id": "ttsko84-olivegreen",
+    "name": "TTsKO オリーブグリーン",
+    "nameEn": "TTsKO Olive Green",
+    "std": "TTsKO (実測)",
+    "stdEn": "TTsKO (measured)",
+    "code": "ttsko84-2",
+    "hex": "#807f6a",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-ttsko84", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "広くつながる面。最も暗く、面積は最大",
+    "noteEn": "Broad connected areas. Darkest and largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 300〜343 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 3 --core=3 --max-edge=600 --median=9 --chroma=5)。参照は Camopedia「Ussr9.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/3/3b/Ussr9.jpg)"
+  },
+  {
+    "id": "ttsko84-redbrown",
+    "name": "TTsKO レッドブラウン",
+    "nameEn": "TTsKO Red Brown",
+    "std": "TTsKO (実測)",
+    "stdEn": "TTsKO (measured)",
+    "code": "ttsko84-3",
+    "hex": "#a28b75",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-ttsko84", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "枝分かれして全体を貫く帯。一番上に載る",
+    "noteEn": "Branching bands that run across the whole pattern, printed on top",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 300〜343 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 3 --core=3 --max-edge=600 --median=9 --chroma=5)。参照は Camopedia「Ussr9.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/3/3b/Ussr9.jpg)"
+  },
+  {
     "id": "bme-lightbeige",
     "name": "BME ライトベージュ",
     "nameEn": "BME Light Beige",

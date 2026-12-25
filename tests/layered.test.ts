@@ -523,6 +523,111 @@ describe("vsr93 (縦に流れる塊)", () => {
   }
 });
 
+describe("flora98 (横へ流れる塊)", () => {
+  const SEEDS = [1234, 777, 211025];
+  const gen = (w: number, h: number, seed: number, scale: number, opt = {}) =>
+    generate("flora98", w, h, seed, scale, opt).index;
+
+  it.each([
+    [512, 512, 0.4],
+    [512, 512, 0.7],
+    [512, 512, 1],
+    [512, 512, 2],
+    [512, 1024, 1],
+    [1024, 512, 1],
+  ])("%s×%s ×%s: 面積比が参照の実測に近い", (w, h, scale) => {
+    for (const seed of SEEDS) {
+      const n = [0, 0, 0];
+      for (const v of gen(w, h, seed, scale)) n[v]++;
+      [0.43, 0.34, 0.23].forEach((want, c) => {
+        expect(Math.abs(n[c] / (w * h) - want), `seed ${seed} 色 ${c}`).toBeLessThan(0.06);
+      });
+    }
+  });
+
+  it("塊は横に長い (水平に近い境界が垂直に近い境界の約 2 倍)", () => {
+    for (const seed of SEEDS) {
+      const m = gen(512, 512, seed, 1);
+      let horiz = 0;
+      let vert = 0;
+      m.forEach((v, i) => {
+        if (v !== m[(i + 512) % m.length]) horiz++;
+        if (v !== m[i % 512 === 511 ? i - 511 : i + 1]) vert++;
+      });
+      expect(horiz / vert, `seed ${seed}`).toBeGreaterThan(1.6);
+      expect(horiz / vert, `seed ${seed}`).toBeLessThan(2.6);
+    }
+  });
+
+  it("progress の有無で index が変わらない", () => {
+    for (const seed of SEEDS)
+      expect(gen(512, 512, seed, 1, { progress: () => {} })).toEqual(gen(512, 512, seed, 1));
+  });
+});
+
+describe("ttsko84 (枝の太い帯)", () => {
+  const SEEDS = [1234, 777, 211025];
+  const P = PRESETS.ttsko84;
+  const gen = (seed: number, scale: number) => generate("ttsko84", 256, 256, seed, scale).index;
+
+  it("3 色だけを使い、面積比が参照に近い", () => {
+    for (const seed of SEEDS) {
+      const m = gen(seed, 1);
+      const area = [0, 0, 0];
+      for (const v of m) area[v]++;
+      expect(area[0] + area[1] + area[2]).toBe(m.length);
+      [0.18, 0.46, 0.35].forEach((v, c) => {
+        expect(Math.abs(area[c] / m.length - v), `seed ${seed} color ${c}`).toBeLessThan(0.07);
+      });
+    }
+  });
+
+  it("どのスケールでも 3 色が残る", () => {
+    for (const seed of SEEDS)
+      for (const scale of [0.4, 0.7, 2, 5, 10])
+        expect(new Set(gen(seed, scale)).size, `${seed} ×${scale}`).toBe(3);
+  });
+
+  it("赤褐色は、カーキに掛かる位置へ寄せて刷る (beside)", () => {
+    /** 赤褐色の輪郭のうち、カーキに接する割合 (3 シードの平均) */
+    const touch = () => {
+      let khaki = 0;
+      let all = 0;
+      for (const seed of SEEDS) {
+        const m = gen(seed, 1);
+        m.forEach((v, i) => {
+          if (v !== 2 || i % 256 === 255) return;
+          if (m[i + 1] !== 2) all++;
+          if (m[i + 1] === 0) khaki++;
+        });
+      }
+      return khaki / all;
+    };
+    const on = touch();
+    PRESETS.ttsko84 = {
+      ...P,
+      marks: (P.marks as { draw: object[] }[]).map((M) => ({
+        ...M,
+        draw: M.draw.map((D) => ({ ...D, beside: undefined })),
+      })),
+    };
+    try {
+      expect(on).toBeGreaterThan(touch());
+    } finally {
+      PRESETS.ttsko84 = P;
+    }
+  });
+
+  it("limb の armR を使うのは ttsko84 だけ", () => {
+    for (const k of keys) {
+      const uses = (PRESETS[k].marks as { draw?: { armR?: 1 }[] }[]).some((M) =>
+        M.draw?.some((D) => D.armR),
+      );
+      expect(uses, k).toBe(k === "ttsko84");
+    }
+  });
+});
+
 describe("bme (濃淡の地と三角片)", () => {
   const inkOf = (P: (typeof PRESETS)["bme"]) =>
     ((P.marks ?? []) as { draw?: { ink: string }[] }[]).flatMap(

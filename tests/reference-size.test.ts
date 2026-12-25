@@ -26,6 +26,7 @@ const SAMPLES = [
     "vz95",
     "vz60",
     "m59es",
+    "nfp_navy",
   ] as const),
 ] as PresetKey[];
 

@@ -273,6 +273,8 @@ normal = normalize(tbn * mapN);
       thread: std(0x888888, 0.9),
       plastic,
       metal: std(0xb8bbbd, 0.32, 1),
+      // ファスナーの金具。軍用品は光らない黒染め
+      hardware: std(0x3a3b3c, 0.42, 0.7),
     };
   }
 

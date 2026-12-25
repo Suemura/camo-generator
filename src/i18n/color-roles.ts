@@ -51,6 +51,7 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   ピンクブラウン: "Pink Brown",
   ペールイエロー: "Pale Yellow",
   ホワイト: "White",
+  カーキグリーン: "Khaki Green",
   レッド: "Red",
   ミッドグレー: "Mid Grey",
   グレーグリーン: "Grey Green",
@@ -73,6 +74,13 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   ダークパープル: "Dark Purple",
   オーカー: "Ochre",
   エメラルドグリーン: "Emerald Green",
+  ペールグレーグリーン: "Pale Grey Green",
+  カーキブラウン: "Khaki Brown",
+  ブルーグリーン: "Blue Green",
+  ボトルグリーン: "Bottle Green",
+  ネイビー: "Navy",
+  グレーブラウン: "Grey Brown",
+  イエローグリーン: "Yellow Green",
 };
 
 /** 色役割名の表示。en で未定義なら ja 名をそのまま返す (URL 由来のカスタム名など) */

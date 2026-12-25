@@ -5,14 +5,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ExportPanel } from "@/components/ExportPanel";
 import { ExtractDialog } from "@/components/ExtractDialog";
 import { FabricPanel } from "@/components/FabricPanel";
-import {
-  fits,
-  PREVIEW_EDGE,
-  Preview,
-  type Tagged,
-  tileEdge,
-  type ViewMode,
-} from "@/components/Preview";
+import { fits, Preview, type Tagged, tileEdge, type ViewMode } from "@/components/Preview";
 import { Sample } from "@/components/Sample";
 import { PANEL_ID, type Panel, Selvage, Ticker } from "@/components/Selvage";
 import { Shelf, type ShelfState } from "@/components/Shelf";
@@ -23,8 +16,9 @@ import { PRESET_META } from "@/data/presets-meta";
 import { I18nProvider, type MessageKey, useI18n } from "@/i18n";
 import { areaShares } from "@/lib/area";
 import { downloadBlob, exportFilename, exportRaster, type Format, gridToSvg } from "@/lib/export";
-import { generateAsync, generateScaled } from "@/lib/generate";
+import { generateAsync, PREVIEW_EDGE } from "@/lib/generate";
 import { type Model3D, tileSizeMm } from "@/lib/preview3d-math";
+import { generateRequest } from "@/lib/request";
 import { canShareUrl, copyLink, shareImage } from "@/lib/share";
 import { slotsOf } from "@/lib/slots";
 import {
@@ -202,17 +196,7 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
     setBusy(t("app.busy.generating", { w: px.w, h: px.h }));
     setBusyProgress(0);
     try {
-      return await generateAsync(
-        {
-          preset: state.preset,
-          w: px.w,
-          h: px.h,
-          seed: state.seed,
-          scale: state.scale,
-          tileable: state.tileable,
-        },
-        setBusyProgress,
-      );
+      return await generateAsync(generateRequest(state, "export"), setBusyProgress);
     } finally {
       setBusy(null);
       setBusyProgress(null);
@@ -257,21 +241,8 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
 
   const onShare = useCallback(async () => {
     try {
-      // 共有用画像は長辺 2048px 上限
-      const px = outputPx(state);
-      const k = Math.min(1, 2048 / Math.max(px.w, px.h));
       setBusy(t("app.busy.shareImage"));
-      const res = await generateScaled(
-        {
-          preset: state.preset,
-          w: px.w,
-          h: px.h,
-          seed: state.seed,
-          scale: state.scale,
-          tileable: state.tileable,
-        },
-        { w: Math.round(px.w * k), h: Math.round(px.h * k) },
-      );
+      const res = await generateAsync(generateRequest(state, "share"));
       const blob = await exportRaster(res, palette, "png", undefined, {
         settings: state.fabric,
         seed: state.seed,

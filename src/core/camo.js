@@ -3147,6 +3147,7 @@ export function genSplinter(w, h, seed, scale, P, opt={}){
 // メッシュ (shardMesh) とラスタ化 (rasterShards) を分けて公開するのは、全画素がちょうど 1 回塗られることをテストで見るため。
 export function genShards(w, h, seed, scale, P, opt={}){
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
+  if(P.islands) return genIslands(w, h, seed, scale, P, opt, progress);
   const rng = mulberry32(seed ^ 0x3c6e);
 
   /* --- 1. メッシュ: 三角格子を頂点移動と対角線の交換で崩す --- */
@@ -3279,6 +3280,152 @@ export function genShards(w, h, seed, scale, P, opt={}){
   return {type:'shards', w, h, index: out};
 }
 
+// 離れた塊 (P.islands、ブルガリアのスプリンター 1979 系): 地色の上に、折れた多角形の塊が互いに触れずに並ぶ図案。
+// 画面を分割する M90 と違い、塊の間に必ず地色が残り、その幅は場所ごとに変わる (先端どうしがかすめる所もある)。
+//   - 塊は同じ三角形メッシュの合併。1 本の軸に沿って伸ばすので、長い辺と切り欠きのある折れた形になる
+//   - 隣の塊と共有する頂点だけを、塊ごとに自分の内側へ引っ込める。頂点を動かすので辺は直線のまま、
+//     隙間は一定幅の溝ではなく楔形になる (境目から一定距離を削ると、平行な溝が目立ち凹んだ角が丸まる)
+// P.islands: [{color, frac, size, long}] — frac は引っ込める前の面積比、size は三角形の平均面積の倍数、long は軸方向の伸び
+//   size は skew 乗の偏りで選ぶ (1 より大きいと小さい塊が多く、大きい塊が少し混じる)
+// P.lean: 軸の傾きの上限 (ラジアン、0 で真横)。P.compact: 塊のまとまりの強さ
+// P.gap: [min, max] 引っ込める量 (512px・scale 1.0 基準 px)
+function genIslands(w, h, seed, scale, P, opt, progress){
+  const rng = mulberry32(seed ^ 0x3c6e);
+  const { rw, rh, kx, ky } = refSize(w, h, opt), u = (rw/512) / scale;
+  const mesh = shardMesh(rw, rh, seed, scale, P, rng);
+  const { nt, s, a0, X, Y, T, N, dx, dy, triArea, fans } = mesh;
+  const nbr = (t, e) => (N[3*t+e] / 3) | 0;
+  const cx = new Float64Array(nt), cy = new Float64Array(nt), area = new Float64Array(nt);
+  for(let t=0; t<nt; t++){
+    const a = 3*t;
+    cx[t] = X[T[a]] + (dx(a, a+1) + dx(a, a+2))/3;
+    cy[t] = Y[T[a]] + (dy(a, a+1) + dy(a, a+2))/3;
+    area[t] = triArea(a, a+1, a+2);
+  }
+  if(progress) progress(0.2);
+
+  const own = new Int32Array(nt).fill(-1), col = new Uint8Array(nt);
+  const got = new Map(P.islands.map(I => [I, 0]));
+  // t の辺・頂点が、塊 id 以外の塊にいくつ触れるか。同色と辺で接すると 1 つの塊に見えるので禁じる (-1)
+  const contact = (t, id, c) => {
+    let n = 0;
+    for(let e=0; e<3; e++){
+      const o = nbr(t, e);
+      if(own[o] >= 0 && own[o] !== id){ if(col[o] === c) return -1; n += 2; }
+      if(fans[T[3*t+e]].some(r => own[r] >= 0 && own[r] !== id)) n++;
+    }
+    return n;
+  };
+  // 自分の塊と頂点 1 つだけで触れると、砂時計形のくびれや穴になる
+  const pinched = (t, id) => {
+    for(let e=0; e<3; e++){
+      const fan = fans[T[3*t+e]], seen = [t];
+      for(let i=0; i<seen.length; i++) for(let f=0; f<3; f++){
+        const r = nbr(seen[i], f);
+        if(own[r] === id && fan.includes(r) && !seen.includes(r)) seen.push(r);
+      }
+      if(fan.some(r => own[r] === id && !seen.includes(r))) return true;
+    }
+    return false;
+  };
+  let id = 0;
+  for(let miss=0; miss<nt*2; ){
+    let I = null, need = 0;
+    for(const [J, g] of got){ const d = 1 - g/(J.frac*rw*rh); if(d > need){ need = d; I = J; } }
+    if(!I) break;
+    // 空いた所から始める。候補のうち他の塊に触れないものを採る
+    let q0 = -1;
+    for(let k=0; k<24 && q0<0; k++){
+      const t = Math.floor(rng()*nt);
+      const n = own[t] < 0 ? contact(t, id, I.color) : -1;
+      if(n >= 0 && n <= k/6) q0 = t;
+    }
+    if(q0 < 0){ miss++; continue; }
+    const goal = (I.size[0] + (I.size[1] - I.size[0])*rng()**P.skew)*a0, th = (rng()*2 - 1)*P.lean, cs = Math.cos(th), sn = Math.sin(th);
+    const mem = [q0];
+    let ar = area[q0];
+    own[q0] = id; col[q0] = I.color;
+    while(ar < goal){
+      let best = -1, bs = Infinity;
+      for(const m of mem) for(let e=0; e<3; e++){
+        const r = nbr(m, e);
+        if(own[r] >= 0) continue;
+        const n = contact(r, id, I.color);
+        if(n < 0 || pinched(r, id)) continue;
+        let shared = 0;   // 自分の塊と 2 辺で接する三角形を優先し、切り込みを埋めて長い辺を残す
+        for(let f=0; f<3; f++) if(own[nbr(r, f)] === id) shared++;
+        const ex = wrapD(cx[r]-cx[q0], rw), ey = wrapD(cy[r]-cy[q0], rh);
+        const sc = Math.hypot((ex*cs + ey*sn)/I.long, -ex*sn + ey*cs)/s + rng()*0.6 + n*0.6 - shared*P.compact;
+        if(sc < bs){ bs = sc; best = r; }
+      }
+      if(best < 0) break;
+      own[best] = id; col[best] = I.color; mem.push(best); ar += area[best];
+    }
+    got.set(I, got.get(I) + ar);
+    // 伸びる先が無く小さく終わった塊は、版の欠片に見えるので戻す
+    if(ar < I.size[0]*a0*0.7){ for(const t of mem){ own[t] = -1; col[t] = 0; } got.set(I, got.get(I) - ar); miss++; continue; }
+    id++;
+  }
+  if(progress) progress(0.6);
+
+  // 三角形の角ごとの移動量。同じ塊の三角形は同じ頂点を同じだけ動かすので、塊の内側に隙間はできない
+  const mx = new Float64Array(nt*3), my = new Float64Array(nt*3);
+  fans.forEach((fan, v) => {
+    const ids = new Set(fan.map(t => own[t]).filter(i => i >= 0));
+    if(ids.size < 2) return;
+    for(const i of ids){
+      const mine = fan.filter(t => own[t] === i);
+      let ax = 0, ay = 0, room = Infinity;
+      const corner = mine.map(t => 3*t + [0, 1, 2].find(e => T[3*t+e] === v));
+      mine.forEach((t, k) => {
+        const a = 3*t, c = corner[k], b = a + (c-a+1)%3, d = a + (c-a+2)%3;
+        ax += (dx(c, b) + dx(c, d))/2; ay += (dy(c, b) + dy(c, d))/2;
+        room = Math.min(room, 2*area[t]/Math.hypot(dx(b, d), dy(b, d)));
+      });
+      const l = Math.hypot(ax, ay) || 1, m = Math.min(randRange(rng, P.gap[0], P.gap[1])*u, room*0.45);
+      for(const c of corner){ mx[c] = ax/l*m; my[c] = ay/l*m; }
+    }
+  });
+  const out = new Uint8Array(w*h);
+  const drawn = {...mesh, X: X.map(v => v*kx), Y: Y.map(v => v*ky),
+    dx: (a, b) => (dx(a, b) + mx[b] - mx[a])*kx, dy: (a, b) => (dy(a, b) + my[b] - my[a])*ky, ox: k => mx[k]*kx, oy: k => my[k]*ky};
+  rasterShards(drawn, w, h, (i, t) => { if(own[t] >= 0) out[i] = col[t]; });
+  if(progress) progress(0.9);
+  if(P.waves) applyWaves(out, w, h, seed, u, P.waves, { rw, rh, kx, ky });
+  if(progress) progress(1);
+  return {type:'shards', w, h, index: out};
+}
+
+// 波形の雨線 (P.waves)。applyRain の直線の雨と違い、列の中で長短の線が狭い一定の隙間で続き、地色の上にだけ出る。
+// {color, spacing, len, gap, thick, amp, period, jitter, floor} — 長さは 512px・scale 1.0 基準 px。
+//   floor: 列の間隔の下限 (previewPx の倍数)。scale が大きいときは線の寸法を全部まとめて止め、塗り潰しを防ぐ
+// 列数・線の数は基準寸法で決め、上下左右の周期に割り切らせるのでタイルの継ぎ目で線が切れない
+function applyWaves(index, w, h, seed, u, R, { rw, rh, kx, ky }){
+  const z = Math.max(u, R.floor*previewPx(rw, rh)/R.spacing);
+  const nx = Math.max(1, Math.round(rw / (R.spacing*z))), cw = rw/nx;
+  const ny = Math.max(1, Math.round(rh / ((R.len + R.gap)*z)));
+  const half = Math.max(R.thick*z, previewPx(rw, rh))/2;
+  const src = index.slice();
+  for(let gx=0; gx<nx; gx++){
+    // 線の長さを 0.5〜1.5 倍に散らし、合計が列の高さになるよう縮尺を合わせる
+    const len = Array.from({length: ny}, (_, k) => R.len*(0.5 + hash2(gx, k, seed ^ 0x2c4d)) + R.gap);
+    const fit = rh / len.reduce((a, b) => a + b, 0);
+    let top = hash2(gx, 1, seed ^ 0x91b3)*rh;
+    for(let k=0; k<ny; k++){
+      const x0 = (gx + 0.5 + R.jitter*(hash2(gx, k, seed ^ 0x6e11) - 0.5))*cw;
+      const end = top + (len[k] - R.gap)*fit, ph = hash2(gx, k, seed ^ 0x18c1)*Math.PI*2;
+      const om = 2*Math.PI / (R.period*z*(0.8 + 0.4*hash2(gx, k, seed ^ 0x63b5))), amp = R.amp*z;
+      for(let y=Math.ceil(top*ky - 0.5); y + 0.5 < end*ky; y++){
+        const a = ((y + 0.5)/ky - top)*om + ph, x = x0 + amp*Math.sin(a);
+        const r = half*Math.hypot(1, amp*om*Math.cos(a)), row = wrapI(y, h)*w;   // 傾いた所でも線の太さを保つ
+        const lo = Math.ceil((x - r)*kx - 0.5), hi = Math.max(lo + 1, Math.ceil((x + r)*kx - 0.5));
+        for(let q=lo; q<hi; q++){ const i = row + wrapI(q, w); if(src[i] === 0) index[i] = R.color; }
+      }
+      top = end + R.gap*fit;
+    }
+  }
+}
+
 // 三角形メッシュ。w×h のトーラスを隙間も重なりも無く覆う三角形 nt 個を返す。
 // 三角形 t の頂点 e の座標は (X[T[3t+e]] + w*KX[3t+e], Y[T[3t+e]] + h*KY[3t+e])。周期番号 KX / KY を持つのは、
 // 短辺が数段しかない横長・縦長では「最も近い像」が正しい頂点とは限らず、裏返った三角形を正常と誤認するため。
@@ -3366,9 +3513,9 @@ export function shardMesh(w, h, seed, scale, P, rng = mulberry32(seed ^ 0x3c6e))
 // 画素中心がちょうど辺に乗ると、丸め誤差しだいで両側から漏れたり二重に塗られたりする。動かなかった格子の辺で
 // 実際に起きるので、判定点を丸め誤差より十分大きく画素より十分小さい量 (EX ≫ EY) だけ右下へずらして避ける
 export function rasterShards(mesh, w, h, fill){
-  const { nt, X, Y, T, dx, dy } = mesh, EX = 1e-6, EY = 1e-8;
+  const { nt, X, Y, T, dx, dy, ox, oy } = mesh, EX = 1e-6, EY = 1e-8;
   for(let t=0; t<nt; t++){
-    const a = 3*t, x0 = X[T[a]], y0 = Y[T[a]];
+    const a = 3*t, x0 = X[T[a]] + (ox ? ox(a) : 0), y0 = Y[T[a]] + (oy ? oy(a) : 0);
     const px = [x0, x0+dx(a, a+1), x0+dx(a, a+2)], py = [y0, y0+dy(a, a+1), y0+dy(a, a+2)];
     const y1 = Math.ceil(Math.max(...py));
     for(let y=Math.floor(Math.min(...py)); y<=y1; y++){

@@ -561,12 +561,29 @@ function growCluster(grid, gw, gh, rng, sx, sy, o){
     return true;
   };
   if(o.rim && !rimOk(sx,sy)) return 0;
+  // apart: 先に刷った同じ色の塊からマンハッタン距離 apart 以内のセルを取り込まない (WAVEPAT の波筋)。
+  // 細い flow の筋は、放っておくと隣の筋に接して太い塊に戻る。離しておくと、間に下の色が残って平行な筋が並ぶ。
+  // 自分のセルは own で見分ける。既定 (apart 無し) では評価しないので、rng の消費も出力も変わらない
+  const apart = o.apart|0, own = apart ? new Set() : null;
+  const apartOk = (x,y)=>{
+    for(let dy=-apart; dy<=apart; dy++) for(let dx=-apart; dx<=apart; dx++){
+      if(Math.abs(dx)+Math.abs(dy) > apart) continue;
+      let nx = x+dx, ny = y+dy;
+      if(wrap){ nx = wrapI(nx, gw); ny = wrapI(ny, gh); }
+      else if(nx<0||nx>=gw||ny<0||ny>=gh) continue;
+      const j = ny*gw+nx;
+      if(grid[j]===o.color && !own.has(j)) return false;
+    }
+    return true;
+  };
+  if(apart && !apartOk(sx,sy)) return 0;
   const push = (x,y)=>{
     if(wrap){ x = wrapI(x, gw); y = wrapI(y, gh); }
     else if(x<0||x>=gw||y<0||y>=gh) return;
     const i = y*gw+x;
     if(grid[i]===o.color || !eat.has(grid[i]) || inFront.has(i)) return;
     if(o.rim && !rimOk(x,y)) return;
+    if(apart && !apartOk(x,y)) return;
     frontier.push({x,y}); inFront.add(i);
   };
   const sameNbr = (x,y)=>{
@@ -586,6 +603,7 @@ function growCluster(grid, gw, gh, rng, sx, sy, o){
   const dX = (x)=> wrap ? wrapD(x-cx, gw) : x-cx;
   const dY = (y)=> wrap ? wrapD(y-cy, gh) : y-cy;
   grid[sy*gw+sx] = o.color;
+  if(apart) own.add(sy*gw+sx);
   let placed = 1;
   push(sx+1,sy); push(sx-1,sy); push(sx,sy+1); push(sx,sy-1);
   // brush: 1 回の成長で刷る角片の一辺 (セル)。輪郭の段はセル 1 つ、形の最小単位は brush セルの角片になる
@@ -599,6 +617,7 @@ function growCluster(grid, gw, gh, rng, sx, sy, o){
       const q = qy*gw+qx;
       if(!eat.has(grid[q])) continue;
       grid[q] = o.color; placed++;
+      if(apart) own.add(q);
       push(qx+1,qy); push(qx-1,qy); push(qx,qy+1); push(qx,qy-1);
     }
   };
@@ -637,6 +656,7 @@ function growCluster(grid, gw, gh, rng, sx, sy, o){
     inFront.delete(i);
     if(!eat.has(grid[i])) continue;
     grid[i] = o.color;
+    if(apart) own.add(i);
     placed++;
     cx += dX(x)/Math.min(placed, 30);
     cy += dY(y)/Math.min(placed, 30);
@@ -706,7 +726,7 @@ function growLayer(grid, gw, gh, rng, o){
       color: o.color, target: size, canEat: o.canEat,
       compact: o.compact, drift: o.drift, jitter: o.jitter,
       wander: o.wander, elongX: o.elongX, elongY: o.elongY, wrap: o.wrap, brush: o.brush, rim: o.rim, rough: o.rough,
-      flow: o.flow, flowAt: o.flowAt,
+      flow: o.flow, flowAt: o.flowAt, apart: o.apart,
     });
   }
 }
@@ -882,7 +902,7 @@ export function genGrowth(w, h, seed, scale, P, opt={}){
       minSize: cells(L.min), maxSize: cells(L.max), maxTries,
       compact: L.compact, drift: L.drift, jitter: L.jitter,
       wander: L.wander, elongX: L.elongX, elongY: L.elongY, wrap, brush: L.brush, chain: L.chain, rim: L.rim, rough,
-      flow: L.flow, flowAt,
+      flow: L.flow, flowAt, apart: L.apart,
     });
     if(prev) frayLayer(grid, prev, gw, gh, rng, wrap, L);
   }
@@ -7288,6 +7308,39 @@ export const PRESETS = {
         {ink:'dot', n:7, r:[9,16], gap:150}]},
       {color:0, ripple:0, round:0, avoid:[4,5], draw:[{ink:'tri', n:4, r:[32,42], gap:420}]},
     ],
+  },
+  // WAVEPAT 風 (韓国海兵隊 2010、물결무늬)。参照は布地の写真 (refs/private/wavepat.jpg、600px 角) で、目視比較と実測だけに使う。
+  // 再現する特徴 (参照を照明むらを除いて 4 色に分け、102 セル角の格子に直して測った値):
+  //   - 1 セルは約 5.8px → 512px に 102 セル。輪郭はセル単位で硬い → cell 5、growDither 0
+  //   - 面積比は黒 0.36 / 緑 0.18 / サンド 0.20 / ライトタン 0.26。黒が最も大きくつながる → 黒を index 0 の地にする
+  //   - 塊も筋も斜めに流れ、向きは場所で緩やかに変わる。17 セル角の窓で測ると水平から約 70 度の右上がりが大半で、
+  //     右下がりは少ない → 全層が 1 つの flowField を共有し、右上がりを中心に振る
+  //   - ライトタンの大きな面に、サンドの細い筋が 1〜3 セルおきに並んで波紋になる → 大きな面を先に置き、
+  //     その上だけに強い flow の筋を刷る。apart で隣の筋と離さないと、筋が接して太い塊に戻る
+  //   - 波紋の外は、短く流れる塊と 1〜2 セルの粒が 4 色とも細かく入り組む → 小さい塊と粒の層を後から重ねる
+  // 実物の柄に混じる海兵隊の紋章は再現しない
+  wavepat: {
+    name:'WAVEPAT 風 (韓国海兵隊 2010)', kind:'growth', ref:'wavepat',
+    cell:5, growDither:0, sizeByWidth:true,
+    flowField:{angle:.55, sway:.75, waves:3},
+    layers:[
+      {color:1, ratio:.27, eat:[0], min:.002, max:.012, compact:.3, drift:.6, jitter:1.2, wander:.3, flow:1.6, stratify:6},
+      {color:3, ratio:.24, eat:[0,1], min:.025, max:.05, compact:.6, drift:.6, jitter:.8, wander:.3, flow:1.4, stratify:2},
+      // 波紋の筋。濃い筋は少しだけ混ぜる
+      {color:2, ratio:.09, eat:[3], min:.0006, max:.0022, compact:0, drift:.6, jitter:.8, wander:.3, flow:9, apart:1},
+      {color:1, ratio:.012, eat:[3], min:.0004, max:.001, compact:0, drift:.6, jitter:.8, wander:.3, flow:9, apart:1},
+      // 波紋の外の小さい塊
+      {color:3, ratio:.12, eat:[0,1], min:.0008, max:.006, compact:.3, drift:.6, jitter:1.2, wander:.3, flow:2},
+      {color:1, ratio:.045, eat:[0], min:.0003, max:.0016, compact:.3, drift:.6, jitter:1.2, wander:.3, flow:2},
+      {color:2, ratio:.085, eat:[0,1], min:.0003, max:.0016, compact:.1, drift:.6, jitter:1.2, wander:.3, flow:3, apart:1},
+      {color:0, ratio:.02, eat:[1,3], min:.0004, max:.002, compact:.2, drift:.6, jitter:.8, wander:.3, flow:4},
+      // 粒
+      {color:2, ratio:.02, eat:[0,1,3], min:.0001, max:.0002},
+      {color:3, ratio:.012, eat:[0,1,2], min:.0001, max:.0002},
+    ],
+    // 実測: node tools/extract-palette.mjs refs/private/wavepat.jpg 5 --max-edge=600 --core=1 --median=3 --chroma=2 --crop=0,326,600,274
+    // 透かしより下だけで測る (上半分は布のしわで明暗が大きく振れる)。5 つのうち #a6a5a6 は、しわの影に入ったライトタンなので使わない
+    colors:[{name:'ブラック', hex:'#5d6165'}, {name:'オリーブグリーン', hex:'#6e736b'}, {name:'サンド', hex:'#7f8480'}, {name:'ライトタン', hex:'#c0c1c2'}],
   },
 };
 

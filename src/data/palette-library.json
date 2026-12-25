@@ -6897,5 +6897,73 @@
     "note": "縦に近い細い茎。面積は最小",
     "noteEn": "Thin, nearly vertical stems. Smallest area",
     "source": "app プリセット実測値 (src/core/camo.js)。幅 960px の PNG で数えた画素の最頻値。参照は Wikimedia Commons「File:Bariolage multi-environnement pattern.svg」(Kilyann Le Hen, CC BY-SA 4.0、https://commons.wikimedia.org/wiki/File:Bariolage_multi-environnement_pattern.svg) の図で、実物の布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "wavepat-black",
+    "name": "WAVEPAT ブラック",
+    "nameEn": "WAVEPAT Black",
+    "std": "WAVEPAT (実測)",
+    "stdEn": "WAVEPAT (measured)",
+    "code": "wavepat-1",
+    "hex": "#5d6165",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-wavepat", "uniform"],
+      "country": ["kr"]
+    },
+    "note": "WAVEPAT の地色。面積は最大。写真では青みのある灰色に写る",
+    "noteEn": "Ground color of WAVEPAT. Largest area. Photographs as a bluish grey",
+    "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/wavepat.jpg 5 --max-edge=600 --core=1 --median=3 --chroma=2 --crop=0,326,600,274。参照は Camopedia の布地写真 (Rok42.jpg、https://www.camopedia.org/index.php/South_Korea、権利表記なし) で、公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "wavepat-olivegreen",
+    "name": "WAVEPAT オリーブグリーン",
+    "nameEn": "WAVEPAT Olive Green",
+    "std": "WAVEPAT (実測)",
+    "stdEn": "WAVEPAT (measured)",
+    "code": "wavepat-2",
+    "hex": "#6e736b",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-wavepat", "uniform"],
+      "country": ["kr"]
+    },
+    "note": "黒の上に斜めに流れる塊",
+    "noteEn": "Patches running diagonally over the black",
+    "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/wavepat.jpg 5 --max-edge=600 --core=1 --median=3 --chroma=2 --crop=0,326,600,274。参照は Camopedia の布地写真 (Rok42.jpg、https://www.camopedia.org/index.php/South_Korea、権利表記なし) で、公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "wavepat-sand",
+    "name": "WAVEPAT サンド",
+    "nameEn": "WAVEPAT Sand",
+    "std": "WAVEPAT (実測)",
+    "stdEn": "WAVEPAT (measured)",
+    "code": "wavepat-3",
+    "hex": "#7f8480",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-wavepat", "uniform"],
+      "country": ["kr"]
+    },
+    "note": "ライトタンの面に並ぶ細い波筋と小さな塊。写真では灰緑に写る",
+    "noteEn": "Thin ripples across the light tan and small patches. Photographs as a grey green",
+    "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/wavepat.jpg 5 --max-edge=600 --core=1 --median=3 --chroma=2 --crop=0,326,600,274。参照は Camopedia の布地写真 (Rok42.jpg、https://www.camopedia.org/index.php/South_Korea、権利表記なし) で、公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "wavepat-lighttan",
+    "name": "WAVEPAT ライトタン",
+    "nameEn": "WAVEPAT Light Tan",
+    "std": "WAVEPAT (実測)",
+    "stdEn": "WAVEPAT (measured)",
+    "code": "wavepat-4",
+    "hex": "#c0c1c2",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-wavepat", "uniform"],
+      "country": ["kr"]
+    },
+    "note": "最も明るい大きな面。写真ではほぼ無彩色に写る",
+    "noteEn": "The large, lightest areas. Photographs as nearly neutral",
+    "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/wavepat.jpg 5 --max-edge=600 --core=1 --median=3 --chroma=2 --crop=0,326,600,274。参照は Camopedia の布地写真 (Rok42.jpg、https://www.camopedia.org/index.php/South_Korea、権利表記なし) で、公的な測色値ではない。画像はリポジトリに含めない"
   }
 ]

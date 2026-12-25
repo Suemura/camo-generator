@@ -136,6 +136,7 @@ export const USE_LABEL: Record<string, L10n> = {
   "camo-flora98": { ja: "フローラ (ロシア)", en: "Flora (Russia)" },
   "camo-ttsko84": { ja: "TTsKO (ソ連 1984)", en: "TTsKO (USSR 1984)" },
   "camo-bme": { ja: "BME (フランス)", en: "BME (France)" },
+  "camo-wavepat": { ja: "WAVEPAT (韓国海兵隊)", en: "WAVEPAT (ROK Marines)" },
   "camo-cce": { ja: "CCE (フランス)", en: "CCE (France)" },
   "camo-jasdf_digital": { ja: "空自デジタル迷彩", en: "JASDF Digital" },
   "camo-nfp": { ja: "NFP (オランダ)", en: "NFP (Netherlands)" },

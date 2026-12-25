@@ -4,6 +4,7 @@
 //   rough       — 成長の進みやすさにむらを付け、輪郭を入り組ませる (M-MDU-10)
 //   sizeByWidth — 塊の大きさを幅基準にし、縦横比を変えても粒度と面積比を保つ
 //   flow        — 塊を flowField の向きへ伸ばす (TTsMKK の斜めの流れ)
+//   apart       — 先に刷った同じ色の塊から離す (WAVEPAT の平行な波筋)
 import { describe, expect, it } from "vitest";
 import {
   flowField,
@@ -114,7 +115,7 @@ describe("genGrowth の rim", () => {
 describe("genGrowth の sizeByWidth", () => {
   it("有効なのは rok_granite 以降に足したプリセットだけ (以前のものは共有 URL の絵が変わるので無効のまま)", () => {
     const on = (Object.keys(PRESETS) as PresetKey[]).filter((k) => PRESETS[k].sizeByWidth);
-    expect(on).toEqual(["rok_granite", "jasdf_digital", "m10rs", "ttsmkk44"]);
+    expect(on).toEqual(["rok_granite", "jasdf_digital", "m10rs", "ttsmkk44", "wavepat"]);
   });
   it("正方形では有効・無効の出力が同じ", () => {
     for (const key of ["marpat", "rok_granite"] as const) {
@@ -273,11 +274,11 @@ describe("genGrowth の flow", () => {
     // 1 色の面積で割って比率にする
     return diff / (512 / 6) ** 2 / 0.4 / SEEDS.length;
   };
-  it("flow を持つのは ttsmkk44 だけ", () => {
+  it("flow を持つのは ttsmkk44 と wavepat だけ", () => {
     const on = (Object.keys(PRESETS) as PresetKey[]).filter(
       (k) => PRESETS[k].flowField || (layersOf(k) as FlowOpt[]).some((l) => l.flow),
     );
-    expect(on).toEqual(["ttsmkk44"]);
+    expect(on).toEqual(["ttsmkk44", "wavepat"]);
   });
   it("指定した角度に流れ、角度の符号で向きが反転する", () => {
     expect(slant({ flow: 4 }, { angle: Math.PI / 4 })).toBeGreaterThan(0.2);
@@ -320,5 +321,132 @@ describe("genGrowth の flow", () => {
       expect([g?.gw, g?.gh]).toEqual([base?.gw, base?.gh]);
       expect(g?.cellColor).toEqual(base?.cellColor);
     }
+  });
+});
+
+describe("WAVEPAT 風の波", () => {
+  const V = PRESETS.wavepat;
+  type WaveLayer = { color: number; flow?: number; apart?: number; max: number };
+  const layers = V.layers as WaveLayer[];
+  const field = V.flowField as { angle: number; sway: number; waves: number };
+  const TAN = 3;
+  /** 17 セル角の窓ごとに、ライトタンの縁の勾配 (構造テンソル) から流れの角度を測る (ラジアン、右上がりが正) */
+  const directions = (P: typeof V, seed: number) => {
+    const { grid } = genGrowth(512, 512, seed, 1, P);
+    if (!grid) throw new Error("grid が無い");
+    const { gw, gh, cellColor: g } = grid;
+    const at = (x: number, y: number) => {
+      let n = 0;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++)
+          if (g[((y + dy + gh) % gh) * gw + ((x + dx + gw) % gw)] === TAN)
+            n += (2 - Math.abs(dx)) * (2 - Math.abs(dy));
+      return n;
+    };
+    const W = 17;
+    const out: { x: number; y: number; angle: number }[] = [];
+    for (let wy = 0; wy + W <= gh; wy += W) {
+      for (let wx = 0; wx + W <= gw; wx += W) {
+        let xx = 0;
+        let yy = 0;
+        let xy = 0;
+        for (let y = wy; y < wy + W; y++) {
+          for (let x = wx; x < wx + W; x++) {
+            const dx = at(x + 1, y) - at(x - 1, y);
+            const dy = at(x, y + 1) - at(x, y - 1);
+            xx += dx * dx;
+            yy += dy * dy;
+            xy += dx * dy;
+          }
+        }
+        // 向きの揃わない窓 (ライトタンがほとんど無いなど) は角度が決まらないので除く
+        if (Math.hypot(xx - yy, 2 * xy) < 0.25 * (xx + yy) || xx + yy === 0) continue;
+        const angle = -(0.5 * Math.atan2(2 * xy, xx - yy) + Math.PI / 2);
+        out.push({ x: wx + W / 2, y: wy + W / 2, angle });
+      }
+    }
+    return { out, gw, gh };
+  };
+  /** 向きの揃い (0 = ばらばら、1 = 全ての窓が同じ向き)。180 度の違いは同じ向きとみなす */
+  const aligned = (a: number[]) =>
+    Math.hypot(
+      a.reduce((s, v) => s + Math.cos(2 * v), 0),
+      a.reduce((s, v) => s + Math.sin(2 * v), 0),
+    ) / a.length;
+  const still = { ...V, flowField: { ...field, sway: 0 } };
+
+  it("流れの向きは場所で変わり、その場所の flowField に沿う (向きを固定すると揃う)", () => {
+    for (const seed of SEEDS) {
+      const { out, gw, gh } = directions(V, seed);
+      const at = flowField(field, gw, gh, seed, 1);
+      expect(out.length).toBeGreaterThan(15);
+      // 向きは窓ごとに散るが、その場所の flowField を引くと揃う
+      expect(aligned(out.map((d) => d.angle))).toBeLessThan(0.87);
+      expect(aligned(out.map((d) => d.angle - at(d.x, d.y)))).toBeGreaterThan(0.78);
+      expect(aligned(directions(still, seed).out.map((d) => d.angle))).toBeGreaterThan(0.9);
+    }
+  });
+  it("apart を持つのは wavepat だけ", () => {
+    const on = (Object.keys(PRESETS) as PresetKey[]).filter(
+      (k) =>
+        PRESETS[k].kind === "growth" && (PRESETS[k].layers as WaveLayer[]).some((l) => l.apart),
+    );
+    expect(on).toEqual(["wavepat"]);
+  });
+  it.each([true, false])(
+    "波筋どうしは接しない。apart を外すと接して太る (tileable: %s)",
+    (tileable) => {
+      const ripple = layers.find((l) => l.apart);
+      if (!ripple) throw new Error("apart の層が無い");
+      /** 筋の層だけを空の地に刷ったときの、最も大きい塊のセル数 */
+      const largest = (apart: number | undefined, seed: number) => {
+        const layer = { ...ripple, eat: [0], ratio: 0.2, apart };
+        const { grid } = genGrowth(512, 512, seed, 1, { ...V, layers: [layer] }, { tileable });
+        if (!grid) throw new Error("grid が無い");
+        const { gw, gh, cellColor: g } = grid;
+        const seen = new Uint8Array(g.length);
+        let max = 0;
+        for (let i = 0; i < g.length; i++) {
+          if (!g[i] || seen[i]) continue;
+          const stack = [i];
+          seen[i] = 1;
+          let size = 0;
+          for (let c = stack.pop(); c !== undefined; c = stack.pop()) {
+            size++;
+            const x = c % gw;
+            const y = Math.floor(c / gw);
+            for (const [dx, dy] of [
+              [1, 0],
+              [-1, 0],
+              [0, 1],
+              [0, -1],
+            ]) {
+              const nx = x + dx;
+              const ny = y + dy;
+              if (!tileable && (nx < 0 || nx >= gw || ny < 0 || ny >= gh)) continue;
+              const j = ((ny + gh) % gh) * gw + ((nx + gw) % gw);
+              if (seen[j] || !g[j]) continue;
+              seen[j] = 1;
+              stack.push(j);
+            }
+          }
+          max = Math.max(max, size);
+        }
+        return { max, limit: Math.round(gw * gw * ripple.max) };
+      };
+      for (const seed of SEEDS) {
+        const on = largest(ripple.apart, seed);
+        expect(on.max).toBeLessThanOrEqual(on.limit);
+        const off = largest(undefined, seed);
+        expect(off.max).toBeGreaterThan(off.limit * 2);
+      }
+    },
+  );
+  it("apart: 0 は指定なしと同じ出力", () => {
+    const zero = { ...PRESETS.ttsmkk44 };
+    zero.layers = (zero.layers as WaveLayer[]).map((l) => ({ ...l, apart: 0 }));
+    expect(genGrowth(256, 256, 1234, 1, zero).index).toEqual(
+      generate("ttsmkk44", 256, 256, 1234, 1).index,
+    );
   });
 });

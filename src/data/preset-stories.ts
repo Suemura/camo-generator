@@ -1265,6 +1265,27 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       },
     ],
   },
+  wineleaf53: {
+    summary: {
+      ja: "米国で 1953 年に登場した両面柄の、葉を描いた緑の面。海兵隊のシェルターハーフ（携帯テントの布）に使われ、1959 年には両面のヘルメットカバーにも採用された。",
+      en: "The green, leaf-printed side of a reversible American pattern introduced in 1953. It was used for the Marine Corps shelter half, a piece of tent cloth, and from 1959 for a reversible helmet cover.",
+    },
+    trivia: {
+      ja: "裏面の茶色い雲の柄は「ミッチェル」と呼ばれる。ELMC のブログによると、この名は葉の面にも誤って使われることが多い。葉の面の通称は「ワインリーフ」や「バインリーフ」。",
+      en: "The brown cloud design on the other side is known as “Mitchell”. According to the ELMC blog, that name is often applied to the leaf side by mistake. The leaf side is nicknamed “wine leaf” or “vine leaf”.",
+    },
+    sources: [
+      camopedia("USA"),
+      {
+        label: "ELMC Blog: Marine Corps Camo",
+        url: "https://blog.elmc.co/view-post/marine-corps-camo",
+      },
+      {
+        label: "Vietnam Gear: Mitchell Pattern Helmet Cover",
+        url: "https://www.vietnamgear.com/kit.aspx?kit=374",
+      },
+    ],
+  },
 };
 
 /** 関連する迷彩の組 (原型と派生、配色違い、置き換え、強い影響)。どちらの詳細画面にも互いを出すので片方向だけ書く */
@@ -1347,6 +1368,7 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["taz83", "taz90"],
   ["taz90", "taz07"],
   ["taz90", "mut16"],
+  ["mitchell53", "wineleaf53"],
 ];
 
 export function relatedPresets(key: PresetKey): PresetKey[] {

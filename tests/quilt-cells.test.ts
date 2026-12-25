@@ -1,9 +1,8 @@
 // セル格子上のクイルト (P.cells / P.spread、ABU) の構造不変条件。
 // 実物の輪郭は縦横の階段だけなので、すべての画素がセル格子に乗ることを固定する。
 import { describe, expect, it } from "vitest";
-import { PREVIEW_EDGE } from "../src/components/Preview";
 import { cellGrid, generate, PRESETS, type PresetKey } from "../src/core/camo.js";
-import { previewSize } from "../src/lib/generate";
+import { PREVIEW_EDGE, previewSize } from "../src/lib/generate";
 import { PAPER_PRESETS, PX_PRESETS, toPx } from "../src/lib/units";
 
 const SEEDS = [1234, 777, 211025];

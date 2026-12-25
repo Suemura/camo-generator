@@ -86,8 +86,11 @@ export interface GenerateOptions {
   progress?: (fraction: number) => void;
   /** 多段解像度の基準長辺 (既定 1024)。これを超える出力は縮小生成 → 拡大 → 実寸で後処理 */
   baseMax?: number;
-  /** 縮小版を作るときの、元の出力寸法。縦横比で配置が決まる手法 (genDrip) が元と同じ絵を作るために使う */
-  full?: { w: number; h: number };
+  /**
+   * 絵を決める寸法。模様の数・配置・色の割り当てをこの寸法で決め、w×h には同じ絵を描く。
+   * 省略時は w×h。w×h と同じ縦横比にする (違うと絵が伸びる)。クイルト系では baseMax より優先する
+   */
+  ref?: { w: number; h: number };
 }
 export interface GenResult {
   w: number;

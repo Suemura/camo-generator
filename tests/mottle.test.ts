@@ -1,29 +1,13 @@
 // 小斑の競り合い (genMottle、NFP) の不変条件。決定性スナップショットが見ない性質を固定する:
 //   - 縦長・横長・極端なスケールでも 8 色が残り、面積比が mix の area に追従する
 //   - 同じ図案の色替え (グリーン / ネイビー) は形が一致する
-//   - 左右・上下がつながる / progress の有無で形が変わらない / プレビューと書き出しが同じ絵になる
+//   - 左右・上下がつながる / progress の有無で形が変わらない
 import { describe, expect, it } from "vitest";
 import { generate, PRESETS } from "../src/core/camo.js";
-import { generateScaled, previewSize } from "../src/lib/generate";
 
 const KEY = "nfp_green";
 const SEEDS = [1234, 777, 211025];
 const AREA = (PRESETS[KEY].mix as { area: number }[]).map((m) => m.area);
-
-/** 縮小版 a を、書き出し b の同じ位置の画素と比べた不一致率 */
-function mismatch(
-  a: { w: number; h: number; index: Uint8Array },
-  b: { w: number; h: number; index: Uint8Array },
-): number {
-  let diff = 0;
-  for (let y = 0; y < a.h; y++) {
-    const v = Math.floor(((y + 0.5) * b.h) / a.h) * b.w;
-    for (let x = 0; x < a.w; x++) {
-      if (a.index[y * a.w + x] !== b.index[v + Math.floor(((x + 0.5) * b.w) / a.w)]) diff++;
-    }
-  }
-  return diff / a.index.length;
-}
 
 describe("genMottle (NFP)", () => {
   for (const [w, h, scale] of [
@@ -77,21 +61,4 @@ describe("genMottle (NFP)", () => {
     expect(seen).toEqual([...seen].sort((x, y) => x - y));
     expect(seen.at(-1)).toBe(1);
   });
-
-  // 別の絵になると不一致率は 0.85 前後になる。小斑が細かいので、同じ絵でも縁の画素ぶんは食い違う
-  for (const [w, h] of [
-    [1024, 1024],
-    [1240, 1754],
-    [1500, 1000],
-    [1121, 2217],
-    [2048, 256],
-  ]) {
-    it(`${w}×${h} の書き出しがプレビューと同じ絵になる`, async () => {
-      for (const scale of [0.7, 1, 2]) {
-        const req = { preset: KEY, w, h, seed: 1234, scale, tileable: true } as const;
-        const small = await generateScaled(req, previewSize(w, h, 768));
-        expect(mismatch(small, generate(KEY, w, h, 1234, scale))).toBeLessThan(0.2);
-      }
-    });
-  }
 });

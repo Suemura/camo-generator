@@ -4,7 +4,8 @@
 //   - progress の有無で形が変わらない / プレビューと書き出しが同じ絵になる
 import { describe, expect, it } from "vitest";
 import { genDrip, generate, PRESETS, type Preset } from "../src/core/camo.js";
-import { generateScaled, previewSize } from "../src/lib/generate";
+import { previewSize, referenceSize, shareSize } from "../src/lib/generate";
+import { misplaced } from "./helpers/same-picture";
 
 const KEY = "leibermuster45";
 const SEEDS = [1234, 777, 211025];
@@ -93,21 +94,32 @@ describe("genDrip (leibermuster45)", () => {
     });
   }
 
-  // 縮小時の丸めや短辺の下限で、縦横比が元の寸法と違う区切りに入る組。元の寸法を渡さないと別の絵になる
-  for (const [w, h, size] of [
-    [1121, 2217, { w: 1036, h: 2048 }], // 共有画像
-    [1156, 2239, { w: 1057, h: 2048 }],
-    [4096, 256, previewSize(4096, 256, 768)], // プレビュー (短辺の下限 64px)
-    [256, 4096, previewSize(256, 4096, 768)],
-    [2048, 512, previewSize(2048, 512, 192)], // 粗いプレビュー
-  ] as const) {
-    it(`${w}×${h} を ${size.w}×${size.h} に縮小しても書き出しと同じ絵になる`, async () => {
-      const req = { preset: KEY, w, h, seed: 1234, scale: 1, tileable: true } as const;
-      const out = generate(KEY, w, h, 1234, 1);
-      const diff = mismatch(await generateScaled(req, size), out);
-      expect(diff).toBeLessThan(0.08);
-      // 元の寸法を渡さなければ外れる (この組が境界を跨いでいることの確認)
-      expect(mismatch(generate(KEY, size.w, size.h, 1234, 1), out)).toBeGreaterThan(0.2);
+  // 縮小時の丸めで、縦横比が元の寸法と違う区切りに入る共有画像。基準寸法を渡さないと別の絵になる
+  for (const [w, h] of [
+    [1121, 2217],
+    [1156, 2239],
+  ]) {
+    it(`${w}×${h} の共有画像は、基準寸法を渡したときだけ書き出しと同じ絵になる`, () => {
+      const s = shareSize(w, h);
+      const opt = { ref: referenceSize(w, h) };
+      const make = (size: { w: number; h: number }, o = {}) =>
+        generate(KEY, size.w, size.h, 1234, 1, o);
+      expect(mismatch(make(s, opt), make({ w, h }, opt))).toBeLessThan(0.08);
+      expect(mismatch(make(s), make({ w, h }))).toBeGreaterThan(0.2);
+    });
+  }
+
+  // 短辺の下限 64px が掛かる細長い寸法。図が粗く輪郭の画素が多いので、1px のずれは数えない
+  for (const [w, h, edge] of [
+    [4096, 256, 768],
+    [256, 4096, 768],
+    [2048, 512, 192],
+  ]) {
+    it(`${w}×${h} の長辺 ${edge}px のプレビューが書き出しと同じ絵になる`, () => {
+      const p = previewSize(w, h, edge);
+      const opt = { ref: referenceSize(w, h) };
+      const a = generate(KEY, p.w, p.h, 1234, 1, opt);
+      expect(misplaced(a, generate(KEY, w, h, 1234, 1, opt), 8)).toBeLessThan(0.02);
     });
   }
 });

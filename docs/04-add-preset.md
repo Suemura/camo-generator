@@ -112,6 +112,7 @@ node tools/render.mjs /tmp/camo-render/hi 1234 --size=2048x2048 --crop=512 --pre
 - **`kind: 'spots'` のプリセット限定**: `node tools/analyze-spots.mjs ref refs/private/<key>.jpg <k>` で参照の版ごとの塊り比・等価半径を測り、`node tools/analyze-spots.mjs gen <key> 0.7 1.0 2.0` で生成と比較する。目視では `L.clump` の効きすぎ・スケール追従漏れが検出できない（`docs/01-tech-verification.md`「計測と指標」）。**数値は絶対値ではなく地色比で判断する**（参照が JPEG だとアンチエイリアスで中央値が下がるため）
 - **`kind: 'rain'` のプリセット限定**: `node tools/analyze-rain.mjs ref refs/private/<key>.jpg` で参照の縦ダッシュ幾何を測定し、`node tools/analyze-rain.mjs gen <key> 0.7 1.0 2.0` で生成と比較する。目視では列位相・列内非重複・統計的ばらつきの再現性を検出できない
 - 性能: 512px の生成時間を既存プリセットと比較し、PR 本文に書く
+- 新しい手法・後処理は、画面と書き出しで同じ絵になるように、数と配置を基準寸法（`opt.ref`）で決める（`docs/01-tech-verification.md`「決定性と互換」）
 - **記録の置き場所**: パラメータの値と根拠は `PRESETS[key]` のコメント。検証したシード・スケール・面積比・性能は PR 本文。残課題は Issue。`docs/01-tech-verification.md` には**新しい知見だけ**を該当する節（手法の選び方 / 既知アーティファクト / 試して捨てた案 / 参照画像とパレット実測 / 計測と指標 / 決定性と互換）へ箇条書きで足す。時系列の節（vN）や作業報告は書かない。既存プリセットと同じ手順で同じ結果が出ただけなら追記しない
 - **`pnpm test -u` は目視確認の後**。先にスナップショットを更新しない
 

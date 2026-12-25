@@ -55,7 +55,7 @@ worktree は `git worktree list --porcelain` が正本。Claude / Codex の作�
 
 共通の Camo Lab は `node prototype/build.mjs` で出力するローカル HTML です。参照画像付きの `prototype/index.local.html` は公開しません。Claude Artifact の既存 URL は `docs/04-add-preset.md` §5 に保持し、利用可能かつ依頼・既存運用の範囲で追加公開します。更新できない場合に別製品の URL へ置換したり、公開済みと報告したりしません。
 
-main マージはユーザーの対象 PR を特定した明示依頼と実行直前の承認が必要です。`land` はマージコミットに対応する Deploy run の完了まで確認します。PR 作成依頼からマージを推測しません。
+main マージにはユーザーの対象 PR を特定した明示依頼が必要です。その依頼を承認とみなし、直前の再確認はしません。`land` はマージコミットに対応する Deploy run の完了まで確認します。PR 作成依頼からマージを推測しません。
 
 ## 公式仕様
 

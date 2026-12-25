@@ -1,0 +1,44 @@
+{
+  "uses": {
+    "camo-xingkong_snow": {
+      "ja": "21 式 星空迷彩 雪地 (中国)",
+      "en": "Type 21 Starry Sky Snow (China)"
+    }
+  },
+  "colors": [
+    {
+      "id": "xingkong_snow-white",
+      "name": "21 式 星空迷彩 雪地 ホワイト",
+      "nameEn": "Type 21 Starry Sky Snow White",
+      "std": "21 式 星空迷彩 雪地 (実測)",
+      "stdEn": "Type 21 Starry Sky Snow (measured)",
+      "code": "xingkong_snow-1",
+      "hex": "#f5f5f5",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-xingkong_snow", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "地色。面積の 8 割以上",
+      "noteEn": "Ground color, over 80% of the area",
+      "source": "app プリセット実測値 (preset.js)。5×5 がすべて同じ版の画素の中央値に、布地が中立の白になる倍率を掛け、濃い芯 2 か所を平均した補正値で、測色値ではない。白の明るさは判断値。参照は Camopedia「China88.png」(権利表記なし) の布の写真。画像はリポジトリに含めない (https://www.camopedia.org/images/5/55/China88.png)"
+    },
+    {
+      "id": "xingkong_snow-khakibrown",
+      "name": "21 式 星空迷彩 雪地 カーキブラウン",
+      "nameEn": "Type 21 Starry Sky Snow Khaki Brown",
+      "std": "21 式 星空迷彩 雪地 (実測)",
+      "stdEn": "Type 21 Starry Sky Snow (measured)",
+      "code": "xingkong_snow-2",
+      "hex": "#9e8a76",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-xingkong_snow", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "飛沫の色。黄みのある明るい褐色",
+      "noteEn": "Spatter color, a light yellowish brown",
+      "source": "app プリセット実測値 (preset.js)。5×5 がすべて同じ版の画素の中央値に、布地が中立の白になる倍率を掛け、濃い芯 2 か所を平均した補正値で、測色値ではない。白の明るさは判断値。参照は Camopedia「China88.png」(権利表記なし) の布の写真。画像はリポジトリに含めない (https://www.camopedia.org/images/5/55/China88.png)"
+    }
+  ]
+}

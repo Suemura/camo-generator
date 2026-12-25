@@ -4,9 +4,14 @@
 //   - 暗色の面積比が、スケール・縦横比によらず参照の実測 (0.40〜0.42) の近傍に収まる
 //   - 縞が縦にそろい、独立した短線の並びではなく連結・分岐する
 //   - 画素数だけを変えても同じ絵になる (768px のプレビューと書き出し)。細かさの上限に当たるスケールも含む
-//   - progress の有無で絵が変わらない。tileable:false でも面積比を保つ
+//   - progress の有無で絵が変わらない
+//   - 既定では向かい合う端がつながり、tileable:false ではつながらない
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { generate, PRESETS, type PresetKey } from "../src/core/camo.js";
+import { PREVIEW_EDGE } from "../src/components/Preview";
+import { generate, PRESETS, type PresetKey, wormGrid } from "../src/core/camo.js";
+import { previewSize } from "../src/lib/generate";
+import { PAPER_PRESETS, PX_PRESETS, toPx } from "../src/lib/units";
 
 const SEEDS = [1234, 777, 211025];
 const KEYS = (Object.keys(PRESETS) as PresetKey[]).filter((k) => PRESETS[k].kind === "worm");
@@ -57,6 +62,47 @@ function components(index: Uint8Array, w: number, h: number): number[] {
   }
   return out;
 }
+
+// 向かい合う端の色変化数 ÷ 内部の隣り合う行 (列) の平均。端がつながっていれば 1 前後
+function seams(index: Uint8Array, w: number, h: number) {
+  let sx = 0;
+  let sy = 0;
+  let ix = 0;
+  let iy = 0;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const v = index[y * w + x];
+      if (v !== index[y * w + ((x + 1) % w)]) x === w - 1 ? sx++ : ix++;
+      if (v !== index[((y + 1) % h) * w + x]) y === h - 1 ? sy++ : iy++;
+    }
+  return { x: sx / (ix / (w - 1)), y: sy / (iy / (h - 1)) };
+}
+
+function meanSeams(key: PresetKey, w: number, h: number, scale: number, tileable: boolean) {
+  const all = SEEDS.map((s) => seams(generate(key, w, h, s, scale, { tileable }).index, w, h));
+  const mean = (f: (s: { x: number; y: number }) => number) =>
+    all.reduce((a, s) => a + f(s), 0) / all.length;
+  return { x: mean((s) => s.x), y: mean((s) => s.y) };
+}
+
+// UI で選べる寸法 (用紙・生地は縦横の両方、DPI は主なもの) と、比率が割り切れない代表的な画面寸法
+const SIZES: [number, number][] = [
+  ...PX_PRESETS.map((n): [number, number] => [n, n]),
+  ...PAPER_PRESETS.flatMap((p) =>
+    [36, 72, 96, 150, 300, 600].map((d): [number, number] => [
+      toPx(p.w, "mm", d),
+      toPx(p.h, "mm", d),
+    ]),
+  ),
+  [1200, 630],
+  [1920, 1080],
+  [2560, 1440],
+  [3840, 2160],
+  [1080, 1350],
+].flatMap(([w, h]): [number, number][] => [
+  [w, h],
+  [h, w],
+]);
 
 describe("genWorm", () => {
   it("worm プリセットが 1 つ以上ある", () => {
@@ -142,6 +188,43 @@ describe("genWorm", () => {
           }
       });
 
+      it("プレビューの寸法へ丸めても、縞の本数が書き出しと一致する", () => {
+        const bad: string[] = [];
+        for (const [w, h] of SIZES) {
+          const p = previewSize(w, h, PREVIEW_EDGE);
+          for (let i = 8; i <= 200; i++) {
+            const scale = i / 20;
+            const a = wormGrid(p.w, p.h, scale, P);
+            const b = wormGrid(w, h, scale, P);
+            if (a.nx !== b.nx || a.ny !== b.ny) bad.push(`${w}x${h} ×${scale}`);
+          }
+        }
+        expect(bad).toEqual([]);
+      });
+
+      it("比率が割り切れない寸法でも、プレビューと書き出しが同じ絵になる", () => {
+        for (const [w, h, scale] of [
+          [3508, 2480, 2.5],
+          [1200, 630, 1.95],
+        ]) {
+          const p = previewSize(w, h, PREVIEW_EDGE);
+          const a = generate(key, p.w, p.h, 1234, scale).index;
+          const b = generate(key, w, h, 1234, scale).index;
+          // 格子がずれると下へ行くほど無関係になるので、下 1/4 で比べる
+          let diff = 0;
+          let n = 0;
+          for (let y = Math.floor(p.h * 0.75); y < p.h; y++)
+            for (let x = 0; x < p.w; x++) {
+              const bx = Math.floor(((x + 0.5) / p.w) * w);
+              const by = Math.floor(((y + 0.5) / p.h) * h);
+              n++;
+              if (a[y * p.w + x] !== b[by * w + bx]) diff++;
+            }
+          // 残る差は標本点が 1 画素未満ずれる分だけ
+          expect(diff / n, `${w}x${h} ×${scale}`).toBeLessThan(0.1);
+        }
+      });
+
       it("progress は単調増加で最後に 1。渡しても絵が変わらない", () => {
         for (const seed of SEEDS) {
           const seen: number[] = [];
@@ -158,6 +241,30 @@ describe("genWorm", () => {
           expect(f).toBeGreaterThan(0.35);
           expect(f).toBeLessThan(0.46);
         }
+      });
+
+      it("既定では向かい合う端がつながる (縦長・横長・細かさの上限を含む)", () => {
+        for (const [w, h, scale] of [
+          [512, 512, 1],
+          [724, 1024, 1],
+          [1024, 724, 2],
+          [1536, 1536, 10],
+        ]) {
+          const s = meanSeams(key, w, h, scale, true);
+          expect(s.x, `${w}x${h} ×${scale} 横`).toBeLessThan(1.4);
+          expect(s.y, `${w}x${h} ×${scale} 縦`).toBeLessThan(1.4);
+        }
+      });
+
+      it("tileable:false では向かい合う端がつながらず、出力が固定されている", () => {
+        const s = meanSeams(key, 1024, 1024, 1, false);
+        expect(s.x).toBeGreaterThan(2);
+        expect(s.y).toBeGreaterThan(2);
+        // 余白が足りず端の近くだけが乱れる退行は、端の比較では見えないのでハッシュで固定する
+        const r = generate(key, 256, 256, 1234, 1, { tileable: false });
+        expect(createHash("sha1").update(r.index).digest("hex")).toMatchInlineSnapshot(
+          `"117a387d3f3eab945c0525e5203f6a548cdbbe78"`,
+        );
       });
     });
   }

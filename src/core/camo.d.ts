@@ -100,6 +100,8 @@ export function toRGBA(res: GenResult, palette: string[]): Uint8ClampedArray<Arr
 export function hexToRgb(hex: string): [number, number, number];
 export function hash2(ix: number, iy: number, seed: number): number;
 export function mulberry32(seed: number): () => number;
+/** 虫食い縞 (genWorm) の縞の本数。プレビューと書き出しで一致することをテストするために公開している */
+export function wormGrid(w: number, h: number, scale: number, P: Preset): { nx: number; ny: number };
 /** 破片図案 (genShards) のメッシュ。w×h のトーラスを nt 個の三角形で隙間なく覆う。角の番号は 3t+e */
 export interface ShardMesh {
   nt: number;

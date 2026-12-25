@@ -1,5 +1,5 @@
 // 生成ワーカー: メインスレッドをブロックせずに index マップを作る (Issue #3)。
-// 結果の ArrayBuffer は transfer で渡す (コピーなし)。
+// 結果の ArrayBuffer は transfer で渡す (コピーなし)。SVG への変換も重いのでここで行う。
 import {
   type GenResult,
   generate,
@@ -7,14 +7,13 @@ import {
   type PresetKey,
   registerSources,
 } from "@/core/camo.js";
-import type { GenerateRequest } from "@/lib/generate";
+import { toSvg } from "@/lib/export";
+import type { GenerateRequest, SvgRequest } from "@/lib/generate";
 
-export interface WorkerRequest {
-  id: number;
-  req: GenerateRequest;
-}
+export type WorkerRequest = { id: number; req: GenerateRequest } | { id: number; svg: SvgRequest };
 export type WorkerResponse =
   | { id: number; res: GenResult }
+  | { id: number; svg: Blob }
   | { id: number; progress: number }
   | { id: number; error: string };
 
@@ -31,8 +30,16 @@ function ensure(preset: PresetKey) {
 }
 
 self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
-  const { id, req } = e.data;
+  const { id } = e.data;
   try {
+    if ("svg" in e.data) {
+      const { res, palette, tileable } = e.data.svg;
+      const svg = new Blob([toSvg(res, palette, tileable)], { type: "image/svg+xml" });
+      const msg: WorkerResponse = { id, svg };
+      (self as unknown as Worker).postMessage(msg);
+      return;
+    }
+    const { req } = e.data;
     await ensure(req.preset);
     let lastSent = -1;
     const res = generate(req.preset, req.w, req.h, req.seed, req.scale, {

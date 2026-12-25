@@ -14,8 +14,8 @@ import { PRESETS } from "@/core/camo.js";
 import { PRESET_META } from "@/data/presets-meta";
 import { I18nProvider, useI18n } from "@/i18n";
 import { colorRole } from "@/i18n/color-roles";
-import { downloadBlob, exportFilename, exportRaster, type Format, gridToSvg } from "@/lib/export";
-import { generateAsync } from "@/lib/generate";
+import { downloadBlob, exportFilename, exportRaster, type Format } from "@/lib/export";
+import { generateAsync, svgAsync } from "@/lib/generate";
 import { canShareUrl, copyLink, shareImage } from "@/lib/share";
 import { type AppState, effectivePalette } from "@/lib/state";
 import { outputPx } from "@/lib/units";
@@ -95,10 +95,10 @@ function Generator() {
       try {
         const res = await renderFull();
         const name = exportFilename(state.preset, state.seed, res.w, res.h, format);
+        setBusy(t("app.busy.encoding"));
         if (format === "svg") {
-          downloadBlob(new Blob([gridToSvg(res, palette)], { type: "image/svg+xml" }), name);
+          downloadBlob(await svgAsync({ res, palette, tileable: state.tileable }), name);
         } else {
-          setBusy(t("app.busy.encoding"));
           const dpi = state.unit !== "px" ? state.dpi : undefined;
           downloadBlob(await exportRaster(res, palette, format, dpi), name);
         }

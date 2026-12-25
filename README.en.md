@@ -21,7 +21,7 @@ A web app that generates camouflage patterns from a seed value. Create patterns 
 - **Recolorable**: Change the colors without changing the shapes. Pick from a color library that includes standards such as FS 595, RAL and BS 381C, or extract a palette from your own image
 - **Seamless**: Generate tiles that repeat without visible seams, ready for fabric printing or 3D textures
 - **Easy to preview**: View the result on its own, as a 2×2 tile, or on a 3D model (jacket, helmet, backpack, cloth or sphere)
-- **Flexible export**: Save as PNG, JPG or WebP, sized in pixels or in physical units (mm / inch) with a DPI setting. Some patterns built on a cell grid, such as the MARPAT-inspired ones, can also be exported as SVG
+- **Flexible export**: Save as PNG, JPG or WebP, sized in pixels or in physical units (mm / inch) with a DPI setting. Patterns can also be exported as SVG, except those that blend colors gradually, such as the MultiCam-inspired one
 - **Private**: Generation, export and palette extraction all run in your browser. Your images are never uploaded
 
 The interface is available in Japanese and English, with light and dark themes.

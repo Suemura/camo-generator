@@ -1,6 +1,7 @@
 // 弾ける斑の正方形の粒 (genBurst の pixel / lean) の不変条件
 import { describe, expect, it } from "vitest";
 import { genBurst, generate, PRESETS } from "../../src/core/camo.js";
+import { libraryByHex } from "../../src/data/palette";
 import { expectSamePicture } from "../helpers/same-picture";
 
 const KEY = "pla07_snow";
@@ -76,5 +77,10 @@ describe("07 式 寒区雪地 (正方形の粒)", () => {
     const seeds = Array.from({ length: 16 }, (_, i) => i * 91 + 5);
     const mean = (lean?: number) => seeds.reduce((a, s) => a + slender(s, lean), 0) / seeds.length;
     expect(mean((P.lobes as { lean: number }).lean)).toBeGreaterThan(mean() * 1.2);
+  });
+
+  it("どの色も、カラーライブラリで自分の迷彩の色として引ける", () => {
+    for (const c of P.colors)
+      expect(libraryByHex(c.hex)?.id, c.name).toMatch(new RegExp(`^${KEY}-`));
   });
 });

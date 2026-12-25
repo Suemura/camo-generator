@@ -13,7 +13,7 @@
       "std": "07 式 寒区雪地 (実測)",
       "stdEn": "Type 07 Snow (measured)",
       "code": "pla07_snow-1",
-      "hex": "#f5f5f5",
+      "hex": "#f4f4f4",
       "tags": {
         "hue": "grey",
         "use": ["camo-pla07_snow", "uniform"],
@@ -30,7 +30,7 @@
       "std": "07 式 寒区雪地 (実測)",
       "stdEn": "Type 07 Snow (measured)",
       "code": "pla07_snow-2",
-      "hex": "#775d40",
+      "hex": "#765d40",
       "tags": {
         "hue": "brown",
         "use": ["camo-pla07_snow", "uniform"],

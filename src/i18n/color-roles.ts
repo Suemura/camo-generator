@@ -54,6 +54,7 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   グレーグリーン: "Grey Green",
   ライトベージュ: "Light Beige",
   スワンプグリーン: "Swamp Green",
+  ベージュ: "Beige",
   ダークグレー: "Dark Grey",
   チャコールグレー: "Charcoal Grey",
   オリーブ: "Olive",

@@ -81,6 +81,7 @@ export const USE_LABEL: Record<string, L10n> = {
   "camo-frogskin": { ja: "フロッグスキン (M1942)", en: "Frog Skin (M1942)" },
   "camo-tigerstripe": { ja: "タイガーストライプ", en: "Tigerstripe" },
   "camo-berezka": { ja: "ベリョースカ (KLMK)", en: "Berezka (KLMK)" },
+  "camo-rok_granite": { ja: "花崗岩デジタル (韓国)", en: "Granite B (South Korea)" },
   "camo-nwu1": { ja: "NWU Type I", en: "NWU Type I" },
   "camo-mm14": { ja: "MM-14 (ウクライナ)", en: "MM-14 (Ukraine)" },
   "camo-brushstroke": { ja: "ローデシアン・ブラッシュストローク", en: "Rhodesian Brushstroke" },

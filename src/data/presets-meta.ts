@@ -372,6 +372,18 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "2000s",
     svg: true,
   },
+  rok_granite: {
+    label: { ja: "花崗岩デジタル風 (韓国)", en: "Granite B-inspired (South Korea)" },
+    note: {
+      ja: "2011〜 5 色。灰緑の地に大小の塊と 1 ピクセルの粒",
+      en: "2011– 5 colors. Clusters and single-pixel grains on grey green",
+    },
+    country: "kr",
+    group: "digital",
+    env: ["forest", "transitional"],
+    era: "2010s",
+    svg: true,
+  },
   splinter: {
     // スプリンター系の始祖。制定は 1931 年 (Splittermuster 31)、雨線は 1938 年以降の版
     label: { ja: "スプリンター風 (Splittertarn)", en: "Splinter-inspired (Splittertarn)" },

@@ -4735,5 +4735,90 @@
     "note": "枝分かれした筆と丸い点。最も明るい色",
     "noteEn": "Branching strokes and round dots. Lightest color",
     "source": "app プリセット実測値 (src/core/camo.js)。Wikimedia Commons の写真「Steve Dainton.jpg」Public domain (U.S. Navy)、「British Armed Forces Multi Terrain Pattern camouflage.jpg」OGL v1.0 (Amanda Reynolds, UK MOD)、「Chief of the Defence Staff General Sir Nicholas Houghton in Afghanistan MOD 45156506.jpg」OGL v1.0 (Sergeant Dan Bardsley, UK MOD) の平坦部から採った版ごとの中央値の平均 (測り方は PRESETS.mtp のコメント)。公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "rok_granite-greygreen",
+    "name": "花崗岩デジタル グレーグリーン",
+    "nameEn": "Granite B Grey Green",
+    "std": "花崗岩デジタル (実測)",
+    "stdEn": "Granite B (measured)",
+    "code": "rok_granite-1",
+    "hex": "#717b75",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-rok_granite", "uniform"],
+      "country": ["kr"]
+    },
+    "note": "花崗岩デジタルの地色。面積の約 56%",
+    "noteEn": "Ground color of Granite B. About 56% of the area",
+    "source": "app プリセット実測値 (src/core/camo.js)。米軍撮影の写真 4 枚 (Public domain) から測った値で、測り方は PRESETS.rok_granite のコメント。形と明るさは Wikimedia Commons「2nd Stryker Brigade soldiers show ROK Army officer capabilities of Stryker vehicle 060513-A-GP421-137 (cropped).jpg」、色味は DVIDS 7657814 / 7942570 / 7685711 と突き合わせた。公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "rok_granite-beige",
+    "name": "花崗岩デジタル ベージュ",
+    "nameEn": "Granite B Beige",
+    "std": "花崗岩デジタル (実測)",
+    "stdEn": "Granite B (measured)",
+    "code": "rok_granite-2",
+    "hex": "#bfb2a8",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-rok_granite", "uniform"],
+      "country": ["kr"]
+    },
+    "note": "最も明るい版 (約 17%)。地にだけ接し、暗い版とほとんど触れない",
+    "noteEn": "Lightest color (about 17%). Touches only the ground color, almost never the dark ones",
+    "source": "app プリセット実測値 (src/core/camo.js)。米軍撮影の写真 4 枚 (Public domain) から測った値で、測り方は PRESETS.rok_granite のコメント。形と明るさは Wikimedia Commons「2nd Stryker Brigade soldiers show ROK Army officer capabilities of Stryker vehicle 060513-A-GP421-137 (cropped).jpg」、色味は DVIDS 7657814 / 7942570 / 7685711 と突き合わせた。公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "rok_granite-brown",
+    "name": "花崗岩デジタル ブラウン",
+    "nameEn": "Granite B Brown",
+    "std": "花崗岩デジタル (実測)",
+    "stdEn": "Granite B (measured)",
+    "code": "rok_granite-3",
+    "hex": "#655858",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-rok_granite", "uniform"],
+      "country": ["kr"]
+    },
+    "note": "暗い塊と粒 (約 19%)。赤みのある灰褐色",
+    "noteEn": "Dark clusters and grains (about 19%). A reddish grey brown",
+    "source": "app プリセット実測値 (src/core/camo.js)。米軍撮影の写真 4 枚 (Public domain) から測った値で、測り方は PRESETS.rok_granite のコメント。形と明るさは Wikimedia Commons「2nd Stryker Brigade soldiers show ROK Army officer capabilities of Stryker vehicle 060513-A-GP421-137 (cropped).jpg」、色味は DVIDS 7657814 / 7942570 / 7685711 と突き合わせた。公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "rok_granite-black",
+    "name": "花崗岩デジタル ブラック",
+    "nameEn": "Granite B Black",
+    "std": "花崗岩デジタル (実測)",
+    "stdEn": "Granite B (measured)",
+    "code": "rok_granite-4",
+    "hex": "#434e4e",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-rok_granite", "uniform"],
+      "country": ["kr"]
+    },
+    "note": "ブラウンの塊に食い込む暗色 (約 7%)。青みの濃灰で純黒ではない",
+    "noteEn": "Dark color biting into the brown clusters (about 7%). A bluish dark grey rather than pure black",
+    "source": "app プリセット実測値 (src/core/camo.js)。米軍撮影の写真 4 枚 (Public domain) から測った値で、測り方は PRESETS.rok_granite のコメント。形と明るさは Wikimedia Commons「2nd Stryker Brigade soldiers show ROK Army officer capabilities of Stryker vehicle 060513-A-GP421-137 (cropped).jpg」、色味は DVIDS 7657814 / 7942570 / 7685711 と突き合わせた。公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "rok_granite-olive",
+    "name": "花崗岩デジタル オリーブグリーン",
+    "nameEn": "Granite B Olive Green",
+    "std": "花崗岩デジタル (実測)",
+    "stdEn": "Granite B (measured)",
+    "code": "rok_granite-5",
+    "hex": "#667255",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-rok_granite", "uniform"],
+      "country": ["kr"]
+    },
+    "note": "最小面積 (約 2%)。ブラックとブラウンに付いて出る",
+    "noteEn": "Smallest area (about 2%). Appears attached to the black and brown",
+    "source": "app プリセット実測値 (src/core/camo.js)。米軍撮影の写真 4 枚 (Public domain) から測った値で、測り方は PRESETS.rok_granite のコメント。形と明るさは Wikimedia Commons「2nd Stryker Brigade soldiers show ROK Army officer capabilities of Stryker vehicle 060513-A-GP421-137 (cropped).jpg」、色味は DVIDS 7657814 / 7942570 / 7685711 と突き合わせた。公的な測色値ではない。画像はリポジトリに含めない"
   }
 ]

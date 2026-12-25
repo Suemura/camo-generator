@@ -4993,6 +4993,11 @@ export function genDrip(w, h, seed, scale, P, opt={}){
 // 寸法はすべて参照画像の px (scale 1 のキャンバス幅 = P.view)。点の配置と面積合わせは
 // 基準寸法 (refSize) から決め、画素を塗る所だけが出力の画素数を見る。周期的にしか作らないため opt.tileable は欠片除去だけに効く。
 // 計算量が画素数に線形なので opt.baseMax は参照せず常に実寸で生成する。
+//
+// 21 式星空迷彩のための追加 (既定は無効):
+//   pixel   = 小斑を、縦横に揃った正方形にする。点の値をそのまま正方形 1 個の色に使うので、1 個だけの飛沫もつぶれず、
+//             輪郭に縦横の段が出る。正方形の格子 (grid) を返すので SVG でも書き出せる。reach と minFrag は使わない
+//   stretch = 低周波の場の横縦比。塊の面積を変えずに横長にする
 export function genMottle(w, h, seed, scale, P, opt={}){
   const wrap = opt.tileable !== false;
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
@@ -5001,13 +5006,15 @@ export function genMottle(w, h, seed, scale, P, opt={}){
   const W = Math.max(P.view*scale, P.least*Math.max(1, rw/rh)), H = W*rh/rw;
   // 小斑の間隔はプレビューで 2.5px を下回らせない (NFP では ×2.1 から効く)。それより細かいと画素ごとの砂目になる
   const grain = Math.max(P.grain, 2.5*previewPx(rw, rh)*W/rw);
-  // 行を半分ずつずらした三角格子。上下でつながるよう行数は偶数にする
-  const nx = Math.max(3, Math.round(W/grain)), ny = 2*Math.max(2, Math.round(H/(grain*Math.sqrt(3))));
-  const n = nx*ny, K = P.colors.length, shift = (j) => 0.25 + 0.5*(j & 1);
+  // 行を半分ずつずらした三角格子。上下でつながるよう行数は偶数にする (pixel は正方格子)
+  const pixel = !!P.pixel;
+  const nx = Math.max(3, Math.round(W/grain)), ny = pixel ? Math.max(3, Math.round(H/grain)) : 2*Math.max(2, Math.round(H/(grain*Math.sqrt(3))));
+  const n = nx*ny, K = P.colors.length, shift = (j) => pixel ? 0.5 : 0.25 + 0.5*(j & 1);
 
   // 周期 gradient noise。x, y は 0..1 (点は枠の外へ少しはみ出すので折り返す)
+  const wide = Math.sqrt(P.stretch ?? 1);
   const noise = (cell, salt) => {
-    const gx = Math.max(2, Math.round(W/cell)), gy = Math.max(2, Math.round(H/cell)), g = new Float32Array(gx*gy*2);
+    const gx = Math.max(2, Math.round(W/(cell*wide))), gy = Math.max(2, Math.round(H*wide/cell)), g = new Float32Array(gx*gy*2);
     for(let k=0;k<gx*gy;k++){
       const a = hash2(k%gx, (k/gx)|0, seed ^ salt)*Math.PI*2;
       g[k*2] = Math.cos(a)*1.5; g[k*2+1] = Math.sin(a)*1.5;
@@ -5062,6 +5069,11 @@ export function genMottle(w, h, seed, scale, P, opt={}){
   // 面積合わせ: 色ごとの下駄を、出力の画素数によらない標本で決める
   const M = 128, smp = new Float32Array(M*M*K), bias = new Float64Array(K);
   for(let j=0;j<M;j++) for(let i=0;i<M;i++){
+    if(pixel){
+      const k = Math.floor((j + hash2(i, j, 6))/M*ny)*nx + Math.floor((i + hash2(i, j, 5))/M*nx);
+      smp.set(val.subarray(k*K, k*K+K), (j*M+i)*K);
+      continue;
+    }
     score((i + hash2(i, j, 5))/M*nx, (j + hash2(i, j, 6))/M*ny);
     smp.set(sum, (j*M+i)*K);
   }
@@ -5074,6 +5086,15 @@ export function genMottle(w, h, seed, scale, P, opt={}){
   if(progress) progress(0.3);
 
   const out = new Uint8Array(w*h);
+  if(pixel){
+    const cells = Uint8Array.from({length: n}, (_, k) => best(val, k*K));
+    for(let y=0;y<h;y++){
+      const r = Math.floor((y + .5)*ny/h)*nx;
+      for(let x=0;x<w;x++) out[y*w+x] = cells[r + Math.floor((x + .5)*nx/w)];
+    }
+    if(progress) progress(1);
+    return {type:'mottle', w, h, index: out, grid: {gw: nx, gh: ny, cellPx: w/nx, cellColor: cells}};
+  }
   for(let y=0;y<h;y++){
     for(let x=0;x<w;x++){ score((x + 0.5)/w*nx, (y + 0.5)/h*ny); out[y*w+x] = best(sum, 0); }
     if(progress && (y & 63) === 63) progress(0.3 + 0.65*y/h);
@@ -7240,6 +7261,27 @@ export const PRESETS = {
         {ink:'limb', n:3.6, len:[560,900], r:[29,38], bend:.5, end:.95, lobes:1.5, arms:3, armR:[.75,1], gap:420, tries:40, beside:0},
         {ink:'limb', n:5, len:[120,240], r:[30,40], bend:.5, end:.95, lobes:1.5, arms:.7, armR:[.75,1], gap:340, tries:60, beside:0}]},
     ],
+  },
+  xingkong21: {
+    // 中国人民解放軍の 21 式星空迷彩、叢林 (ジャングル) 配色。実物の特徴 (布見本 refs/private/xingkong21_2.png を版に分けて測った値。xingkong21.png は 21 式 (左) と 19 式 (右) の上着):
+    //   - 図案の全体が縦横に揃った細かい正方形でできている。600px に約 174 個 (1 個 3.45px) → pixel, grain
+    //   - 緑・ライトグリーン・茶・紫は、輪郭が締まった大きな塊になる → speck をほぼ 0 にし、低周波の場だけで競わせる
+    //   - ベージュは 1〜数個の正方形の飛沫。何も無い所から、ほぼ塗りつぶす所まで、濃さが場所ごとに連続して変わり、
+    //     塊の輪郭を溶かす → ベージュだけ speck を大きくする。拮抗する所が飛沫に、低周波で勝つ所が面になる。
+    //     塊の内側に残るまばらな点も、同じ乱数の裾から出る
+    //   - ベージュは紫と茶に少なく、緑とライトグリーンに多い → tone で、暗い塊とベージュを反対側へ寄せる
+    //   - 塊は横長 (布見本と上着の色の相関の長さは、横が縦の 1.2〜2 倍) → stretch
+    // 参照は権利表記の無い布の写真なので、ソース図案は作らず目視比較と実測にだけ使う
+    name:'21 式 星空迷彩風 (中国)', kind:'mottle', ref:'xingkong21',
+    view:600, least:200, grain:3.45, pixel:true, stretch:1.6, jitter:0, speck:0.3,
+    fields:[[140, 1], [66, .62], [31, .27], [15, .08]],
+    tone:[[170, .7], [70, .4]],
+    // area は 2 つの実測の中間。布見本は 0.30 / 0.21 / 0.17 / 0.05 / 0.27 だが、大柄な図案の一部しか写っていない。
+    // 上着の写真の前身頃 6 か所では 0.49 / 0.13 / 0.05 / 0.14 / 0.19 で、緑が半分近くを占める
+    mix:[{area:.40, speck:.12, tone:-.2}, {area:.17, speck:.12, tone:.3}, {area:.11, speck:0, tone:-.5}, {area:.09, speck:0, tone:-.9}, {area:.23, speck:1.6, mass:.8, tone:.6}],
+    // 実測: 布見本から中央の透かしの帯 (y 284〜333) を除いて上下をつなぎ、
+    // node tools/extract-palette.mjs <つないだ画像> 5 --core=3 --max-edge=600 --median=3 --chroma=2
+    colors:[{name:'グリーン', hex:'#4c5c4d'}, {name:'ライトグリーン', hex:'#8f9688'}, {name:'レッドブラウン', hex:'#8c6b63'}, {name:'ダークパープル', hex:'#5c5466'}, {name:'ベージュ', hex:'#cecac7'}],
   },
 };
 

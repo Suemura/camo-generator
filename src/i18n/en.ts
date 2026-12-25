@@ -50,6 +50,21 @@ export const en: Record<MessageKey, string> = {
   "pattern.heavyConfirm": "Continue anyway?",
   "pattern.tileable": "Seamless (tileable)",
 
+  "custom.reset": "Reset shape",
+  "custom.form": "Shape type",
+  "custom.organic": "Organic",
+  "custom.angular": "Angular",
+  "custom.digital": "Digital",
+  "custom.size": "Patch size",
+  "custom.stretch": "Stretch",
+  "custom.stretchNone": "None",
+  "custom.stretchWide": "Wide ×{x}",
+  "custom.stretchTall": "Tall ×{x}",
+  "custom.edge": "Edge roughness",
+  "custom.detail": "Small patches",
+  "custom.ground": "Ground share",
+  "custom.colors": "Colors",
+
   "confirm.continue": "Continue",
 
   "palette.title": "Palette",
@@ -99,6 +114,7 @@ export const en: Record<MessageKey, string> = {
   "export.underMin": "The short edge is under {min}px. The pattern breaks down when too small.",
   "export.svgOk": "SVG with merged cell rectangles",
   "export.svgOnlyGrid": "SVG is available for cell-grid (digital) presets only",
+  "export.svgCustom": "Set the shape type to Digital to export SVG.",
   "export.svgHint":
     "SVG is not supported for organic-shape presets (vectorization is future work).",
 

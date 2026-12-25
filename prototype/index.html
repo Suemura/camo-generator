@@ -2876,6 +2876,279 @@ function genLayered(w, h, seed, scale, P, opt={}){
   return { w, h, index: out };
 }
 
+/* ================= オリジナル迷彩 (genCustom) =================
+   特定の実物を模さず、利用者のつまみ (CUSTOM_SHAPE) から図案を作る。版を上から順に刷る前提で、
+   版ごとの周期ノイズ場を「まだ塗られていない所の上位何 % か」で切る。面積比は分位点で決まるため、
+   キャンバスに塊が数個しか入らない縦横比・低スケールでも色が消えない。
+   同じ場を何の単位で評価するか (画素 / 直線の破片 / 正方セル) だけを変えて、丸い・角張った・デジタルを作り分ける。
+   寸法は他手法と同じ du (512px・scale 1.0 基準の px)。 */
+const CUSTOM_FORMS = ['organic', 'angular', 'digital'];
+// 0..100 のつまみ。stretch だけは符号つき (正 = 横長、負 = 縦長、50 ごとに縦横比 2 倍)
+const CUSTOM_LIMITS = {
+  colors:[2, 6], size:[0, 100], stretch:[-100, 100], edge:[0, 100], detail:[0, 100], ground:[0, 100],
+};
+const CUSTOM_SHAPE = { form:'organic', colors:4, size:50, stretch:30, edge:35, detail:30, ground:30 };
+/** 不正・範囲外を安全な値に丸める (数値でなければ既定、範囲外は端、小数は四捨五入) */
+function normalizeShape(raw){
+  const s = { form: CUSTOM_FORMS.includes(raw?.form) ? raw.form : CUSTOM_SHAPE.form };
+  for(const [k, [lo, hi]] of Object.entries(CUSTOM_LIMITS)){
+    const v = raw?.[k];
+    s[k] = typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : CUSTOM_SHAPE[k];
+  }
+  return s;
+}
+// 格子点の勾配を表に持つ周期 gradient noise (pgnoise の高速版。値域は約 -0.7..0.7)
+function gradTable(nx, ny, seed){
+  const gx = new Float32Array(nx*ny), gy = new Float32Array(nx*ny);
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){
+    const a = hash2(i, j, seed) * Math.PI*2;
+    gx[j*nx+i] = Math.cos(a); gy[j*nx+i] = Math.sin(a);
+  }
+  return (x, y) => {
+    const ix = Math.floor(x), iy = Math.floor(y), fx = x-ix, fy = y-iy;
+    const i0 = wrapI(ix, nx), i1 = i0+1 === nx ? 0 : i0+1;
+    const r0 = wrapI(iy, ny)*nx, r1 = r0+nx === nx*ny ? 0 : r0+nx;
+    const u = fade(fx), v = fade(fy);
+    const a = gx[r0+i0]*fx + gy[r0+i0]*fy,         b = gx[r0+i1]*(fx-1) + gy[r0+i1]*fy;
+    const c = gx[r1+i0]*fx + gy[r1+i0]*(fy-1),     d = gx[r1+i1]*(fx-1) + gy[r1+i1]*(fy-1);
+    return (a + (b-a)*u)*(1-v) + (c + (d-c)*u)*v;
+  };
+}
+// 塊の差し渡しの目安 (du)。62〜230
+const customBlob = (S) => 62 * Math.pow(2, S.size/100 * 1.9);
+// 版の並び (上から順) と各版の場。W / H はキャンバスの寸法 (du)。
+// 全版で共通の値 (うねりと縁の荒れ) は点ごとに prep で 1 度だけ求め、at は続けて同じ点で呼ぶ
+function customPlates(W, H, seed, S, wrap){
+  const L = customBlob(S);
+  const asp = Math.pow(2, S.stretch/50), sx = Math.sqrt(asp), sy = 1/sx;
+  const e = S.edge/100;
+  const noise = (cx, cy, k) => {
+    // wrap: 格子数を整数に丸めてトーラス上で閉じる。wrap なし: 格子を伸縮させず、余白を足して端どうしをずらす
+    const nx = wrap ? Math.max(1, Math.round(W/cx)) : Math.ceil(W/cx) + 3;
+    const ny = wrap ? Math.max(1, Math.round(H/cy)) : Math.ceil(H/cy) + 3;
+    const kx = wrap ? nx/W : 1/cx, ky = wrap ? ny/H : 1/cy;
+    const s = seed ^ Math.imul(k+1, 0x9e3779b1), f = gradTable(nx, ny, s);
+    // gradient noise は格子点で必ず 0。位相を揃えると全版の縁が同じ格子線に集まり、縦横の筋が見える
+    const ox = hash2(k, 1, s)*nx, oy = hash2(k, 2, s)*ny;
+    return (x, y) => f(x*kx + ox, y*ky + oy);
+  };
+  // うねりは全版で共有する (版ごとに別だと流れの向きが揃わず、寄せ集めに見える)
+  const wx = noise(L*1.1*sx, L*1.1*sy, 1), wy = noise(L*1.1*sx, L*1.1*sy, 2);
+  const amp = L*.55;
+  // 縁の荒れ。塊の大きさに依らず一定の寸法にし、塊だけを拡大しても縁が甘くならないようにする
+  const r1 = noise(30*sx, 30*sy, 3), r2 = noise(13, 13, 4), r3 = noise(28, 28, 5);
+  const n = S.colors, base = .6/n + (.78 - .6/n)*S.ground/100;
+  // 色 1 (濃色) を最上の版にする。色数を変えても 1 色目からの役割が変わらず、色が入れ替わらない
+  const order = [1];
+  for(let c=n-1;c>1;c--) order.push(c);
+  const w = [0, .55, 1, .8, .6, .45];
+  const sum = order.reduce((a, c) => a + w[c], 0);
+  const small = .55*S.detail/100;
+  let X = 0, Y = 0, rough = 0, fine = 0, dx = 0, dy = 0;
+  const prep = (x, y) => {
+    X = x + amp*wx(x, y)*sx; Y = y + amp*wy(x, y)*sy;
+    fine = r2(x, y);
+    rough = r1(X, Y)*e*.32 + fine*e*.2;
+    dx = x + 26*r1(x, y)*sx; dy = y + 26*r3(x, y)*sy;
+  };
+  const plates = [];
+  for(const c of order){
+    const f = w[c]/sum*(1-base);
+    // 大きな場 m を足して、小斑が一様な水玉にならず粗密を持つようにする
+    const a = noise(34*Math.sqrt(sx), 34*Math.sqrt(sy), 10+c), m = noise(L*sx, L*sy, 20+c);
+    if(small > 0) plates.push({ color:c, frac:f*small, at:(x, y) =>
+      a(dx, dy) + m(x, y)*.6 + fine*e*.12 });
+  }
+  for(const c of order){
+    const f = w[c]/sum*(1-base)*(1-small);
+    const a = noise(L*1.25*sx, L*1.25*sy, 30+c), b = noise(L*.5*sx, L*.5*sy, 40+c);
+    // 最上の版は塊ではなく太さの変わる枝 (場の 0 等高線)。塊だけを重ねると水玉模様に寄り、図案の骨格が出ない
+    const line = n > 2 && c === 1;
+    plates.push({ color:c, frac:f, main:true, at: line
+      ? () => b(X, Y)*.3 - Math.abs(a(X, Y) + rough*.6)
+      : () => a(X, Y) + b(X, Y)*.28 + rough });
+  }
+  return { plates, prep };
+}
+// 未割当 (own < 0) の中で値の大きい方から、重みの合計が want に最も近くなる閾値を返す
+function topThreshold(val, own, weight, want, must){
+  let lo = Infinity, hi = -Infinity;
+  for(let i=0;i<val.length;i++) if(own[i] < 0){ if(val[i] < lo) lo = val[i]; if(val[i] > hi) hi = val[i]; }
+  if(val.length < 65536){
+    const idx = [];
+    for(let i=0;i<val.length;i++) if(own[i] < 0) idx.push(i);
+    idx.sort((a, b) => val[b] - val[a]);
+    let sum = 0, k = 0;
+    for(;k<idx.length;k++){
+      const a = weight ? weight[idx[k]] : 1;
+      if(sum + a*.5 > want && !(must && sum === 0)) break;
+      sum += a;
+    }
+    return k < idx.length ? val[idx[k]] : -Infinity;
+  }
+  // 点が多いときは並べ替えずに度数分布で求める
+  const B = 8192, hist = new Float64Array(B), q = (B-1)/(hi-lo || 1);
+  for(let i=0;i<val.length;i++) if(own[i] < 0) hist[((val[i]-lo)*q)|0] += weight ? weight[i] : 1;
+  let sum = 0, b = B-1;
+  for(;b>0;b--){ sum += hist[b]; if(sum >= want) break; }
+  return lo + b/q;
+}
+// 版を上から順に割り当てる。own = 版の番号、最後まで残った所は plates.length (地)。
+// 目標は累積で追い、破片が少ないときの過不足が地にしわ寄せされないようにする
+function assignPlates(plates, vals, N, weight, total){
+  const own = new Int8Array(N).fill(-1), thr = [], seen = new Set();
+  let goal = 0, got = 0;
+  plates.forEach((p, k) => {
+    goal += p.frac*total;
+    // 色ごとの最後の版で、まだ 1 つも置けていなければ必ず 1 つ置く
+    const v = vals[k], t = topThreshold(v, own, weight, goal-got, p.main && !seen.has(p.color));
+    thr.push(t);
+    for(let i=0;i<N;i++) if(own[i] < 0 && v[i] > t){ own[i] = k; got += weight ? weight[i] : 1; seen.add(p.color); }
+  });
+  for(let i=0;i<N;i++) if(own[i] < 0) own[i] = plates.length;
+  return { own, thr };
+}
+// 直線の破片。splinterCells と同じパワー図だが、セルが凸であることを使って
+// 四隅が同じセルに入るブロックを塗り潰し、大きな出力でも画素ごとの近傍探索を避ける
+function customShards(w, h, seed, nx, ny, wrap){
+  const cw = w/nx, ch = h/ny, B = 8;
+  const id = new Int32Array(w*h);
+  const pad = 3, NX = nx + pad*2, NY = ny + pad*2;    // 画面外の像も別 ID で持つ (凸性の判定が像をまたがない)
+  const px = new Float64Array(NX*NY), py = new Float64Array(NX*NY), wt = new Float64Array(NX*NY);
+  for(let j=0;j<NY;j++) for(let i=0;i<NX;i++){
+    const gx = i-pad, gy = j-pad, hx = wrap ? wrapI(gx, nx) : gx, hy = wrap ? wrapI(gy, ny) : gy, k = j*NX+i;
+    px[k] = gx + .5 + 1.1*(hash2(hx, hy, seed ^ 0x1f13) - .5);
+    py[k] = gy + .5 + 1.1*(hash2(hx, hy, seed ^ 0x7c29) - .5);
+    wt[k] = .4*hash2(hx, hy, seed ^ 0x2b55);
+  }
+  const near = (x, y) => {
+    const X = (x+.5)/cw, Y = (y+.5)/ch, i0 = Math.floor(X)+pad, j0 = Math.floor(Y)+pad;
+    let best = 0, bd = Infinity;
+    for(let j=Math.max(0, j0-2);j<=Math.min(NY-1, j0+2);j++) for(let i=Math.max(0, i0-2);i<=Math.min(NX-1, i0+2);i++){
+      const k = j*NX+i, dx = px[k]-X, dy = py[k]-Y, d = dx*dx + dy*dy - wt[k];
+      if(d < bd){ bd = d; best = k; }
+    }
+    return best;
+  };
+  for(let y0=0;y0<h;y0+=B) for(let x0=0;x0<w;x0+=B){
+    const x1 = Math.min(w, x0+B)-1, y1 = Math.min(h, y0+B)-1;
+    const a = near(x0, y0), same = a === near(x1, y0) && a === near(x0, y1) && a === near(x1, y1);
+    for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++) id[y*w+x] = same ? a : near(x, y);
+  }
+  // 像 → 元のセル
+  const cell = new Int32Array(NX*NY);
+  for(let j=0;j<NY;j++) for(let i=0;i<NX;i++)
+    cell[j*NX+i] = wrap ? wrapI(j-pad, ny)*nx + wrapI(i-pad, nx) : j*NX+i;
+  const N = wrap ? nx*ny : NX*NY, area = new Float64Array(N);
+  for(let i=0;i<w*h;i++) area[id[i] = cell[id[i]]]++;
+  const at = (k) => { const s = wrap ? (Math.floor(k/nx)+pad)*NX + k%nx + pad : k; return [px[s]/nx, py[s]/ny]; };
+  return { id, area, N, at };
+}
+function genCustom(w, h, seed, scale, P, opt={}){
+  const wrap = opt.tileable !== false;
+  const progress = typeof opt.progress === 'function' ? opt.progress : null;
+  const S = normalizeShape(opt.shape);
+  const W = 512*scale, H = W*h/w;
+  const { plates, prep } = customPlates(W, H, seed, S, wrap);
+  const color = [...plates.map(p => p.color), 0];
+  const vals = [];
+  const evalAll = (N, xy) => {
+    for(let k=0;k<plates.length;k++) vals.push(new Float32Array(N));
+    for(let i=0;i<N;i++){
+      const [x, y] = xy(i);
+      prep(x, y);
+      for(let k=0;k<vals.length;k++) vals[k][i] = plates[k].at(x, y);
+      if(progress && (i & 65535) === 65535) progress(.8*i/N);
+    }
+  };
+  const index = new Uint8Array(w*h);
+
+  if(S.form === 'angular'){
+    const L = customBlob(S), asp = Math.pow(2, S.stretch/50);
+    // 縁の荒さ = 破片の細かさ
+    // 破片が少なすぎると全色を置けないので、低スケールの細長いキャンバスでは縦横比を保って細かくする
+    const F = Math.min(L*(.42 - .27*S.edge/100), Math.sqrt(W*H/60));
+    const nx = Math.max(3, Math.round(W/(F*Math.sqrt(asp)))), ny = Math.max(3, Math.round(H/(F/Math.sqrt(asp))));
+    const { id, area, N, at } = customShards(w, h, seed, nx, ny, wrap);
+    evalAll(N, i => { const [x, y] = at(i); return [x*W, y*H]; });
+    const { own } = assignPlates(plates, vals, N, area, w*h);
+    for(let i=0;i<w*h;i++) index[i] = color[own[id[i]]];
+    if(progress) progress(1);
+    return { type:'custom', w, h, index };
+  }
+
+  if(S.form === 'digital'){
+    // セル数は出力 px に依らず図案の寸法だけで決める (px で切り詰めるとプレビューと書き出しが別の模様になる)。
+    // 1 セルが 1px 未満になる出力では、画素の中心にあるセルを採る。高スケールの細長い図案だけは、
+    // メモリと時間を抑えるためセルを大きくして 200 万個に収める (これも出力 px には依らない)
+    const cell = Math.max(7, Math.sqrt(W*H/2e6)), e = S.edge/100;
+    const gw = Math.max(1, Math.round(W/cell)), gh = Math.max(1, Math.round(gw*h/w));
+    evalAll(gw*gh, i => [(i%gw+.5)*W/gw, (Math.floor(i/gw)+.5)*H/gh]);
+    // 縁の荒さ = セル単位のばらつき (境界がほどけて飛び地が散る)
+    vals.forEach((v, k) => { for(let i=0;i<v.length;i++) v[i] += (hash2(i%gw, Math.floor(i/gw), seed+k*101) - .5)*e*.3; });
+    const { own } = assignPlates(plates, vals, gw*gh, null, gw*gh);
+    const grid = new Uint8Array(gw*gh);
+    for(let i=0;i<grid.length;i++) grid[i] = color[own[i]];
+    for(let y=0;y<h;y++){
+      const r = Math.floor((y+.5)*gh/h)*gw;
+      for(let x=0;x<w;x++) index[y*w+x] = grid[r + Math.floor((x+.5)*gw/w)];
+    }
+    if(progress) progress(1);
+    return { type:'custom', w, h, index, grid:{ gw, gh, cellPx:w/gw, cellColor:grid } };
+  }
+
+  // 丸い: 場を格子点で求め、画素へは双一次補間する。補間値の最大・最小は四隅に出るので、
+  // 四隅が同じ版の格子は補間せずに塗れる (結果は同じ)
+  // 格子の細かさは 1du に 1.5 点。長辺 768 点を下限、全体で約 420 万点を上限にする
+  const per = Math.max(768/Math.max(W, H), Math.min(1.5, Math.sqrt(2048*2048/(W*H))));
+  const gw = Math.max(1, Math.min(w, Math.round(W*per))), gh = Math.max(1, Math.min(h, Math.round(H*per)));
+  if(gw === w && gh === h){
+    // 出力が格子より粗い。画素の中心で直接評価する (補間すると高スケールで山が均され、少ない色が痩せる)
+    evalAll(w*h, i => [(i%w+.5)*W/w, (Math.floor(i/w)+.5)*H/h]);
+    const { own } = assignPlates(plates, vals, w*h, null, w*h);
+    for(let i=0;i<w*h;i++) index[i] = color[own[i]];
+    if(progress) progress(1);
+    return { type:'custom', w, h, index };
+  }
+  const GW = gw+1, GH = gh+1;
+  evalAll(GW*GH, i => [(i%GW)*W/gw, Math.floor(i/GW)*H/gh]);
+  // 補間すると山と谷が均され、格子点の分位点では閾値が高すぎて地色が増える (格子が粗い高スケールで目立つ)。
+  // 閾値は、画面に一様に散らした点の補間値から決める
+  const M = 1 << 18, pts = plates.map(() => new Float32Array(M));
+  for(let m=0;m<M;m++){
+    const fx = (m*.7548776662466927 + .5)%1*gw, fy = (m*.5698402909980532 + .5)%1*gh;
+    const i = Math.min(gw-1, Math.floor(fx)), j = Math.min(gh-1, Math.floor(fy)), a = j*GW+i, tx = fx-i, ty = fy-j;
+    for(let k=0;k<pts.length;k++){
+      const v = vals[k];
+      pts[k][m] = (v[a]*(1-tx) + v[a+1]*tx)*(1-ty) + (v[a+GW]*(1-tx) + v[a+GW+1]*tx)*ty;
+    }
+  }
+  const { thr } = assignPlates(plates, pts, M, null, M);
+  const own = new Int8Array(GW*GH);
+  for(let i=0;i<own.length;i++){
+    let k = 0;
+    while(k < thr.length && !(vals[k][i] > thr[k])) k++;
+    own[i] = k;
+  }
+  for(let y=0;y<h;y++){
+    const fy = (y+.5)*gh/h, j = Math.min(gh-1, Math.floor(fy)), ty = fy-j;
+    for(let x=0;x<w;x++){
+      const fx = (x+.5)*gw/w, i = Math.min(gw-1, Math.floor(fx)), a = j*GW+i;
+      let k = own[a];
+      if(own[a+1] !== k || own[a+GW] !== k || own[a+GW+1] !== k){
+        const tx = fx-i, w00 = (1-tx)*(1-ty), w10 = tx*(1-ty), w01 = (1-tx)*ty, w11 = tx*ty;
+        for(k=0;k<plates.length;k++){
+          const v = vals[k];
+          if(v[a]*w00 + v[a+1]*w10 + v[a+GW]*w01 + v[a+GW+1]*w11 > thr[k]) break;
+        }
+      }
+      index[y*w+x] = color[k];
+    }
+  }
+  if(progress) progress(1);
+  return { type:'custom', w, h, index };
+}
+
 /* ドイツ フレックターンの版構成。M/84 系・中国 Tibetarn・商用 Arid など多数の迷彩が
    「この図案の配色替え」なので、層定義を 1 か所に置いて参照で共有する。
    各層の意図は PRESETS.flecktarn のコメントを参照。配色違い側は colors (と必要なら remap) だけ差し替える。
@@ -4081,11 +4354,20 @@ const PRESETS = {
         {ink:'dot', n:8, r:[6,11], gap:80, clump:2}]},
     ],
   },
+  // 実物を持たないオリジナル。形は opt.shape (CUSTOM_SHAPE)、使う色数は shape.colors で先頭から数える。
+  // 色は特定の軍の配色に寄せず、FS 595 の規格色から明度差が付くように選んだ (ライブラリの色名がそのまま出る)
+  custom: {
+    name:'オリジナル迷彩', kind:'custom',
+    colors:[
+      {name:'地色', hex:'#5d6249'}, {name:'濃色', hex:'#363738'}, {name:'主斑', hex:'#a19074'},
+      {name:'副斑', hex:'#685649'}, {name:'明色', hex:'#c9b49e'}, {name:'差し色', hex:'#848a8d'}],
+  },
 };
 
 /* ================= 生成入口 ================= */
 // opt.tileable (既定 true): 出力を上下左右に並べても境界が連続するトーラス生成
 // opt.progress(fraction 0..1): 進捗コールバック (UI 表示用)。opt.baseMax: 多段解像度の基準長辺 (既定 1024)
+// opt.shape: オリジナル迷彩 (key 'custom') の形のつまみ。省略時は CUSTOM_SHAPE
 function generate(key, w, h, seed, scale, opt={}){
   const P = PRESETS[key];
   switch(P.kind){
@@ -4096,6 +4378,7 @@ function generate(key, w, h, seed, scale, opt={}){
     case 'rain':   return genRain(w, h, seed, scale, P, opt);
     case 'grid':   return genGrid(w, h, seed, scale, P, opt);
     case 'layered': return genLayered(w, h, seed, scale, P, opt);
+    case 'custom': return genCustom(w, h, seed, scale, P, opt);
     default: throw new Error('unknown kind: ' + P.kind);
   }
 }

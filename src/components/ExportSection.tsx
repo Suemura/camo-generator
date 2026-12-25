@@ -17,7 +17,9 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
   const { t, pick } = useI18n();
   const [lock, setLock] = useState(true);
   const out = outputPx(state);
-  const svgOk = PRESET_META[state.preset].svg;
+  // オリジナル迷彩はセルグリッドを返すデジタルのときだけ
+  const svgOk =
+    PRESET_META[state.preset].svg && (state.preset !== "custom" || state.shape.form === "digital");
   const ratio = state.w / state.h;
 
   const setW = (w: number) => onChange(lock ? { w, h: round(w / ratio, state.unit) } : { w });
@@ -212,7 +214,11 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
           SVG
         </button>
       </div>
-      {!svgOk && <p className="hint">{t("export.svgHint")}</p>}
+      {!svgOk && (
+        <p className="hint">
+          {t(state.preset === "custom" ? "export.svgCustom" : "export.svgHint")}
+        </p>
+      )}
     </div>
   );
 }

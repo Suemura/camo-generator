@@ -18,6 +18,7 @@ A web app that generates camouflage patterns from a seed value. Create patterns 
 ## Features
 
 - **Reproducible**: The same seed and settings always produce the same pattern. All settings are stored in the URL, so you can share a pattern by sending a link
+- **Make your own**: Besides picking a real-world pattern, you can design original camouflage by choosing the shape type (organic / angular / digital), patch size, stretch, edge roughness, number of colors and more
 - **Recolorable**: Change the colors without changing the shapes. Pick from a color library that includes standards such as FS 595, RAL and BS 381C, or extract a palette from your own image
 - **Seamless**: Generate tiles that repeat without visible seams, ready for fabric printing or 3D textures
 - **Easy to preview**: View the result on its own, as a 2×2 tile, or on a 3D model (jacket, helmet, backpack, cloth or sphere)
@@ -28,7 +29,7 @@ The interface is available in Japanese and English, with light and dark themes.
 
 ## Supported patterns
 
-Every preset is *inspired by* the characteristics of a real pattern. None is a reproduction of an official design.
+Apart from Custom camo, every preset is *inspired by* the characteristics of a real pattern. None is a reproduction of an official design.
 
 | Family | Presets |
 | --- | --- |
@@ -37,7 +38,7 @@ Every preset is *inspired by* the characteristics of a real pattern. None is a r
 | Digital | MARPAT (woodland and desert) / AOR1 / AOR2 / UCP / CADPAT (Canada) / Type 07 Universal and Ocean (China) / EMR (Russia) / NWU Type I (US Navy) |
 | Stroke | Tigerstripe / Rhodesian Brushstroke / Lizard TAP47 (France) / Strichtarn (East Germany) |
 | Geometric / linear | Splinter (Germany) / Desert Night Camouflage (US) |
-| Other | MultiCam / OCP (Scorpion W2, US) / Berezka KLMK (Soviet Union) / Schneetarn (snow) / M/84 Urban / M05 snow (Finland) |
+| Other | Custom camo / MultiCam / OCP (Scorpion W2, US) / Berezka KLMK (Soviet Union) / Schneetarn (snow) / M/84 Urban / M05 snow (Finland) |
 
 ## How it works
 
@@ -51,6 +52,7 @@ The generator uses a different method depending on what characterizes each patte
 | Geometric partition | Divides the plane into straight-edged polygons | Splinter |
 | Rain strokes | Scatters short, thin vertical dashes along columns | Strichtarn |
 | Grid with dropouts | Breaks up a uniform grid with dark blotches | Desert Night Camouflage |
+| Stacked plates | Cuts a noise field per color to a fixed area share and stacks the results | Custom camo |
 | Layered gradients | Places brushstroke-like shapes over a smoothly shifting ground | MultiCam, OCP |
 
 For how methods are chosen and what was tried along the way, see the [method catalog](docs/01-tech-verification.md) (in Japanese).

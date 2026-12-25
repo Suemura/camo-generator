@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import type { PresetKey } from "@/core/camo.js";
+import { CUSTOM_SHAPE, type PresetKey } from "@/core/camo.js";
 import { COUNTRY_LABEL } from "@/data/countries";
 import { PRESET_META } from "@/data/presets-meta";
 import { pickOr, useI18n } from "@/i18n";
 import { type AppState, LIMITS } from "@/lib/state";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { CustomShapeFields } from "./CustomShapeFields";
 import styles from "./PatternSection.module.scss";
 import { PresetPickerDrawer } from "./PresetPickerDrawer";
 
@@ -23,7 +24,7 @@ export function PatternSection({ state, onChange }: Props) {
   const trigger = useRef<HTMLButtonElement>(null);
   const meta = PRESET_META[state.preset];
   const choose = (k: PresetKey) => {
-    onChange({ preset: k, palette: null });
+    onChange({ preset: k, palette: null, shape: CUSTOM_SHAPE });
     setPickerOpen(false);
     trigger.current?.focus();
   };
@@ -88,6 +89,7 @@ export function PatternSection({ state, onChange }: Props) {
           trigger.current?.focus();
         }}
       />
+      {state.preset === "custom" && <CustomShapeFields state={state} onChange={onChange} />}
       <div className="field">
         <label className="label" htmlFor="seed">
           {t("pattern.seed")}

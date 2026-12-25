@@ -38,6 +38,8 @@ describe("PRESET_META", () => {
       expect(m.note[lang].trim()).not.toBe("");
     }
     // 「〜風」規約 (商標・公式図案の複製ではない) は英語では "-inspired"
+    // オリジナル迷彩は実物の模倣ではないので対象外
+    if (key === "custom") return;
     expect(m.label.ja).toMatch(/風/);
     expect(m.label.en).toMatch(/inspired/);
   });

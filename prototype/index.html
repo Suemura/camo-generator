@@ -1035,6 +1035,9 @@ function genGrowth(w, h, seed, scale, P, opt={}){
     }
   }
   for(const sp of (P.growSpeckle ?? [])) speckleGrow(grid, gw, gh, rng, sp, wrap);
+  // 値の統合 (P.remap): 少ない色数で刷った派生 (EMR デザート) を元図案の版構成で成長させてから写す。
+  // grid 側で写すので PNG と SVG が一致し、rng を消費しないため remap 無しの出力は変わらない
+  if(P.remap) for(let i=0;i<grid.length;i++) grid[i] = P.remap[grid[i]];
   const index = new Uint8Array(w*h);
   for(let y=0;y<h;y++){
     const gy = wrap ? Math.min(gh-1, (y*gh/h)|0) : Math.min(gh-1, (y/cellPx)|0);
@@ -3325,6 +3328,39 @@ const FLECKTARN_LAYERS = [
    ライトグリーンになる (明度が反転する)。明度で対応付けると別物になる */
 const M84_REMAP = [0, 1, 1, 2, 2];
 
+/* 07 式の版構成 2 種。通用と荒漠、海洋と林地と城市がそれぞれ同一図案の配色替えなので参照で共有する。
+   通用型と海洋型は互いの色替えではない (各層の意図は PRESETS.pla07 / pla07_ocean のコメント)。
+   **この配列を変えると共有している全プリセットの生成結果が変わる**。下の EMR_LAYERS も同じ */
+const PLA07_LAYERS = [
+  {color: 1, ratio: 0.545, eat: [0], min: 0.0025, max: 0.009, compact: 1.7, drift: 1.6, jitter: 1.1, wander: 0.25, stratify: 5},
+  {color: 3, ratio: 0.11, eat: [1], seedNear: 1, min: 0.001, max: 0.004, compact: 1.6, drift: 1.4, jitter: 1.0, wander: 0.25},
+  {color: 2, ratio: 0.11, eat: [0,1], seedNear: 1, min: 0.0008, max: 0.0035, compact: 1.4, drift: 2.6, jitter: 1.0, wander: 0.30},
+];
+const PLA07_SPECKLE = [
+  {on: 1, dot: 0, density: 0.05}, {on: 0, dot: 1, density: 0.04},
+  {on: 3, dot: 1, density: 0.04}, {on: 2, dot: 0, density: 0.03},
+];
+
+const PLA07_OCEAN_LAYERS = [
+  {color: 1, ratio: 0.33, eat: [0], min: 0.004, max: 0.02, compact: 1.2, drift: 2.4, jitter: 1.2, wander: 0.4, stratify: 5},
+  {color: 2, ratio: 0.16, eat: [0], min: 0.0004, max: 0.003, compact: 1.3, drift: 1.8, jitter: 1.1, wander: 0.3, stratify: 8},
+  {color: 3, ratio: 0.12, eat: [0,1], seedNear: 1, min: 0.003, max: 0.012, compact: 1.5, drift: 1.4, jitter: 1.0, wander: 0.25},
+];
+const PLA07_OCEAN_SPECKLE = [
+  {on: 1, dot: 0, density: 0.09}, {on: 0, dot: 1, density: 0.06},
+  {on: 2, dot: 0, density: 0.04}, {on: 3, dot: 1, density: 0.08},
+];
+
+const EMR_LAYERS = [
+  {color: 1, ratio: 0.52, eat: [0], min: 0.0003, max: 0.0015, compact: 1.3, drift: 1.2, jitter: 1.2, wander: 0.25, elongY: 1.8, stratify: 6},
+  {color: 2, ratio: 0.15, eat: [0,1], seedNear: 1, min: 0.0002, max: 0.0009, compact: 1.4, drift: 1.0, jitter: 1.0, wander: 0.22, elongY: 1.8},
+  {color: 3, ratio: 0.06, eat: [1,2], seedNear: 2, min: 0.00012, max: 0.0005, compact: 1.5, drift: 1.0, jitter: 1.0, wander: 0.22, elongY: 1.8},
+];
+const EMR_SPECKLE = [
+  {on: 1, dot: 0, density: 0.10}, {on: 0, dot: 1, density: 0.10},
+  {on: 2, dot: 1, density: 0.07}, {on: 3, dot: 1, density: 0.06},
+];
+
 /* ================= プリセット ================= */
 const PRESETS = {
   woodland: {
@@ -3584,15 +3620,7 @@ const PRESETS = {
     //     微小点アーティファクトが目立つので density は MARPAT より低くする
     name: '07 式 通用迷彩 (中国)', kind: 'growth', ref: 'pla07',
     cell: 5, growDither: 1,
-    layers: [
-      {color: 1, ratio: 0.545, eat: [0], min: 0.0025, max: 0.009, compact: 1.7, drift: 1.6, jitter: 1.1, wander: 0.25, stratify: 5},
-      {color: 3, ratio: 0.11, eat: [1], seedNear: 1, min: 0.001, max: 0.004, compact: 1.6, drift: 1.4, jitter: 1.0, wander: 0.25},
-      {color: 2, ratio: 0.11, eat: [0,1], seedNear: 1, min: 0.0008, max: 0.0035, compact: 1.4, drift: 2.6, jitter: 1.0, wander: 0.30},
-    ],
-    growSpeckle: [
-      {on: 1, dot: 0, density: 0.05}, {on: 0, dot: 1, density: 0.04},
-      {on: 3, dot: 1, density: 0.04}, {on: 2, dot: 0, density: 0.03},
-    ],
+    layers: PLA07_LAYERS, growSpeckle: PLA07_SPECKLE,
     colors: [
       {name:'ライトグレー', hex:'#d8d7dc'},
       {name:'グリーン',   hex:'#48594f'},
@@ -3601,27 +3629,19 @@ const PRESETS = {
     ],
   },
   pla07_ocean: {
-    // 07 式 海洋迷彩 (中国海軍陸戦隊)。07 式ファミリーだが林地型 (pla07) の配色替えではない。
+    // 07 式 海洋迷彩 (中国海軍陸戦隊)。07 式ファミリーだが通用型 (pla07) の配色替えではない。
     // 実物の特徴 (refs/private/pla07_ocean.jpg = 制服写真、面積比は Skjoldbro スウォッチの実測 49 / 26 / 14 / 11%):
     //   - ブルーが地色 (約 半分) で、明色が地になっていない → NWU Type I と同じく index 0 を地色に割り当てる
     //   - ホワイトグレーの大きな塊とオリーブグリーンの塊が互いに独立して地に散る。
-    //     林地型では黒が緑の内側に落ちるが、海洋型では緑は白の内側には現れない
+    //     通用型では黒が緑の内側に落ちるが、海洋型では緑は白の内側には現れない
     //     → 白と緑を別々に eat: [0] で成長させ、seedNear で連鎖させない
     //   - グリーンは塊の数が白の約 3 倍 (512px 換算で 283 vs 88 成分) で個々は小さい → min/max を白の 1/10〜1/7 に絞る
     //   - タンは最小面積で数が少なく (25 成分) 中程度の塊。白の縁に重なって地へはみ出す
     //     → eat: [0,1] / seedNear: 1 で白に寄せる
-    //   - ピクセル粒度は 07 式共通 → cell 5 (林地型と同じ)。スペックルも林地型と同等に留める
+    //   - ピクセル粒度は 07 式共通 → cell 5 (通用型と同じ)。スペックルも通用型と同等に留める
     name: '07 式 海洋迷彩 (中国海軍)', kind: 'growth', ref: 'pla07_ocean',
     cell: 5, growDither: 1,
-    layers: [
-      {color: 1, ratio: 0.33, eat: [0], min: 0.004, max: 0.02, compact: 1.2, drift: 2.4, jitter: 1.2, wander: 0.4, stratify: 5},
-      {color: 2, ratio: 0.16, eat: [0], min: 0.0004, max: 0.003, compact: 1.3, drift: 1.8, jitter: 1.1, wander: 0.3, stratify: 8},
-      {color: 3, ratio: 0.12, eat: [0,1], seedNear: 1, min: 0.003, max: 0.012, compact: 1.5, drift: 1.4, jitter: 1.0, wander: 0.25},
-    ],
-    growSpeckle: [
-      {on: 1, dot: 0, density: 0.09}, {on: 0, dot: 1, density: 0.06},
-      {on: 2, dot: 0, density: 0.04}, {on: 3, dot: 1, density: 0.08},
-    ],
+    layers: PLA07_OCEAN_LAYERS, growSpeckle: PLA07_OCEAN_SPECKLE,
     // 実測: 制服写真 3 枚 (Commons PD、2013 Harbin / 2014 Haikou / 2016 Hengshui) の順光部を色相ゲートで版ごとに集め、
     // 露出が飽和していない 2016 Hengshui (ヘルメットカバー + 胸ポケット) の中央値を採った。
     // 初版は 2013 Harbin の白飛びした 1 枚から測っており、ブルーが明るく紫寄り (#6699bc)、タンが灰寄りになっていた
@@ -3631,6 +3651,65 @@ const PRESETS = {
       {name:'ホワイトグレー', hex:'#cdd2d8'},
       {name:'オリーブグリーン', hex:'#707b6d'},
       {name:'タン',          hex:'#c3b388'},
+    ],
+  },
+  pla07_arid: {
+    // 07 式 荒漠迷彩 (中国)。通用型と同一図案の 4 色配色替え。
+    //   - 根拠: 同じ作者が同じ構図で描いたスウォッチ 2 枚 (Commons「Type 07 universal.jpg」と
+    //     「Type 07 arid.jpg」、GTRus) をセル単位で交差集計すると、版が 1 対 1 に対応する
+    //     (地 93% / 主版 87% / 茶 66% / 黒 92%。通用側は低解像度 JPEG)
+    //   - **明度順では対応しない**。通用型で最明の地が中間のタンに、通用型の茶が最明のカーキになる
+    name: '07 式 荒漠迷彩 (中国)', kind: 'growth', ref: 'pla07_arid',
+    cell: 5, growDither: 1,
+    layers: PLA07_LAYERS, growSpeckle: PLA07_SPECKLE,
+    // 実測: node tools/extract-palette.mjs refs/private/pla07_arid.jpg 4 --max-edge=1172 --core=2
+    colors: [
+      {name:'タン',          hex:'#976945'},
+      {name:'ダークブラウン',  hex:'#66412f'},
+      {name:'ライトカーキ',    hex:'#cfb69a'},
+      {name:'ブラック',       hex:'#2a2b2f'},
+    ],
+  },
+  pla07_woodland: {
+    // 07 式 林地迷彩 (中国)。**通用型ではなく海洋型**と同一図案の 4 色配色替え。
+    //   - 根拠: 6 配色のズボンを並べて写した布の写真 (Commons「Variants of Chinese Type 07 camouflage
+    //     patterns..jpg」) で、林地型を 180 度回すと海洋型と同じモチーフが重なる
+    //     (斜めの帯とその縁の黒、離れ小島の並びまで一致)
+    //   - 対応は {青→緑 (地), 白→茶, オリーブ→黒, タン→黄}。最明の版が最小面積の版に移る。
+    //     画素単位の交差集計で決まるのは 青→緑 91% と 白→茶 81% だけ
+    //   - **オリーブ→黒は目視で決めた** (集計は 2% で使えない。暗い茶や影と黒を色で分けられていないと見ている)。
+    //     黒い塊が海洋型のオリーブの塊と同じ位置・同じ形にある
+    //   - **タン→黄も目視で決めた** (集計は 54%、標本 354 画素)。黄の小島の並びがタンの小島と一致する
+    name: '07 式 林地迷彩 (中国)', kind: 'growth', ref: 'pla07_woodland',
+    cell: 5, growDither: 1,
+    layers: PLA07_OCEAN_LAYERS, growSpeckle: PLA07_OCEAN_SPECKLE,
+    // 実測: 上の写真の版ごとの平坦部の中央値に、同じ写真に写る通用・荒漠のズボンを基準にした
+    // チャンネル別ゲイン (R 1.36 / G 1.28 / B 1.15) を掛けた値。基準はそれぞれのプリセットの実測色。
+    // 平坦な林地型スウォッチが無いための近似値
+    colors: [
+      {name:'グリーン',      hex:'#3f604c'},
+      {name:'ブラウン',      hex:'#533d37'},
+      {name:'ブラック',      hex:'#262d35'},
+      {name:'ペールイエロー', hex:'#c5b490'},
+    ],
+  },
+  pla07_urban: {
+    // 07 式 城市迷彩 (中国空軍)。林地型と同じく**海洋型**と同一図案の 4 色配色替え。
+    //   - 根拠: 林地型と同じ写真で、城市型と海洋型のズボンが回転なしで重なる
+    //     (画素単位の交差集計で 青→スレート 78%、白→ネイビー 87%、オリーブ→黒緑 65%)
+    //   - **タン→ペールブルーグレーは目視で決めた** (集計は 32%、標本 246 画素。白とも 30% 重なり、集計では
+    //     決まらない)。縦長の淡色の塊とその脇の小片が、海洋型のタンと同じ位置・同じ形にある
+    //   - **明度順では対応しない**。海洋型で最明の白い塊が、城市型ではネイビーになる
+    //   - Commons の「Type 07 urban」スウォッチ (灰地に茶) は、空軍の実物写真と色が違うので使わない
+    name: '07 式 城市迷彩 (中国空軍)', kind: 'growth', ref: 'pla07_urban',
+    cell: 5, growDither: 1,
+    layers: PLA07_OCEAN_LAYERS, growSpeckle: PLA07_OCEAN_SPECKLE,
+    // 実測: pla07_woodland と同じ写真・同じ補正
+    colors: [
+      {name:'スレートグレー',   hex:'#789099'},
+      {name:'ネイビーブルー',   hex:'#0f3c65'},
+      {name:'ダークグリーン',   hex:'#183138'},
+      {name:'ペールブルーグレー', hex:'#c7d7d4'},
     ],
   },
   emr: {
@@ -3643,20 +3722,30 @@ const PRESETS = {
     //   - ブラウンとブラックは緑の縁に沿う細片なので seedNear で連鎖させる
     name: 'EMR (ロシア)', kind: 'growth', ref: 'emr',
     cell: 2, growDither: 1,
-    layers: [
-      {color: 1, ratio: 0.52, eat: [0], min: 0.0003, max: 0.0015, compact: 1.3, drift: 1.2, jitter: 1.2, wander: 0.25, elongY: 1.8, stratify: 6},
-      {color: 2, ratio: 0.15, eat: [0,1], seedNear: 1, min: 0.0002, max: 0.0009, compact: 1.4, drift: 1.0, jitter: 1.0, wander: 0.22, elongY: 1.8},
-      {color: 3, ratio: 0.06, eat: [1,2], seedNear: 2, min: 0.00012, max: 0.0005, compact: 1.5, drift: 1.0, jitter: 1.0, wander: 0.22, elongY: 1.8},
-    ],
-    growSpeckle: [
-      {on: 1, dot: 0, density: 0.10}, {on: 0, dot: 1, density: 0.10},
-      {on: 2, dot: 1, density: 0.07}, {on: 3, dot: 1, density: 0.06},
-    ],
+    layers: EMR_LAYERS, growSpeckle: EMR_SPECKLE,
     colors: [
       {name:'カーキ',      hex:'#7d7d50'},
       {name:'ダークグリーン', hex:'#434e38'},
       {name:'ブラウン',     hex:'#513d32'},
       {name:'ブラック',     hex:'#302d31'},
+    ],
+  },
+  emr_desert: {
+    // EMR デザート (ロシア、2010 年代。シリア派遣部隊が着用)。EMR と同一図案を 3 色で刷った配色替え。
+    //   - 根拠: Commons の 4 色版「Russian Armed Forces EMR patten.png」(Grieferus) と 3 色版「Desert E.M.R.
+    //     camouflage pattern of the Russian Armed Forces.png」(Youri BRIAND) が画素単位で重なり、
+    //     版の写像は {カーキ} / {緑} / {茶 + 黒} (一致率 93%) → 4 色のまま成長させて remap で茶と黒を 1 色にまとめる
+    //   - 色数は 3 色版スウォッチに従う。英語版 Wikipedia の説明文は 4 色とも読めるが、パルミラでの着用写真
+    //     (Commons「Demining of Palmyra 2017 14.jpg」) で見分けられるのは砂地・淡いピンク・茶の 3 色。
+    //     解像度と影のため、茶が 2 色に分かれている可能性は写真だけでは否定できない
+    name: 'EMR デザート (ロシア)', kind: 'growth', ref: 'emr_desert',
+    cell: 2, growDither: 1,
+    layers: EMR_LAYERS, growSpeckle: EMR_SPECKLE, remap: [0, 1, 2, 2],
+    // 実測: node tools/extract-palette.mjs refs/private/emr_desert.png 3 --max-edge=2880 --core=2
+    colors: [
+      {name:'サンド',       hex:'#cbb288'},
+      {name:'ピンクブラウン', hex:'#b87f63'},
+      {name:'ブラウン',     hex:'#9a6d4e'},
     ],
   },
   nwu1: {

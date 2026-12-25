@@ -4820,5 +4820,260 @@
     "note": "最小面積 (約 2%)。ブラックとブラウンに付いて出る",
     "noteEn": "Smallest area (about 2%). Appears attached to the black and brown",
     "source": "app プリセット実測値 (src/core/camo.js)。米軍撮影の写真 4 枚 (Public domain) から測った値で、測り方は PRESETS.rok_granite のコメント。形と明るさは Wikimedia Commons「2nd Stryker Brigade soldiers show ROK Army officer capabilities of Stryker vehicle 060513-A-GP421-137 (cropped).jpg」、色味は DVIDS 7657814 / 7942570 / 7685711 と突き合わせた。公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "pla07-arid-tan",
+    "name": "07 式 荒漠迷彩 タン",
+    "nameEn": "Type 07 Arid Tan",
+    "std": "07 式 (実測)",
+    "stdEn": "Type 07 (measured)",
+    "code": "type07a-1",
+    "hex": "#976945",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-pla07-arid", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "地色。通用型のライトグレーに対応する",
+    "noteEn": "Ground color. Corresponds to the light grey of the universal pattern",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/pla07_arid.jpg 4 --max-edge=1172 --core=2。参照画像は Wikimedia Commons 「Type 07 arid.jpg」CC BY-SA 4.0 (GTRus)。画像はリポジトリに含めない)"
+  },
+  {
+    "id": "pla07-arid-darkbrown",
+    "name": "07 式 荒漠迷彩 ダークブラウン",
+    "nameEn": "Type 07 Arid Dark Brown",
+    "std": "07 式 (実測)",
+    "stdEn": "Type 07 (measured)",
+    "code": "type07a-2",
+    "hex": "#66412f",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-pla07-arid", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "主版の塊。通用型のグリーンに対応する",
+    "noteEn": "Main clusters. Corresponds to the green of the universal pattern",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/pla07_arid.jpg 4 --max-edge=1172 --core=2。参照画像は Wikimedia Commons 「Type 07 arid.jpg」CC BY-SA 4.0 (GTRus)。画像はリポジトリに含めない)"
+  },
+  {
+    "id": "pla07-arid-khaki",
+    "name": "07 式 荒漠迷彩 ライトカーキ",
+    "nameEn": "Type 07 Arid Light Khaki",
+    "std": "07 式 (実測)",
+    "stdEn": "Type 07 (measured)",
+    "code": "type07a-3",
+    "hex": "#cfb69a",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-pla07-arid", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "最明色の細い帯。通用型のブラウンに対応し、明度が反転する",
+    "noteEn": "Lightest color, in thin bands. Corresponds to the brown of the universal pattern, with lightness inverted",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/pla07_arid.jpg 4 --max-edge=1172 --core=2。参照画像は Wikimedia Commons 「Type 07 arid.jpg」CC BY-SA 4.0 (GTRus)。画像はリポジトリに含めない)"
+  },
+  {
+    "id": "pla07-arid-black",
+    "name": "07 式 荒漠迷彩 ブラック",
+    "nameEn": "Type 07 Arid Black",
+    "std": "07 式 (実測)",
+    "stdEn": "Type 07 (measured)",
+    "code": "type07a-4",
+    "hex": "#2a2b2f",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-pla07-arid", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "最暗色。主版の内側に落ちる",
+    "noteEn": "Darkest color. Falls inside the main clusters",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/pla07_arid.jpg 4 --max-edge=1172 --core=2。参照画像は Wikimedia Commons 「Type 07 arid.jpg」CC BY-SA 4.0 (GTRus)。画像はリポジトリに含めない)"
+  },
+  {
+    "id": "pla07-woodland-green",
+    "name": "07 式 林地迷彩 グリーン",
+    "nameEn": "Type 07 Woodland Green",
+    "std": "07 式 (実測)",
+    "stdEn": "Type 07 (measured)",
+    "code": "type07w-1",
+    "hex": "#3f604c",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-pla07-woodland", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "地色。海洋型のブルーに対応する",
+    "noteEn": "Ground color. Corresponds to the blue of the ocean pattern",
+    "source": "app プリセット実測値 (src/core/camo.js)。林地・城市を含む 6 配色のズボンを並べた布写真の平坦部の中央値に、同じ写真に写る通用・荒漠のズボンを基準にしたチャンネル別の補正を掛けた近似値。参照画像は Wikimedia Commons 「Variants of Chinese Type 07 camouflage patterns..jpg」CC BY-SA 4.0 (Ultrasunyuan)。画像はリポジトリに含めない"
+  },
+  {
+    "id": "pla07-woodland-brown",
+    "name": "07 式 林地迷彩 ブラウン",
+    "nameEn": "Type 07 Woodland Brown",
+    "std": "07 式 (実測)",
+    "stdEn": "Type 07 (measured)",
+    "code": "type07w-2",
+    "hex": "#533d37",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-pla07-woodland", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "大きな塊。海洋型の白に対応し、明度が反転する",
+    "noteEn": "Large clusters. Corresponds to the white of the ocean pattern, with lightness inverted",
+    "source": "app プリセット実測値 (src/core/camo.js)。林地・城市を含む 6 配色のズボンを並べた布写真の平坦部の中央値に、同じ写真に写る通用・荒漠のズボンを基準にしたチャンネル別の補正を掛けた近似値。参照画像は Wikimedia Commons 「Variants of Chinese Type 07 camouflage patterns..jpg」CC BY-SA 4.0 (Ultrasunyuan)。画像はリポジトリに含めない"
+  },
+  {
+    "id": "pla07-woodland-black",
+    "name": "07 式 林地迷彩 ブラック",
+    "nameEn": "Type 07 Woodland Black",
+    "std": "07 式 (実測)",
+    "stdEn": "Type 07 (measured)",
+    "code": "type07w-3",
+    "hex": "#262d35",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-pla07-woodland", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "地に散る小片。海洋型の緑に対応する",
+    "noteEn": "Small pieces scattered on the ground. Corresponds to the green of the ocean pattern",
+    "source": "app プリセット実測値 (src/core/camo.js)。林地・城市を含む 6 配色のズボンを並べた布写真の平坦部の中央値に、同じ写真に写る通用・荒漠のズボンを基準にしたチャンネル別の補正を掛けた近似値。参照画像は Wikimedia Commons 「Variants of Chinese Type 07 camouflage patterns..jpg」CC BY-SA 4.0 (Ultrasunyuan)。画像はリポジトリに含めない"
+  },
+  {
+    "id": "pla07-woodland-yellow",
+    "name": "07 式 林地迷彩 ペールイエロー",
+    "nameEn": "Type 07 Woodland Pale Yellow",
+    "std": "07 式 (実測)",
+    "stdEn": "Type 07 (measured)",
+    "code": "type07w-4",
+    "hex": "#c5b490",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-pla07-woodland", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "面積最小の最明色。海洋型のタンに対応する",
+    "noteEn": "Smallest area and lightest color. Corresponds to the tan of the ocean pattern",
+    "source": "app プリセット実測値 (src/core/camo.js)。林地・城市を含む 6 配色のズボンを並べた布写真の平坦部の中央値に、同じ写真に写る通用・荒漠のズボンを基準にしたチャンネル別の補正を掛けた近似値。参照画像は Wikimedia Commons 「Variants of Chinese Type 07 camouflage patterns..jpg」CC BY-SA 4.0 (Ultrasunyuan)。画像はリポジトリに含めない"
+  },
+  {
+    "id": "pla07-urban-slate",
+    "name": "07 式 城市迷彩 スレートグレー",
+    "nameEn": "Type 07 Urban Slate Grey",
+    "std": "07 式 (実測)",
+    "stdEn": "Type 07 (measured)",
+    "code": "type07u-1",
+    "hex": "#789099",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-pla07-urban", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "地色。海洋型のブルーに対応する",
+    "noteEn": "Ground color. Corresponds to the blue of the ocean pattern",
+    "source": "app プリセット実測値 (src/core/camo.js)。林地・城市を含む 6 配色のズボンを並べた布写真の平坦部の中央値に、同じ写真に写る通用・荒漠のズボンを基準にしたチャンネル別の補正を掛けた近似値。参照画像は Wikimedia Commons 「Variants of Chinese Type 07 camouflage patterns..jpg」CC BY-SA 4.0 (Ultrasunyuan)。画像はリポジトリに含めない"
+  },
+  {
+    "id": "pla07-urban-navy",
+    "name": "07 式 城市迷彩 ネイビーブルー",
+    "nameEn": "Type 07 Urban Navy Blue",
+    "std": "07 式 (実測)",
+    "stdEn": "Type 07 (measured)",
+    "code": "type07u-2",
+    "hex": "#0f3c65",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-pla07-urban", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "大きな塊。海洋型の白に対応し、明度が反転する",
+    "noteEn": "Large clusters. Corresponds to the white of the ocean pattern, with lightness inverted",
+    "source": "app プリセット実測値 (src/core/camo.js)。林地・城市を含む 6 配色のズボンを並べた布写真の平坦部の中央値に、同じ写真に写る通用・荒漠のズボンを基準にしたチャンネル別の補正を掛けた近似値。参照画像は Wikimedia Commons 「Variants of Chinese Type 07 camouflage patterns..jpg」CC BY-SA 4.0 (Ultrasunyuan)。画像はリポジトリに含めない"
+  },
+  {
+    "id": "pla07-urban-darkgreen",
+    "name": "07 式 城市迷彩 ダークグリーン",
+    "nameEn": "Type 07 Urban Dark Green",
+    "std": "07 式 (実測)",
+    "stdEn": "Type 07 (measured)",
+    "code": "type07u-3",
+    "hex": "#183138",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-pla07-urban", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "地に散る小片。黒に近い青緑",
+    "noteEn": "Small pieces scattered on the ground. A near-black blue green",
+    "source": "app プリセット実測値 (src/core/camo.js)。林地・城市を含む 6 配色のズボンを並べた布写真の平坦部の中央値に、同じ写真に写る通用・荒漠のズボンを基準にしたチャンネル別の補正を掛けた近似値。参照画像は Wikimedia Commons 「Variants of Chinese Type 07 camouflage patterns..jpg」CC BY-SA 4.0 (Ultrasunyuan)。画像はリポジトリに含めない"
+  },
+  {
+    "id": "pla07-urban-pale",
+    "name": "07 式 城市迷彩 ペールブルーグレー",
+    "nameEn": "Type 07 Urban Pale Blue Grey",
+    "std": "07 式 (実測)",
+    "stdEn": "Type 07 (measured)",
+    "code": "type07u-4",
+    "hex": "#c7d7d4",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-pla07-urban", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "面積最小の最明色。海洋型のタンに対応する",
+    "noteEn": "Smallest area and lightest color. Corresponds to the tan of the ocean pattern",
+    "source": "app プリセット実測値 (src/core/camo.js)。林地・城市を含む 6 配色のズボンを並べた布写真の平坦部の中央値に、同じ写真に写る通用・荒漠のズボンを基準にしたチャンネル別の補正を掛けた近似値。参照画像は Wikimedia Commons 「Variants of Chinese Type 07 camouflage patterns..jpg」CC BY-SA 4.0 (Ultrasunyuan)。画像はリポジトリに含めない"
+  },
+  {
+    "id": "emr-desert-sand",
+    "name": "EMR デザート サンド",
+    "nameEn": "EMR Desert Sand",
+    "std": "EMR (実測)",
+    "stdEn": "EMR (measured)",
+    "code": "emrd-1",
+    "hex": "#cbb288",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-emr-desert", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "地色。4 色版のカーキに対応する",
+    "noteEn": "Ground color. Corresponds to the khaki of the four-color version",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/emr_desert.png 3 --max-edge=2880 --core=2。参照画像は Wikimedia Commons 「Desert E.M.R. camouflage pattern of the Russian Armed Forces.png」CC0 (Youri BRIAND)。画像はリポジトリに含めない)"
+  },
+  {
+    "id": "emr-desert-pinkbrown",
+    "name": "EMR デザート ピンクブラウン",
+    "nameEn": "EMR Desert Pink Brown",
+    "std": "EMR (実測)",
+    "stdEn": "EMR (measured)",
+    "code": "emrd-2",
+    "hex": "#b87f63",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-emr-desert", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "4 色版のダークグリーンに対応する",
+    "noteEn": "Corresponds to the dark green of the four-color version",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/emr_desert.png 3 --max-edge=2880 --core=2。参照画像は Wikimedia Commons 「Desert E.M.R. camouflage pattern of the Russian Armed Forces.png」CC0 (Youri BRIAND)。画像はリポジトリに含めない)"
+  },
+  {
+    "id": "emr-desert-brown",
+    "name": "EMR デザート ブラウン",
+    "nameEn": "EMR Desert Brown",
+    "std": "EMR (実測)",
+    "stdEn": "EMR (measured)",
+    "code": "emrd-3",
+    "hex": "#9a6d4e",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-emr-desert", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "4 色版のブラウンとブラックをまとめた 1 色",
+    "noteEn": "One color replacing both the brown and the black of the four-color version",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/emr_desert.png 3 --max-edge=2880 --core=2。参照画像は Wikimedia Commons 「Desert E.M.R. camouflage pattern of the Russian Armed Forces.png」CC0 (Youri BRIAND)。画像はリポジトリに含めない)"
   }
 ]

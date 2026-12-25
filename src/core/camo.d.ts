@@ -65,11 +65,12 @@ export type PresetKey =
   | "moro68"
   | "abu"
   | "soldier2000"
-  | "sumpfmuster43";
+  | "sumpfmuster43"
+  | "darah64";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "cells" | "rain" | "grid" | "worm" | "layered";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "cells" | "rain" | "grid" | "worm" | "layered" | "vine";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;

@@ -121,6 +121,10 @@ export const USE_LABEL: Record<string, L10n> = {
     ja: "ズンプフムスター 43 (ドイツ)",
     en: "Sumpfmuster 43 (Germany)",
   },
+  "camo-darah64": {
+    ja: "ダラー・ムンガリル (インドネシア)",
+    en: "Darah Mengalir (Indonesia)",
+  },
   "camo-cce": { ja: "CCE (フランス)", en: "CCE (France)" },
   "camo-jasdf_digital": { ja: "空自デジタル迷彩", en: "JASDF Digital" },
 };

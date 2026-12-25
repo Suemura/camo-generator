@@ -4097,6 +4097,171 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   return { w, h, index: out };
 }
 
+/* ================= 蔓縞図案 (genVine、ダラー・ムンガリル系) ================= */
+// インドネシア Loreng Darah Mengalir: 縦に流れる太い縞が主役の 4 色図案。参照 2 枚で見える実物の特徴と、それを担う仕組み:
+//   - 焦げ茶の太い縞が 1 辺に 1.5 本ほど。蔓のように蛇行し、途中で 2〜4 本に割れてまた合流する
+//     → 縞 1 本を「幹」とし、幹に沿う数本の筋 (ink) の和集合で描く。筋の間隔 (open) と幅が別々に変わるので、
+//       閉じた所は 1 本の太縞、開いた所は枝分かれになり、筋の間に両端の尖った縦長の穴が残る
+//   - 穴からは下の版 (緑・クリーム) が見える → 版ごとに独立した形を作り、クリーム → 緑 → 赤 → 焦げ茶の順に刷る
+//   - 縞の内側に、縁がちぎれた細い裂け目や炎形の抜きがある → 幅がほとんどの所で負になる筋を抜き (cut) に使う
+//   - 緑は縞に寄り添う大きな塊で、縁がゆるく波打つ。赤は短い縦の筆跡
+//     → 同じ筋の式で、緑は 2 次元の揺れ (edge) を大きく、赤は幅の変化を速くして途中で途切れさせる
+// 異方性ノイズの閾値で縞を作る案 (docs/01-tech-verification.md「使わない手法」) との違いは、縞の中心線・幅・開き方を
+// 縦座標の関数として別々に持つ点。幅だけを変調しても出ない枝分かれと穴が、筋の重なり方から出る。
+// 長さの単位は縞の間隔 (幹と幹の距離)。幹はキャンバスの幅を割り切る本数にし、縦方向の節点もキャンバスの高さを
+// 割り切るので、縞は上下左右でつながる。周期的にしか作らないので opt.tileable は欠片除去だけに効く。
+// 計算量が画素数に線形なので opt.baseMax は参照せず常に実寸で生成する。
+export function genVine(w, h, seed, scale, P, opt={}){
+  const wrap = opt.tileable !== false;
+  const progress = typeof opt.progress === 'function' ? opt.progress : null;
+  // 本数と節点数は、プレビューと同じ長辺 768px に縮めた寸法の縦横比から決める。実寸から決めると、
+  // 端数の丸めで本数が 1 つずれ、プレビューと書き出しが別の絵になる。さらに長辺 / 短辺を 1/24 刻みに丸め、
+  // 192px の粗いプレビューと 2048px の共有画像でも (UI の用紙・画素プリセットなら) 同じ本数にする。
+  // px を自由入力した寸法では、縮小時の端数で縦横比が刻みの境界をまたぐと (例: 2150×3000)、
+  // この 2 つだけ節点数が変わって別の絵になりうる。768px のプレビューと書き出しは、縦横比 12:1 まで一致する
+  const shrink = 768 / Math.max(w, h), pw = Math.max(1, Math.round(w*shrink)), ph = Math.max(1, Math.round(h*shrink));
+  const aspect = Math.round(Math.max(pw, ph)/Math.min(pw, ph)*24)/24;
+  const ratio = ph >= pw ? aspect : 1/aspect;
+  // 横長では高さが間隔の minTall 倍を下回らないように本数を増やす (縦に節点が足りないと蛇行も穴も出ない)
+  const least = P.minTall/ratio;
+  const n = Math.max(1, Math.round(least), Math.round(Math.max(512/P.pitch, least)*scale));
+  const tall = n*ratio;   // キャンバスの高さ (間隔単位)。横座標 X は 0..n、縦座標 t は 0..1
+  const count = (len, f) => Math.max(2, Math.round(len*f));   // 節点が 1 つだと場が定数に潰れる
+
+  // 縦座標だけの周期曲線 (-1..1 の節点を Catmull-Rom で結ぶ)。f = 間隔あたりの節点数
+  const curve = (f, id, i) => {
+    const K = count(tall, f), s = seed ^ Math.imul(id + 1, 0x5bd1e9), v = new Float64Array(K);
+    for(let k=0;k<K;k++) v[k] = 2*hash2(k, i, s) - 1;
+    return (t) => {
+      const g = t*K, j = Math.floor(g), x = g - j;
+      const a = v[wrapI(j-1, K)], b = v[wrapI(j, K)], c = v[wrapI(j+1, K)], d = v[wrapI(j+2, K)];
+      return b + 0.5*x*(c - a + x*(2*a - 5*b + 4*c - d + x*(3*(b - c) + d - a)));
+    };
+  };
+  // 周期 gradient noise (pgnoise と同じ場)。行単位で引けるよう勾配を表にして、三角関数を画素ごとに呼ばない
+  const noise = (f, s) => {
+    const nx = count(n, f), ny = count(tall, f), gx = new Float64Array(nx*ny), gy = new Float64Array(nx*ny);
+    for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){
+      const a = hash2(i, j, s)*Math.PI*2;
+      gx[j*nx + i] = Math.cos(a); gy[j*nx + i] = Math.sin(a);
+    }
+    return (t) => {
+      const y = t*ny, iy = Math.floor(y), fy = y - iy, v = fade(fy);
+      const r0 = wrapI(iy, ny)*nx, r1 = wrapI(iy + 1, ny)*nx;
+      return (X) => {
+        const x = X/n*nx, ix = Math.floor(x), fx = x - ix, u = fade(fx), i0 = wrapI(ix, nx), i1 = wrapI(ix + 1, nx);
+        const a = gx[r0 + i0]*fx + gy[r0 + i0]*fy, b = gx[r0 + i1]*(fx - 1) + gy[r0 + i1]*fy;
+        const c = gx[r1 + i0]*fx + gy[r1 + i0]*(fy - 1), d = gx[r1 + i1]*(fx - 1) + gy[r1 + i1]*(fy - 1);
+        return (a + (b - a)*u)*(1 - v) + (c + (d - c)*u)*v;
+      };
+    };
+  };
+
+  // 幹: 縞 1 本の中心線と、筋どうしの開き方。全ての版の筋がこれに沿うので、緑と赤も縞と一緒に流れる
+  const trunks = [];
+  for(let i=0;i<n;i++){
+    const slow = curve(P.sway[0], 1, i), fast = curve(P.sway[0]*2.3, 2, i), open = curve(P.open, 3, i);
+    const x0 = i + 0.5 + 0.12*(2*hash2(i, 0, seed ^ 0x71) - 1);
+    trunks.push({
+      x: (t) => x0 + P.sway[1]*(slow(t) + 0.3*fast(t)),
+      open: (t) => Math.max(0, 0.6 + 0.75*open(t)),
+    });
+  }
+  let id = 10;
+  // 筋: 中心 x(t)、半幅 hw(t) (負の区間は途切れる)、傾きの補正 k(t) (斜めの区間でも見た目の太さを保つ)
+  const strands = (defs = []) => defs.flatMap((D) => {
+    const base = id;
+    id += 3;
+    return trunks.map((T, i) => {
+      const wob = curve(D.wob[0], base, i), wide = curve(D.w[0], base + 1, i), fine = curve(D.w[0]*2.7, base + 2, i);
+      const x = (t) => T.x(t) + D.at + (D.slot ?? 0)*T.open(t) + D.wob[1]*wob(t);
+      const e = 1e-3;
+      return {
+        x,
+        // cap: 太さの頭打ち。無いと途切れる筋は中央だけ膨らんだ菱形になる (赤の筆跡は太さがほぼ一定)
+        hw: (t) => { const v = D.w[1] + D.w[2]*(wide(t) + 0.25*fine(t)); return D.cap && v > 0 ? v/(1 + v/D.cap) : v; },
+        k: (t) => { const m = (x(t + e) - x(t - e))/(2*e*tall); return 1/Math.sqrt(1 + m*m); },
+      };
+    });
+  });
+  const plates = P.plates.map((D, p) => ({
+    color: D.color, area: D.area, edge: D.edge, ink: strands(D.ink), cut: strands(D.cut), grow: 0,
+    rough: noise(D.edge[0], seed ^ Math.imul(p + 1, 0x2f6b)),
+    fine: noise(D.edge[0]*3, seed ^ Math.imul(p + 1, 0x51d7)),
+  }));
+  const swirl = noise(P.warp[0], seed ^ 0x3d17);
+
+  const FAR = -9, REACH = 0.3;   // REACH: 輪郭の外側をどこまで計算するか (edge と grow で輪郭が動く余地)
+  // 版 1 枚の 1 行。out > 0 が刷る画素
+  const row = (pl, t, X, warp, out) => {
+    const m = X.length, dx = n/m;
+    out.fill(FAR);
+    const lay = (S, cut) => {
+      const hw = S.hw(t), pad = cut ? 0 : REACH;
+      if(hw + pad <= 0) return;
+      // 筋の端と継ぎ目を丸める。丸めないと、先端と枝の股が定規で引いたような楔になる
+      const c = S.x(t), k = S.k(t), r = cut ? 0.008 : 0.03, soft = 0.025;
+      const R = (hw + pad)/k + P.warp[1];
+      const j0 = Math.floor((c - R)/dx), j1 = Math.min(j0 + m - 1, Math.ceil((c + R)/dx));
+      for(let j=j0;j<=j1;j++){
+        const q = wrapI(j, m);
+        let d = X[q] + warp[q] - c;
+        d = (d - n*Math.round(d/n))*k;
+        const f = hw + r - Math.sqrt(d*d + r*r);
+        if(cut){ if(f > 0) out[q] = FAR; continue; }
+        const o = out[q], z = soft - Math.abs(f - o);
+        out[q] = (f > o ? f : o) + (z > 0 ? z*z/(4*soft) : 0);
+      }
+    };
+    for(const S of pl.ink) lay(S, false);
+    // 縁の揺れ。左右の縁に別々に効くので、平行な 2 本線 (機械的な波線) にならない
+    const amp = pl.edge[1] + pl.edge[2], rough = pl.rough(t), fine = pl.fine(t);
+    for(let q=0;q<m;q++){
+      const o = out[q] + pl.grow;
+      out[q] = o > -amp && o < amp ? o + pl.edge[1]*rough(X[q]) + pl.edge[2]*fine(X[q]) : o;
+    }
+    for(const S of pl.cut) lay(S, true);
+  };
+  const axis = (m) => { const X = new Float64Array(m); for(let q=0;q<m;q++) X[q] = (q + 0.5)*n/m; return X; };
+  const warpRow = (t, X, warp) => { const f = swirl(t); for(let q=0;q<X.length;q++) warp[q] = P.warp[1]*f(X[q]); };
+
+  // 面積合わせ: 上に刷る版から順に、見える面積が area になるまで輪郭を一律に太らせる (細らせる)。
+  // 出力の寸法に関係なく同じ粗い標本で測るので、プレビューと書き出しで同じ値になる
+  {
+    const mx = Math.min(512, 96*n), my = Math.min(1024, Math.round(mx*ratio));
+    const X = axis(mx), warp = new Float64Array(mx), line = new Float64Array(mx), taken = new Uint8Array(mx*my);
+    for(let p=plates.length-1;p>=0;p--){
+      const val = new Float64Array(mx*my), free = [];
+      for(let y=0;y<my;y++){
+        const t = (y + 0.5)/my;
+        warpRow(t, X, warp); row(plates[p], t, X, warp, line); val.set(line, y*mx);
+      }
+      for(let i=0;i<val.length;i++) if(!taken[i]) free.push(val[i]);
+      free.sort((a, b) => b - a);
+      const cut = Math.max(-REACH, free[Math.min(free.length - 1, Math.round(plates[p].area*mx*my))]);
+      plates[p].grow = -cut;
+      for(let i=0;i<val.length;i++) if(val[i] > cut) taken[i] = 1;
+    }
+  }
+  if(progress) progress(0.1);
+
+  const out = new Uint8Array(w*h);   // 0 = 地色
+  const X = axis(w), warp = new Float64Array(w), line = new Float64Array(w);
+  for(let y=0;y<h;y++){
+    const t = (y + 0.5)/h;
+    warpRow(t, X, warp);
+    for(const pl of plates){
+      row(pl, t, X, warp, line);
+      for(let x=0;x<w;x++) if(line[x] > 0) out[y*w + x] = pl.color;
+    }
+    if(progress && (y & 63) === 63) progress(0.1 + 0.7*(y + 1)/h);
+  }
+  const u = w/n/P.pitch;
+  for(let p=0;p<8;p++) if(!cleanupFragments(out, w, h, P.minFrag*u*u, wrap, P.colors.length)) break;
+  if(progress) progress(1);
+  return {type:'vine', w, h, index: out};
+}
+
 /* ドイツ フレックターンの版構成。M/84 系・中国 Tibetarn・商用 Arid など多数の迷彩が
    「この図案の配色替え」なので、層定義を 1 か所に置いて参照で共有する。
    各層の意図は PRESETS.flecktarn のコメントを参照。配色違い側は colors (と必要なら remap) だけ差し替える。
@@ -5984,6 +6149,35 @@ export const PRESETS = {
       {name:'ダークオリーブ', hex:'#64543a'},
     ],
   },
+  // インドネシア Loreng Darah Mengalir (1964 年導入、1990 年代に復活した現行版が基準)。形状は genVine のコメントを参照。
+  // 参照 (CC BY-SA 4.0) は目視比較と実測だけに使い、ソースマップにはしていない。
+  // 寸法の単位は縞の間隔。参照の縞の間隔は 1 辺の約 0.66 倍だが、タイルが閉じるには 1 辺に整数本が要るため
+  // ×1 では 2 本 (pitch 256) とし、縞の太さと間隔の比を参照に合わせた (全体に参照の約 0.8 倍の細かさ)
+  darah64: {
+    name:'ロレン・ダラー・ムンガリル風 (インドネシア)', kind:'vine', ref:'darah64',
+    // 実測: node tools/extract-palette.mjs refs/private/darah64.jpg 4 --core --max-edge=500 (1964 年系の布は褪せて色が大きく違う)
+    colors:[{name:'クリーム', hex:'#f3d597'}, {name:'グリーン', hex:'#003b01'}, {name:'レッド', hex:'#c40306'}, {name:'ダークブラウン', hex:'#460000'}],
+    pitch:256, minTall:1.2, sway:[1.4,.24], open:1.6, warp:[2.6,.1], minFrag:150,
+    // area は参照を最近傍色で 4 値化した面積比 (クリーム 0.27 / 緑 0.29 / 赤 0.14 / 焦げ茶 0.31)
+    plates:[
+      // 緑: 縞の片側に寄り添う大きな塊と、反対側の細い塊。edge の第 1 成分が大きなうねりを作る
+      {color:1, area:.285, edge:[2.6,.17,.045], ink:[
+        {at:.42, wob:[1.6,.14], w:[1.7,.1,.14]},
+        {at:-.2, wob:[1.6,.12], w:[1.7,.04,.14]}],
+       cut:[{at:.42, wob:[1.8,.2], w:[3.2,-.03,.05]}, {at:-.25, wob:[1.8,.2], w:[3.2,-.04,.05]}]},
+      // 赤: 短い縦の筆跡。幅を速く変えて途切れさせ、cap で太さを揃える
+      {color:2, area:.135, edge:[4.5,.07,.016], ink:[
+        {at:.52, wob:[1.7,.16], w:[2.4,0,.24], cap:.06},
+        {at:-.3, wob:[1.7,.12], w:[2.4,-.05,.24], cap:.05}]},
+      // 焦げ茶: 3 本の筋が開閉して穴を作り、4 本目が隣の縞の側へ枝を出す。抜きは細かく蛇行する裂け目と、炎形の穴
+      {color:3, area:.314, edge:[4,.035,.008], ink:[
+        {at:0, slot:-.24, wob:[2,.05], w:[2,.065,.05]},
+        {at:0, wob:[2,.09], w:[2,.05,.05]},
+        {at:0, slot:.24, wob:[2,.05], w:[2,.065,.05]},
+        {at:.1, slot:.1, wob:[1.5,.35], w:[2,.02,.07]}],
+       cut:[{at:0, wob:[13,.045], w:[3,-.035,.045]}, {at:0, wob:[2,.12], w:[3.5,-.02,.05]}]},
+    ],
+  },
 };
 
 /* ================= 生成入口 ================= */
@@ -6002,6 +6196,7 @@ export function generate(key, w, h, seed, scale, opt={}){
     case 'grid':   return genGrid(w, h, seed, scale, P, opt);
     case 'worm':   return genWorm(w, h, seed, scale, P, opt);
     case 'layered': return genLayered(w, h, seed, scale, P, opt);
+    case 'vine':   return genVine(w, h, seed, scale, P, opt);
     default: throw new Error('unknown kind: ' + P.kind);
   }
 }

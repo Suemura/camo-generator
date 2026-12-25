@@ -78,16 +78,16 @@ if (action === "pre-push-guard") {
   }
   if (!existsSync(resolve(root, "node_modules")))
     block(
-      "node_modules がないため検査未実施。pnpm install --frozen-lockfile 後、check/typecheck/test を実行してください。",
+      "node_modules がないため検査未実施。pnpm install --frozen-lockfile 後、check/typecheck/関連テストを実行してください。",
     );
-  // フック側の上限 300 秒に収める。test は git / node を多数 spawn するため予算を厚くする。
-  const budgets = { check: 40000, typecheck: 40000, test: 200000 };
+  // テストは走らせない。全件は制限時間に収まらず、関連範囲はここでは判断できない (範囲は AGENTS.md)。
+  const timeout = 40000;
   const errors = [];
-  for (const check of ["check", "typecheck", "test"]) {
-    const result = run("pnpm", [check], { cwd: root, timeout: budgets[check] });
+  for (const check of ["check", "typecheck"]) {
+    const result = run("pnpm", [check], { cwd: root, timeout });
     if (result.error?.code === "ETIMEDOUT")
       errors.push(
-        `pnpm ${check} が ${budgets[check] / 1000} 秒で完了せず検査未完了。手動で実行して確認してください。`,
+        `pnpm ${check} が ${timeout / 1000} 秒で完了せず検査未完了。手動で実行して確認してください。`,
       );
     else if (result.status !== 0)
       errors.push(`pnpm ${check} 失敗:\n${result.stderr}${result.stdout}${result.error || ""}`);

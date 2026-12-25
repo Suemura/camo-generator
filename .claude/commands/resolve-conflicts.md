@@ -1,7 +1,7 @@
 ---
 description: >-
   PR ブランチのマージコンフリクトを origin/main のマージ取り込みで解消し、
-  check / typecheck / test を通して push する。「コンフリクト解消して」
+  check / typecheck / 関連テストを通して push する。「コンフリクト解消して」
   「コンフリクト直して」「コンフリクト起きてる」「マージできない」と
   言われたら使う。
 argument-hint: "[PR番号 | ブランチ名]"

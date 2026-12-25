@@ -182,7 +182,7 @@ describe("共通エージェントフック", () => {
     expect(retry.status).toBe(0);
     expect(retry.stdout).toContain("再検査していません");
   });
-  it("検査コマンド失敗を差し戻し、3 検査を実行する", () => {
+  it("検査コマンド失敗を差し戻す。check / typecheck だけを実行し、テストは走らせない", () => {
     const { dir } = repo();
     mkdirSync(join(dir, "src"));
     mkdirSync(join(dir, "node_modules"));
@@ -193,8 +193,8 @@ describe("共通エージェントフック", () => {
       PATH: `${join(dir, "bin")}:${process.env.PATH}`,
     });
     expect(result.status).toBe(2);
-    for (const name of ["check", "typecheck", "test"])
-      expect(result.stderr).toContain(`fixture ${name}`);
+    for (const name of ["check", "typecheck"]) expect(result.stderr).toContain(`fixture ${name}`);
+    expect(result.stderr).not.toContain("fixture test");
   });
   it("PR 成功時だけ共通スキルの通知を返す", () => {
     const { dir } = repo();

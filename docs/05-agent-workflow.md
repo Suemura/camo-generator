@@ -33,7 +33,7 @@
 - `PreToolUse`: push 前の補助検査。私有参照画像の本来の検査は `.githooks/pre-push` と `tools/check-private-refs.sh` で行い、CI / Deploy でも確認します。
 - `PostToolUse`: 対応する編集の Biome 整形と、PR 作成成功時のレビュー開始案内。作成直後のコンフリクト検知はしない（GitHub の mergeable 計算が非同期で待ちが必要なため）。競合は `land` のマージ前確認と `resolve-conflicts` で扱う。
 - `SessionStart`: Git に登録された worktree とマージ済み PR を照合し、残っている作業木を案内。削除はしません。
-- `Stop`: 対象ソースの未コミット変更があれば check / typecheck / test。失敗や依存不足を成功扱いせず報告します。フックからの再入ではループを避け、手動での完了確認を促します。
+- `Stop`: 対象ソースの未コミット変更があれば check / typecheck。テストは走らせません（全件はフックの制限時間に収まらず、関連範囲はフックから判断できないため）。関連テストは `AGENTS.md` に従って手動で実行します。失敗や依存不足を成功扱いせず報告します。フックからの再入ではループを避け、手動での完了確認を促します。
 
 フックは共通手順を補助します。コミット済み差分だけの変更や Markdown / 設定のみの変更を Stop が検出しなくても、完了前の必須検証は省略できません。PR フックは通知だけで、親がレビュー担当を一度起動します。同じ PR / HEAD の通知で重複投稿しないでください。
 
@@ -43,7 +43,6 @@
 pnpm exec vitest run tests/agent-harness.test.ts
 pnpm check
 pnpm typecheck
-pnpm test
 pnpm build
 ```
 

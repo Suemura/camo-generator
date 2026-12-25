@@ -35,7 +35,7 @@ Issue（#21 のサブ Issue）
 | 4 | パレット既定値 | `PRESETS[key].colors` | `node tools/extract-palette.mjs refs/private/<key>.<ext> <k>` の実測値。感覚で決めない。`k` は色数と一致させるのが基本だが、小面積の色が分離しないときは大きめの `k` で測って選ぶ（DBDU は k=8） |
 | 5 | **カラーライブラリ登録** | `src/data/palette-library.json` + `src/data/palette.ts` | §3 参照。**PR に含める**（後追いにしない） |
 | 6 | **サムネイル生成** | `public/thumbs/<key>.jpg` | `node tools/gen-thumbs.mjs [--force] [--preset=key]`。既定は既存ファイルを skip。既存プリセットは再生成不要（JPEG エンコーダ差での無意味な diff を避けるため）。生成手法を変えて見た目が変わったときだけ `--force` で全体再生成。入口の棚の反物と選んだ柄の見本にも使われ、無いと空の絵になる。生成条件（512px・シード 1234・スケール 1）は `Shelf.tsx` の `THUMB` と揃える |
-| 7 | 決定性スナップショット | `tests/__snapshots__/determinism.test.ts.snap` | `pnpm test -u`。差分が新プリセットの 1 行追加だけであることを確認する（既存プリセットの行が変わっていたら共通ロジックに触っている） |
+| 7 | 決定性スナップショット | `tests/__snapshots__/determinism.test.ts.snap` | `pnpm test -t 回帰スナップショット -u`。差分が新プリセットの 1 行追加だけであることを確認する（既存プリセットの行が変わっていたら共通ロジックに触っている） |
 | 8 | 検証プロトタイプ | `node prototype/build.mjs` + ローカル Camo Lab 確認 | §5 参照 |
 
 必要に応じて:
@@ -114,7 +114,7 @@ node tools/render.mjs /tmp/camo-render/hi 1234 --size=2048x2048 --crop=512 --pre
 - 性能: 512px の生成時間を既存プリセットと比較し、PR 本文に書く
 - 新しい手法・後処理は、画面と書き出しで同じ絵になるように、数と配置を基準寸法（`opt.ref`）で決める（`docs/01-tech-verification.md`「決定性と互換」）
 - **記録の置き場所**: パラメータの値と根拠は `PRESETS[key]` のコメント。検証したシード・スケール・面積比・性能は PR 本文。残課題は Issue。`docs/01-tech-verification.md` には**新しい知見だけ**を該当する節（手法の選び方 / 既知アーティファクト / 試して捨てた案 / 参照画像とパレット実測 / 計測と指標 / 決定性と互換）へ箇条書きで足す。時系列の節（vN）や作業報告は書かない。既存プリセットと同じ手順で同じ結果が出ただけなら追記しない
-- **`pnpm test -u` は目視確認の後**。先にスナップショットを更新しない
+- **`pnpm test -t 回帰スナップショット -u` は目視確認の後**。先にスナップショットを更新しない
 
 ### 布地写真をソースにするときの前処理（`--blur` / `--flatten`）とパラメータの決め方
 
@@ -192,7 +192,7 @@ PR を作ったら終わりではない。ユーザーがローカル Camo Lab�
 - 原因を構造的に説明できるまで分析する。「パラメータを少し変える」で済ませない（CCE の黒が緑に削られる問題は、黒を最上層の版として刷り直す `P.topLayer` という構造の変更で解消した）
 - **同じ問題を持つ既存プリセットにも同じ対策を適用する**。ユーザーは「M81 でも同じ問題がある」と横展開を求める。共通ロジックを変えると既存プリセットのハッシュが変わるので、その旨を PR に書く
 - 「改善したが残った」指摘（CCE の平行な細線）は、対策の効いていない原因を別に探す。修正前後の直接比較（同シード）を PR に載せる
-- 各イテレーションで: render 目視 → `node prototype/build.mjs` → ローカル確認 → `pnpm test -u`（更新操作の承認条件は `AGENTS.md` に従う） → push。コミットは 1 イテレーション 1 コミットにして、レビューで差し戻せるようにする
+- 各イテレーションで: render 目視 → `node prototype/build.mjs` → ローカル確認 → `pnpm test -t 回帰スナップショット -u`（更新操作の承認条件は `AGENTS.md` に従う） → push。コミットは 1 イテレーション 1 コミットにして、レビューで差し戻せるようにする
 
 ## 8. 並列 Issue との統合とマージ
 
@@ -201,7 +201,7 @@ PR を作ったら終わりではない。ユーザーがローカル Camo Lab�
 
 | ファイル | マージ方針 |
 | --- | --- |
-| `tests/__snapshots__/*.snap` | `merge=union`（自動）。両側の行が残る。解消後に `pnpm test` で妥当性を検証する |
+| `tests/__snapshots__/*.snap` | `merge=union`（自動）。両側の行が残る。解消後に `pnpm test -t 回帰スナップショット` で妥当性を検証する |
 | `prototype/refs.js` | `merge=union`（自動） |
 | `prototype/index.html` | `merge=ours`（自動）。**マージ後に必ず `node prototype/build.mjs` で再生成する**（`tests/prototype-sync.test.ts` が忘れを検出する） |
 | `src/core/camo.js` / `presets-meta.ts` / `palette.ts` / `camo.d.ts` | 手で解く。**両側を残す**（DBDU の `applyChips` と CCE の `cleanupSlivers`、`PRESETS` の両エントリなど） |
@@ -212,7 +212,7 @@ PR を作ったら終わりではない。ユーザーがローカル Camo Lab�
 `prepare` が設定するので、worktree を作ったら一度 `pnpm install` すること。
 
 - `/resolve-conflicts <PR>` で origin/main をマージ取り込みする（rebase しない）
-- スナップショットは手で統合せず、マージ後に `pnpm test -u`。**自分のプリセットのハッシュが相手側の共通ロジック変更で変わる**ことがある（DBDU は CCE 側の 1px 筋除去で変わった）。`--compare` / `--tile` で劣化がないことを目視し、PR に書く
+- スナップショットは手で統合せず、マージ後に `pnpm test -t 回帰スナップショット -u`。**自分のプリセットのハッシュが相手側の共通ロジック変更で変わる**ことがある（DBDU は CCE 側の 1px 筋除去で変わった）。`--compare` / `--tile` で劣化がないことを目視し、PR に書く
 - origin/main を作業ブランチへ統合した後はプロトタイプを再ビルドし、§5 のローカル確認を行う。Artifact は同節の追加手順に従う
 - **マージはユーザーが PR を特定して明示的に依頼したときだけ**。「精度検証 OK、マージして」が合図。共通 `land` スキル（Claude では `/land <N>`）の中で、対象 PR を特定した依頼を承認とみなし、番号・タイトル・マージ方式を伝えてマージする。「デプロイして」「進めて」からマージを推測しない（`.agents/rules/workflow-orchestration.md`）
 - PR マージ後は対象の mergeCommit SHA に対応した GitHub Actions の Deploy 成功を確認する。共通 `land` 手順で worktree とブランチを安全に片付ける
@@ -229,9 +229,9 @@ PR を作ったら終わりではない。ユーザーがローカル Camo Lab�
 - [ ] node tools/gen-thumbs.mjs でサムネイルを生成（public/thumbs/<key>.jpg）
 - [ ] render.mjs: 3 シード × 4 スケール / --compare / --tile / --size=2048 --crop=512 を目視、既知アーティファクトなし
 - [ ] 既存プリセットのスナップショットが不変（差分は新プリセットの 1 行のみ）。共通ロジックを変えた場合はその旨を明記
-- [ ] 目視確認してから pnpm test -u。新しい知見があれば docs/01-tech-verification.md の該当節へ（作業報告は書かない）
+- [ ] 目視確認してから pnpm test -t 回帰スナップショット -u。新しい知見があれば docs/01-tech-verification.md の該当節へ（作業報告は書かない）
 - [ ] node prototype/build.mjs → ローカル Camo Lab 確認（refs.js は空、Artifact 追加更新の実施有無を記録）
 - [ ] README（日英両方）の対応迷彩一覧、新しい手法なら生成の仕組みの表も更新（派生データを同梱するならクレジット節と About.tsx も）
 - [ ] PR 本文: 生成結果への影響 / ライセンス判断 / カラーライブラリ登録 / 生成のみの検証画像（verify-assets）/ ローカル確認方法と Artifact 更新有無
-- [ ] pnpm check / typecheck / test 成功
+- [ ] pnpm check / typecheck / 関連テスト成功（範囲は AGENTS.md。全件は CI）
 ```

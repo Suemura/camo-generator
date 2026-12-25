@@ -1,0 +1,61 @@
+{
+  "uses": {
+    "camo-splinter79bg": {
+      "ja": "ブルガリア スプリンター 1979",
+      "en": "Bulgarian Splinter 1979"
+    }
+  },
+  "colors": [
+    {
+      "id": "splinter79bg-tan",
+      "name": "ブルガリア スプリンター 1979 タン",
+      "nameEn": "Bulgarian Splinter 1979 Tan",
+      "std": "ブルガリア スプリンター 1979 (実測)",
+      "stdEn": "Bulgarian Splinter 1979 (measured)",
+      "code": "splinter79bg-1",
+      "hex": "#b7a586",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-splinter79bg", "uniform"],
+        "country": ["bg"]
+      },
+      "note": "地色。多角形の間に必ず残る",
+      "noteEn": "Ground color. Always left visible between the polygons",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 3 --median=5 --chroma=3 --core --max-edge=600)。参照は Camopedia「Bulgaria1.jpg」(https://www.camopedia.org/images/2/29/Bulgaria1.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "splinter79bg-purplebrown",
+      "name": "ブルガリア スプリンター 1979 パープルブラウン",
+      "nameEn": "Bulgarian Splinter 1979 Purple Brown",
+      "std": "ブルガリア スプリンター 1979 (実測)",
+      "stdEn": "Bulgarian Splinter 1979 (measured)",
+      "code": "splinter79bg-2",
+      "hex": "#7b625d",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-splinter79bg", "uniform"],
+        "country": ["bg"]
+      },
+      "note": "大きめの多角形。紫がかった茶",
+      "noteEn": "Larger polygons, in a purplish brown",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 3 --median=5 --chroma=3 --core --max-edge=600)。参照は Camopedia「Bulgaria1.jpg」(https://www.camopedia.org/images/2/29/Bulgaria1.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "splinter79bg-darkgreen",
+      "name": "ブルガリア スプリンター 1979 ダークグリーン",
+      "nameEn": "Bulgarian Splinter 1979 Dark Green",
+      "std": "ブルガリア スプリンター 1979 (実測)",
+      "stdEn": "Bulgarian Splinter 1979 (measured)",
+      "code": "splinter79bg-3",
+      "hex": "#52543e",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-splinter79bg", "uniform"],
+        "country": ["bg"]
+      },
+      "note": "小さめの多角形と、縦に波打つ雨線",
+      "noteEn": "Smaller polygons and the wavy vertical rain strokes",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 3 --median=5 --chroma=3 --core --max-edge=600)。参照は Camopedia「Bulgaria1.jpg」(https://www.camopedia.org/images/2/29/Bulgaria1.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

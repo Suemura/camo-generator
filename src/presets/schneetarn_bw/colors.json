@@ -1,0 +1,44 @@
+{
+  "uses": {
+    "camo-schneetarn_bw": {
+      "ja": "連邦軍 Schneetarn (ドイツ)",
+      "en": "Bundeswehr Schneetarn (Germany)"
+    }
+  },
+  "colors": [
+    {
+      "id": "schneetarn_bw-white",
+      "name": "連邦軍 Schneetarn ホワイト",
+      "nameEn": "Bundeswehr Schneetarn White",
+      "std": "連邦軍 Schneetarn (実測)",
+      "stdEn": "Bundeswehr Schneetarn (measured)",
+      "code": "schneetarn_bw-1",
+      "hex": "#f5f5f5",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-schneetarn_bw", "uniform"],
+        "country": ["de"]
+      },
+      "note": "地色。面積の約 8 割",
+      "noteEn": "Ground color, about 80% of the area",
+      "source": "app プリセット実測値 (preset.js)。5×5 がすべて同じ版の画素の中央値に、布地が中立の白になる倍率を掛けた補正値で、測色値ではない。白の明るさは判断値。参照は Camopedia「Germany16.jpg」(権利表記なし) の布の写真。画像はリポジトリに含めない (https://www.camopedia.org/images/b/b1/Germany16.jpg)"
+    },
+    {
+      "id": "schneetarn_bw-darkgreen",
+      "name": "連邦軍 Schneetarn ダークグリーン",
+      "nameEn": "Bundeswehr Schneetarn Dark Green",
+      "std": "連邦軍 Schneetarn (実測)",
+      "stdEn": "Bundeswehr Schneetarn (measured)",
+      "code": "schneetarn_bw-2",
+      "hex": "#181d15",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-schneetarn_bw", "uniform"],
+        "country": ["de"]
+      },
+      "note": "斑の色。黒に近い緑",
+      "noteEn": "Patch color, a near-black green",
+      "source": "app プリセット実測値 (preset.js)。5×5 がすべて同じ版の画素の中央値に、布地が中立の白になる倍率を掛けた補正値で、測色値ではない。白の明るさは判断値。参照は Camopedia「Germany16.jpg」(権利表記なし) の布の写真。画像はリポジトリに含めない (https://www.camopedia.org/images/b/b1/Germany16.jpg)"
+    }
+  ]
+}

@@ -65,7 +65,7 @@ export function FabricSection({ state, onChange }: Props) {
       {EFFECTS.map(({ key, label }) => (
         <div key={key} className="field">
           <label className="label" htmlFor={`fabric-${key}`}>
-            {t(label)} <span className="mono">{fabric[key]}%</span>
+            {t(label)} <span>{fabric[key]}%</span>
           </label>
           <input
             id={`fabric-${key}`}
@@ -79,7 +79,7 @@ export function FabricSection({ state, onChange }: Props) {
           {key === "ripstop" && fabric.ripstop > 0 && (
             <div className={`field ${styles.grid}`}>
               <label className="label" htmlFor="fabric-grid">
-                {t("fabric.grid")} <span className="mono">{fabric.grid} mm</span>
+                {t("fabric.grid")} <span>{fabric.grid} mm</span>
               </label>
               <input
                 id="fabric-grid"

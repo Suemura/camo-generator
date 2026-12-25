@@ -2,7 +2,7 @@
 // 幅は 2 つの選択肢を等幅にして、サムの移動量を 100% にする (ラベル長に依存しない)
 .switch {
   position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; align-items: center;
-  height: var(--touch-target); padding: 0;
+  padding: 0;
   border: var(--border-control); background: var(--color-bg-elevated);
 }
 .thumb {
@@ -12,7 +12,7 @@
 .switch[data-lang="en"] .thumb { transform: translateX(100%); }
 .option {
   position: relative; z-index: 1; min-width: 40px; padding: 0 var(--space-1); border: 0; background: transparent;
-  font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.02em; line-height: calc(var(--touch-target) - 4px);
+  font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.02em; line-height: var(--touch-target);
   color: var(--color-fg-muted); cursor: pointer;
   transition: color 160ms ease;
   &[aria-checked="true"] { color: var(--color-accent-fg); cursor: default; }

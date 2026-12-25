@@ -176,7 +176,7 @@ export function PaletteLibraryDrawer({ open, slotName, currentId, onPick, onClos
             <section key={g.key} className={styles.group}>
               {g.label && (
                 <h3 className={styles.groupTitle}>
-                  {g.label} <span className="mono">{g.items.length}</span>
+                  {g.label} <span>{g.items.length}</span>
                 </h3>
               )}
               <ul className={styles.items}>
@@ -193,7 +193,7 @@ export function PaletteLibraryDrawer({ open, slotName, currentId, onPick, onClos
                         <span className={styles.big} style={{ background: c.hex }} />
                         <span className={styles.itemMeta}>
                           <span className={styles.itemName}>{l.name}</span>
-                          <span className={`${styles.itemCode} mono`}>
+                          <span className={styles.itemCode}>
                             {l.std} {l.code} · {c.hex}
                           </span>
                           {l.note && <span className={styles.itemNote}>{l.note}</span>}

@@ -124,7 +124,7 @@ export function PatternSection({ state, onChange }: Props) {
           </button>
           <input
             id="seed"
-            className="input mono grow"
+            className="input grow"
             type="number"
             min={0}
             max={LIMITS.seed.max}
@@ -152,7 +152,7 @@ export function PatternSection({ state, onChange }: Props) {
       </div>
       <div className="field">
         <label className="label" htmlFor="scale">
-          {t("pattern.scale")} <span className="mono">×{scaleDraft.toFixed(2)}</span>
+          {t("pattern.scale")} <span>×{scaleDraft.toFixed(2)}</span>
         </label>
         <input
           id="scale"

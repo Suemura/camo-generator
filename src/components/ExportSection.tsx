@@ -55,7 +55,7 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
           </label>
           <input
             id="outW"
-            className="input mono"
+            className="input"
             type="number"
             step={state.unit === "px" ? 1 : 0.1}
             value={state.w}
@@ -78,7 +78,7 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
           </label>
           <input
             id="outH"
-            className="input mono"
+            className="input"
             type="number"
             step={state.unit === "px" ? 1 : 0.1}
             value={state.h}
@@ -109,7 +109,7 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
             <div className="row">
               <input
                 id="dpi"
-                className="input mono grow"
+                className="input grow"
                 type="number"
                 min={LIMITS.dpi.min}
                 max={LIMITS.dpi.max}
@@ -167,7 +167,7 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
           </div>
           <p className="hint">
             {t("export.outputPrefix")}{" "}
-            <span className="mono">
+            <span>
               {out.w}×{out.h} px
             </span>
             {t("export.outputSuffix")}

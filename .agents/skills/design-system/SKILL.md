@@ -17,12 +17,12 @@ description: camo-generator の UI デザイン規約。生地の端（耳）に
 
 - 角は丸めない（`--radius-sm/md/lg` は 0）。丸は色の丸（`--radius-full`）、読み込み表示だけに使う。
 - 操作できる枠は `--border-control` の太い線、区切りは `--border-rule`、弱い区切りだけ 1px の `--color-border`。
-- 影は布や画面の上に重なる層（ダイアログ・ドロワー・通知）だけに `--shadow-overlay` を使う。ぼかし・グラデーション・半透明の板は使わない。
+- 影は布や画面の上に重なる層（ダイアログ・ドロワー・通知）だけに `--shadow-overlay` を使う。ぼかし・グラデーション・半透明の板で飾らない。例外は、背後の画面を暗くする幕、生成中に古い柄を薄く見せる幕、3D のスタジオ背景。
 
 ## 文字
 
 - 書体は Murecho 1 種。階層は大きさと太さで作る（見出し 800–900、操作 700、本文 400）。
-- シード・寸法・倍率などの数値は `.mono` を付け、桁幅を揃える。
+- Murecho には等幅数字がない（`tabular-nums` は効かない）。値が変わって隣の表示が動く場所では、数値の幅を確保する。
 - 選択中の項目は、面で示すか（`.seg`）、太字 + 太い下線で示す。
 
 ## 記号
@@ -33,7 +33,7 @@ description: camo-generator の UI デザイン規約。生地の端（耳）に
 ## 操作性
 
 - WCAG 2.2 AA。文字は 4.5:1 以上、24px 以上の文字と操作の枠は 3:1 以上をライト / ダーク両方で満たす。
-- タッチターゲットは `--touch-target`（44px）以上。フォーカスは `--focus-ring` を消さない。`overflow: hidden` の中では `--focus-ring-inset` を使う。
+- タッチターゲットは `--touch-target`（44px）以上。フォーカスは `--focus-ring` を消さない。端が切れる領域（`overflow` を指定した要素）の中では `--focus-ring-inset` を使う。
 - hover / focus-visible / active / disabled / 選択中 / 読み込み中 / エラーの状態を省かない。
 - 動きは状態の変化を伝えるときだけ。`prefers-reduced-motion` では止める。
 

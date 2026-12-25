@@ -125,7 +125,7 @@ export function ExtractDialog({ open, slotNames, onApply, onClose }: Props) {
                 onDragEnd={() => setDrag(null)}
               >
                 <span className={styles.sw} style={{ background: hex }} />
-                <span className="mono">{hex}</span>
+                <span>{hex}</span>
                 <span className={styles.arrow}>→</span>
                 <span className={styles.slotName}>{slotNames[i]}</span>
                 <span className={styles.handle} aria-hidden="true">

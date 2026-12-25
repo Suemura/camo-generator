@@ -88,7 +88,7 @@ export function AboutEn() {
         The sRGB values of standard colors such as FS 595 / RAL / BS 381C / RLM are based on
         conversions of the FED-STD-595C colorimetric data published by the GSA and on the published
         charts of each standard. Model paint numbers are listed for reference only. See{" "}
-        <span className="mono">{CREDITS.paletteSourcesDoc}</span> in the repository for details.
+        <span>{CREDITS.paletteSourcesDoc}</span> in the repository for details.
       </p>
 
       <h2>Design</h2>

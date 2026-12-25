@@ -238,7 +238,7 @@ export function PresetPickerDrawer({ open, current, initialDetail, onPick, onClo
                   <section key={g.key} className={styles.group}>
                     {g.label && (
                       <h3 id={headingId} className={styles.groupTitle}>
-                        {g.label} <span className="mono">{g.items.length}</span>
+                        {g.label} <span>{g.items.length}</span>
                       </h3>
                     )}
                     <div

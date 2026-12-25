@@ -55,6 +55,11 @@ export type PresetKey =
   | "ocp"
   | "mtp"
   | "telo_mimetico"
+  | "jasdf_digital"
+  | "erbsentarn57"
+  | "m10rs"
+  | "ttsmkk44"
+  | "platanenmuster"
   | "erbsenmuster44";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
@@ -93,6 +98,14 @@ export function hasSources(key: PresetKey): boolean;
 export function generate(key: PresetKey, w: number, h: number, seed: number, scale: number, opt?: GenerateOptions): GenResult;
 /** 斑点配置エンジン本体。テストで P.dots など単一の knob を外した出力と比較する用途に公開している */
 export function genGrowth(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
+/** 成長系の層 flow が使う流れの角度の場 (セル座標 → ラジアン、右上がりが正)。gw×gh のトーラス上で連続 */
+export function flowField(
+  F: { angle?: number; sway?: number; waves?: number } | undefined,
+  gw: number,
+  gh: number,
+  seed: number,
+  scale: number,
+): (x: number, y: number) => number;
 export function genSpots(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 /** 2 色 lo < hi の中間を表す index (step 1..11、大きいほど hi 寄り)。n = 色数 (7 以下) */
 export function blendIndex(n: number, lo: number, hi: number, step: number): number;

@@ -88,7 +88,8 @@ export function AboutJa() {
 
       <h2>デザイン</h2>
       <p>
-        フォントは <a href={LINKS.murecho}>{CREDITS.murecho}</a> (SIL OFL、自前配信) です。
+        フォントは <a href={LINKS.murecho}>{CREDITS.murecho}</a> と{" "}
+        <a href={LINKS.shippori}>{CREDITS.shippori}</a> (SIL OFL、自前配信) です。
       </p>
 
       <h2>ソースコード</h2>

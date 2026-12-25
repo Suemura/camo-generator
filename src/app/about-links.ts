@@ -16,6 +16,7 @@ export const LINKS = {
   camogen: "https://github.com/glederrey/camogen",
   repository: "https://github.com/Suemura/camo-generator",
   murecho: "https://github.com/positype/Murecho-Project",
+  shippori: "https://github.com/fontdasu/ShipporiAntique",
 } as const;
 
 export const CREDITS = {
@@ -38,5 +39,6 @@ export const CREDITS = {
   oglNotice: "Contains public sector information licensed under the Open Government Licence v1.0",
   camogen: "camogen",
   murecho: "Murecho",
+  shippori: "Shippori Antique B1",
   paletteSourcesDoc: "docs/design/palette-library-sources.md",
 } as const;

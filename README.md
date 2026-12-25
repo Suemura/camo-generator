@@ -17,6 +17,7 @@
 
 ## 特長
 
+- **年代の棚から選べる**: 世界の迷彩を採用年代ごとに並べ、由来を読みながら選べます
 - **再現できる**: 同じシードと設定からは常に同じ模様ができます。設定はすべて URL に含まれるため、リンクを送るだけで模様を共有できます
 - **色を変えられる**: 模様の形を保ったまま配色を差し替えられます。FS 595 / RAL / BS 381C などの規格色を含むカラーライブラリと、手持ちの画像からの配色抽出に対応しています
 - **布の質感を重ねられる**: リップストップの格子、綾織りの織り目、褪色、汚しを模様の上に重ねられます。形は変わらず、画面・3D・書き出した画像に同じ細かさで反映されます（SVG は対象外）
@@ -133,4 +134,4 @@ MARPAT、MultiCam などの名称は、それぞれの権利者の商標です�
 - 3D プレビューの背景: Poly Haven「[Forest Slope](https://polyhaven.com/a/forest_slope)」（Andreas Mischok）「[Goegap](https://polyhaven.com/a/goegap)」（Greg Zaal）（いずれも CC0、加工して使用）
 - 3D 描画: [three.js](https://threejs.org/)（MIT）
 - `prototype/experimental/` の一部: [camogen](https://github.com/glederrey/camogen)（MIT）のアルゴリズムを参考
-- フォント: [Murecho](https://github.com/positype/Murecho-Project)（SIL OFL 1.1）
+- フォント: [Murecho](https://github.com/positype/Murecho-Project)、[Shippori Antique B1](https://github.com/fontdasu/ShipporiAntique)（SIL OFL 1.1）

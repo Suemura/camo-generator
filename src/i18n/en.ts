@@ -91,6 +91,14 @@ export const en: Record<MessageKey, string> = {
   "library.filter": "Filter",
   "library.empty": "No matching colors.",
 
+  "shelf.title": "Pick a camo,\nmake it your own.",
+  "shelf.search": "Name, country or year",
+  "shelf.searchLabel": "Search camouflage",
+  "shelf.decade": "{year}s",
+  "shelf.make": "Use this pattern",
+  "shelf.selected": "Selected camouflage",
+  "shelf.empty": "No matching camouflage.",
+
   "picker.title": "Camouflage presets",
   "picker.search": "Search (name / country / use…)",
   "picker.count": "{n} presets",

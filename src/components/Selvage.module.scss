@@ -6,6 +6,8 @@
 .name { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-1_5); min-width: 0;
   // 長い柄名も 1 行に収まるまで縮め、読めない小ささになる手前で折り返す
   h1 { font-size: clamp(var(--text-xl), calc(100cqi / var(--units)), var(--text-4xl)); font-weight: 900; line-height: 1.15; }
+  // 棚から開いたときに読み上げのためだけにフォーカスを受ける。操作はできないので枠は出さない
+  h1:focus-visible { box-shadow: none; }
   h1 > span { font-weight: 400; word-break: keep-all; } }
 .origin { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); color: var(--color-fg-muted); }
 

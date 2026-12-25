@@ -93,7 +93,8 @@ export function AboutEn() {
 
       <h2>Design</h2>
       <p>
-        The typeface is <a href={LINKS.murecho}>{CREDITS.murecho}</a> (SIL OFL, self-hosted).
+        The typefaces are <a href={LINKS.murecho}>{CREDITS.murecho}</a> and{" "}
+        <a href={LINKS.shippori}>{CREDITS.shippori}</a> (SIL OFL, self-hosted).
       </p>
 
       <h2>Source code</h2>

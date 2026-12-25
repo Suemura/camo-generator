@@ -6,14 +6,19 @@
 $static: (
   font-body: (p.$font-body, "Hiragino Sans", "Noto Sans JP", sans-serif),
   font-display: (p.$font-body, "Hiragino Sans", "Noto Sans JP", sans-serif),
+  // 入口の棚だけで使う見出しの書体
+  font-headline: (p.$font-headline, "Hiragino Sans", "Noto Sans JP", sans-serif),
   text-xs: p.$text-xs, text-sm: p.$text-sm, text-md: p.$text-md, text-lg: p.$text-lg,
-  text-xl: p.$text-xl, text-2xl: p.$text-2xl, text-3xl: p.$text-3xl, text-4xl: p.$text-4xl,
+  text-xl: p.$text-xl, text-2xl: p.$text-2xl, text-3xl: p.$text-3xl, text-4xl: p.$text-4xl, text-5xl: p.$text-5xl,
   space-0: p.$space-0, space-0_5: p.$space-0_5, space-1: p.$space-1, space-1_5: p.$space-1_5, space-2: p.$space-2, space-3: p.$space-3,
   space-4: p.$space-4, space-5: p.$space-5, space-6: p.$space-6, space-8: p.$space-8,
   space-10: p.$space-10, space-12: p.$space-12,
   radius-sm: p.$radius-sm, radius-md: p.$radius-md, radius-lg: p.$radius-lg, radius-full: p.$radius-full,
   // 迷彩の色の上に載せる文字。テーマによらず色の明るさで選ぶ
   color-ink: p.$ink, color-paper: p.$neutral-0,
+  // 棚に積む反物の丸み。入口の .bolt だけに使う
+  radius-bolt: 3px,
+  shadow-bolt: (inset 0 -5px 6px -3px rgba(0, 0, 0, 0.5), inset 0 3px 3px -2px rgba(255, 255, 255, 0.35)),
   touch-target: 44px,
   border-control: 2px solid var(--color-border-strong),
   border-rule: 2px solid var(--color-border-strong),
@@ -44,6 +49,8 @@ $themes: (
     color-backdrop: rgba(0, 0, 0, 0.4),
     color-preview-bg: p.$neutral-200,
     color-preview-checker: p.$neutral-300,
+    // 入口の壁。編集画面の地より沈め、反物と下端の帯を浮かせる
+    color-shelf: p.$neutral-200,
     // 3D のスタジオ背景 (中央 → 周辺)。影が見える明るさの無彩色
     color-stage-center: #F2F2F2,
     color-stage-edge: #C6C6C6,
@@ -68,6 +75,7 @@ $themes: (
     color-backdrop: rgba(0, 0, 0, 0.6),
     color-preview-bg: p.$neutral-950,
     color-preview-checker: p.$neutral-800,
+    color-shelf: p.$neutral-900,
     color-stage-center: #6E6E6E,
     color-stage-edge: #2B2B2B,
     color-slot-border: p.$neutral-500,

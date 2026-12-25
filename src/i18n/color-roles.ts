@@ -81,6 +81,10 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   ネイビー: "Navy",
   グレーブラウン: "Grey Brown",
   イエローグリーン: "Yellow Green",
+  ダークベージュ: "Dark Beige",
+  パープル: "Purple",
+  ダークタン: "Dark Tan",
+  カッパーブラウン: "Copper Brown",
   サンドイエロー: "Sand Yellow",
 };
 

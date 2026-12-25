@@ -36,7 +36,7 @@ Every preset is *inspired by* the characteristics of a real pattern. None is a r
 | Desert | 3-Color Desert (DCU) / 6-Color Desert (DBDU) / Frog Skin (beach side) / Desert DPM (UK) / Wüstentarn (Germany) / Tibetarn (China) / Arid Flecktarn / M/01 and T/99 (Denmark) |
 | Digital | MARPAT (woodland and desert) / AOR1 / AOR2 / UCP / CADPAT (Canada) / Type 07 Universal and Ocean (China) / EMR (Russia) / NWU Type I (US Navy) / MM-14 (Ukraine) |
 | Stroke | Tigerstripe / Rhodesian Brushstroke / Lizard TAP47 (France) / Strichtarn (East Germany) |
-| Geometric / linear | Splinter (Germany) / Desert Night Camouflage (US) |
+| Geometric / linear | Splinter (Germany) / M90 (Sweden) / Desert Night Camouflage (US) |
 | Other | MultiCam / OCP (Scorpion W2, US) / MTP (UK) / Berezka KLMK (Soviet Union) / Schneetarn (snow) / M/84 Urban / M05 snow (Finland) |
 
 ## How it works
@@ -49,6 +49,7 @@ The generator uses a different method depending on what characterizes each patte
 | Cluster growth | Grows clusters on a grid while keeping each color's share of the area | MARPAT, CADPAT, UCP, EMR |
 | Spot placement | Overprints spots on a ground color, one color at a time | Flecktarn, Frog Skin, M05 |
 | Geometric partition | Divides the plane into straight-edged polygons | Splinter |
+| Shard merging | Merges a distorted triangle mesh into bent bands and large patches | M90 |
 | Rain strokes | Scatters short, thin vertical dashes along columns | Strichtarn |
 | Grid with dropouts | Breaks up a uniform grid with dark blotches | Desert Night Camouflage |
 | Layered gradients | Places brushstroke-like shapes over a smoothly shifting ground | MultiCam, OCP, MTP |

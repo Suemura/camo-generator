@@ -2388,6 +2388,261 @@ function genSplinter(w, h, seed, scale, P, opt={}){
   return {type:'splinter', w, h, index: out};
 }
 
+/* ================= 破片図案 (genShards、M90 系) ================= */
+// スウェーデン M90: 直線の多角形だけで組まれた 4 色の「分割」図案。実物の布地写真で見える特徴と、それを担う仕組み:
+//   - 図形どうしが頂点と辺を共有し、1 本の辺は必ず図形の角で終わる (画面を貫く直線が無い)
+//     → 歪ませた三角形メッシュを 1 枚だけ張り、全ての図形を「三角形の合併」として作る。輪郭は共有辺の連なりになる
+//   - 暗色と明色は「折れた帯」。幅がほぼ一定の帯が 1〜3 回折れ、端は尖るか斜めに断ち切られる。同色の帯は接しない
+//     → 隣の三角形へ進む歩行 (bands)。向きを保って進み、区間ごとに turn 度折れる
+//   - 2 つの緑は帯の間を埋める大きな塊で、帯より幅が広く、互い違いに並ぶ
+//     → 残りの三角形を、まとまりを優先して合併する塊 (fill)。隣と違う緑を選びやすくする (repel)
+//   - 辺の向きは全方向に散り、鋭い楔は少数だけ出る
+//     → メッシュは格子から始めて頂点移動と対角線の交換で崩し、三角形の最小高さ minH で針を禁じる
+// 図形を先に決めて辺を後から切る (パワー図・直線族・再帰分割) のではなく、辺の候補を先に張って
+// 図形をその上で選ぶ点が genSplinter と違う。楔や凹みは合併の仕方から自然に出る。
+// 長さの単位は edge (平均の辺長、512px・scale 1.0 基準 px)。bands の len / seg と minH / maxL / jit は edge の倍数、
+// minA と fill の size は三角形の平均面積の倍数。メッシュは常にトーラス上で閉じるので opt.tileable は参照しない
+// (false でも周期的な図案になるだけで破綻しない)。ラスタ化は最後の 1 回だけなので opt.baseMax も参照しない。
+// メッシュ (shardMesh) とラスタ化 (rasterShards) を分けて公開するのは、全画素がちょうど 1 回塗られることをテストで見るため。
+function genShards(w, h, seed, scale, P, opt={}){
+  const progress = typeof opt.progress === 'function' ? opt.progress : null;
+  const rng = mulberry32(seed ^ 0x3c6e);
+
+  /* --- 1. メッシュ: 三角格子を頂点移動と対角線の交換で崩す --- */
+  const mesh = shardMesh(w, h, seed, scale, P, rng);
+  const { nt, s, a0, X, Y, T, N, dx, dy, triArea, fans } = mesh;
+  const triOf = k => (k/3) | 0;
+  const wrapD = (d, n) => d - n*Math.round(d/n);
+  if(progress) progress(0.2);
+
+  /* --- 2. 三角形を図形へ束ねる --- */
+  const cx = new Float64Array(nt), cy = new Float64Array(nt), area = new Float64Array(nt);
+  for(let t=0; t<nt; t++){
+    const a = 3*t, b = a+1, c = a+2;
+    cx[t] = X[T[a]] + (dx(a, b) + dx(a, c))/3;
+    cy[t] = Y[T[a]] + (dy(a, b) + dy(a, c))/3;
+    area[t] = triArea(a, b, c);
+  }
+  const tdx = (a, b) => wrapD(cx[b]-cx[a], w), tdy = (a, b) => wrapD(cy[b]-cy[a], h);
+  const nbr = (t, e) => triOf(N[3*t+e]);
+  const nc = P.colors.length, total = w*h;
+  const col = new Int16Array(nt).fill(-1), own = new Int32Array(nt).fill(-1);
+  const got = new Float64Array(nc);
+  let shapes = 0;
+  const paint = (t, c, id) => {
+    if(col[t] >= 0) got[col[t]] -= area[t];
+    col[t] = c; own[t] = id; got[c] += area[t];
+  };
+  // t を色 c にすると、辺ではなく頂点 1 つだけで同色に触れるか。点接触は砂時計形のくびれになり、
+  // 実物には稀なので避ける。同じ頂点を囲む扇の中で辺伝いに同色が続いていれば点接触ではない
+  const pinched = (t, c) => {
+    for(let e=0; e<3; e++){
+      const fan = fans[T[3*t+e]], seen = [t];
+      for(let i=0; i<seen.length; i++) for(let f=0; f<3; f++){
+        const r = nbr(seen[i], f);
+        if(col[r] === c && fan.includes(r) && !seen.includes(r)) seen.push(r);
+      }
+      if(fan.some(r => col[r] === c && !seen.includes(r))) return true;
+    }
+    return false;
+  };
+  const touch = P.touch ?? 0.1;
+  for(const B of P.bands){
+    const goal = B.frac*total;
+    for(let guard=0; got[B.color] < goal && guard < nt*8; guard++){
+      let cur = Math.floor(rng()*nt);
+      if(col[cur] >= 0 || [0, 1, 2].some(e => col[nbr(cur, e)] === B.color)) continue;
+      if(pinched(cur, B.color) && rng() > touch) continue;
+      const id = shapes++, len = randRange(rng, B.len[0], B.len[1])*s;
+      let th = rng()*Math.PI*2, side = rng() < 0.5 ? 1 : -1;
+      let run = 0, tot = 0, seg = randRange(rng, B.seg[0], B.seg[1])*s;
+      paint(cur, B.color, id);
+      while(tot < len){
+        let best = -1, bs = -0.3, bl = 0;       // 真後ろに近い向きへは進まない
+        for(let e=0; e<3; e++){
+          const r = nbr(cur, e);
+          if(col[r] >= 0) continue;
+          // 別の帯と辺で接すると 1 つの大きな塊に見える
+          if([0, 1, 2].some(f => { const z = nbr(r, f); return col[z] === B.color && own[z] !== id; })) continue;
+          if(pinched(r, B.color) && rng() > touch) continue;
+          const ex = tdx(cur, r), ey = tdy(cur, r), l = Math.hypot(ex, ey);
+          const sc = (ex*Math.cos(th) + ey*Math.sin(th)) / l;
+          if(sc > bs){ bs = sc; best = r; bl = l; }
+        }
+        if(best < 0) break;
+        paint(best, B.color, id);
+        cur = best; tot += bl; run += bl;
+        if(run > seg){
+          run = 0; seg = randRange(rng, B.seg[0], B.seg[1])*s;
+          th += side*randRange(rng, B.turn[0], B.turn[1])*Math.PI/180;
+          if(rng() < 0.7) side = -side;          // 折れる向きを交互に寄せてジグザグにする
+        }
+      }
+    }
+  }
+  if(progress) progress(0.4);
+  const G = P.fill, compact = P.compact ?? 0.7;
+  const order = Array.from({length: nt}, (_, i) => i);
+  for(let i=nt-1; i>0; i--){
+    const j = Math.floor(rng()*(i+1)), v = order[i];
+    order[i] = order[j]; order[j] = v;
+  }
+  for(const q0 of order){
+    if(col[q0] >= 0) continue;
+    let g = G[0], gs = -Infinity;
+    for(const c of G){
+      let near = 0;
+      for(let e=0; e<3; e++) if(col[nbr(q0, e)] === c.color) near++;
+      const sc = 1 - got[c.color]/(c.frac*total) - near*(P.repel ?? 1.5);
+      if(sc > gs){ gs = sc; g = c; }
+    }
+    const id = shapes++, goal = randRange(rng, g.size[0], g.size[1])*a0;
+    const mem = [q0];
+    let ar = area[q0], sx = 0, sy = 0;
+    paint(q0, g.color, id);
+    while(ar < goal){
+      let best = -1, bs = Infinity;
+      for(const m of mem) for(let e=0; e<3; e++){
+        const r = nbr(m, e);
+        if(col[r] >= 0) continue;
+        let shared = 0;
+        for(let f=0; f<3; f++) if(own[nbr(r, f)] === id) shared++;
+        const d = Math.hypot(tdx(q0, r) - sx/mem.length, tdy(q0, r) - sy/mem.length) / s;
+        const sc = d*(0.75 + 0.5*rng()) - shared*compact + (pinched(r, g.color) ? 1 : 0);
+        if(sc < bs){ bs = sc; best = r; }
+      }
+      if(best < 0) break;
+      paint(best, g.color, id);
+      mem.push(best); ar += area[best]; sx += tdx(q0, best); sy += tdy(q0, best);
+    }
+  }
+  // 緑どうしの境界に残る三角形 1 個ぶんの歯を相手側へ倒す。残すと輪郭が鋸歯になり、
+  // 実物の「長い辺が数本」の境界に見えない
+  for(let p=0; p<(P.smooth ?? 4); p++) for(const t of order){
+    const g = G.find(c => c.color === col[t]);
+    if(!g) continue;
+    const cnt = new Array(nc).fill(0);
+    for(let e=0; e<3; e++) cnt[col[nbr(t, e)]]++;
+    const o = G.find(c => c !== g && cnt[c.color] === 2 && cnt[g.color] === 1 && got[c.color] < c.frac*total*1.1);
+    if(o) paint(t, o.color, -1);
+  }
+  if(progress) progress(0.6);
+
+  /* --- 3. ラスタ化 --- */
+  const out = new Uint8Array(w*h);
+  rasterShards(mesh, w, h, (i, t) => { out[i] = col[t]; });
+  if(progress) progress(1);
+  return {type:'shards', w, h, index: out};
+}
+
+// 三角形メッシュ。w×h のトーラスを隙間も重なりも無く覆う三角形 nt 個を返す。
+// 三角形 t の頂点 e の座標は (X[T[3t+e]] + w*KX[3t+e], Y[T[3t+e]] + h*KY[3t+e])。周期番号 KX / KY を持つのは、
+// 短辺が数段しかない横長・縦長では「最も近い像」が正しい頂点とは限らず、裏返った三角形を正常と誤認するため。
+// N[3t+e] は頂点 e の対辺を共有する相手の 3t'+e'。向きは全て同じ (面積が正)
+function shardMesh(w, h, seed, scale, P, rng = mulberry32(seed ^ 0x3c6e)){
+  const edge = P.edge * (w/512) / scale, ROW = Math.sqrt(3)/2;   // ROW: 正三角格子の段の高さ / 辺長
+  // 厳密割り切り格子。段数は偶数 (1 段ごとに半個ずらすため)
+  let nx = Math.max(6, Math.round(w / edge)), ny = 2 * Math.max(3, Math.round(h / (2*ROW*edge)));
+  // 短辺が 6 段に満たないと上の下限でセルが潰れ、図形が帯状に伸びる。1.5 倍を超えて潰れるときは 4 段まで減らし、
+  // それでも収まらない分は辺を縮めてセルを正三角形に保つ。短辺方向の周期より大きい図形はタイル可能な図案では
+  // 作れないので、縮みは避けられない。2 段にすると縮みは減るが、帯が短辺を貫いて縦縞に見える
+  const flat = (w/nx) / (h/ny) * ROW;
+  if(flat > 1.5){
+    ny = 2 * Math.max(2, Math.round(h / (2*ROW*edge)));
+    nx = Math.max(4, Math.round(w / (h/ny / ROW)));
+  } else if(flat < 1/1.5){
+    nx = Math.max(4, Math.round(w / edge));
+    ny = 2 * Math.max(2, Math.round(h / (2*ROW * w/nx)));
+  }
+  const cw = w/nx, ch = h/ny, nv = nx*ny, nt = 2*nv;
+  const s = Math.sqrt(cw*ch / ROW);              // 正三角格子に直したときの辺長
+  const a0 = cw*ch/2;                            // 三角形の平均面積
+  const X = new Float64Array(nv), Y = new Float64Array(nv);
+  const T = new Int32Array(nt*3 + 1), KX = new Int32Array(nt*3 + 1), KY = new Int32Array(nt*3 + 1);   // 末尾は作業用
+  const N = new Int32Array(nt*3);
+  const put = (k, i, j) => {
+    T[k] = wrapI(j, ny)*nx + wrapI(i, nx); KX[k] = Math.floor(i/nx); KY[k] = Math.floor(j/ny);
+  };
+  // 上向き 2v と下向き 2v+1 が格子点 v に 1 組ずつ付く
+  const tri = (i, j, down) => 3*(2*(wrapI(j, ny)*nx + wrapI(i, nx)) + down);
+  for(let j=0; j<ny; j++) for(let i=0; i<nx; i++){
+    const o = j & 1, v = j*nx + i, up = tri(i, j, 0), dn = tri(i, j, 1);
+    X[v] = (i + o*0.5)*cw; Y[v] = j*ch;
+    put(up, i, j); put(up+1, i+1, j); put(up+2, i+o, j+1);
+    put(dn, i, j); put(dn+1, i+o, j+1); put(dn+2, i+o-1, j+1);
+    N[up] = tri(i+1, j, 1) + 1; N[up+1] = dn + 2; N[up+2] = tri(i+o, j-1, 1);
+    N[dn] = tri(i+o-1, j+1, 0) + 2; N[dn+1] = tri(i-1, j, 0); N[dn+2] = up + 1;
+  }
+  const dx = (i, j) => X[T[j]] - X[T[i]] - w*(KX[i]-KX[j]);
+  const dy = (i, j) => Y[T[j]] - Y[T[i]] - h*(KY[i]-KY[j]);
+  const triArea = (a, b, c) => (dx(a, b)*dy(a, c) - dy(a, b)*dx(a, c)) / 2;
+  // 針のような三角形は、辺がほぼ重なって走る「線」に見えるので作らせない
+  const minA = P.minA*a0, minH = P.minH*s, maxL = (P.maxL ?? 2.2)*s;
+  const sound = (a, b, c) => {
+    const A = triArea(a, b, c);
+    if(A < minA) return false;
+    const L = Math.max(Math.hypot(dx(a, b), dy(a, b)), Math.hypot(dx(b, c), dy(b, c)), Math.hypot(dx(c, a), dy(c, a)));
+    return 2*A/L > minH && L < maxL;
+  };
+  const fansOf = () => {
+    const F = Array.from({length: nv}, () => []);
+    for(let k=0; k<nt*3; k++) F[T[k]].push((k/3) | 0);
+    return F;
+  };
+  const passes = P.passes ?? 6, jit = P.jit*s, flip = P.flip, D = nt*3;
+  for(let pass=0; pass<passes; pass++){
+    const F = fansOf();
+    for(let v=0; v<nv; v++){
+      const ox = X[v], oy = Y[v], a = rng()*Math.PI*2, m = Math.sqrt(rng())*jit;
+      X[v] = ox + m*Math.cos(a); Y[v] = oy + m*Math.sin(a);
+      if(!F[v].every(t => sound(3*t, 3*t+1, 3*t+2))){ X[v] = ox; Y[v] = oy; }
+    }
+    for(let k=0; k<nt*3; k++){
+      if(rng() > flip) continue;
+      // 三角形 q=(a,b,c) と r=(d,c,b) が作る四角形の対角線を bc から ad へ替える
+      const q = k - k%3, e = k%3, o = N[k], r = o - o%3, f = o%3;
+      const b = q + (e+1)%3, c = q + (e+2)%3;
+      // d を q の周期番号に合わせる (r の側の b とのずれを足す)
+      const rb = r + (f+2)%3;
+      T[D] = T[o]; KX[D] = KX[o] + KX[b] - KX[rb]; KY[D] = KY[o] + KY[b] - KY[rb];
+      if(!sound(k, b, D) || !sound(k, D, c)) continue;
+      const nCA = N[b], nAB = N[c], nBD = N[r + (f+1)%3], nDC = N[rb];
+      // 段数が少ないと q と r が 2 辺以上を共有しうる。つなぎ替えの相手が自分自身になるので見送る
+      if([nCA, nAB, nBD, nDC].some(n => n - n%3 === q || n - n%3 === r)) continue;
+      const C = [k, b, D, k, D, c].map(i => [T[i], KX[i], KY[i]]);
+      C.forEach(([v, kx, ky], i) => { const n = (i < 3 ? q : r - 3) + i; T[n] = v; KX[n] = kx; KY[n] = ky; });
+      const pair = (i, j) => { N[i] = j; N[j] = i; };
+      pair(q, nBD); pair(q+2, nAB); pair(q+1, r+2); pair(r, nDC); pair(r+1, nCA);
+    }
+  }
+  return {nx, ny, nv, nt, s, a0, X, Y, T, N, dx, dy, triArea, fans: fansOf()};
+}
+
+// 三角形ごとに、中心が内側にある画素を fill(画素番号, 三角形番号) へ渡す。
+// 画素中心がちょうど辺に乗ると、丸め誤差しだいで両側から漏れたり二重に塗られたりする。動かなかった格子の辺で
+// 実際に起きるので、判定点を丸め誤差より十分大きく画素より十分小さい量 (EX ≫ EY) だけ右下へずらして避ける
+function rasterShards(mesh, w, h, fill){
+  const { nt, X, Y, T, dx, dy } = mesh, EX = 1e-6, EY = 1e-8;
+  for(let t=0; t<nt; t++){
+    const a = 3*t, x0 = X[T[a]], y0 = Y[T[a]];
+    const px = [x0, x0+dx(a, a+1), x0+dx(a, a+2)], py = [y0, y0+dy(a, a+1), y0+dy(a, a+2)];
+    const y1 = Math.ceil(Math.max(...py));
+    for(let y=Math.floor(Math.min(...py)); y<=y1; y++){
+      const yc = y + 0.5 + EY;
+      let lo = Infinity, hi = -Infinity;
+      for(let e=0; e<3; e++){
+        const f = (e+1)%3;
+        if((py[e] <= yc) === (py[f] <= yc)) continue;
+        const x = px[e] + (yc - py[e])/(py[f] - py[e])*(px[f] - px[e]);
+        if(x < lo) lo = x;
+        if(x > hi) hi = x;
+      }
+      const row = wrapI(y, h)*w, x1 = Math.ceil(hi - 0.5 - EX);
+      for(let x=Math.ceil(lo - 0.5 - EX); x<x1; x++) fill(row + wrapI(x, w), t);
+    }
+  }
+}
+
 /* ================= 雨線図案 (genRain、シュトリヒタルン系) ================= */
 // 東ドイツ Strichtarn / ポーランド Deszczyk などの「レインパターン」: 無地の地色の上に、
 // 細く短い縦ダッシュ (Strich) を 1 方向へ密に刷った 2 色図案。参照写真 (refs/private/strichtarn.jpg
@@ -3866,6 +4121,42 @@ const PRESETS = {
       {name:'ブラウン',   hex:'#876246'},
     ],
   },
+  m90: {
+    // スウェーデン軍 M90。実物の特徴 (布地写真で確認): 直線の多角形だけの 4 色分割で、暗色と明色の折れた帯が
+    // 2 色の緑の大きな塊を縫う。スプリンターと違い雨線は無く、図形は大きく、凹んだ角を持つ
+    // → kind: 'shards' (genShards)。パワー図の genSplinter では凸のセルしか出ず帯にならない
+    // 形状と色の参照は Wikimedia Commons の Public domain (米軍広報) の着用写真
+    // 「Node operations in Sweden (8388321).jpg」(refs/private/m90.jpg)。派生データは同梱していない
+    name: 'M90 風 (スウェーデン)', kind: 'shards', ref: 'm90',
+    // edge: 参照写真の上衣 (両袖を含む身幅 = 1410px) を 512px に揃えたとき、図形の大きさが並ぶ細かさ
+    edge: 38,
+    // minH: 三角形の最小高さ。0.22 まで下げると楔だらけの破片になり、0.55 超では楔が消える
+    jit: 0.6, flip: 0.3, minA: 0.12, minH: 0.48,
+    // frac は Issue #75 に記録された値 (明 / 緑 / 暗緑 / 暗 = 0.142 / 0.400 / 0.295 / 0.163) をそのまま使う。
+    // 平坦な再描画図案 (再配布不可) を `node tools/gen-src.mjs refs/private/m90.webp /dev/null 4 M9` で
+    // 4 色に量子化した面積比で、この画像は手元に無く測り直していない。上の着用写真は影と縫製で図案が途切れるので使えない
+    bands: [
+      {color: 3, frac: 0.163, len: [1, 4],   seg: [0.8, 1.8], turn: [40, 110]},
+      {color: 0, frac: 0.142, len: [1, 3.5], seg: [0.8, 1.8], turn: [40, 110]},
+    ],
+    fill: [
+      {color: 1, frac: 0.400, size: [4, 10]},
+      {color: 2, frac: 0.295, size: [4, 10]},
+    ],
+    // 実測: 参照写真を Commons の `Special:FilePath/…?width=3840` で取得した 3840×2560 で、次の矩形 (x,y,幅,高さ) ごとに
+    // RGB 各成分の中央値を取り、色ごとに 3 か所を平均した値。補正・ぼかし・クラスタリングはしていない。
+    // 着用写真は影と皺が広く、全面の k-means では同じインクが明部と暗部に割れるため、布の無地の部分を選んで測る
+    //   ベージュ (2270,2270,70,110) (2630,1140,60,40) (2585,1620,60,35)
+    //   緑       (2455,1780,120,150) (1980,1850,100,125) (2155,1550,85,100)
+    //   暗緑     (2280,2430,80,110) (2550,2150,100,100) (2280,1750,70,100)
+    //   紺       (2370,2140,70,110) (2430,1990,110,50) (2150,2320,50,65)
+    colors: [
+      {name:'グレーベージュ', hex:'#9fa18f'},
+      {name:'グリーン',       hex:'#6f8151'},
+      {name:'ダークグリーン', hex:'#51584e'},
+      {name:'ダークネイビー', hex:'#41414e'},
+    ],
+  },
   strichtarn: {
     // 東ドイツ NVA シュトリヒタルン (Strichtarn、1965〜1990、通称レインパターン)。実物の特徴:
     //   - 2 色のみ。グレーベージュの地に、赤茶の細く短い縦ダッシュを 1 方向へ密に刷る (暗色比 ≈ 19%)
@@ -4385,6 +4676,7 @@ function generate(key, w, h, seed, scale, opt={}){
     case 'growth': return genGrowth(w, h, seed, scale, P, opt);
     case 'spots':  return genSpots(w, h, seed, scale, P, opt);
     case 'splinter': return genSplinter(w, h, seed, scale, P, opt);
+    case 'shards': return genShards(w, h, seed, scale, P, opt);
     case 'rain':   return genRain(w, h, seed, scale, P, opt);
     case 'grid':   return genGrid(w, h, seed, scale, P, opt);
     case 'layered': return genLayered(w, h, seed, scale, P, opt);

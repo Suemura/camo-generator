@@ -31,6 +31,7 @@ export type PresetKey =
   | "lizard"
   | "berezka"
   | "splinter"
+  | "m90"
   | "strichtarn"
   | "desert_night"
   | "flecktarn"
@@ -51,7 +52,7 @@ export type PresetKey =
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "rain" | "grid" | "layered";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "rain" | "grid" | "layered";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;
@@ -91,3 +92,23 @@ export function toRGBA(res: GenResult, palette: string[]): Uint8ClampedArray<Arr
 export function hexToRgb(hex: string): [number, number, number];
 export function hash2(ix: number, iy: number, seed: number): number;
 export function mulberry32(seed: number): () => number;
+/** 破片図案 (genShards) のメッシュ。w×h のトーラスを nt 個の三角形で隙間なく覆う。角の番号は 3t+e */
+export interface ShardMesh {
+  nt: number;
+  /** 角 a, b, c が作る三角形の符号付き面積 */
+  triArea: (a: number, b: number, c: number) => number;
+}
+export function shardMesh(
+  w: number,
+  h: number,
+  seed: number,
+  scale: number,
+  P: Preset,
+  rng?: () => number,
+): ShardMesh;
+export function rasterShards(
+  mesh: ShardMesh,
+  w: number,
+  h: number,
+  fill: (pixel: number, triangle: number) => void,
+): void;

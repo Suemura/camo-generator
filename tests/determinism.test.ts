@@ -8,18 +8,25 @@ import * as digsrc from "../src/core/digsrc.js";
 registerSources(digsrc);
 
 const keys = Object.keys(PRESETS) as PresetKey[];
+// 1 回の生成が重いので、比較の片側は使い回す。もう片側は毎回作り直す
+const cache = new Map<PresetKey, Uint8Array>();
+function base(key: PresetKey): Uint8Array {
+  const index = cache.get(key) ?? generate(key, 256, 256, 1234, 1.0).index;
+  cache.set(key, index);
+  return index;
+}
 const sha = (u8: Uint8Array) => createHash("sha1").update(u8).digest("hex");
 
 describe("generate() は決定的", () => {
   for (const key of keys) {
     it(`${key}: 同一シードで同一出力`, () => {
-      const a = generate(key, 256, 256, 1234, 1.0);
-      const b = generate(key, 256, 256, 1234, 1.0);
-      expect(a.index).toEqual(b.index);
-      expect(a.index.length).toBe(256 * 256);
+      const a = base(key);
+      const b = generate(key, 256, 256, 1234, 1.0).index;
+      expect(a).toEqual(b);
+      expect(a.length).toBe(256 * 256);
       // layered だけは n 以上を 2 色の中間に使う (上限は tests/layered.test.ts)
       if (PRESETS[key].kind !== "layered")
-        expect(Math.max(...a.index)).toBeLessThan(PRESETS[key].colors.length);
+        expect(Math.max(...a)).toBeLessThan(PRESETS[key].colors.length);
     });
     // アプリの Worker は常に progress を渡し、render.mjs やスナップショットは渡さない。
     // 進捗用の変数が生成に混ざると、検証した絵とアプリの絵が食い違う
@@ -29,19 +36,16 @@ describe("generate() は決定的", () => {
       expect(sha(withProgress.index)).toBe(sha(plain.index));
     });
     it(`${key}: 異なるシードで異なる出力`, () => {
-      expect(sha(generate(key, 256, 256, 1234, 1.0).index)).not.toBe(
-        sha(generate(key, 256, 256, 777, 1.0).index),
-      );
+      expect(sha(base(key))).not.toBe(sha(generate(key, 256, 256, 777, 1.0).index));
     });
   }
   it("cce は woodland と同一ソースでも srcAspect で別出力になる", () => {
     // 同じ m81 ソース・同じ kBase。差は srcAspect (横伸長) と patchR だけ。
     // 異方サンプリングが無効化されると両者が一致してしまうため、その回帰を検知する
-    expect(sha(generate("cce", 256, 256, 1234, 1.0).index)).not.toBe(
-      sha(generate("woodland", 256, 256, 1234, 1.0).index),
-    );
+    expect(sha(base("cce"))).not.toBe(sha(base("woodland")));
   });
   it("index マップのハッシュ (回帰スナップショット)", () => {
+    // 使い回さず作り直す。先に走った別プリセットの生成が共有状態を壊す回帰も、ここで検知する
     const snap = Object.fromEntries(
       keys.map((k) => [k, sha(generate(k, 256, 256, 1234, 1.0).index)]),
     );

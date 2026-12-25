@@ -514,6 +514,8 @@ describe("WAVEPAT 風の波", () => {
       for (const seed of SEEDS) {
         const on = largest(ripple.apart, seed);
         expect(on.max).toBeLessThanOrEqual(on.limit);
+        // 自分のセルまで避けると 1 セルで止まり、筋にならない
+        expect(on.max).toBeGreaterThan(on.limit / 2);
         const off = largest(undefined, seed);
         expect(off.max).toBeGreaterThan(off.limit * 2);
       }

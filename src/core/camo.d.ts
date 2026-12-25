@@ -4,6 +4,7 @@ export type PresetKey =
   | "cce"
   | "erdl"
   | "erdl_highland"
+  | "vegetato"
   | "wz93"
   | "marpat"
   | "marpat_desert"

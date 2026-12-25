@@ -120,6 +120,18 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "1960s",
     svg: false,
   },
+  vegetato: {
+    label: { ja: "ベジェタート風 (イタリア)", en: "Vegetato-inspired (Italy)" },
+    note: {
+      ja: "2004〜 4 色。苔状に波打つ縁と飛沫",
+      en: "2004– 4 colors. Moss-like ragged edges and splashes",
+    },
+    country: "it",
+    group: "woodland",
+    env: ["forest"],
+    era: "2000s",
+    svg: false,
+  },
   wz93: {
     label: { ja: "wz.93 パンテラ風 (ポーランド)", en: "wz. 93 Pantera-inspired (Poland)" },
     note: {

@@ -6778,5 +6778,107 @@
     "note": "枝分かれして全体を貫く帯。一番上に載る",
     "noteEn": "Branching bands that run across the whole pattern, printed on top",
     "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 300〜343 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 3 --core=3 --max-edge=600 --median=9 --chroma=5)。参照は Camopedia「Ussr9.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/3/3b/Ussr9.jpg)"
+  },
+  {
+    "id": "mitchell53-palegreen",
+    "name": "ミッチェル ペールグリーン",
+    "nameEn": "Mitchell Pale Green",
+    "std": "ミッチェル (実測)",
+    "stdEn": "Mitchell (measured)",
+    "code": "mitchell53-1",
+    "hex": "#aba587",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-mitchell53"],
+      "country": ["us"]
+    },
+    "note": "地の色。雲形の隙間に小さく残る。面積は最小",
+    "noteEn": "Ground color, left as small gaps between the clouds. Smallest area",
+    "source": "app プリセット実測値 (src/core/camo.js、参照を 9px のメディアンでならし、色ごとに選んだ点の Lab 値に最も近い版へ画素を分け、輪郭から 5px 以上内側の中央値を採った。中央の透かしの帯 y 278〜325 は除く)。参照は Camopedia「Usa16.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/6/6e/Usa16.jpg)"
+  },
+  {
+    "id": "mitchell53-darkbrown",
+    "name": "ミッチェル ダークブラウン",
+    "nameEn": "Mitchell Dark Brown",
+    "std": "ミッチェル (実測)",
+    "stdEn": "Mitchell (measured)",
+    "code": "mitchell53-2",
+    "hex": "#705a4b",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-mitchell53"],
+      "country": ["us"]
+    },
+    "note": "最も暗い色。他の雲形の下に敷かれる",
+    "noteEn": "Darkest color, lying beneath the other clouds",
+    "source": "app プリセット実測値 (src/core/camo.js、参照を 9px のメディアンでならし、色ごとに選んだ点の Lab 値に最も近い版へ画素を分け、輪郭から 5px 以上内側の中央値を採った。中央の透かしの帯 y 278〜325 は除く)。参照は Camopedia「Usa16.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/6/6e/Usa16.jpg)"
+  },
+  {
+    "id": "mitchell53-paletan",
+    "name": "ミッチェル ペールタン",
+    "nameEn": "Mitchell Pale Tan",
+    "std": "ミッチェル (実測)",
+    "stdEn": "Mitchell (measured)",
+    "code": "mitchell53-3",
+    "hex": "#bba87a",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-mitchell53"],
+      "country": ["us"]
+    },
+    "note": "最も明るい色",
+    "noteEn": "Lightest color",
+    "source": "app プリセット実測値 (src/core/camo.js、参照を 9px のメディアンでならし、色ごとに選んだ点の Lab 値に最も近い版へ画素を分け、輪郭から 5px 以上内側の中央値を採った。中央の透かしの帯 y 278〜325 は除く)。参照は Camopedia「Usa16.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/6/6e/Usa16.jpg)"
+  },
+  {
+    "id": "mitchell53-redbrown",
+    "name": "ミッチェル レッドブラウン",
+    "nameEn": "Mitchell Red Brown",
+    "std": "ミッチェル (実測)",
+    "stdEn": "Mitchell (measured)",
+    "code": "mitchell53-4",
+    "hex": "#94704b",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-mitchell53"],
+      "country": ["us"]
+    },
+    "note": "オーカーと並んで面積が大きい",
+    "noteEn": "One of the two largest areas, along with ochre",
+    "source": "app プリセット実測値 (src/core/camo.js、参照を 9px のメディアンでならし、色ごとに選んだ点の Lab 値に最も近い版へ画素を分け、輪郭から 5px 以上内側の中央値を採った。中央の透かしの帯 y 278〜325 は除く)。参照は Camopedia「Usa16.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/6/6e/Usa16.jpg)"
+  },
+  {
+    "id": "mitchell53-ochre",
+    "name": "ミッチェル オーカー",
+    "nameEn": "Mitchell Ochre",
+    "std": "ミッチェル (実測)",
+    "stdEn": "Mitchell (measured)",
+    "code": "mitchell53-5",
+    "hex": "#ac9260",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-mitchell53"],
+      "country": ["us"]
+    },
+    "note": "面積は最大",
+    "noteEn": "Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、参照を 9px のメディアンでならし、色ごとに選んだ点の Lab 値に最も近い版へ画素を分け、輪郭から 5px 以上内側の中央値を採った。中央の透かしの帯 y 278〜325 は除く)。参照は Camopedia「Usa16.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/6/6e/Usa16.jpg)"
+  },
+  {
+    "id": "mitchell53-lightbrown",
+    "name": "ミッチェル ライトブラウン",
+    "nameEn": "Mitchell Light Brown",
+    "std": "ミッチェル (実測)",
+    "stdEn": "Mitchell (measured)",
+    "code": "mitchell53-6",
+    "hex": "#a28768",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-mitchell53"],
+      "country": ["us"]
+    },
+    "note": "灰みのある薄茶。赤茶に掛かることが多い",
+    "noteEn": "Greyish light brown, often overlapping the red-brown",
+    "source": "app プリセット実測値 (src/core/camo.js、参照を 9px のメディアンでならし、色ごとに選んだ点の Lab 値に最も近い版へ画素を分け、輪郭から 5px 以上内側の中央値を採った。中央の透かしの帯 y 278〜325 は除く)。参照は Camopedia「Usa16.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/6/6e/Usa16.jpg)"
   }
 ]

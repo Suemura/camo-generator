@@ -244,9 +244,12 @@ describe("jgsdf1 (尖った腕の塊)", () => {
     const a = generate("jgsdf1", 512, 512, 777, 1).index;
     expect(generate("jgsdf1", 512, 512, 777, 1, { progress: () => {} }).index).toEqual(a);
   });
-  it("halo は jgsdf1 だけが使い、外すと地色の線が消える", () => {
+  it("halo は jgsdf1 と mitchell53 だけが使い、外すと地色の線が消える", () => {
     type M = { halo?: number };
-    expect(keys.filter((k) => (PRESETS[k].marks as M[]).some((m) => m.halo))).toEqual(["jgsdf1"]);
+    expect(keys.filter((k) => (PRESETS[k].marks as M[]).some((m) => m.halo))).toEqual([
+      "jgsdf1",
+      "mitchell53",
+    ]);
     const ground = () =>
       generate("jgsdf1", 384, 384, 5, 1).index.reduce((s, v) => s + (v === 0 ? 1 : 0), 0);
     const P = PRESETS.jgsdf1;
@@ -486,12 +489,11 @@ describe("flachentarn58 (ちぎれた縁)", () => {
     }
   });
 
-  it("frill / bare を使うのは flachentarn58 だけ", () => {
-    for (const k of keys) {
-      const P = PRESETS[k];
-      const uses = (P.marks as { frill?: 1; bare?: 1 }[]).some((M) => M.frill || M.bare);
-      expect(uses, k).toBe(k === "flachentarn58");
-    }
+  it("frill を使うのは flachentarn58 と mitchell53、bare は flachentarn58 だけ", () => {
+    const users = (name: "frill" | "bare") =>
+      keys.filter((k) => (PRESETS[k].marks as { frill?: 1; bare?: 1 }[]).some((M) => M[name]));
+    expect(users("frill")).toEqual(["flachentarn58", "mitchell53"]);
+    expect(users("bare")).toEqual(["flachentarn58"]);
   });
 });
 
@@ -625,5 +627,82 @@ describe("ttsko84 (枝の太い帯)", () => {
       );
       expect(uses, k).toBe(k === "ttsko84");
     }
+  });
+});
+
+describe("mitchell53 (円弧の連なる雲形)", () => {
+  const SEEDS = [1234, 777, 211025];
+  type Mark = { frill?: object[]; halo?: number };
+  const P = PRESETS.mitchell53;
+  const withMarks = <T>(edit: (m: Mark, i: number) => Mark, run: () => T): T => {
+    PRESETS.mitchell53 = { ...P, marks: (P.marks as Mark[]).map(edit) };
+    try {
+      return run();
+    } finally {
+      PRESETS.mitchell53 = P;
+    }
+  };
+
+  // 参照の実測: 淡緑 / 焦茶 / タン / 赤茶 / オーカー / 薄茶
+  it.each([
+    [512, 512, 1],
+    [512, 512, 2],
+    [256, 1024, 1],
+    [1024, 256, 1],
+  ])("%i×%i ×%i: 面積比が実測に近く、全色が残る", (w, h, scale) => {
+    for (const seed of SEEDS) {
+      const n = [0, 0, 0, 0, 0, 0];
+      for (const v of generate("mitchell53", w, h, seed, scale).index) n[v]++;
+      [0.05, 0.07, 0.1, 0.3, 0.32, 0.17].forEach((want, c) => {
+        const got = n[c] / (w * h);
+        expect(Math.abs(got - want), `seed ${seed} 色 ${c}`).toBeLessThan(0.07);
+        expect(got, `seed ${seed} 色 ${c}`).toBeGreaterThan(0.015);
+      });
+    }
+  });
+
+  // 地の細線は色の境にだけ出る。両側が同じ色の線は、塊の中に浮いた針金に見える
+  it("塊の中に地の細線が浮かない", () => {
+    const stray = () => {
+      let n = 0;
+      for (const seed of SEEDS) {
+        const { index } = generate("mitchell53", 512, 512, seed, 1);
+        index.forEach((v, i) => {
+          const x = i % 512;
+          if (v === 0 && x > 3 && x < 508 && index[i - 4] > 2 && index[i - 4] === index[i + 4]) n++;
+        });
+      }
+      return n;
+    };
+    const now = stray();
+    const lined = withMarks((m) => ({ ...m, halo: 3 }), stray);
+    // 後刷りの塊が、先に刷った塊の線を片側だけ隠す所には残る
+    expect(now).toBeLessThan(lined * 0.7);
+  });
+
+  it("frill が、縁に鋭く切れ込む弧を並べる", () => {
+    // 切れ込みの底: 半径 9px の円周のうち、自分と違う色が 1/3 に満たない縁の画素 (面積の大きい 3 色で数える)
+    const cusps = () => {
+      let [sharp, edge] = [0, 0];
+      for (const seed of SEEDS) {
+        const { index: m } = generate("mitchell53", 512, 512, seed, 1);
+        for (let y = 9; y < 502; y++)
+          for (let x = 9; x < 502; x++) {
+            const v = m[y * 512 + x];
+            if (v < 3 || (v === m[y * 512 + x + 1] && v === m[(y + 1) * 512 + x])) continue;
+            edge++;
+            let other = 0;
+            for (let k = 0; k < 24; k++) {
+              const a = (k * Math.PI) / 12;
+              const at = (y + Math.round(9 * Math.sin(a))) * 512 + x + Math.round(9 * Math.cos(a));
+              if (m[at] !== v) other++;
+            }
+            if (other < 8) sharp++;
+          }
+      }
+      return sharp / edge;
+    };
+    const off = withMarks((m) => ({ ...m, frill: undefined }), cusps);
+    expect(cusps()).toBeGreaterThan(off * 1.3);
   });
 });

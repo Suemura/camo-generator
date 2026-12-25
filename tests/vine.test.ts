@@ -90,15 +90,18 @@ describe("genVine (darah64)", () => {
   });
 
   // 768px / 192px のプレビューと、寸法の丸めで縦横比が僅かに違う書き出し (A4 縦・Letter 縦・生地)
-  for (const [pw, ph, w, h] of [
-    [768, 768, 1024, 1024],
-    [136, 192, 1240, 1754],
-    [543, 768, 1240, 1754],
-    [593, 768, 1275, 1650],
-    [768, 512, 1500, 1000],
-  ]) {
+  // ×4 / ×5 は実装の守りを外すと落ちる条件: 縦横比を実寸から決めると Letter ×4 が、
+  // 1/24 刻みの丸めを外すと 192px ×5 が、格子数のずれで別の絵になる (不一致がそれぞれ約 35% / 18%)
+  const SCALES = [0.7, 1, 1.5];
+  for (const [pw, ph, w, h, scales] of [
+    [768, 768, 1024, 1024, SCALES],
+    [136, 192, 1240, 1754, [...SCALES, 5]],
+    [543, 768, 1240, 1754, SCALES],
+    [593, 768, 1275, 1650, [...SCALES, 4]],
+    [768, 512, 1500, 1000, SCALES],
+  ] as [number, number, number, number, number[]][]) {
     it(`${w}×${h} の書き出しがプレビュー ${pw}×${ph} と同じ絵になる`, () => {
-      for (const scale of [0.7, 1, 1.5]) {
+      for (const scale of scales) {
         const a = generate("darah64", pw, ph, 1234, scale).index;
         const b = generate("darah64", w, h, 1234, scale).index;
         let diff = 0;

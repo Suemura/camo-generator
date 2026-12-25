@@ -1,6 +1,7 @@
 import type { Theme } from "@/app/useTheme";
 import { useI18n } from "@/i18n";
 import styles from "./Header.module.scss";
+import { Icon } from "./Icon";
 import { LangSwitch } from "./LangSwitch";
 
 interface Props {
@@ -17,7 +18,6 @@ export function Header({ theme, onToggleTheme, onCopyLink, onShare, busy }: Prop
   return (
     <header className={styles.header}>
       <a href="/" className={styles.brand}>
-        <span className={styles.logo} aria-hidden="true" />
         <span className={styles.title}>Camo Generator</span>
       </a>
       <nav className={styles.actions} aria-label={t("header.actions")}>
@@ -49,7 +49,7 @@ export function Header({ theme, onToggleTheme, onCopyLink, onShare, busy }: Prop
           aria-label={theme === "dark" ? t("header.themeToLight") : t("header.themeToDark")}
           title={t("header.themeToggle")}
         >
-          {theme === "dark" ? "☀" : "☾"}
+          <Icon name={theme === "dark" ? "sun" : "moon"} />
         </button>
       </nav>
     </header>

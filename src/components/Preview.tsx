@@ -154,7 +154,7 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
             ))}
           </div>
         )}
-        <p className={`${styles.status} ${mode === "3d" ? styles.status3d : ""} mono`}>
+        <p className={`${styles.status} ${mode === "3d" ? styles.status3d : ""}`}>
           {physical}
           {out.w}×{out.h} px{out.over && <span className="warn"> {t("preview.over")}</span>} ·{" "}
           {t("preview.label")} {res?.w ?? "–"}×{res?.h ?? "–"} · {ms} ms
@@ -194,11 +194,7 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
             <div className={styles.badge} role="status" aria-live="polite">
               <span className={styles.spinner} aria-hidden="true" />
               <span>{coarse ? t("preview.generatingHi") : t("preview.generating")}</span>
-              {coarse && (
-                <span className="mono" aria-hidden="true">
-                  {Math.round(progress * 100)}%
-                </span>
-              )}
+              {coarse && <span aria-hidden="true">{Math.round(progress * 100)}%</span>}
             </div>
           )}
         </div>

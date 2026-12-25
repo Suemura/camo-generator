@@ -13,6 +13,7 @@ import {
   USE_LABEL,
 } from "@/data/palette";
 import { type L10n, type MessageKey, useI18n } from "@/i18n";
+import { Icon } from "./Icon";
 import styles from "./PaletteLibraryDrawer.module.scss";
 
 interface Props {
@@ -119,7 +120,7 @@ export function PaletteLibraryDrawer({ open, slotName, currentId, onPick, onClos
             onClick={onClose}
             aria-label={t("common.close")}
           >
-            ✕
+            <Icon name="close" />
           </button>
         </header>
         <input
@@ -175,7 +176,7 @@ export function PaletteLibraryDrawer({ open, slotName, currentId, onPick, onClos
             <section key={g.key} className={styles.group}>
               {g.label && (
                 <h3 className={styles.groupTitle}>
-                  {g.label} <span className="mono">{g.items.length}</span>
+                  {g.label} <span>{g.items.length}</span>
                 </h3>
               )}
               <ul className={styles.items}>
@@ -192,7 +193,7 @@ export function PaletteLibraryDrawer({ open, slotName, currentId, onPick, onClos
                         <span className={styles.big} style={{ background: c.hex }} />
                         <span className={styles.itemMeta}>
                           <span className={styles.itemName}>{l.name}</span>
-                          <span className={`${styles.itemCode} mono`}>
+                          <span className={styles.itemCode}>
                             {l.std} {l.code} · {c.hex}
                           </span>
                           {l.note && <span className={styles.itemNote}>{l.note}</span>}

@@ -5126,5 +5126,124 @@
     "note": "大きな島状の斑。黄土色寄り",
     "noteEn": "Large island-like patches. Close to ochre",
     "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/telo_mimetico.jpg 3 --core --max-edge=1000)。参照は Wikimedia Commons「Wartime Italian M1929.jpg」(Thimbleweed、CC BY-SA 3.0。実物から図案と色を描き起こした画像) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "erbsentarn57-pinkgrey",
+    "name": "エルプセンタルン M57 ピンクグレー",
+    "nameEn": "Erbsentarn M57 Pinkish Grey",
+    "std": "エルプセンタルン M57 (実測)",
+    "stdEn": "Erbsentarn M57 (measured)",
+    "code": "erbsentarn57-1",
+    "hex": "#8b7066",
+    "tags": {
+      "hue": "other",
+      "use": ["camo-erbsentarn57", "uniform"],
+      "country": ["at"]
+    },
+    "note": "地色。最大面積",
+    "noteEn": "Ground color. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/erbsentarn57.jpg 6 --core=3 --max-edge=681 --median=9 --chroma=3)。参照は Wikimedia Commons「Oesterreich Erbsentarn.jpg」(Mediatus、CC BY-SA 3.0。布地のスキャン) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "erbsentarn57-peagreen",
+    "name": "エルプセンタルン M57 ピーグリーン",
+    "nameEn": "Erbsentarn M57 Pea Green",
+    "std": "エルプセンタルン M57 (実測)",
+    "stdEn": "Erbsentarn M57 (measured)",
+    "code": "erbsentarn57-2",
+    "hex": "#646450",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-erbsentarn57", "uniform"],
+      "country": ["at"]
+    },
+    "note": "楕円の斑。暗い斑を輪のように囲む箇所もある",
+    "noteEn": "Oval spots, some forming rings around dark ones",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/erbsentarn57.jpg 6 --core=3 --max-edge=681 --median=9 --chroma=3)。参照は Wikimedia Commons「Oesterreich Erbsentarn.jpg」(Mediatus、CC BY-SA 3.0。布地のスキャン) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "erbsentarn57-greygreen",
+    "name": "エルプセンタルン M57 グレーグリーン",
+    "nameEn": "Erbsentarn M57 Grey Green",
+    "std": "エルプセンタルン M57 (実測)",
+    "stdEn": "Erbsentarn M57 (measured)",
+    "code": "erbsentarn57-3",
+    "hex": "#675f54",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-erbsentarn57", "uniform"],
+      "country": ["at"]
+    },
+    "note": "灰みの斑。文献の色名には無いが、地の上に単独でも現れる",
+    "noteEn": "Greyish spots. Not among the published color names, but seen on its own against the ground",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/erbsentarn57.jpg 6 --core=3 --max-edge=681 --median=9 --chroma=3)。参照は Wikimedia Commons「Oesterreich Erbsentarn.jpg」(Mediatus、CC BY-SA 3.0。布地のスキャン) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "erbsentarn57-mauve",
+    "name": "エルプセンタルン M57 モーブブラウン",
+    "nameEn": "Erbsentarn M57 Mauve Brown",
+    "std": "エルプセンタルン M57 (実測)",
+    "stdEn": "Erbsentarn M57 (measured)",
+    "code": "erbsentarn57-4",
+    "hex": "#5e4f49",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-erbsentarn57", "uniform"],
+      "country": ["at"]
+    },
+    "note": "藤色がかった茶。文献の mauve に当たる",
+    "noteEn": "Mauve-tinged brown, matching the “mauve” in published descriptions",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/erbsentarn57.jpg 6 --core=3 --max-edge=681 --median=9 --chroma=3)。参照は Wikimedia Commons「Oesterreich Erbsentarn.jpg」(Mediatus、CC BY-SA 3.0。布地のスキャン) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "erbsentarn57-maroon",
+    "name": "エルプセンタルン M57 ダークマルーン",
+    "nameEn": "Erbsentarn M57 Dark Maroon",
+    "std": "エルプセンタルン M57 (実測)",
+    "stdEn": "Erbsentarn M57 (measured)",
+    "code": "erbsentarn57-5",
+    "hex": "#494039",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-erbsentarn57", "uniform"],
+      "country": ["at"]
+    },
+    "note": "暗いえび茶。最も暗い版",
+    "noteEn": "The darkest printed color",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/erbsentarn57.jpg 6 --core=3 --max-edge=681 --median=9 --chroma=3)。参照は Wikimedia Commons「Oesterreich Erbsentarn.jpg」(Mediatus、CC BY-SA 3.0。布地のスキャン) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "erbsentarn57-overlap-green",
+    "name": "エルプセンタルン M57 重なりグリーン",
+    "nameEn": "Erbsentarn M57 Overlap Green",
+    "std": "エルプセンタルン M57 (実測)",
+    "stdEn": "Erbsentarn M57 (measured)",
+    "code": "erbsentarn57-6",
+    "hex": "#535445",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-erbsentarn57", "uniform"],
+      "country": ["at"]
+    },
+    "note": "ピーグリーンとグレーグリーンの重なり",
+    "noteEn": "Where pea green and grey green overlap",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/erbsentarn57.jpg 6 --core=3 --max-edge=681 --median=9 --chroma=3)。参照は Wikimedia Commons「Oesterreich Erbsentarn.jpg」(Mediatus、CC BY-SA 3.0。布地のスキャン) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "erbsentarn57-overlap-brown",
+    "name": "エルプセンタルン M57 重なりブラウン",
+    "nameEn": "Erbsentarn M57 Overlap Brown",
+    "std": "エルプセンタルン M57 (実測)",
+    "stdEn": "Erbsentarn M57 (measured)",
+    "code": "erbsentarn57-7",
+    "hex": "#524741",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-erbsentarn57", "uniform"],
+      "country": ["at"]
+    },
+    "note": "モーブブラウンとダークマルーンの重なり",
+    "noteEn": "Where mauve brown and dark maroon overlap",
+    "source": "app プリセット実測値 (src/core/camo.js、参照の原点 (70,95) から 100×100px を切り出し、node tools/extract-palette.mjs <切り出し> 6 --core=2 --max-edge=200 --median=9 --chroma=2)。参照は Wikimedia Commons「Oesterreich Erbsentarn.jpg」(Mediatus、CC BY-SA 3.0。布地のスキャン) で、測色値ではない。画像はリポジトリに含めない"
   }
 ]

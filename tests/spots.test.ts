@@ -62,7 +62,9 @@ describe("genSpots", () => {
       const nSrc = remap ? remap.length : P.colors.length;
       it("layers の color は 1..(元図案の版数-1) を重複なく覆う (0 は地色)", () => {
         const layers = P.layers as { color: number }[];
-        const colors = layers.map((l) => l.color).sort((a, b) => a - b);
+        // 重なりの色 (overprint) は層を持たず、2 つの版の交わりとして現れる
+        const overlaps = ((P.overprint ?? []) as number[][]).map((o) => o[2]);
+        const colors = [...layers.map((l) => l.color), ...overlaps].sort((a, b) => a - b);
         expect(colors).toEqual(Array.from({ length: nSrc - 1 }, (_, i) => i + 1));
       });
       if (remap) {
@@ -102,6 +104,50 @@ describe("genSpots", () => {
       });
     });
   }
+});
+
+describe("P.overprint (重なりの色)", () => {
+  const L = (color: number) => ({
+    color,
+    frac: 0.35,
+    r: [30, 50],
+    elong: [0.1, 0.3],
+    lobe: [0.05, 0.1],
+    gap: -0.2,
+    over: 1,
+  });
+  const synth = (layers: ReturnType<typeof L>[], overprint?: number[][]) =>
+    genSpots(256, 256, 1234, 1.0, {
+      name: "test",
+      kind: "spots",
+      colors: Array.from({ length: 4 }, () => ({ name: "", hex: "#000000" })),
+      layers,
+      ...(overprint ? { overprint } : {}),
+    }).index;
+
+  it("重なりを持つのは erbsentarn57 だけ", () => {
+    expect(KEYS.filter((k) => PRESETS[k].overprint)).toEqual(["erbsentarn57"]);
+  });
+  it("2 つの版の交わりだけが重なりの色になり、それ以外の画素は変わらない", () => {
+    const plain = synth([L(1), L(2)]);
+    const mixed = synth([L(1), L(2)], [[1, 2, 3]]);
+    const under = synth([L(1), { ...L(2), frac: 0 }]);
+    let overlap = 0;
+    for (let i = 0; i < plain.length; i++) {
+      const crossed = plain[i] === 2 && under[i] === 1;
+      if (mixed[i] !== (crossed ? 3 : plain[i])) throw new Error(`画素 ${i} の色が違う`);
+      if (crossed) overlap++;
+    }
+    expect(overlap).toBeGreaterThan(0);
+  });
+  it("組の書き順を入れ替えても結果は同じ", () => {
+    expect(synth([L(1), L(2)], [[1, 2, 3]])).toEqual(synth([L(1), L(2)], [[2, 1, 3]]));
+  });
+  it("組に無い版は重なりの上も覆う", () => {
+    const idx = synth([L(1), L(2), L(4)], [[1, 2, 3]]);
+    const top = synth([L(1), L(2), L(4)]);
+    for (let i = 0; i < idx.length; i++) if (top[i] === 4) expect(idx[i]).toBe(4);
+  });
 });
 
 // 六方格子ドット量子化 (P.dots、M05 系) の回帰ガード。

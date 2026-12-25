@@ -1339,15 +1339,12 @@ function applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, top, targetFrac, see
 // 格子の上なら継ぎ目もセルの境目にしか通らない。grid を返すので SVG も同じ図形になる。
 // P.cells = scale 1 で横幅に入るセル数。
 const CELLS_MAX = 512;    // 横のセル数の上限。これを超える scale ではソースを間引いて参照する
-const CELLS_EDGE = 768;   // 格子を決める基準の長辺。src/components/Preview.tsx の PREVIEW_EDGE と同じ値にする
+const CELLS_EDGE = 768;   // 格子を決める基準の長辺。src/lib/generate.ts の PREVIEW_EDGE と同じ値にする
 // 横 gw / 縦 gh のセル数。書き出しの画素数から直接決めると、プレビュー寸法の丸めだけで gh が 1 行ずれ、
 // パッチの配置がすべて変わる。そこで src/lib/generate.ts の previewSize と同じ式で長辺を CELLS_EDGE に縮め、
 // その寸法から決める。1 セル 1px の下限もこの寸法で見るので、縦長で gw が抑えられる scale でも一致する。
-// 絵が一致しないことがある条件:
-//   - 長辺が CELLS_EDGE 未満の画像どうし、またはそれと大きい画像 (192px の粗いプレビューなど)
-//   - 縦横比が 12:1 を超える (previewSize が短辺を 64px に引き上げ、プレビューの縦横比自体が変わる)
-//   - 書き出しを長辺 2048px に縮めた共有画像。2 回丸めるので、CELLS_EDGE に縮めた短辺が 1px ずれることがある。
-//     UI の用紙・生地では Letter (短辺 593.45) だけが当たり、多くの scale で 1 セルずれる
+// アプリは基準寸法 (opt.ref) を渡すので常に揃う。渡さない呼び出し (tools/render.mjs など) では、長辺が CELLS_EDGE 未満の画像や、
+// 縮小を重ねて縦横比が丸め 1 回分ずれた画像どうしで、1 セルずれて別の絵になることがある
 export function cellGrid(w, h, scale, P){
   const s = Math.min(1, CELLS_EDGE / Math.max(w, h));
   const cw = Math.max(1, Math.round(w*s)), ch = Math.max(1, Math.round(h*s));
@@ -3598,15 +3595,12 @@ export function genGrid(w, h, seed, scale, P, opt={}){
 // 四則演算と平方根しか使わない (Math.sin などはエンジンによって末尾の桁が違い得る)。opt.baseMax は参照しない
 const WORM_CELLS = 8;
 const WORM_MIN_PX = 4;      // 1 ピッチの下限 (線幅が約 2px)。これより細かいと線が画素ノイズに潰れる
-const WORM_EDGE = 768;      // 格子を決める基準の長辺。src/components/Preview.tsx の PREVIEW_EDGE と同じ値にする
+const WORM_EDGE = 768;      // 格子を決める基準の長辺。src/lib/generate.ts の PREVIEW_EDGE と同じ値にする
 // 縞の本数 (横 nx / 縦 ny)。書き出しの画素数から直接決めると、プレビュー寸法の丸めだけで ny が 1 ずれ、
 // 別の絵になることがある。そこで src/lib/generate.ts の previewSize と同じ式で長辺を WORM_EDGE に縮め、
 // その寸法から決める。細かさの下限もこの寸法で見るので、上限に当たる scale でもプレビューと一致する。
-// 絵が一致しないことがある条件:
-//   - 長辺が WORM_EDGE 未満の画像どうし、またはそれと大きい画像。192px の粗いプレビューは ×1 でも本数の上限に当たる
-//   - 縦横比が 12:1 を超える (previewSize が短辺を 64px に引き上げ、プレビューの縦横比自体が変わる)
-//   - 書き出しを長辺 2048px に縮めた共有画像。2 回丸めるので、WORM_EDGE に縮めた短辺が 1px ずれ、かつ本数の
-//     四捨五入もまたぐと 1 本ずれる。UI の用紙・生地では Letter (短辺 593.45) だけが当たり、多くの scale でずれる
+// アプリは基準寸法 (opt.ref) を渡すので常に揃う。渡さない呼び出し (tools/render.mjs など) では、長辺が WORM_EDGE 未満の画像や、
+// 縮小を重ねて縦横比が丸め 1 回分ずれた画像どうしで、1 本ずれて別の絵になることがある
 export function wormGrid(w, h, scale, P){
   const k = Math.min(1, WORM_EDGE / Math.max(w, h));
   const cw = Math.max(1, Math.round(w*k)), ch = Math.max(1, Math.round(h*k));

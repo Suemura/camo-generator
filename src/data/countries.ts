@@ -18,6 +18,7 @@ export const COUNTRY_LABEL: Record<string, L10n> = {
   il: { ja: "イスラエル", en: "Israel" },
   vn: { ja: "ベトナム", en: "Vietnam" },
   dk: { ja: "デンマーク", en: "Denmark" },
+  nl: { ja: "オランダ", en: "Netherlands" },
   fi: { ja: "フィンランド", en: "Finland" },
   pl: { ja: "ポーランド", en: "Poland" },
   ua: { ja: "ウクライナ", en: "Ukraine" },

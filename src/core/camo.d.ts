@@ -54,11 +54,12 @@ export type PresetKey =
   | "multicam"
   | "ocp"
   | "mtp"
-  | "telo_mimetico";
+  | "telo_mimetico"
+  | "darah64";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "rain" | "grid" | "layered";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "rain" | "grid" | "layered" | "vine";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;

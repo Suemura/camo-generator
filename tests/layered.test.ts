@@ -64,7 +64,7 @@ for (const key of keys) {
     const P = PRESETS[key];
     const n = P.colors.length;
     it("3 シードで全色が現れ、中間色は flat でないときだけ出る。index は範囲内", () => {
-      expect(n).toBeLessThanOrEqual(7);
+      if (!P.flat) expect(n).toBeLessThanOrEqual(7); // 中間色の index が Uint8 に収まる上限。平塗りは使わない
       for (const seed of [1234, 777, 211025]) {
         const r = generate(key, 512, 512, seed, 1);
         const seen = new Set(r.index);
@@ -625,5 +625,75 @@ describe("ttsko84 (枝の太い帯)", () => {
       );
       expect(uses, k).toBe(k === "ttsko84");
     }
+  });
+});
+
+describe("m59es (地色の抜きに半透明の版を重ねる)", () => {
+  const SEEDS = [1234, 777, 211025];
+  const P = PRESETS.m59es;
+  const gen = (seed: number, scale: number, over: object = {}) => {
+    PRESETS.m59es = { ...P, ...over };
+    try {
+      return generate("m59es", 256, 256, seed, scale).index;
+    } finally {
+      PRESETS.m59es = P;
+    }
+  };
+
+  it("面積比が参照に近い", () => {
+    for (const seed of SEEDS) {
+      const m = gen(seed, 1);
+      const area = new Array(9).fill(0);
+      for (const v of m) area[v]++;
+      expect(area.reduce((a, b) => a + b)).toBe(m.length);
+      [0.45, 0.037, 0.114, 0.004, 0.158, 0.038, 0.008, 0.133, 0.055].forEach((v, c) => {
+        expect(Math.abs(area[c] / m.length - v), `seed ${seed} color ${c}`).toBeLessThan(0.05);
+      });
+    }
+  });
+
+  it("白・黄緑・橙は、布の白を残した所にだけ出る", () => {
+    for (const seed of SEEDS) {
+      const marks = P.marks as { color: number }[];
+      // minFrag は重なり方で消える欠片が変わるので、比べるときは止める
+      const cloth = gen(seed, 1, { marks: marks.filter((M) => M.color === 1), minFrag: 0 });
+      const all = gen(seed, 1, { minFrag: 0 });
+      let orange = 0;
+      for (let i = 0; i < all.length; i++) {
+        const bare = cloth[i] === 1;
+        if ([1, 3, 5].includes(all[i]) !== (bare && all[i] < 7))
+          throw new Error(`seed ${seed} 画素 ${i}: 白 ${bare} に色 ${all[i]}`);
+        if (all[i] === 5) orange++;
+      }
+      expect(orange).toBeGreaterThan(0);
+    }
+  });
+
+  it("重なりの色は、重なりの無い版の形を変えずに塗り分けるだけ", () => {
+    /** 重なりの色を、最後に刷った版の色に戻す対応 */
+    const top = [0, 1, 2, 2, 4, 4, -1, 7, 7];
+    for (const seed of SEEDS) {
+      const mixed = gen(seed, 1, { minFrag: 0 });
+      const plain = gen(seed, 1, { minFrag: 0, overprint: undefined });
+      mixed.forEach((v, i) => {
+        // 緑と赤の重なり (橙の上の緑も橙のまま) だけは、後から刷る緑が覆う
+        if (v === 6 || (v === 5 && plain[i] === 2)) expect(plain[i]).toBe(2);
+        else if (plain[i] !== top[v])
+          throw new Error(`seed ${seed} 画素 ${i}: ${plain[i]} と ${v}`);
+      });
+    }
+  });
+
+  it("どのスケールでも 4 つの版と、白・黒が赤に重なった色が残る", () => {
+    for (const seed of SEEDS)
+      for (const scale of [0.4, 0.7, 2, 5, 10]) {
+        const seen = new Set(gen(seed, scale));
+        for (const c of [0, 1, 2, 4, 5, 7, 8])
+          expect(seen.has(c), `${seed} ×${scale} 色 ${c}`).toBe(true);
+      }
+  });
+
+  it("平塗りで重なりを持つのは m59es だけ", () => {
+    expect(keys.filter((k) => PRESETS[k].overprint)).toEqual(["m59es"]);
   });
 });

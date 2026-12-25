@@ -185,18 +185,46 @@ describe("soldier2000 (塊の群れと小斑)", () => {
     }
   });
 
-  it("小斑は載る塊の内側に収まり、外すと塊の輪郭は変わらない", () => {
+  /** marks を差し替えて生成する */
+  type Mark = { on?: number };
+  const withMarks = (pick: (marks: Mark[]) => Mark[], seed: number, scale: number) => {
     const P = PRESETS.soldier2000;
-    const marks = P.marks as { on?: number }[];
-    const a = gen(512, 512, 777, 1);
-    PRESETS.soldier2000 = { ...P, marks: marks.filter((m) => m.on == null) };
-    const b = gen(512, 512, 777, 1);
-    PRESETS.soldier2000 = P;
-    const pairs = new Set<string>();
-    a.forEach((v, i) => {
-      if (v !== b[i]) pairs.add(`${b[i]}>${v}`);
-    });
-    // 淡緑に暗緑、暗緑に淡緑、地に暗緑の 3 通りだけ
-    expect([...pairs].sort()).toEqual(["0>4", "3>4", "4>3"]);
+    PRESETS.soldier2000 = { ...P, marks: pick(P.marks as Mark[]) };
+    try {
+      return gen(512, 512, seed, scale);
+    } finally {
+      PRESETS.soldier2000 = P;
+    }
+  };
+
+  it.each([1, 2])("×%s: 小斑は載る塊の内側に収まり、外すと塊の輪郭は変わらない", (scale) => {
+    for (const seed of SEEDS) {
+      const base = withMarks((m) => m.filter((v) => v.on == null), seed, scale);
+      // 地に散る小斑も「茶 → 暗緑」になり、塊からのはみ出しと区別できない。外して数える
+      const pairs = new Set<string>();
+      withMarks((m) => m.filter((v) => v.on !== -1), seed, scale).forEach((v, i) => {
+        if (v !== base[i]) pairs.add(`${base[i]}>${v}`);
+      });
+      expect([...pairs].sort(), `seed ${seed}`).toEqual(["3>4", "4>3"]);
+      // 小斑の画素の隣は、小斑を外せば同じ色。縁をまたぐ小斑は、同色の塊へ食い込んでも検知できる
+      let cross = 0;
+      gen(512, 512, seed, scale).forEach((v, i) => {
+        if (v === base[i]) return;
+        const x = i % 512;
+        const y = i - x;
+        for (const j of [
+          y + ((x + 1) % 512),
+          y + ((x + 511) % 512),
+          (i + 512) % 512 ** 2,
+          (i + 512 * 511) % 512 ** 2,
+        ])
+          if (base[j] !== base[i]) cross++;
+      });
+      expect(cross, `seed ${seed}`).toBe(0);
+    }
+  });
+
+  it("小斑の版 (on) を末尾以外に置くと例外になる", () => {
+    expect(() => withMarks((m) => [...m.slice(4), ...m.slice(0, 4)], 1, 1)).toThrow("末尾");
   });
 });

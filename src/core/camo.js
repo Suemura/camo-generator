@@ -2750,7 +2750,7 @@ const INK = {
       inkLine(pts, rad, out);
       return {pts, rad, dir};
     };
-    const a0 = randRange(r, L.dir?.[0] ?? 0, L.dir?.[1] ?? Math.PI*2);
+    const a0 = randRange(r, 0, Math.PI*2);
     const B = walk(-Math.cos(a0)*len/2, -Math.sin(a0)*len/2, a0, len, th, L.bend ?? .6, L.end ?? .5), n = B.pts.length;
     const pick = () => (r()*n)|0, sgn = () => r()<.5 ? -1 : 1;
     const count = v => Math.floor(v) + (r() < v%1 ? 1 : 0);
@@ -2939,11 +2939,13 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   const inks = P.marks.map(() => new Float32Array(N).fill(-40));
   // plan (du): 配置の判定だけを、出力の画素数に依存しない間隔の格子で行う。描く格子は 1 画素より細かくできず、
   // 高スケールでは縮小プレビューと書き出しで間隔が違う。大きな図形を他の版へ寄せる図案では、
-  // その差で候補の順位が入れ替わり、別の絵になる
+  // その差で候補の順位が入れ替わり、別の絵になる。
+  // 細長い画像の高スケールでは布が広くなりすぎるので、描く格子と同じ節点数で頭打ちにする (間隔は W と H だけで決まる)
   const G = {gw, gh, sx, sy};
-  const PG = P.plan ? {gw: Math.max(4, Math.round(W/P.plan)), gh: Math.max(4, Math.round(H/P.plan))} : G;
+  const step = P.plan && Math.max(P.plan, Math.sqrt(W*H)/LAYER_GRID_MAX);
+  const PG = P.plan ? {gw: Math.max(4, Math.round(W/step)), gh: Math.max(4, Math.round(H/step))} : G;
   if(P.plan){ PG.sx = W/PG.gw; PG.sy = H/PG.gh; }
-  const plans = P.plan ? P.marks.map(() => new Float32Array(PG.gw*PG.gh).fill(-40)) : inks;
+  const plans = P.plan ? P.marks.map(M => M.on == null ? new Float32Array(PG.gw*PG.gh).fill(-40) : null) : inks;
   const cellIn = (g, x, y) => wrapI(Math.round(y/g.sy), g.gh)*g.gw + wrapI(Math.round(x/g.sx), g.gw);
   const draw = (F, shape, ox, oy, {gw, gh, sx, sy} = G) => {
     for(const s of shape){
@@ -3044,8 +3046,10 @@ export function genLayered(w, h, seed, scale, P, opt={}){
     return o;
   };
   // 小斑 (on: 載せる版の番号、-1 は地)。仕上がった輪郭の内側に余白 margin (du) を残して収まる所だけに置く。
+  // on を持つ版は marks の末尾にまとめる。載せる先と、上に重なる塊の輪郭がすべて仕上がっている必要があるため
   // 1 升に候補 1 つの升目から置き、候補の採否が互いに影響しないようにする。順に置くと、格子の粗さの違いで
   // 1 つの採否が変わっただけで後続がすべて動き、プレビューと書き出しの絵が変わる
+  if(P.marks.some((M, i) => M.on == null && P.marks[i-1]?.on != null)) throw new Error('marks: on を持つ版は末尾にまとめる');
   const flecks = (M, mi, F) => {
     const nx = Math.max(1, Math.round(W/M.cell)), ny = Math.max(1, Math.round(H/M.cell)), jit = M.jitter ?? .29, big = layers.filter(L => L.on == null);
     const zx = Math.max(2, Math.round(W/420)), zy = Math.max(2, Math.round(H/420));   // zone: 小斑が出る場所を固める場

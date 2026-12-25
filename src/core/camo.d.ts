@@ -67,11 +67,12 @@ export type PresetKey =
   | "soldier2000"
   | "sumpfmuster43"
   | "darah64"
-  | "m98no";
+  | "m98no"
+  | "leibermuster45";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "cells" | "rain" | "grid" | "worm" | "layered" | "vine";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "cells" | "rain" | "grid" | "worm" | "layered" | "vine" | "drip";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;
@@ -83,6 +84,8 @@ export interface GenerateOptions {
   progress?: (fraction: number) => void;
   /** 多段解像度の基準長辺 (既定 1024)。これを超える出力は縮小生成 → 拡大 → 実寸で後処理 */
   baseMax?: number;
+  /** 縮小版を作るときの、元の出力寸法。縦横比で配置が決まる手法 (genDrip) が元と同じ絵を作るために使う */
+  full?: { w: number; h: number };
 }
 export interface GenResult {
   w: number;
@@ -118,6 +121,8 @@ export function flowField(
 /** 幾何分割の本体。stipple などの単一の knob を外した出力と比較するテスト用 */
 export function genSplinter(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 export function genSpots(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
+/** 滴る版の本体。テストで黒や歯を外した出力と比較する用途に公開している */
+export function genDrip(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 /** 2 色 lo < hi の中間を表す index (step 1..11、大きいほど hi 寄り)。n = 色数 (7 以下) */
 export function blendIndex(n: number, lo: number, hi: number, step: number): number;
 export function toRGBA(res: GenResult, palette: string[]): Uint8ClampedArray<ArrayBuffer>;

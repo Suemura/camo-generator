@@ -4675,6 +4675,298 @@ function genVine(w, h, seed, scale, P, opt={}){
   return {type:'vine', w, h, index: out};
 }
 
+/* ================= 滴る版の図案 (genDrip、Leibermuster 系) ================= */
+// 1945 年の Leibermuster。参照布で見える特徴と、それを担う仕組み:
+//   - 黒が最上層で、太い弧から指のような滴が真下へ垂れる → 背骨 1 本に、下側だけから出る先細りの滴を足した線の集合
+//   - 緑と赤は丸いこぶの連なり。上下の縁だけが細い縦の歯になり、左右の縁は滑らか
+//     → 円の集まりで面を作り、列ごとに長さの違う歯のぶんだけ上下へ引き伸ばす。横へは動かさないので側面は滑らかに残る
+//   - 緑と赤が重なる所は焦げ茶 (色の重ね刷り) → 2 枚の版を独立に置き、重なりに専用の色を割り当てる
+//   - 小石のような粒が群れ、上端が白く光り、下端が濃く沈む。赤や焦げ茶の上では粒も焦げ茶に沈み、光らない
+// 寸法はすべて du (参照布の 1px。scale 1 のキャンバス幅 = P.view)。配置も面積合わせも du だけで行い、出力の画素数を
+// 見ないので、プレビューと書き出しが同じ絵になる。周期的にしか作らないため opt.tileable は欠片除去だけに効く。
+// 計算量が画素数に線形なので opt.baseMax は参照せず常に実寸で生成する。
+function genDrip(w, h, seed, scale, P, opt={}){
+  const wrap = opt.tileable !== false;
+  const progress = typeof opt.progress === 'function' ? opt.progress : null;
+  // 縦横比が僅かでも違うと個数が変わり、別の絵になる。縮小版 (プレビュー・共有画像) を作る側は、元の寸法を opt.full で渡す。
+  // 縮小後の寸法には px への丸めや短辺の下限が掛かり、どんな刻みで丸めても元の縦横比を復元できない寸法が残るため。
+  // full が無い呼び出しでも大半の寸法で揃うよう、長辺 768px に縮めてから 1/24 刻みに丸める
+  const {w: fw, h: fh} = opt.full ?? {w, h};
+  const shrink = 768/Math.max(fw, fh), pw = Math.max(1, Math.round(fw*shrink)), ph = Math.max(1, Math.round(fh*shrink));
+  const aspect = Math.round(Math.max(pw, ph)/Math.min(pw, ph)*24)/24, ratio = ph >= pw ? aspect : 1/aspect;
+  const W = Math.max(P.view*scale, P.least/Math.min(1, ratio)), H = W*ratio;   // 短辺が図形 1 つ分を下回らないようにする
+
+  // 周期 gradient noise。行単位で引けるよう勾配を表にする (pgnoise は画素ごとに三角関数を呼ぶ)
+  const noise = (sx, sy, salt) => {
+    const nx = Math.max(2, Math.round(W/sx)), ny = Math.max(2, Math.round(H/sy)), g = new Float64Array(nx*ny*2);
+    for(let k=0;k<nx*ny;k++){
+      const a = hash2(k%nx, (k/nx)|0, seed ^ salt)*Math.PI*2;
+      g[k*2] = Math.cos(a); g[k*2+1] = Math.sin(a);
+    }
+    return (Y) => {
+      const y = Y/H*ny, iy = Math.floor(y), fy = y-iy, v = fade(fy), r0 = wrapI(iy, ny)*nx, r1 = wrapI(iy+1, ny)*nx;
+      return (X) => {
+        const x = X/W*nx, ix = Math.floor(x), fx = x-ix, u = fade(fx), i0 = wrapI(ix, nx), i1 = wrapI(ix+1, nx);
+        const a = g[(r0+i0)*2]*fx + g[(r0+i0)*2+1]*fy, b = g[(r0+i1)*2]*(fx-1) + g[(r0+i1)*2+1]*fy;
+        const c = g[(r1+i0)*2]*fx + g[(r1+i0)*2+1]*(fy-1), d = g[(r1+i1)*2]*(fx-1) + g[(r1+i1)*2+1]*(fy-1);
+        return (a + (b-a)*u)*(1-v) + (c + (d-c)*u)*v;
+      };
+    };
+  };
+  const axis = (m) => Float64Array.from({length: m}, (_, q) => (q+.5)*W/m);
+
+  /* --- 線の集合 (黒と粒)。両端で半径の違う線分 (x0, y0, r0, x1, y1, r1 を 6 個ずつ並べた配列) を滑らかにつなぐ --- */
+  const REACH = 14;   // 輪郭の外側をどこまで計算するか
+  const strokes = (segs, soft) => {
+    const nb = Math.max(1, Math.ceil(H/64)), bh = H/nb, bins = Array.from({length: nb}, () => []);
+    for(let s=0;s<segs.length;s+=6){   // 帯には番号と周期だけを置く (線は数十万本になりうる)
+      const y0 = segs[s+1], y1 = segs[s+4], R = Math.max(segs[s+2], segs[s+5]) + REACH, a = Math.floor((Math.min(y0, y1)-R)/bh), b = Math.floor((Math.max(y0, y1)+R)/bh);
+      for(let k=a;k<=b;k++) bins[wrapI(k, nb)].push(s, Math.floor(k/nb));
+    }
+    // out[q] = 横位置 (q+.5)*W/m + dx での、輪郭までの符号付き距離 (内側が正)
+    return (Y, out, dx=0) => {
+      const m = out.length, step = W/m, y = Y - Math.floor(Y/H)*H;
+      out.fill(-REACH);
+      const bin = bins[Math.min(nb-1, Math.floor(y/bh))];
+      for(let c=0;c<bin.length;c+=2){
+        const s = bin[c], x0 = segs[s], y0 = segs[s+1], r0 = segs[s+2], x1 = segs[s+3], y1 = segs[s+4], r1 = segs[s+5];
+        const py = y + bin[c+1]*H, R = Math.max(r0, r1) + REACH;
+        if(py < Math.min(y0, y1)-R || py > Math.max(y0, y1)+R) continue;
+        const ex = x1-x0, ey = y1-y0, L = ex*ex + ey*ey || 1e-9, qy = py-y0;
+        const a = Math.ceil((Math.min(x0, x1)-R-dx)/step-.5), b = Math.min(a+m-1, Math.floor((Math.max(x0, x1)+R-dx)/step-.5));
+        for(let j=a;j<=b;j++){
+          const qx = (j+.5)*step + dx - x0;
+          let t = (qx*ex + qy*ey)/L;
+          t = t < 0 ? 0 : t > 1 ? 1 : t;
+          const vx = qx-ex*t, vy = qy-ey*t, f = r0 + (r1-r0)*t - Math.sqrt(vx*vx + vy*vy);
+          const k = wrapI(j, m), o = out[k], z = soft - Math.abs(f-o);
+          out[k] = (f > o ? f : o) + (z > 0 ? z*z/(4*soft) : 0);
+        }
+      }
+    };
+  };
+
+  /* --- 黒: 図形を大きい順に置く。du の粗い升目で混み具合を測り、空いた所を選ぶ --- */
+  const segs = [], cell = 10, ow = Math.max(4, Math.round(W/cell)), oh = Math.max(4, Math.round(H/cell)), near = new Uint8Array(ow*oh);
+  const line = (p, out) => { for(let i=1;i<p.length;i++) out.push([...p[i-1], ...p[i]]); };
+  const rng = mulberry32((seed ^ 0x1eb3) >>> 0), rr = (v) => randRange(rng, v[0], v[1]);
+  // 滴: 根元から真下へ。中ほどで僅かに細り、先は丸い
+  const drip = (x, y, len, r, out) => {
+    const j = randRange(rng, -.12, .12)*len;
+    line([[x, y, r*1.35], [x+j*.4, y+len*.55, r*.95], [x+j, y+len, r*randRange(rng, .55, .8)]], out);
+  };
+  // 角: 節から上へ伸びる細い枝。節くれだち、先が短く二股に分かれる
+  const horn = ([x, y, r], len, out) => {
+    const a = randRange(rng, -.5, .5), p = [[x, y, r*.7]];
+    for(let i=1;i<=3;i++) p.push([x + Math.sin(a)*len*i/3 + randRange(rng, -6, 6), y - Math.cos(a)*len*i/3, randRange(rng, 4.5, 9)]);
+    line(p, out);
+    fork(p[3], out);
+  };
+  const fork = ([x, y, r], out) => {
+    for(const s of [-1, 1]) if(rng() < .55) out.push([x, y, r*.8, x+s*randRange(rng, 5, 13), y-randRange(rng, 7, 20), randRange(rng, 3, 4.5)]);
+  };
+  const SHAPE = {
+    // 弧: 左の裾から上がり、うねりながら横へ渡り、右の裾へ下りる背骨。裾の長さは左右で違い、片方だけのこともある。
+    // 太さは節ごとに変わり、上側にこぶと角、下側に滴が付く
+    arch(D){
+      const out = [], pts = [], n = Math.max(2, Math.round(rr(D.len)/29)), legs = [rr(D.leg), rr(D.leg)], foot = randRange(rng, .35, .6);
+      let x = 0, y = 0, slope = randRange(rng, -.9, 0);
+      const leg = (l, side) => {   // 裾の節を、横棒の端から足先の順に返す
+        const m = Math.round(l/26), o = [];
+        for(let i=1;i<=m;i++) o.push([side*i*randRange(rng, -2, 5), l*i/m, rr(D.r)*(1-(1-foot)*i/m)]);
+        return o;
+      };
+      for(const [lx, ly, r] of leg(legs[0], -1).reverse()) pts.push([lx, ly, r]);
+      const i0 = pts.length;
+      for(let i=0;i<=n;i++){
+        pts.push([x, y, rr(D.r)]);
+        slope = Math.max(-.9, Math.min(.9, slope*.6 - y/160 + randRange(rng, -.4, .75)));   // 高さが元の線へ戻る向きに引き、斜めの棒にしない
+        x += 29*randRange(rng, .75, 1.1); y += 29*slope;
+      }
+      const i1 = pts.length-1, [ex, ey] = pts[i1];
+      for(const [lx, ly, r] of leg(legs[1], 1)) pts.push([ex+lx, ey+ly, r]);
+      line(pts, out);
+      for(let i=1;i<pts.length-1;i++) if(rng() < .4){   // こぶ
+        const [px, py, r] = pts[i], a = randRange(rng, -2.6, -.5), d = r*.8;
+        out.push([px, py, r*.6, px+Math.cos(a)*d, py+Math.sin(a)*d, r*randRange(rng, .45, .65)]);
+      }
+      const m = Math.max(1, Math.round((ex-pts[i0][0])/rr(D.gap)));
+      for(let k=0;k<=m;k++){
+        if(rng() < .18) continue;
+        const g = i0 + Math.max(0, Math.min(1, (k + randRange(rng, -.3, .3))/m))*(i1-i0), i = Math.min(i1-1, Math.floor(g)), q = g-i;
+        const at = c => pts[i][c] + (pts[i+1][c]-pts[i][c])*q;
+        drip(at(0), at(1)+at(2)*.35, at(2)*.65 + rr(D.drip), rr(D.dr), out);
+      }
+      if(rng() < D.horn) horn(pts[i0 + Math.floor(rng()*(i1-i0+1))], rr(D.antler), out);
+      const mx = (pts[0][0]+pts[pts.length-1][0])/2, my = ey/2;
+      return out.map(s => [s[0]-mx, s[1]-my, s[2], s[3]-mx, s[4]-my, s[5]]);
+    },
+    // 縦の筆: 上下へ伸びる節くれだった線。頭が二股、足が細い
+    stem(D){
+      const out = [], len = rr(D.len), n = Math.max(2, Math.round(len/24)), pts = [];
+      let x = 0;
+      for(let i=0;i<=n;i++){
+        pts.push([x, (i/n-.5)*len, rr(D.r)*(i === n ? .4 : i === 0 ? .6 : 1)]);
+        x += randRange(rng, -13, 13);
+      }
+      line(pts, out);
+      fork(pts[0], out);
+      if(rng() < .5){ const p = pts[Math.floor(n/2)]; drip(p[0]+(rng() < .5 ? -1 : 1)*p[2], p[1], randRange(rng, 18, 34), 4.5, out); }
+      return out;
+    },
+  };
+  const small = Math.min(1, Math.min(W, H)/P.view*1.6);   // 小さな布では、図形が自分自身と重ならない大きさまで縮める
+  // 線分 s を (x, y) に置いたとき、半径 R 以内に掛かる升目を列挙する
+  const cells = (s, x, y, R, fn) => {
+    const n = Math.max(1, Math.ceil(Math.hypot(s[3]-s[0], s[4]-s[1])/cell)), e = Math.ceil(R/cell);
+    for(let q=0;q<=n;q++){
+      const cx = Math.floor((x + s[0] + (s[3]-s[0])*q/n)/W*ow), cy = Math.floor((y + s[1] + (s[4]-s[1])*q/n)/H*oh);
+      for(let j=-e;j<=e;j++) for(let i=-e;i<=e;i++) fn(wrapI(cy+j, oh)*ow + wrapI(cx+i, ow));
+    }
+  };
+  for(const D of P.black.draw){
+    const n = Math.max(1, Math.round(D.n*W*H/(P.view*P.view*small*small)));   // 縮めたぶん数を増やし、黒の面積を保つ
+    for(let c=0;c<n;c++){
+      const flip = rng() < .5 ? -1 : 1;
+      const S = SHAPE[D.shape](D).map(s => s.map((v, k) => v*small*(k%3 === 0 ? flip : 1)));
+      let best = null, top = Infinity;
+      for(let t=0;t<P.black.tries;t++){
+        const x = rng()*W, y = rng()*H;
+        let hit = 0, all = 0;
+        for(const s of S) cells(s, x, y, 0, k => { hit += near[k]; all++; });
+        if(hit/all < top){ top = hit/all; best = [x, y]; }
+      }
+      const mark = new Set(), [bx, by] = best;
+      for(const s of S){
+        segs.push(s[0]+bx, s[1]+by, s[2], s[3]+bx, s[4]+by, s[5]);
+        cells(s, bx, by, Math.max(s[2], s[5])+P.black.room, k => mark.add(k));
+      }
+      for(const k of mark) if(near[k] < 255) near[k]++;
+    }
+  }
+  const black = strokes(segs, 6), wob = noise(23, 23, 0x91);
+
+  /* --- 粒: 群れの場が濃い升にだけ、1〜3 個つながった丸を置く --- */
+  const G = P.beads, gx = Math.max(2, Math.round(W/G.cell)), gy = Math.max(2, Math.round(H/G.cell)), herd = noise(G.herd, G.herd, 0xb1);
+  const grit = [], thick = new Float64Array(gx*gy), many = Math.max(2, Math.round(gx*gy*G.p));
+  for(let j=0;j<gy;j++){
+    const f = herd((j+.5)*H/gy);
+    for(let i=0;i<gx;i++) thick[j*gx+i] = f((i+.5)*W/gx) + .22*hash2(i, j, seed ^ 0xb2);
+  }
+  // 濃い順に many 個。升が 100 万を超えることがあるので、全升を並べ替えず、境の値以上の升だけを拾う
+  const least = Float64Array.from(thick).sort()[gx*gy-many], spots = [];
+  for(let k=0;k<thick.length;k++) if(thick[k] >= least) spots.push(k);
+  spots.sort((a, b) => thick[b]-thick[a] || a-b);
+  for(const k of spots.slice(0, many)){
+    const i = k%gx, j = (k/gx)|0;
+    const r = mulberry32((hash2(i, j, seed ^ 0xb3)*4294967296) >>> 0);
+    let x = (i + .5 + randRange(r, -.3, .3))*W/gx, y = (j + .5 + randRange(r, -.3, .3))*H/gy;
+    for(let k=1 + ((r()*2.2)|0);k>0;k--){
+      const a = randRange(r, .2, 2.4), l = randRange(r, 5, 10), x1 = x+Math.cos(a)*l, y1 = y+Math.sin(a)*l;
+      grit.push(x, y, randRange(r, G.r[0], G.r[1]), x1, y1, randRange(r, G.r[0], G.r[1]));
+      x = x1; y = y1;
+    }
+  }
+  const beads = strokes(grit, 2);
+
+  /* --- 緑と赤: 大きな場が濃い升にだけ、大きさの揃った丸を置く。丸がつながって、縁に丸いこぶの並ぶ面になる。
+     場の値で半径を変えると、薄い所に小さな水玉が散り、面の縁も溶ける --- */
+  const plates = P.plates.map((D, p) => {
+    const salt = 0x31 + p*0x10, nx = Math.max(4, Math.round(W/D.cell)), ny = Math.max(4, Math.round(H/D.cell)), cx = W/nx, cy = H/ny;
+    const big = noise(D.size[0], D.size[1], salt), mid = noise(D.size[0]*.45, D.size[1]*.45, salt+1), balls = new Float64Array(nx*ny*3), dense = new Float32Array(nx*ny);
+    for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){
+      const rnd = q => hash2(i, j, seed ^ (salt+q)), x = (i + .5 + .7*(rnd(2)-.5))*cx, y = (j + .5 + .7*(rnd(3)-.5))*cy;
+      balls.set([x, y, D.cell*randRange(() => rnd(4), .5, .85)], (j*nx+i)*3);
+      dense[j*nx+i] = big(y)(x) + .5*mid(y)(x);
+    }
+    const thin = quantile(dense, 1-D.fill);
+    // 升ごとに、周囲 3x3 升の丸を周期ぶんずらした座標で並べる。縦長の高スケールでは升が 100 万に達するので、
+    // 参照された升の段だけを作り、直近の KEEP 段を残して捨てる (歯と歪みで 1 行が参照するのは上下 2 段まで)
+    const KEEP = 16, rows = new Map();
+    const listRow = (j) => {
+      let R = rows.get(j);
+      if(R) return R;
+      if(rows.size >= KEEP) rows.delete(rows.keys().next().value);
+      R = Array.from({length: nx}, (_, i) => listAt(i, j));
+      rows.set(j, R);
+      return R;
+    };
+    const listAt = (i, j) => {
+      const o = [];
+      for(let b=j-1;b<=j+1;b++) for(let a=i-1;a<=i+1;a++){
+        const q = wrapI(b, ny)*nx + wrapI(a, nx);
+        if(dense[q] >= thin) o.push(balls[q*3] + Math.floor(a/nx)*W, balls[q*3+1] + Math.floor(b/ny)*H, balls[q*3+2]);
+      }
+      return Float64Array.from(o);
+    };
+    // 丸のままだと水玉に見えるので、位置を緩く歪ませる。歪みは丸の並びに掛け、歯は真っ直ぐ縦に残す
+    const bend = [noise(34, 34, salt+7), noise(34, 34, salt+8)];
+    // 歯: 列の幅は一定で、長さは列ごとに違う。edge の場が濃い所だけ長くなり、残りは滑らかな縁になる
+    const lanes = Math.max(8, Math.round(W/D.tooth[0])), edge = noise(D.tooth[2], D.tooth[2], salt+5), vy = Math.max(2, Math.round(H/60));
+    // 点 (x, y) の、丸の集まりの輪郭までの距離。cut を超えたと分かった時点で打ち切る
+    const value = (x, y, cut) => {
+      x -= Math.floor(x/W)*W; y -= Math.floor(y/H)*H;
+      const L = listRow(Math.min(ny-1, Math.floor(y/cy)))[Math.min(nx-1, Math.floor(x/cx))];
+      let m = -99;
+      for(let k=0;k<L.length;k+=3){
+        const dx = x-L[k], dy = y-L[k+1], f = L[k+2] - Math.sqrt(dx*dx + dy*dy), z = 6 - Math.abs(f-m);
+        if(f > m) m = f;
+        if(z > 0) m += z*z/24;   // 丸と丸の間の入隅を埋めて、インクの溜まった丸い縁にする
+        if(m > cut) return m;
+      }
+      return m;
+    };
+    return (Y, X, out, cut=Infinity) => {
+      const e = edge(Y), bx = bend[0](Y), by = bend[1](Y), gy = Y/H*vy, row = Math.floor(gy), mix = fade(gy-row);
+      for(let q=0;q<X.length;q++){
+        const x = X[q], g = x/W*lanes, i = Math.floor(g), s0 = hash2(i, wrapI(row, vy), seed ^ (salt+6));
+        const s = s0 + (hash2(i, wrapI(row+1, vy), seed ^ (salt+6)) - s0)*mix;   // 段の境で長さが飛ぶと、歯が横一線に切れる
+        const t = sstep(-.18, .12, e(x))*D.tooth[1]*(.25 + .75*s*s)*Math.max(0, 1 - 2.1*Math.abs(g-i-.5));
+        const x1 = x + D.bend*bx(x), y1 = Y + D.bend*by(x);
+        let v = value(x1, y1-t, cut);
+        if(t > 0 && v <= cut) v = Math.max(v, value(x1, y1+t, cut));
+        out[q] = v;
+      }
+    };
+  });
+
+  // 面積合わせ: 出力の寸法によらない粗い標本で測り、輪郭を一律に太らせる (細らせる)
+  // 黒を太らせるのは 6 du まで。それ以上は滴の間が埋まり、弧が塊になる
+  const grow = (() => {
+    const mx = Math.round(Math.min(480, Math.max(160, W/2.5))), my = Math.max(40, Math.round(mx*Math.min(4, ratio)));
+    const X = axis(mx), buf = new Float32Array(mx), val = new Float32Array(mx*my);
+    const fit = (row, area) => {
+      for(let y=0;y<my;y++){ row((y+.5)*H/my); val.set(buf, y*mx); }
+      return -quantile(val, 1-area);
+    };
+    return {
+      black: Math.min(6, fit(Y => black(Y, buf), P.black.area)),
+      plates: plates.map((row, p) => fit(Y => row(Y, X, buf), P.plates[p].area)),
+    };
+  })();
+  if(progress) progress(.1);
+
+  const [GROUND, GREEN, RED, BOTH, BEAD, SHADE, LIGHT, BLACK] = [0, 1, 2, 3, 4, 5, 6, 7];
+  const out = new Uint8Array(w*h), X = axis(w), [ink, body, cap, foot, a, b] = Array.from({length: 6}, () => new Float32Array(w));
+  for(let y=0;y<h;y++){
+    const Y = (y+.5)*H/h, n = wob(Y);
+    black(Y, ink); beads(Y, body); beads(Y-G.light[1], cap, -G.light[0]); beads(Y+G.shade[1], foot, G.shade[0]);
+    plates[0](Y, X, a, -grow.plates[0]); plates[1](Y, X, b, -grow.plates[1]);
+    for(let x=0;x<w;x++){
+      const d = ink[x] + grow.black;
+      if(d > -P.black.wob && d + P.black.wob*n(X[x]) > 0){ out[y*w+x] = BLACK; continue; }
+      const g = a[x] > -grow.plates[0], r = b[x] > -grow.plates[1], c = r ? (g ? BOTH : RED) : g ? GREEN : GROUND;
+      out[y*w+x] = body[x] <= 0 ? c : r ? BOTH : cap[x] <= 0 ? LIGHT : foot[x] <= 0 ? SHADE : BEAD;
+    }
+    if(progress && (y&63) === 63) progress(.1 + .8*(y+1)/h);
+  }
+  // 面に開いた針穴と、切れ端を消す。粒とその光は小さくて当然なので守る
+  const u = w/W, keep = out.map(c => c === BEAD || c === SHADE || c === LIGHT ? 1 : 0);
+  for(let p=0;p<4;p++) if(!cleanupFragments(out, w, h, P.minFrag*u*u, wrap, P.colors.length, keep)) break;
+  if(progress) progress(1);
+  return {type:'drip', w, h, index: out};
+}
+
 /* ドイツ フレックターンの版構成。M/84 系・中国 Tibetarn・商用 Arid など多数の迷彩が
    「この図案の配色替え」なので、層定義を 1 か所に置いて参照で共有する。
    各層の意図は PRESETS.flecktarn のコメントを参照。配色違い側は colors (と必要なら remap) だけ差し替える。
@@ -6619,6 +6911,29 @@ const PRESETS = {
       {name:'タン',           hex:'#a58054'},
     ],
   },
+  // Leibermuster 風 (ドイツ 1945)。形状は genDrip のコメントを参照。寸法は参照布 (600×600px の布地スウォッチ) の px で、
+  // ×1 のキャンバス幅が参照の幅と同じ範囲になる。参照は権利表記の無い画像と CC BY-SA 3.0 の写真なので、
+  // 目視比較と実測だけに使い、ソースマップにはしていない
+  leibermuster45: {
+    name:'ライバームスター 45 風 (ドイツ 1945)', kind:'drip', ref:'leibermuster45',
+    // 実測: node tools/extract-palette.mjs refs/private/leibermuster45_2.png <k> --core=2 --max-edge=600
+    // オーカー・緑・赤・黒は k=6、重なりの焦げ茶は k=10。粒の本体と白い光は小さく内側の画素が少ないので --core=1 の k=12。
+    // 粒の陰は k を増やしても独立しないため、青みの緑 (色相 125〜175°、彩度の幅 35 以上) の画素を拾い、暗い側 1/4 の中央値を採った
+    colors:[{name:'オーカー', hex:'#b69c63'}, {name:'グリーン', hex:'#71814a'}, {name:'レッドブラウン', hex:'#ac5936'}, {name:'ダークブラウン', hex:'#574324'},
+            {name:'ペールグリーン', hex:'#7dac7d'}, {name:'エメラルドグリーン', hex:'#44774d'}, {name:'ホワイト', hex:'#eef3e7'}, {name:'ブラック', hex:'#1c1e1b'}],
+    view:600, least:230, minFrag:60,
+    // 参照の見える面積比: オーカー 0.28 / 緑 0.22 / 赤 0.11 / 重なり 0.09 / 粒 (陰を含む) 0.03 / 白 0.01 / 黒 0.26。
+    // plates の area は黒と粒に覆われる分と、もう一方の版との重なりを含む
+    plates:[
+      {area:.42, fill:.4, cell:24, bend:16, size:[125,165], tooth:[6.5,18,90]},
+      {area:.27, fill:.25, cell:22, bend:16, size:[115,130], tooth:[6.5,18,90]},
+    ],
+    beads:{cell:19, herd:85, p:.15, r:[4.5,7], light:[1.2,3.8], shade:[1,4]},
+    black:{area:.26, wob:7, room:12, tries:40, draw:[
+      {shape:'arch', n:3.6, len:[120,240], leg:[20,115], r:[9,24], gap:[32,46], drip:[16,52], dr:[5,8.5], horn:.6, antler:[40,85]},
+      {shape:'arch', n:4, len:[55,95], leg:[0,45], r:[7,16], gap:[22,34], drip:[10,30], dr:[4.5,7], horn:.35, antler:[18,40]},
+      {shape:'stem', n:8, len:[45,110], r:[5,13]}]},
+  },
 };
 
 /* ================= 生成入口 ================= */
@@ -6638,6 +6953,7 @@ function generate(key, w, h, seed, scale, opt={}){
     case 'worm':   return genWorm(w, h, seed, scale, P, opt);
     case 'layered': return genLayered(w, h, seed, scale, P, opt);
     case 'vine':   return genVine(w, h, seed, scale, P, opt);
+    case 'drip':   return genDrip(w, h, seed, scale, P, opt);
     default: throw new Error('unknown kind: ' + P.kind);
   }
 }

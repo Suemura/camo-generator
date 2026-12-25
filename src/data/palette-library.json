@@ -6010,5 +6010,141 @@
     "note": "最も明るい色。丸い腕を伸ばした大きな塊",
     "noteEn": "Lightest color. Large shapes with rounded arms",
     "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m98no.jpg 3 --core=3 --max-edge=500 --median=5 --chroma=2)。参照は Wikimedia Commons「M98 camo.jpg」(GTRus、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "leibermuster45-ochre",
+    "name": "ライバームスター オーカー",
+    "nameEn": "Leibermuster Ochre",
+    "std": "ライバームスター 45 (実測)",
+    "stdEn": "Leibermuster 45 (measured)",
+    "code": "leibermuster45-1",
+    "hex": "#b69c63",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-leibermuster45", "uniform"],
+      "country": ["de"]
+    },
+    "note": "地色",
+    "noteEn": "Ground color",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/leibermuster45_2.png 6 --core=2 --max-edge=600)。参照は Camopedia「Leibermuster1.png」(https://www.camopedia.org/images/4/44/Leibermuster1.png、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "leibermuster45-green",
+    "name": "ライバームスター グリーン",
+    "nameEn": "Leibermuster Green",
+    "std": "ライバームスター 45 (実測)",
+    "stdEn": "Leibermuster 45 (measured)",
+    "code": "leibermuster45-2",
+    "hex": "#71814a",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-leibermuster45", "uniform"],
+      "country": ["de"]
+    },
+    "note": "丸いこぶの連なる大きな面。上下の縁が縦の歯にほつれる",
+    "noteEn": "Large lobed patches whose upper and lower edges fray into vertical teeth",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/leibermuster45_2.png 6 --core=2 --max-edge=600)。参照は Camopedia「Leibermuster1.png」(https://www.camopedia.org/images/4/44/Leibermuster1.png、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "leibermuster45-red",
+    "name": "ライバームスター レッドブラウン",
+    "nameEn": "Leibermuster Red Brown",
+    "std": "ライバームスター 45 (実測)",
+    "stdEn": "Leibermuster 45 (measured)",
+    "code": "leibermuster45-3",
+    "hex": "#ac5936",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-leibermuster45", "uniform"],
+      "country": ["de"]
+    },
+    "note": "緑に重なる面。橙みの赤褐色",
+    "noteEn": "Patches overprinted on the green. Orange-tinged red brown",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/leibermuster45_2.png 6 --core=2 --max-edge=600)。参照は Camopedia「Leibermuster1.png」(https://www.camopedia.org/images/4/44/Leibermuster1.png、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "leibermuster45-brown",
+    "name": "ライバームスター ダークブラウン",
+    "nameEn": "Leibermuster Dark Brown",
+    "std": "ライバームスター 45 (実測)",
+    "stdEn": "Leibermuster 45 (measured)",
+    "code": "leibermuster45-4",
+    "hex": "#574324",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-leibermuster45", "uniform"],
+      "country": ["de"]
+    },
+    "note": "緑と赤褐色が重なった部分の色",
+    "noteEn": "Color where green and red brown overlap",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/leibermuster45_2.png 10 --core=2 --max-edge=600)。参照は Camopedia「Leibermuster1.png」(https://www.camopedia.org/images/4/44/Leibermuster1.png、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "leibermuster45-palegreen",
+    "name": "ライバームスター ペールグリーン",
+    "nameEn": "Leibermuster Pale Green",
+    "std": "ライバームスター 45 (実測)",
+    "stdEn": "Leibermuster 45 (measured)",
+    "code": "leibermuster45-5",
+    "hex": "#7dac7d",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-leibermuster45", "uniform"],
+      "country": ["de"]
+    },
+    "note": "群れをなす粒の本体",
+    "noteEn": "Body of the clustered pebbles",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/leibermuster45_2.png 12 --core=1 --max-edge=600)。参照は Camopedia「Leibermuster1.png」(https://www.camopedia.org/images/4/44/Leibermuster1.png、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "leibermuster45-emerald",
+    "name": "ライバームスター エメラルドグリーン",
+    "nameEn": "Leibermuster Emerald Green",
+    "std": "ライバームスター 45 (実測)",
+    "stdEn": "Leibermuster 45 (measured)",
+    "code": "leibermuster45-6",
+    "hex": "#44774d",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-leibermuster45", "uniform"],
+      "country": ["de"]
+    },
+    "note": "粒の下側の陰",
+    "noteEn": "Shade along the bottom of the pebbles",
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/leibermuster45_2.png の色相 125〜175°・RGB の最大差 35 以上の画素のうち暗い側 1/4 の中央値)。参照は Camopedia「Leibermuster1.png」(https://www.camopedia.org/images/4/44/Leibermuster1.png、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "leibermuster45-white",
+    "name": "ライバームスター ホワイト",
+    "nameEn": "Leibermuster White",
+    "std": "ライバームスター 45 (実測)",
+    "stdEn": "Leibermuster 45 (measured)",
+    "code": "leibermuster45-7",
+    "hex": "#eef3e7",
+    "tags": {
+      "hue": "other",
+      "use": ["camo-leibermuster45", "uniform"],
+      "country": ["de"]
+    },
+    "note": "粒の上端の光",
+    "noteEn": "Highlight along the top of the pebbles",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/leibermuster45_2.png 12 --core=1 --max-edge=600)。参照は Camopedia「Leibermuster1.png」(https://www.camopedia.org/images/4/44/Leibermuster1.png、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "leibermuster45-black",
+    "name": "ライバームスター ブラック",
+    "nameEn": "Leibermuster Black",
+    "std": "ライバームスター 45 (実測)",
+    "stdEn": "Leibermuster 45 (measured)",
+    "code": "leibermuster45-8",
+    "hex": "#1c1e1b",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-leibermuster45", "uniform"],
+      "country": ["de"]
+    },
+    "note": "最上層。滴の垂れる弧",
+    "noteEn": "Topmost layer. Dripping arches",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/leibermuster45_2.png 6 --core=2 --max-edge=600)。参照は Camopedia「Leibermuster1.png」(https://www.camopedia.org/images/4/44/Leibermuster1.png、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
   }
 ]

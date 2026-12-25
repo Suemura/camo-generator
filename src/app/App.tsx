@@ -16,7 +16,7 @@ import { PRESET_META } from "@/data/presets-meta";
 import { I18nProvider, useI18n } from "@/i18n";
 import { colorRole } from "@/i18n/color-roles";
 import { downloadBlob, exportFilename, exportRaster, type Format, gridToSvg } from "@/lib/export";
-import { generateAsync } from "@/lib/generate";
+import { generateAsync, generateScaled } from "@/lib/generate";
 import { tileSizeMm } from "@/lib/preview3d-math";
 import { canShareUrl, copyLink, shareImage } from "@/lib/share";
 import { type AppState, effectivePalette } from "@/lib/state";
@@ -134,14 +134,17 @@ function Generator() {
       const px = outputPx(state);
       const k = Math.min(1, 2048 / Math.max(px.w, px.h));
       setBusy(t("app.busy.shareImage"));
-      const res = await generateAsync({
-        preset: state.preset,
-        w: Math.round(px.w * k),
-        h: Math.round(px.h * k),
-        seed: state.seed,
-        scale: state.scale,
-        tileable: state.tileable,
-      });
+      const res = await generateScaled(
+        {
+          preset: state.preset,
+          w: px.w,
+          h: px.h,
+          seed: state.seed,
+          scale: state.scale,
+          tileable: state.tileable,
+        },
+        { w: Math.round(px.w * k), h: Math.round(px.h * k) },
+      );
       const blob = await exportRaster(res, palette, "png", undefined, {
         settings: state.fabric,
         seed: state.seed,

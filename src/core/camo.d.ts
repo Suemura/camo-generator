@@ -92,7 +92,8 @@ export type PresetKey =
   | "m64pt"
   | "taz90"
   | "taz07"
-  | "mut16";
+  | "mut16"
+  | "dpdu";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;

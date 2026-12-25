@@ -522,3 +522,38 @@ describe("vsr93 (縦に流れる塊)", () => {
     });
   }
 });
+
+describe("bme (濃淡の地と三角片)", () => {
+  const inkOf = (P: (typeof PRESETS)["bme"]) =>
+    ((P.marks ?? []) as { draw?: { ink: string }[] }[]).flatMap(
+      (m) => m.draw?.map((d) => d.ink) ?? [],
+    );
+  it("tri を使うのは bme だけ", () => {
+    expect(keys.filter((k) => inkOf(PRESETS[k]).includes("tri"))).toEqual(["bme"]);
+  });
+  // 参照の実測: 青緑 0.179 / 茶 0.137 / 白 0.042、地 (2 色の濃淡) は約 0.46
+  it.each([
+    [512, 512, 1, 0.08],
+    [512, 512, 2, 0.08],
+    [256, 1024, 1, 0.08],
+    // 模様に対して布が低く、塊が数個しか入らないので振れが大きい
+    [1024, 256, 1, 0.15],
+  ])("%s×%s ×%s: 面積比が実測に近く、地は明暗の両端まで階調がある", (w, h, scale, tol) => {
+    const mid = new Set(Array.from({ length: 11 }, (_, i) => blendIndex(7, 0, 1, i + 1)));
+    for (const seed of [1234, 777, 211025]) {
+      const { index } = generate("bme", w, h, seed, scale);
+      const n = new Array(256).fill(0);
+      for (const v of index) n[v]++;
+      const r = (v: number) => n[v] / index.length;
+      const ground = r(0) + r(1) + [...mid].reduce((s, v) => s + r(v), 0);
+      for (const [got, want] of [
+        [r(3), 0.179],
+        [r(4), 0.137],
+        [r(5), 0.042],
+        [ground, 0.46],
+      ])
+        expect(Math.abs(got - want), `seed ${seed}`).toBeLessThan(tol);
+      for (const v of [0, 1, ...mid]) expect(n[v], `段 ${v}`).toBeGreaterThan(0);
+    }
+  });
+});

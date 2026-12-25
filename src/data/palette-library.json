@@ -6418,5 +6418,124 @@
     "note": "最上層。二股に分かれた縦長の塊",
     "noteEn": "Topmost layer. Forked vertical shapes",
     "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <透かしの帯 y 284〜330 を除いた refs/private/vsr93.jpg> 3 --core --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Russia1.jpg」(https://www.camopedia.org/images/7/7f/Russia1.jpg、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "bme-lightbeige",
+    "name": "BME ライトベージュ",
+    "nameEn": "BME Light Beige",
+    "std": "BME (実測)",
+    "stdEn": "BME (measured)",
+    "code": "bme-1",
+    "hex": "#d5cdca",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-bme", "uniform"],
+      "country": ["fr"]
+    },
+    "note": "地の濃淡の明るい側。三角片もこの色",
+    "noteEn": "Light end of the shaded ground. Also used for the triangles",
+    "source": "app プリセット実測値 (src/core/camo.js)。幅 960px の PNG で、地の画素を明るさ順に並べた 95% の点。参照は Wikimedia Commons「File:Bariolage multi-environnement pattern.svg」(Kilyann Le Hen, CC BY-SA 4.0、https://commons.wikimedia.org/wiki/File:Bariolage_multi-environnement_pattern.svg) の図で、実物の布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "bme-darkbeige",
+    "name": "BME ダークベージュ",
+    "nameEn": "BME Dark Beige",
+    "std": "BME (実測)",
+    "stdEn": "BME (measured)",
+    "code": "bme-2",
+    "hex": "#9c9492",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-bme", "uniform"],
+      "country": ["fr"]
+    },
+    "note": "地の濃淡の暗い側",
+    "noteEn": "Dark end of the shaded ground",
+    "source": "app プリセット実測値 (src/core/camo.js)。幅 960px の PNG で、地の画素を明るさ順に並べた 5% の点。参照は Wikimedia Commons「File:Bariolage multi-environnement pattern.svg」(Kilyann Le Hen, CC BY-SA 4.0、https://commons.wikimedia.org/wiki/File:Bariolage_multi-environnement_pattern.svg) の図で、実物の布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "bme-greygreen",
+    "name": "BME グレーグリーン",
+    "nameEn": "BME Grey Green",
+    "std": "BME (実測)",
+    "stdEn": "BME (measured)",
+    "code": "bme-3",
+    "hex": "#969b8f",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-bme", "uniform"],
+      "country": ["fr"]
+    },
+    "note": "横長の塊。白を混ぜた淡い色が、地のすぐ上の広い面になる",
+    "noteEn": "Horizontal shapes. Mixed with white, it forms the broad pale areas just above the ground",
+    "source": "app プリセット実測値 (src/core/camo.js)。幅 960px の PNG で数えた画素の最頻値。参照は Wikimedia Commons「File:Bariolage multi-environnement pattern.svg」(Kilyann Le Hen, CC BY-SA 4.0、https://commons.wikimedia.org/wiki/File:Bariolage_multi-environnement_pattern.svg) の図で、実物の布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "bme-bluegreen",
+    "name": "BME ブルーグリーン",
+    "nameEn": "BME Blue Green",
+    "std": "BME (実測)",
+    "stdEn": "BME (measured)",
+    "code": "bme-4",
+    "hex": "#62817d",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-bme", "uniform"],
+      "country": ["fr"]
+    },
+    "note": "地の次に面積の大きい色。茶と重なる大きな塊",
+    "noteEn": "Second largest area after the ground. Large shapes overlapping the brown",
+    "source": "app プリセット実測値 (src/core/camo.js)。幅 960px の PNG で数えた画素の最頻値。参照は Wikimedia Commons「File:Bariolage multi-environnement pattern.svg」(Kilyann Le Hen, CC BY-SA 4.0、https://commons.wikimedia.org/wiki/File:Bariolage_multi-environnement_pattern.svg) の図で、実物の布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "bme-brown",
+    "name": "BME ブラウン",
+    "nameEn": "BME Brown",
+    "std": "BME (実測)",
+    "stdEn": "BME (measured)",
+    "code": "bme-5",
+    "hex": "#6f4c48",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-bme", "uniform"],
+      "country": ["fr"]
+    },
+    "note": "横長の塊と、右上がりの細い枝",
+    "noteEn": "Horizontal shapes and thin rising branches",
+    "source": "app プリセット実測値 (src/core/camo.js)。幅 960px の PNG で数えた画素の最頻値。参照は Wikimedia Commons「File:Bariolage multi-environnement pattern.svg」(Kilyann Le Hen, CC BY-SA 4.0、https://commons.wikimedia.org/wiki/File:Bariolage_multi-environnement_pattern.svg) の図で、実物の布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "bme-white",
+    "name": "BME ホワイト",
+    "nameEn": "BME White",
+    "std": "BME (実測)",
+    "stdEn": "BME (measured)",
+    "code": "bme-6",
+    "hex": "#ffffff",
+    "tags": {
+      "hue": "other",
+      "use": ["camo-bme", "uniform"],
+      "country": ["fr"]
+    },
+    "note": "最上層に散る短い筆と点",
+    "noteEn": "Short strokes and dots scattered on top",
+    "source": "app プリセット実測値 (src/core/camo.js)。幅 960px の PNG で数えた画素の最頻値。参照は Wikimedia Commons「File:Bariolage multi-environnement pattern.svg」(Kilyann Le Hen, CC BY-SA 4.0、https://commons.wikimedia.org/wiki/File:Bariolage_multi-environnement_pattern.svg) の図で、実物の布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "bme-purple",
+    "name": "BME パープル",
+    "nameEn": "BME Purple",
+    "std": "BME (実測)",
+    "stdEn": "BME (measured)",
+    "code": "bme-7",
+    "hex": "#8e798a",
+    "tags": {
+      "hue": "other",
+      "use": ["camo-bme", "uniform"],
+      "country": ["fr"]
+    },
+    "note": "縦に近い細い茎。面積は最小",
+    "noteEn": "Thin, nearly vertical stems. Smallest area",
+    "source": "app プリセット実測値 (src/core/camo.js)。幅 960px の PNG で数えた画素の最頻値。参照は Wikimedia Commons「File:Bariolage multi-environnement pattern.svg」(Kilyann Le Hen, CC BY-SA 4.0、https://commons.wikimedia.org/wiki/File:Bariolage_multi-environnement_pattern.svg) の図で、実物の布の測色値ではない。画像はリポジトリに含めない"
   }
 ]

@@ -42,7 +42,8 @@ export type PresetEra =
   | "1980s"
   | "1990s"
   | "2000s"
-  | "2010s";
+  | "2010s"
+  | "2020s";
 
 export const ERA_LABEL: Record<PresetEra, L10n> = {
   "1920s": { ja: "1920 年代", en: "1920s" },
@@ -54,6 +55,7 @@ export const ERA_LABEL: Record<PresetEra, L10n> = {
   "1990s": { ja: "1990 年代", en: "1990s" },
   "2000s": { ja: "2000 年代", en: "2000s" },
   "2010s": { ja: "2010 年代", en: "2010s" },
+  "2020s": { ja: "2020 年代", en: "2020s" },
 };
 export const ALL_ERAS = Object.keys(ERA_LABEL) as PresetEra[];
 
@@ -942,6 +944,18 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     group: "woodland",
     env: ["forest", "transitional"],
     era: "1990s",
+    svg: false,
+  },
+  bme: {
+    label: { ja: "BME 風 (フランス)", en: "BME-inspired (France)" },
+    note: {
+      ja: "2020 年代。濃淡のあるベージュの地に、横へ流れる青緑・茶・白の塊と細い枝。小さな三角片が混じる",
+      en: "2020s. Blue-green, brown and white shapes and thin branches flow sideways over shaded beige, with small triangles",
+    },
+    country: "fr",
+    group: "other",
+    env: ["transitional", "forest", "arid", "urban"],
+    era: "2020s",
     svg: false,
   },
 };

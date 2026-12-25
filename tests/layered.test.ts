@@ -229,6 +229,37 @@ describe("soldier2000 (塊の群れと小斑)", () => {
   });
 });
 
+describe("jgsdf1 (尖った腕の塊)", () => {
+  it.each([0.7, 1, 2])("×%s で面積比が参照の実測に近い", (scale) => {
+    for (const seed of [1234, 777, 211025]) {
+      const { index } = generate("jgsdf1", 512, 512, seed, scale);
+      const n = [0, 0, 0, 0];
+      for (const v of index) n[v]++;
+      // 参照の実測: 地 / 緑 / 赤茶 / チャコール
+      for (const [c, want] of [0.38, 0.21, 0.145, 0.27].entries())
+        expect(Math.abs(n[c] / index.length - want), `seed ${seed} 色 ${c}`).toBeLessThan(0.06);
+    }
+  });
+  it("progress の有無で絵が変わらない", () => {
+    const a = generate("jgsdf1", 512, 512, 777, 1).index;
+    expect(generate("jgsdf1", 512, 512, 777, 1, { progress: () => {} }).index).toEqual(a);
+  });
+  it("halo は jgsdf1 だけが使い、外すと地色の線が消える", () => {
+    type M = { halo?: number };
+    expect(keys.filter((k) => (PRESETS[k].marks as M[]).some((m) => m.halo))).toEqual(["jgsdf1"]);
+    const ground = () =>
+      generate("jgsdf1", 384, 384, 5, 1).index.reduce((s, v) => s + (v === 0 ? 1 : 0), 0);
+    const P = PRESETS.jgsdf1;
+    const on = ground();
+    try {
+      PRESETS.jgsdf1 = { ...P, marks: (P.marks as M[]).map((m) => ({ ...m, halo: 0 })) };
+      expect(ground()).toBeLessThan(on);
+    } finally {
+      PRESETS.jgsdf1 = P;
+    }
+  });
+});
+
 describe("jigsaw56 (片側の縁)", () => {
   const SEEDS = [1234, 777, 211025];
   const [BLACK, WHITE] = [3, 4];

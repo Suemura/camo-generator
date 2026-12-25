@@ -1,0 +1,52 @@
+# CI と Deploy が共有する検証。テストは CPU 律速なので、ジョブに分けて並列に走らせる
+name: Verify
+
+on:
+  workflow_call:
+    inputs:
+      private-refs-range:
+        description: refs/private の混入を調べるコミット範囲。省略時は HEAD の内容だけを調べる
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # refs/private の履歴検査に全履歴が要る
+      - uses: pnpm/action-setup@v6 # バージョンは package.json の packageManager から読む
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: refs/private が混入していないか (再配布不可の画像)
+        env:
+          RANGE: ${{ inputs.private-refs-range }}
+        run: bash tools/check-private-refs.sh ${RANGE:+"$RANGE"}
+      - run: pnpm check
+      - run: pnpm build
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # 失敗したテストを 1 回の実行で出し切る
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # 割り振りは tests/helpers/shard-runner.ts。Vitest の既定はコア数 - 1 なので、全コアを使わせる
+      - run: pnpm test --maxWorkers=100%
+        env:
+          TEST_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}

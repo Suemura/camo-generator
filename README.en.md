@@ -17,11 +17,12 @@ A web app that generates camouflage patterns from a seed value. Create patterns 
 
 ## Features
 
+- **Browse by decade**: Camouflage from around the world is stacked by the decade it was adopted, with the story behind each pattern
 - **Reproducible**: The same seed and settings always produce the same pattern. All settings are stored in the URL, so you can share a pattern by sending a link
 - **Recolorable**: Change the colors without changing the shapes. Pick from a color library that includes standards such as FS 595, RAL and BS 381C, or extract a palette from your own image
 - **Fabric effects**: Lay a ripstop grid, twill weave, fading and dirt over the pattern without changing its shape. They appear at the same scale on screen, in 3D and in exported images (not in SVG)
 - **Seamless**: Generate tiles that repeat without visible seams, ready for fabric printing or 3D textures
-- **Easy to preview**: View the result on its own, as a 2×2 tile, or on a 3D model (jacket, helmet, backpack, cloth or sphere)
+- **Easy to preview**: View the result as a single cloth, as repeating tiles, or on a 3D model (jacket, helmet, backpack, cloth or sphere)
 - **Flexible export**: Save as PNG, JPG or WebP, sized in pixels or in physical units (mm / inch) with a DPI setting. Some patterns built on a cell grid, such as the MARPAT-inspired ones, can also be exported as SVG
 - **Private**: Generation, export and palette extraction all run in your browser. Your images are never uploaded
 
@@ -33,12 +34,12 @@ Every preset is *inspired by* the characteristics of a real pattern. None is a r
 
 | Family | Presets |
 | --- | --- |
-| Woodland | Woodland (M81) / ERDL (US, lowland and highland) / Vegetato (Italy) / wz. 93 Pantera (Poland) / CCE (France) / Australian DPCU (Auscam) / TAZ 83 Alpenflage (Switzerland) / JGSDF Type 2 (Japan) / Frog Skin (jungle side) / DPM (UK) / Flecktarn (Germany) / M/84 (Denmark) / Flectar-D (Russia) / M05 woodland (Finland) / Telo mimetico (Italy) / Erbsentarn M57 (Austria) / Plane tree pattern, summer side (Germany, 1937) / Erbsenmuster 44 (Germany) / Soldier 2000 (South Africa) / M/98 (Norway) / Leibermuster 45 (Germany) / JGSDF Type 1 (Japan) / Jigsaw m/56 (Belgium) / Flächentarn (East Germany) / VSR-93 (Russia) / NFP Green (Netherlands) / Flora (Russia, 1998) / TTsKO (Soviet Union, 1984) |
+| Woodland | Woodland (M81) / ERDL (US, lowland and highland) / Vegetato (Italy) / wz. 93 Pantera (Poland) / CCE (France) / Australian DPCU (Auscam) / TAZ 83 Alpenflage (Switzerland) / JGSDF Type 2 (Japan) / Frog Skin (jungle side) / DPM (UK) / Flecktarn (Germany) / M/84 (Denmark) / Flectar-D (Russia) / M05 woodland (Finland) / Telo mimetico (Italy) / Erbsentarn M57 (Austria) / Plane tree pattern, summer side (Germany, 1937) / Erbsenmuster 44 (Germany) / Soldier 2000 (South Africa) / M/98 (Norway) / Leibermuster 45 (Germany) / JGSDF Type 1 (Japan) / Jigsaw m/56 (Belgium) / Flächentarn (East Germany) / VSR-93 (Russia) / NFP Green (Netherlands) / Flora (Russia, 1998) / TTsKO (Soviet Union, 1984) / 2015M (Hungary) / M89 Oak Leaf (Yugoslavia) / M-MDU-02 (Serbia) / vz. 95 (Czech Republic) / vz. 60 Mlok (Czechoslovakia) / M59 Rocoso (Spain) / Mitchell, clouds side (USMC, 1953) |
 | Desert | 3-Color Desert (DCU) / 6-Color Desert (DBDU) / Frog Skin (beach side) / Desert DPM (UK) / Wüstentarn (Germany) / Tibetarn (China) / Arid Flecktarn / M/01 and T/99 (Denmark) |
-| Digital | MARPAT (woodland and desert) / AOR1 / AOR2 / UCP / CADPAT (Canada) / Type 07 Universal, Ocean, Arid, Woodland, and Urban (China) / EMR (standard and desert, Russia) / NWU Type I (US Navy) / MM-14 (Ukraine) / Granite B (South Korea) / JASDF Digital (Japan) / M-MDU-10 (Serbia) / ABU (US Air Force) |
+| Digital | MARPAT (woodland and desert) / AOR1 / AOR2 / UCP / CADPAT (Canada) / Type 07 Universal, Ocean, Arid, Woodland, and Urban (China) / EMR (standard and desert, Russia) / NWU Type I (US Navy) / MM-14 (Ukraine) / Granite B (South Korea) / JASDF Digital (Japan) / M-MDU-10 (Serbia) / M2008 Nano (Turkey) / ABU (US Air Force) / Type 21 Starry Sky (China) / WAVEPAT (ROK Marine Corps) |
 | Stroke | Tigerstripe / Rhodesian Brushstroke / Lizard TAP47 (France) / Strichtarn (East Germany) / wz. 68 Moro (Poland) / Loreng Darah Mengalir (Indonesia) / M1964 Vertical Lizard (Portugal) |
 | Geometric / linear | Splinter and Sumpfmuster 43 (Germany) / M90 (Sweden) / Desert Night Camouflage (US) |
-| Other | MultiCam / OCP (Scorpion W2, US) / MTP (UK) / BME (France) / Berezka KLMK (Soviet Union) / TTsMKK (Soviet Union, 1944) / Schneetarn (snow) / M/84 Urban / M05 snow (Finland) / wz. 89 Puma (Poland) / NFP Navy (Dutch Navy) |
+| Other | MultiCam / OCP (Scorpion W2, US) / MTP (UK) / BME (France) / Berezka KLMK (Soviet Union) / MKK “Amoeba” (Soviet Union, 1938) / TTsMKK (Soviet Union, 1944) / Schneetarn (snow) / M/84 Urban / M05 snow (Finland) / wz. 89 Puma (Poland) / NFP Navy (Dutch Navy) |
 
 ## How it works
 
@@ -56,9 +57,9 @@ The generator uses a different method depending on what characterizes each patte
 | Worm stripes | Stretches evenly spaced noise vertically into short stripes that join and fork | wz. 68 Moro |
 | Grid with dropouts | Breaks up a uniform grid with dark blotches | Desert Night Camouflage |
 | Dripping overprint | Overlaps vertically frayed patches, then adds dripping black arches and highlighted pebbles | Leibermuster 45 |
-| Layered gradients | Places brushstroke-like shapes over a smoothly shifting ground | MultiCam, OCP, MTP, BME, Telo mimetico, Soldier 2000, JGSDF Type 1, Flächentarn, VSR-93, Flora, TTsKO and M1964 Vertical Lizard (flat colors), Jigsaw m/56 (flat colors with one-sided edging) |
+| Layered gradients | Places brushstroke-like shapes over a smoothly shifting ground | MultiCam, OCP, MTP, BME, Telo mimetico, Soldier 2000, JGSDF Type 1, Flächentarn, VSR-93, Flora, TTsKO, 2015M, MKK “Amoeba”, M89 Oak Leaf, M-MDU-02, vz. 95, vz. 60 Mlok, M59 Rocoso, Mitchell and M1964 Vertical Lizard (flat colors), Jigsaw m/56 (flat colors with one-sided edging) |
 | Vine stripes | Overlaps meandering vertical strands into stripes with branches and gaps | Loreng Darah Mengalir |
-| Speck competition | Lets every color compete for each rounded speck, so that specks alone build shapes of every size | NFP Green and Navy |
+| Speck competition | Lets every color compete for each rounded speck, so that specks alone build shapes of every size | NFP Green and Navy, Type 21 Starry Sky (square specks) |
 
 For how methods are chosen and what was tried along the way, see the [method catalog](docs/01-tech-verification.md) (in Japanese).
 
@@ -134,4 +135,4 @@ Other assets and references:
 - 3D preview backgrounds: [Forest Slope](https://polyhaven.com/a/forest_slope) (Andreas Mischok) and [Goegap](https://polyhaven.com/a/goegap) (Greg Zaal) from Poly Haven (CC0, modified)
 - 3D rendering: [three.js](https://threejs.org/) (MIT)
 - Parts of `prototype/experimental/`: informed by the algorithms in [camogen](https://github.com/glederrey/camogen) (MIT)
-- UI design: based on "spacious" from [awesome-design-skills](https://github.com/bergside/awesome-design-skills) (MIT)
+- Typefaces: [Murecho](https://github.com/positype/Murecho-Project), [Shippori Antique B1](https://github.com/fontdasu/ShipporiAntique) (SIL OFL 1.1)

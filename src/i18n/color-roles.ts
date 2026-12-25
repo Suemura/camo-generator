@@ -84,6 +84,11 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   ネイビー: "Navy",
   グレーブラウン: "Grey Brown",
   イエローグリーン: "Yellow Green",
+  ダークベージュ: "Dark Beige",
+  パープル: "Purple",
+  ダークタン: "Dark Tan",
+  カッパーブラウン: "Copper Brown",
+  サンドイエロー: "Sand Yellow",
 };
 
 /** 色役割名の表示。en で未定義なら ja 名をそのまま返す (URL 由来のカスタム名など) */

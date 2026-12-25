@@ -77,6 +77,13 @@ export type PresetKey =
   | "nfp_navy"
   | "flora98"
   | "ttsko84"
+  | "bme"
+  | "m2015hu"
+  | "mkk38"
+  | "m89yu"
+  | "mmdu02"
+  | "vz95"
+  | "vz60"
   | "m59es";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {

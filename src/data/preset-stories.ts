@@ -895,6 +895,51 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       wikipedia("List_of_military_clothing_camouflage_patterns"),
     ],
   },
+  vsr93: {
+    summary: {
+      ja: "ロシア軍が 1990 年代に広く使った 3 色迷彩。1991 年ごろに空挺軍などから配備が始まり、1994 年までに地上部隊の多くへ行き渡ったとされる。",
+      en: "A three-color camouflage worn widely by the Russian armed forces in the 1990s. It is said to have reached units such as the Airborne Forces around 1991 and most ground units by 1994.",
+    },
+    trivia: {
+      ja: "「VSR-93」は制式名ではなく、研究書から広まった呼び名とされる。ロシアでは縦向きの模様から「ヴェルチカルカ（縦柄）」とも呼ばれ、1998 年に模様が横向きのフローラが導入されて姿を消していった。",
+      en: "“VSR-93” is reportedly not an official name but one popularized by a reference book. Russians also called it “vertikalka” for its vertical shapes. It declined after Flora, whose shapes run horizontally, arrived in 1998.",
+    },
+    sources: [
+      camopedia("Russia"),
+      {
+        label: "Wikipedia (ru): Флора (камуфляж)",
+        url: "https://ru.wikipedia.org/wiki/Флора_(камуфляж)",
+      },
+    ],
+  },
+  nfp_green: {
+    summary: {
+      ja: "オランダ応用科学研究機構（TNO）と国防省が共同で開発した迷彩。それまで軍が使っていた複数の迷彩を置き換えるために作られ、グリーンはヨーロッパの森林と市街地を想定する。",
+      en: "Developed by the research organisation TNO and the Dutch Ministry of Defence to replace the various patterns the Dutch military had been using. The green version is meant for woods and urban areas in Europe.",
+    },
+    trivia: {
+      ja: "NFP は「Netherlands Fractal Pattern」の略。さまざまな土地の背景写真をもとに設計され、開発には 10 年以上かかった。他国の迷彩と見分けがつくことも、選定の条件だった。",
+      en: "NFP stands for “Netherlands Fractal Pattern”. It was designed from photographs of many kinds of terrain and took more than ten years to develop. Being distinct from other countries' patterns was one of the selection criteria.",
+    },
+    sources: [wikipedia("Netherlands_Fractal_Pattern")],
+  },
+  nfp_navy: {
+    summary: {
+      ja: "NFP のうち、艦艇で働く要員のための配色。ベルギー海軍も 2021 年からオランダの被服計画に加わり、同じ迷彩を採用した。",
+      en: "The NFP color scheme for personnel serving aboard ships. The Belgian Navy joined the Dutch clothing project in 2021 and adopted the same pattern.",
+    },
+    trivia: {
+      ja: "オランダ国防省が公開した見本を重ねると、斑の形と位置はグリーンとほぼ一致し、違うのは色だけ。グリーンでは目立たない灰茶の小斑が、こちらでは明るいグレーベージュになっている。",
+      en: "In the swatches published by the Dutch Ministry of Defence, the specks line up almost exactly with the green version; only the colors differ. The grey-brown specks that barely show in green become a light grey-beige here.",
+    },
+    sources: [
+      wikipedia("Netherlands_Fractal_Pattern"),
+      {
+        label: "Wikimedia Commons",
+        url: "https://commons.wikimedia.org/wiki/File:M19_NFP_Blue_-_Dutch_pattern.jpg",
+      },
+    ],
+  },
   flora98: {
     summary: {
       ja: "ロシア軍が 1998 年ごろに導入し、EMR に替わるまで標準としていた迷彩。軍のほか内務省でも使われた。",
@@ -979,6 +1024,8 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["splinter", "sumpfmuster43"],
   ["leibermuster45", "taz83"],
   ["jgsdf1", "jgsdf2"],
+  ["vsr93", "emr"],
+  ["nfp_green", "nfp_navy"],
 ];
 
 export function relatedPresets(key: PresetKey): PresetKey[] {

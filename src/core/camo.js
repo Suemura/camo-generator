@@ -4980,6 +4980,109 @@ export function genDrip(w, h, seed, scale, P, opt={}){
   return {type:'drip', w, h, index: out};
 }
 
+/* ================= 小斑の競り合い (genMottle、NFP 系) ================= */
+// オランダ軍 NFP。参照画像で見える特徴と、それを担う仕組み:
+//   - 図案の最小単位は差し渡し 5px ほどの丸い小斑だけで、大きな塊も小斑の集まりでできている。塊の縁は小斑の単位で
+//     崩れ、その外側へ同じ色の小斑が散っていく → 揺らした六方配置の点を小斑とし、点ごとに色を競わせる
+//   - 地色が無い。どの色も塊になり、小斑にもなる → 色ごとに点数を付け、最も高い色を採る。点数は粗さの違う低周波の場と
+//     点ごとの乱数の和。低周波が勝つ所は一面の塊に、拮抗する所は小斑の混ざりになり、大・中・小の階層が 1 つの式から出る
+//   - 暗い色どうし、明るい色どうしが隣り合いやすい → 全色に共通の明暗の場 (tone) を、色ごとの重みで足す
+//   - 輪郭は丸く、直交する段が無い → 点の値を画素へ滑らかに補間してから色を決める。点が格子に乗らないので向きも揃わない
+// 寸法はすべて参照画像の px (scale 1 のキャンバス幅 = P.view)。点の配置と面積合わせは
+// 基準寸法 (refSize) から決め、画素を塗る所だけが出力の画素数を見る。周期的にしか作らないため opt.tileable は欠片除去だけに効く。
+// 計算量が画素数に線形なので opt.baseMax は参照せず常に実寸で生成する。
+export function genMottle(w, h, seed, scale, P, opt={}){
+  const wrap = opt.tileable !== false;
+  const progress = typeof opt.progress === 'function' ? opt.progress : null;
+  const { rw, rh } = refSize(w, h, opt);
+  // 短辺が小斑の集まりより狭くならないようにする
+  const W = Math.max(P.view*scale, P.least*Math.max(1, rw/rh)), H = W*rh/rw;
+  // 小斑の間隔はプレビューで 2.5px を下回らせない (NFP では ×2.1 から効く)。それより細かいと画素ごとの砂目になる
+  const grain = Math.max(P.grain, 2.5*previewPx(rw, rh)*W/rw);
+  // 行を半分ずつずらした三角格子。上下でつながるよう行数は偶数にする
+  const nx = Math.max(3, Math.round(W/grain)), ny = 2*Math.max(2, Math.round(H/(grain*Math.sqrt(3))));
+  const n = nx*ny, K = P.colors.length, shift = (j) => 0.25 + 0.5*(j & 1);
+
+  // 周期 gradient noise。x, y は 0..1 (点は枠の外へ少しはみ出すので折り返す)
+  const noise = (cell, salt) => {
+    const gx = Math.max(2, Math.round(W/cell)), gy = Math.max(2, Math.round(H/cell)), g = new Float32Array(gx*gy*2);
+    for(let k=0;k<gx*gy;k++){
+      const a = hash2(k%gx, (k/gx)|0, seed ^ salt)*Math.PI*2;
+      g[k*2] = Math.cos(a)*1.5; g[k*2+1] = Math.sin(a)*1.5;
+    }
+    return (x, y) => {
+      const X = x*gx, Y = y*gy, ix = Math.floor(X), iy = Math.floor(Y), fx = X-ix, fy = Y-iy;
+      const i0 = wrapI(ix, gx), i1 = wrapI(ix+1, gx), r0 = wrapI(iy, gy)*gx, r1 = wrapI(iy+1, gy)*gx, u = fade(fx), v = fade(fy);
+      const a = g[(r0+i0)*2]*fx + g[(r0+i0)*2+1]*fy, b = g[(r0+i1)*2]*(fx-1) + g[(r0+i1)*2+1]*fy;
+      const c = g[(r1+i0)*2]*fx + g[(r1+i0)*2+1]*(fy-1), d = g[(r1+i1)*2]*(fx-1) + g[(r1+i1)*2+1]*(fy-1);
+      return (a + (b-a)*u)*(1-v) + (c + (d-c)*u)*v;
+    };
+  };
+  const px = new Float32Array(n), py = new Float32Array(n), val = new Float32Array(n*K);
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){
+    px[j*nx+i] = i + shift(j) + P.jitter*(hash2(i, j, seed ^ 0x1f3b) - 0.5);
+    py[j*nx+i] = j + 0.5 + P.jitter*(hash2(i, j, seed ^ 0x2e75) - 0.5);
+  }
+  const tone = P.tone.map(([cell, amp], o) => ({amp, f: noise(cell, 0x7a11 + o*101)}));
+  P.mix.forEach((C, k) => {
+    const own = P.fields.map(([cell, amp], o) => ({amp: amp*(C.mass ?? 1), f: noise(cell, (k*16 + o + 1)*0x1f35)}));
+    for(let i=0;i<n;i++){
+      const x = px[i]/nx, y = py[i]/ny;
+      // 点ごとの乱数は正規分布。裾があるので、塊の内側にも別の色の小斑がまれに残る
+      let v = P.speck*(C.speck ?? 1)*Math.sqrt(-2*Math.log(1 - hash2(i, k, seed ^ 0x33a1)*0.9999))*Math.cos(Math.PI*2*hash2(i, k, seed ^ 0x44c7));
+      for(const q of own) v += q.amp*q.f(x, y);
+      if(C.tone) for(const q of tone) v += C.tone*q.amp*q.f(x, y);
+      val[i*K+k] = v;
+    }
+  });
+  if(progress) progress(0.2);
+
+  // (X, Y) = 点の格子の座標での各色の点数。半径 P.reach (点の間隔の倍数) にある点を、距離の重みで混ぜる。
+  // 重みは半径の端でちょうど 0 になる形にする。途中で打ち切ると、近傍が入れ替わる所で輪郭に細かい欠けが出る
+  const sum = new Float64Array(K), sy = (H/ny)/(W/nx), q = 1/(P.reach*P.reach);
+  const score = (X, Y) => {
+    sum.fill(0);
+    const iy = Math.floor(Y);
+    let total = 0;
+    for(let dj=-2;dj<=2;dj++){
+      const j = wrapI(iy+dj, ny), ix = Math.floor(X - shift(j) + 0.5);
+      for(let di=-2;di<=2;di++){
+        const i = wrapI(ix+di, nx), k = j*nx+i;
+        const dx = px[k] + (ix+di-i) - X, dy = (py[k] + (iy+dj-j) - Y)*sy, t = 1 - (dx*dx + dy*dy)*q;
+        if(t <= 0) continue;
+        const e = t*t*t*t*t*t;
+        total += e;
+        for(let c=0;c<K;c++) sum[c] += e*val[k*K+c];
+      }
+    }
+    for(let c=0;c<K;c++) sum[c] /= total;
+  };
+  // 面積合わせ: 色ごとの下駄を、出力の画素数によらない標本で決める
+  const M = 128, smp = new Float32Array(M*M*K), bias = new Float64Array(K);
+  for(let j=0;j<M;j++) for(let i=0;i<M;i++){
+    score((i + hash2(i, j, 5))/M*nx, (j + hash2(i, j, 6))/M*ny);
+    smp.set(sum, (j*M+i)*K);
+  }
+  const best = (a, o) => { let m = 0; for(let c=1;c<K;c++) if(a[o+c] + bias[c] > a[o+m] + bias[m]) m = c; return m; };
+  for(let it=0;it<60;it++){
+    const got = new Float64Array(K);
+    for(let i=0;i<M*M;i++) got[best(smp, i*K)]++;
+    for(let c=0;c<K;c++) bias[c] += (it < 30 ? 0.12 : 0.04)*Math.log(P.mix[c].area/Math.max(1e-3, got[c]/(M*M)));
+  }
+  if(progress) progress(0.3);
+
+  const out = new Uint8Array(w*h);
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){ score((x + 0.5)/w*nx, (y + 0.5)/h*ny); out[y*w+x] = best(sum, 0); }
+    if(progress && (y & 63) === 63) progress(0.3 + 0.65*y/h);
+  }
+  // 3 色以上が拮抗する所に残る、小斑より小さい点を隣の色にする
+  const least = P.minFrag*(grain/P.grain*w/W)**2;
+  for(let p=0;p<8;p++) if(!cleanupFragments(out, w, h, least, wrap, K)) break;
+  if(progress) progress(1);
+  return {type:'mottle', w, h, index: out};
+}
+
 /* ドイツ フレックターンの版構成。M/84 系・中国 Tibetarn・商用 Arid など多数の迷彩が
    「この図案の配色替え」なので、層定義を 1 か所に置いて参照で共有する。
    各層の意図は PRESETS.flecktarn のコメントを参照。配色違い側は colors (と必要なら remap) だけ差し替える。
@@ -5041,6 +5144,21 @@ const EMR_SPECKLE = [
 ];
 
 /* ================= プリセット ================= */
+/* 小斑の競り合い (genMottle) の図案。view 640 は参照 (960×640px) の高さ。NFP のグリーンとネイビーは同じ図案の色替えなので、1 つを共有する。
+   参照 2 枚 (同じ画角) を重ねると、7 色が 1 対 1 で対応する。残る 1 色はグリーンの灰茶とネイビーのグレーベージュで、
+   グリーン単独では隣のオリーブやグレーに紛れるが、ネイビーのグレーベージュの位置を見ると独立した 1 色だと分かる */
+const NFP_PATTERN = {
+  view:640, least:200, grain:4.4, jitter:0.8, reach:1.55, speck:0.6, minFrag:7,
+  // [むらの差し渡し, 強さ]。粗い段ほど強くすると一面の塊が増える
+  fields:[[130, 0.95], [60, 0.7], [28, 0.55], [13, 0.4]],
+  tone:[[130, 0.45], [45, 0.35], [18, 0.25]],
+  // area は参照の面積比 (2 枚の RGB をまとめて 8 色に分けた値)。tone は負が暗い所、正が明るい所に集まる。
+  // 灰茶だけは参照に大きな塊が無く、小斑としてだけ散るので、低周波の場を弱める
+  mix:[
+    {area:0.200, tone:-1.7}, {area:0.112, tone:-1.0}, {area:0.206, tone:-0.5, mass:0.8}, {area:0.122, tone:0.1, mass:0.9},
+    {area:0.075, mass:0.35, speck:1.15}, {area:0.094, tone:0.6}, {area:0.096, tone:1.0}, {area:0.095, tone:1.4},
+  ],
+};
 export const PRESETS = {
   woodland: {
     // topLayer: 黒は実物でも最後に刷る版なので、パッチ輪郭に切られず丸ごと乗る (v21/v22)
@@ -7026,6 +7144,50 @@ export const PRESETS = {
        frill:[{r:[18,28], step:1.6, out:[-.6,.5]}, {r:[9,17], step:1.35, out:[-.3,.75], drop:.02}, {r:[5,8], step:1.4, out:[0,.8], drop:.05}]},
     ],
   },
+  // VSR-93 風 (ロシア 1993)。明るいタンの地を、縦に伸びる緑の塊が覆い、その上に茶の枝分かれした塊が載る 3 色図案。
+  // 参照は権利不明と CC BY-SA 4.0 の写真なので、目視比較と実測だけに使い、ソースマップにはしていない。識別点と再現:
+  //   - どの版も縦に長く、上端が左へ傾くものが多い → 筆の運び (sweep) を縦向き (angle は 1.57 が真下) に使う
+  //   - 緑は隣とつながって広い面になり、間にタンが縦の帯として残る → 太い筆を重ねて刷る (fork で縁に湾と腕を作る)
+  //   - 緑の広い面の中に、先の尖った小さいタンの島が並ぶ → 緑の上から地色を細い筆で抜く
+  //   - 茶は途中で二股に分かれ、先が細る。大きい塊の間を小さい片がつなぎ、上下に連なって見える
+  vsr93: {
+    name:'VSR-93 風 (ロシア)', kind:'layered', ref:'vsr93',
+    // 実測: 中央の透かし (y 284〜330) を除いた参照に対して
+    //   node tools/extract-palette.mjs <除いた参照> 3 --core --max-edge=600 --median=7 --chroma=3
+    colors:[{name:'タン', hex:'#bab396'}, {name:'グリーン', hex:'#90a075'}, {name:'ブラウン', hex:'#947e72'}],
+    // 面積比の実測 (緑と茶の境でタンに化けた縁を除く): タン 0.34 / 緑 0.54 / 茶 0.12
+    flat:true, iso:true, minFrag:150,
+    // rippleSize / ripple: 縁に細かいこぶが連なる。寸法は参照のこぶの間隔に合わせ、縦に少し伸ばす
+    rippleSize:[40,52],
+    patches:[],
+    // 緑の cover は、後から抜くタンの島と茶に覆われる分を含む
+    marks:[
+      {color:1, ripple:14, round:4, cover:.655, draw:[
+        {ink:'sweep', n:22, len:[230,470], r:[32,60], angle:[1.1,1.8], bend:.6, wave:.55, fork:1.2, spread:1, gap:230, tries:20}]},
+      {color:0, ripple:11, round:3, draw:[
+        {ink:'sweep', n:14, len:[90,190], r:[16,26], angle:[.95,1.5], bend:.4, wave:.4, fork:.4, gap:210, tries:20}]},
+      {color:2, ripple:14, round:3, cover:.122, draw:[
+        {ink:'sweep', n:8, len:[180,320], r:[19,32], angle:[1,1.75], bend:.6, wave:.65, fork:1.7, spread:1.4, gap:250, tries:20},
+        {ink:'sweep', n:6, len:[70,140], r:[13,20], angle:[.9,1.9], bend:.6, wave:.7, fork:.5, gap:200}]},
+    ],
+  },
+  // オランダ軍 NFP Green (2010 年代〜)。四角い画素を使わず、有機的な小斑の集まりだけで大・中・小の階層を作る 8 色図案。
+  // genSpots (多層 + clump、on + zone) と genGrowth も試した。前者はどの色にもならない地がひび割れ状につながり、
+  // 後者は直交する段が出る。参照は CC BY-SA 4.0 なので、目視比較と実測だけに使い、ソースマップにはしていない
+  nfp_green: {
+    name:'NFP グリーン風 (オランダ)', kind:'mottle', ref:'nfp_green', ...NFP_PATTERN,
+    // 実測: グリーンとネイビーの同じ位置の画素を組にし、6 次元の最近傍で 8 色に分け、5×5 が同じ色の画素だけの中央値を採った。
+    // グリーン単独の k-means (extract-palette.mjs 8 --core=1 --max-edge=960) は 7 色までしか分かれない
+    colors:[{name:'ダークグリーン', hex:'#373a35'}, {name:'ボトルグリーン', hex:'#404c3e'}, {name:'オリーブグリーン', hex:'#4e553e'}, {name:'グレー', hex:'#585b50'},
+            {name:'グレーブラウン', hex:'#565445'}, {name:'レッドブラウン', hex:'#715d45'}, {name:'ピーグリーン', hex:'#6b734b'}, {name:'ライトグレー', hex:'#76786a'}],
+  },
+  // NFP Navy。グリーンの色替え (NFP_PATTERN のコメント参照)。色の並びもグリーンに対応させる。
+  // 明るさの順はグリーンと違う (グリーンのオリーブはネイビーでは 2 番目に暗い) が、参照どおり
+  nfp_navy: {
+    name:'NFP ネイビー風 (オランダ海軍)', kind:'mottle', ref:'nfp_navy', ...NFP_PATTERN,
+    colors:[{name:'ダークネイビー', hex:'#161b2f'}, {name:'スレートブルー', hex:'#333c64'}, {name:'ネイビー', hex:'#202542'}, {name:'ネイビーブルー', hex:'#293155'},
+            {name:'グレーベージュ', hex:'#787976'}, {name:'ブルー', hex:'#3d4972'}, {name:'ライトブルー', hex:'#4a5779'}, {name:'ペールブルーグレー', hex:'#636a81'}],
+  },
   flora98: {
     // ロシアの Flora (非公式の呼び名は VSR-98、通称 Arbuz = スイカ)。実物の特徴 (参照の一辺 600px を縦横に走査した値を含む):
     //   - 黄緑の地に、暗緑が横へ長く流れる。先が細く、同じ側へ指のように分かれる → 筆の運び sweep と、こぶのある太筆 brush
@@ -7073,6 +7235,7 @@ export function generate(key, w, h, seed, scale, opt={}){
     case 'layered': return genLayered(w, h, seed, scale, P, opt);
     case 'vine':   return genVine(w, h, seed, scale, P, opt);
     case 'drip':   return genDrip(w, h, seed, scale, P, opt);
+    case 'mottle': return genMottle(w, h, seed, scale, P, opt);
     default: throw new Error('unknown kind: ' + P.kind);
   }
 }

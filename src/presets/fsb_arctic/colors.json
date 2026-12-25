@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-fsb-arctic": {
+      "ja": "国境警備局 北極圏デジタル (ロシア)",
+      "en": "Border Service Arctic Digital (Russia)"
+    }
+  },
+  "colors": [
+    {
+      "id": "fsb_arctic-lightgrey",
+      "name": "国境警備局 北極圏 ライトグレー",
+      "nameEn": "Border Service Arctic Light Grey",
+      "std": "国境警備局 北極圏デジタル (実測)",
+      "stdEn": "Border Service Arctic Digital (measured)",
+      "code": "fsb_arctic-1",
+      "hex": "#a0a8a7",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-fsb-arctic", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "地色 (約 39%)",
+      "noteEn": "Ground color (about 39%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/fsb_arctic.png 4 --max-edge=600 --median=5 --core=2 --crop=130,40,430,235)。参照画像は Camopedia 「Russia119.png」 (https://www.camopedia.org/images/2/2b/Russia119.png、権利表記不明)。画像はリポジトリに含めない"
+    },
+    {
+      "id": "fsb_arctic-greygreen",
+      "name": "国境警備局 北極圏 グレーグリーン",
+      "nameEn": "Border Service Arctic Grey Green",
+      "std": "国境警備局 北極圏デジタル (実測)",
+      "stdEn": "Border Service Arctic Digital (measured)",
+      "code": "fsb_arctic-2",
+      "hex": "#929b9a",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-fsb-arctic", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "地に近い緑みの灰 (約 25%)。角張った塊で地に広がる",
+      "noteEn": "Greenish grey close to the ground (about 25%). Spreads over it in blocky clumps",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/fsb_arctic.png 4 --max-edge=600 --median=5 --core=2 --crop=130,40,430,235)。参照画像は Camopedia 「Russia119.png」 (https://www.camopedia.org/images/2/2b/Russia119.png、権利表記不明)。画像はリポジトリに含めない"
+    },
+    {
+      "id": "fsb_arctic-bluegrey",
+      "name": "国境警備局 北極圏 ブルーグレー",
+      "nameEn": "Border Service Arctic Blue Grey",
+      "std": "国境警備局 北極圏デジタル (実測)",
+      "stdEn": "Border Service Arctic Digital (measured)",
+      "code": "fsb_arctic-3",
+      "hex": "#7b8789",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-fsb-arctic", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "横に広がる塊 (約 24%)",
+      "noteEn": "Clumps that spread sideways (about 24%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/fsb_arctic.png 4 --max-edge=600 --median=5 --core=2 --crop=130,40,430,235)。参照画像は Camopedia 「Russia119.png」 (https://www.camopedia.org/images/2/2b/Russia119.png、権利表記不明)。画像はリポジトリに含めない"
+    },
+    {
+      "id": "fsb_arctic-darkgrey",
+      "name": "国境警備局 北極圏 ダークグレー",
+      "nameEn": "Border Service Arctic Dark Grey",
+      "std": "国境警備局 北極圏デジタル (実測)",
+      "stdEn": "Border Service Arctic Digital (measured)",
+      "code": "fsb_arctic-4",
+      "hex": "#5a5e62",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-fsb-arctic", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "互いに離れて散る小さな塊 (約 12%)",
+      "noteEn": "Small clumps scattered apart from each other (about 12%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/fsb_arctic.png 4 --max-edge=600 --median=5 --core=2 --crop=130,40,430,235)。参照画像は Camopedia 「Russia119.png」 (https://www.camopedia.org/images/2/2b/Russia119.png、権利表記不明)。画像はリポジトリに含めない"
+    }
+  ]
+}

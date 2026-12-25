@@ -3,7 +3,14 @@
 //   sizeByWidth — 塊の大きさを幅基準にし、縦横比を変えても粒度と面積比を保つ
 //   flow        — 塊を flowField の向きへ伸ばす (TTsMKK の斜めの流れ)
 import { describe, expect, it } from "vitest";
-import { type GenResult, generate, genGrowth, PRESETS, type PresetKey } from "../src/core/camo.js";
+import {
+  flowField,
+  type GenResult,
+  generate,
+  genGrowth,
+  PRESETS,
+  type PresetKey,
+} from "../src/core/camo.js";
 
 const P = PRESETS.rok_granite;
 type Layer = { rim?: number };
@@ -161,6 +168,29 @@ describe("genGrowth の flow", () => {
   it("指定した角度に流れ、角度の符号で向きが反転する", () => {
     expect(slant({ flow: 4 }, { angle: Math.PI / 4 })).toBeGreaterThan(0.2);
     expect(slant({ flow: 4 }, { angle: -Math.PI / 4 })).toBeLessThan(-0.2);
+  });
+  // 格子が 1 マスの軸は周期ノイズが定数になり、向きが場所で変わらない。scale の下限と極端な縦横比で起きる
+  it.each([
+    [85, 85, 0.4],
+    [85, 21, 1],
+    [87, 49, 0.7],
+    [21, 85, 0.4],
+    [85, 85, 1],
+  ])("sway の向きは縦横どちらにも変わり、継ぎ目で飛ばない (%i×%i, scale %f)", (gw, gh, scale) => {
+    const F = T.flowField as { angle: number; sway: number; waves: number };
+    const range = (v: number[]) => Math.max(...v) - Math.min(...v);
+    const xs = Array.from({ length: gw }, (_, x) => x);
+    const ys = Array.from({ length: gh }, (_, y) => y);
+    for (const seed of SEEDS) {
+      const at = flowField(F, gw, gh, seed, scale);
+      // 1 本の行・列は偶然そろうことがあるので、全体で最も変化する行・列を見る
+      expect(Math.max(...ys.map((y) => range(xs.map((x) => at(x, y)))))).toBeGreaterThan(0.5);
+      expect(Math.max(...xs.map((x) => range(ys.map((y) => at(x, y)))))).toBeGreaterThan(0.5);
+      for (const y of ys) expect(at(gw, y)).toBeCloseTo(at(0, y), 10);
+      for (const x of xs) expect(at(x, gh)).toBeCloseTo(at(x, 0), 10);
+      for (const y of ys)
+        for (const x of xs) expect(Math.abs(at(x, y))).toBeLessThanOrEqual(F.sway);
+    }
   });
   it("flow: 0 は指定なしと同じ出力", () => {
     const base = PRESETS.marpat;

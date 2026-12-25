@@ -721,14 +721,15 @@ function speckleGrow(grid, gw, gh, rng, {on, dot, density}, wrap){
 // 層の flow が使う流れの角度の場 (セル座標 → ラジアン、右上がりが正)。
 //   angle — 基準の角度。sway が無ければ全面この向き
 //   sway  — 場所による振れ幅。基準から ±sway の間を低周波で行き来する
-//   waves — 振れの細かさ (scale 1.0 で幅あたりの格子数)
+//   waves — 振れの細かさ (scale 1.0 で幅あたりの格子数)。1 だと両端が同じ格子点になり、その軸で向きが
+//           変わらないので、小さい scale や横長でも縦横それぞれ 2 を下回らせない
 // 層をまたいで 1 つの場を共有するので、重なる版どうしの向きが揃う。
 // 値ノイズは中央に寄るので 2 倍して切り、±sway に届かせる (届かないと基準の向きばかりになる)。
 // 周期ノイズなので継ぎ目でも向きが飛ばず、rng を使わないので flow の無い層の出力は変わらない
-function flowField(F, gw, gh, seed, scale){
+export function flowField(F, gw, gh, seed, scale){
   if(!F?.sway) return () => F?.angle ?? 0;
-  const nx = Math.max(1, Math.round((F.waves ?? 3)*scale));
-  const ny = Math.max(1, Math.round((F.waves ?? 3)*scale*gh/gw));
+  const nx = Math.max(2, Math.round((F.waves ?? 3)*scale));
+  const ny = Math.max(2, Math.round((F.waves ?? 3)*scale*gh/gw));
   return (x, y) => {
     const v = 2*pvnoise(x/gw*nx, y/gh*ny, nx, ny, seed ^ 0x5f10) - 1;
     return (F.angle ?? 0) + F.sway*Math.max(-1, Math.min(1, 2*v));

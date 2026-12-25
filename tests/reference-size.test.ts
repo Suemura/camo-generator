@@ -30,6 +30,7 @@ const SAMPLES = [
     "mitchell53",
     "m2008tr",
     "wavepat",
+    "m64pt",
   ] as const),
 ] as PresetKey[];
 

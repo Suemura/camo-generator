@@ -4395,6 +4395,63 @@ const INK = {
     for(const [x, y] of v) for(let i=0;i<=m;i++) out.push([cx + (x-cx)*i/m, cy + (y-cy)*i/m, area/sum*(1-i/m), 1]);
     return out;
   },
+  // 平筆を下へ引いた跡 (縦リザード系)。毛 1 束を縦の列 1 本とし、列を隙間なく並べて面にする。
+  // 引き始め (上端) は 1 本の滑らかな線でそろい、引き終わりは束ごとに長さが違うので、先の細い指と、離れた短い線に割れる。
+  // 毛はどの筆跡でもほぼ真下を向く。幅の狭い筆は縦の縞に、上端を大きく傾けた幅広の筆は斜めの帯になり、帯でも掠れは下へ垂れる。
+  // wide: 筆の幅、len: 引く長さ、slant: 上端の傾き (右下がりが正)、r: 束の太さ (半径)、fray: 掠れる長さ (len 比)、
+  // taper: 左右の端の列を短くする量 (0 で同じ長さ、1 で端が 0)、dash: 指の先に短い線が続く確率、
+  // slit: 面の中に残る縦の抜けの数、fringe: 横の縁に沿って短い線が並ぶ確率 (左右それぞれ)
+  broom(r, L){
+    const wide = randRange(r, L.wide[0], L.wide[1]), len = randRange(r, L.len[0], L.len[1]), slant = randRange(r, L.slant[0], L.slant[1]);
+    const R = randRange(r, L.r[0], L.r[1]), m = Math.max(3, Math.round(wide/(R*1.2))), out = [];
+    const lean = randRange(r, -.09, .09), amp = Math.min(wide*.13, len*.07), bow = randRange(r, -.12, .12)*wide;
+    // 左右の縁は別々にうねる。間の列は両者の中間を通るので、筆跡の幅が途中で変わる
+    const wave = () => { const a = r()*6.28, b = r()*6.28, f = randRange(r, 3, 6)/len, g = randRange(r, 10, 16)/len; return y => amp*(Math.sin(a + y*f) + .35*Math.sin(b + y*g)); };
+    const eL = wave(), eR = wave();
+    const at = (t, y) => (t-.5)*wide + lean*y + eL(y)*(1-t) + eR(y)*t;
+    // 列の上端。両端は左右で違う量だけ落とす (そろえると、どの縞も墓石のような丸い頭になる)
+    const drop = [r(), r()*.35].map(v => v*Math.min(wide*.45, len*.3));
+    if(r() < .5) drop.reverse();
+    const top = t => (t-.5)*wide*slant + bow*(1-4*(t-.5)*(t-.5)) + drop[t<.5 ? 0 : 1]*Math.pow(Math.abs(2*t-1), 2.2) - len/2;
+    const line = (t, a, b, w0, w1, curl=0) => {   // 縦の線 1 本。半径を w0 から w1 へ細らせ、先を curl だけ横へ曲げる
+      const n = Math.max(1, Math.ceil((b-a)/(Math.min(w0, w1*2)*.6)));
+      for(let i=0;i<=n;i++){ const v = i/n, y = a + (b-a)*v; out.push([at(t, y) + curl*v*v, y, w0 + (w1-w0)*Math.pow(v, 1.6), 1]); }
+    };
+    const slits = Array.from({length: Math.floor(L.slit*r()*2)}, () => ({i: 1 + Math.floor(r()*(m-1)), w: r()<.6 ? 1 : 2, a: randRange(r, .25, .85), l: randRange(r, .06, .2)}));
+    const p1 = r()*6.28, p2 = r()*6.28, p3 = r()*6.28, head = [];
+    let left = 0, reach = 1, curl = 0;
+    for(let i=0;i<=m;i++){
+      const t = i/m, a = top(t);
+      head.push([at(t, a), a]);
+      const l = len*(.82 + .16*Math.sin(p1 + t*3.1) + .1*Math.sin(p2 + t*7.3))*(1 - L.taper*Math.pow(Math.abs(2*t-1), 2.5));
+      const fray = l*randRange(r, L.fray[0], L.fray[1])*(.7 + .3*Math.sin(p3 + t*4));
+      // 指: 1〜3 列ずつまとまって伸びる
+      if(left-- <= 0){ left = Math.floor(r()*3); reach = r()<.4 ? randRange(r, 0, .3) : randRange(r, .45, 1); curl = randRange(r, -1.8, 1.8)*R; }
+      const solid = a + l - fray, end = solid + fray*reach*randRange(r, .8, 1.05);
+      const cuts = slits.filter(s => i >= s.i && i < s.i + s.w).map(s => [a + l*s.a + randRange(r, -.02, .02)*len, a + l*(s.a + s.l*randRange(r, .7, 1.1))]).sort((p, q) => p[0]-q[0]);
+      let y = a;
+      for(const [c0, c1] of cuts) if(c0 > y && c1 < solid){ line(t, y, c0, R, R*.75); y = c1; }
+      line(t, y, solid, R, R);
+      if(end > solid + R) line(t, solid, end, R, R*.45, curl);
+      // 筆が離れた後に残る短い線
+      for(let q = end + randRange(r, 1.6, 3.5)*R;r() < L.dash && q < a + l*1.25;){
+        const d = randRange(r, 1.5, 7)*R;
+        line(t + randRange(r, -.2, .2)/m, q, q + d, R*randRange(r, .5, .75), R*.42, randRange(r, -.6, .6)*R);
+        q += d + randRange(r, 1.6, 3.5)*R;
+      }
+    }
+    inkLine(head, head.map(() => R), out);
+    // 横の縁に沿う短い線。毛先が浮いた側に 1〜4 列並ぶ
+    for(const s of [0, 1]) if(r() < L.fringe){
+      const a = top(s), k = 1 + Math.floor(r()*4), y0 = a + len*randRange(r, .05, .4), y1 = y0 + len*randRange(r, .3, .55);
+      for(let c=1;c<=k;c++) for(let y=y0 + r()*R*8;y<y1;){
+        const d = randRange(r, 3, 11)*R;
+        if(r() < .8) line(s + (s ? 1 : -1)*(.9 + c*1.75)*R/wide, y, y + d, R*randRange(r, .5, .75), R*.42, randRange(r, -.6, .6)*R);
+        y += d + randRange(r, 1.5, 4)*R;
+      }
+    }
+    return out;
+  },
   // 枝状の塊 (Soldier 2000 系): 向きを決めずに曲がる太い背骨に、こぶと腕が付く。
   // comb: 端の片側が裂けて、ほぼ平行な細い指が並ぶ確率。teeth: 縁から出る短い歯の数
   // armR: 腕の太さ (背骨の太さ比の範囲)。指定すると腕の先も背骨と同じ end で丸く止まり、先細りしない
@@ -8186,6 +8243,33 @@ const PRESETS = {
     // 実測: node tools/extract-palette.mjs refs/private/wavepat.jpg 5 --max-edge=600 --core=1 --median=3 --chroma=2 --crop=0,326,600,274
     // 透かしより下だけで測る (上半分は布のしわで明暗が大きく振れる)。5 つのうち #a6a5a6 は、しわの影に入ったライトタンなので使わない
     colors:[{name:'ブラック', hex:'#5d6165'}, {name:'オリーブグリーン', hex:'#6e736b'}, {name:'サンド', hex:'#7f8480'}, {name:'ライトタン', hex:'#c0c1c2'}],
+  },
+  m64pt: {
+    // ポルトガル軍の縦リザード (M1964、通称 M1963)。実物の特徴 (参照の一辺 600px を 4 色に色分けして測った値):
+    //   - 赤褐色と緑の筆跡が縦に走り、赤褐色を中心に右下がりの太い帯も横切る。どちらも毛の筋はほぼ真下を向き、
+    //     帯の掠れも縦に垂れる → 平筆を下へ引いた跡 (broom)。縦の縞と斜めの帯は、筆の幅と上端の傾きだけで描き分ける
+    //   - 縁は、引き始めが滑らかで、引き終わりと片側の横縁だけが細い指と短い線に割れる → broom の fray / dash / fringe
+    //   - 2 色が重なった所は暗い茶になり、下の縞の形が透けて見える → 半透明の版 (overprint)
+    // 太さ: 地の幅 52px、赤褐色 102px、緑 71px (横方向の長さの加重中央値)。TAP47 (lizard) を 90 度回すと、この 1/2〜1/3 で細かすぎる。
+    // 半分のスケールにすると太さは近づくが、ソースの拡大で輪郭が階段になり、毛の向きも縞と一緒に曲がる。
+    // 参照は権利表記の無い布地写真なので、ソース図案は作らず目視比較と実測にだけ使う
+    name:'M1964 縦リザード風 (ポルトガル)', kind:'layered', ref:'m64pt',
+    // 実測: node tools/extract-palette.mjs refs/private/m64pt.jpg 4 --core=2 --max-edge=600 --median=7 --chroma=3
+    // (中央の透かしの帯 y 281〜320 を除いた版ごとの中央値とは、どの色も RGB 各 3 以内で一致する)。
+    // 文献では地は「ペールグリーン」だが、参照の布は黄みの砂色なので実測に従う
+    colors:[{name:'サンド', hex:'#dbc38f'}, {name:'レッドブラウン', hex:'#935f58'}, {name:'グリーン', hex:'#7d7662'}, {name:'ダークブラウン', hex:'#71544c'}],
+    flat:true, iso:true, minFrag:16, rippleSize:[60,60],
+    // 面積比の実測 (透かしの帯を除く): 地 0.31 / 赤褐色 0.19 / 緑 0.24 / 重なり 0.26。cover はそれぞれ重なりを含む
+    overprint:[[1, 2, 3]],
+    patches:[],
+    marks:[
+      {color:2, ripple:2, round:2, cover:.5, draw:[
+        {ink:'broom', n:4, wide:[110,230], len:[520,900], slant:[-1.1,1.3], r:[6,7.5], fray:[.15,.4], taper:.35, dash:.68, slit:3, fringe:.55, gap:380, tries:30},
+        {ink:'broom', n:2.1, wide:[380,560], len:[170,290], slant:[.35,.75], r:[6,7.5], fray:[.3,.65], taper:.7, dash:.68, slit:3, fringe:.3, gap:420, tries:30}]},
+      {color:1, ripple:2, round:2, cover:.453, draw:[
+        {ink:'broom', n:2.6, wide:[420,640], len:[220,380], slant:[.4,.9], r:[6,7.5], fray:[.3,.65], taper:.7, dash:.68, slit:4, fringe:.55, gap:420, tries:30},
+        {ink:'broom', n:2.8, wide:[120,240], len:[450,800], slant:[-1.1,1.3], r:[6,7.5], fray:[.15,.4], taper:.35, dash:.68, slit:3, fringe:.55, gap:380, tries:30}]},
+    ],
   },
   // 海自デジタル迷彩風 (海上自衛隊の青紫系の作業服)。識別点 (参照の実測面積比 54 / 36 / 5 / 5%) と再現:
   //   - 暗い青紫が地で、青灰の塊が横へ長く連なる → index 0 を地にし、大きい塊と小片の 2 段で elongX を強めて成長させる

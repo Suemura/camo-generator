@@ -1151,6 +1151,21 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "2010s",
     svg: true,
   },
+  m64pt: {
+    label: {
+      ja: "M1964 縦リザード風 (ポルトガル)",
+      en: "M1964 Vertical Lizard-inspired (Portugal)",
+    },
+    note: {
+      ja: "1960 年代〜 4 色。砂色の地に、赤褐色と緑の刷毛跡が縦に走る。重なった所は暗い茶",
+      en: "1960s– 4 colors. Red-brown and green brush marks run down a sand ground and turn dark brown where they overlap",
+    },
+    country: "pt",
+    group: "stroke",
+    env: ["jungle", "transitional"],
+    era: "1960s",
+    svg: false,
+  },
   jmsdf_digital: {
     // 導入年は二次資料で 2010〜2013 年に割れるため、年代だけを書く
     label: { ja: "海自デジタル迷彩風 (日本)", en: "JMSDF Digital-inspired (Japan)" },

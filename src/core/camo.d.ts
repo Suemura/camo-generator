@@ -89,6 +89,7 @@ export type PresetKey =
   | "mitchell53"
   | "m2008tr"
   | "wavepat"
+  | "m64pt"
   | "jmsdf_digital"
   | "rmn_digital"
   | "pcg_blue"

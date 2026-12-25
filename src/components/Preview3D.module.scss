@@ -15,9 +15,9 @@
   .controls { position: static; flex-wrap: nowrap; padding: 0 var(--space-1) var(--space-1); }
   .controls .plate > button { padding: 0 var(--space-1); }
 }
-.plate { background: color-mix(in srgb, var(--color-bg) 88%, transparent); backdrop-filter: blur(4px); }
+.plate { background: var(--color-bg); }
 .plate > button:disabled { opacity: .5; cursor: not-allowed; }
-.badge { position: absolute; left: var(--space-1_5); top: var(--space-1_5); display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-0_5) var(--space-1_5); border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-bg) 88%, transparent); color: var(--color-fg); font-size: var(--text-xs); font-weight: 600; }
-.spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--color-border-strong); border-top-color: var(--color-accent); animation: spin 800ms linear infinite; }
+.badge { position: absolute; left: var(--space-1_5); top: var(--space-1_5); display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-0_5) var(--space-1_5); background: var(--color-bg); color: var(--color-fg); font-size: var(--text-xs); font-weight: 700; }
+.spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--color-border); border-top-color: var(--color-accent); animation: spin 800ms linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.fallback { position: absolute; inset: 0; display: grid; place-content: center; gap: var(--space-2); text-align: center; padding: var(--space-3); color: var(--color-fg-muted); font-size: var(--text-sm); p { margin: 0; } }
+.fallback { position: absolute; inset: 0; display: grid; place-content: center; gap: var(--space-2); text-align: center; padding: var(--space-3); color: var(--color-fg); font-size: var(--text-sm); p { margin: 0; } }

@@ -4480,5 +4480,90 @@
     "note": "下端が指状に垂れる大きな塊。最大面積",
     "noteEn": "Large shapes with finger-like drips along the lower edge. Largest area",
     "source": "app プリセット実測値 (src/core/camo.js、測り方は PRESETS.taz83 のコメント)。測色データではなく Wikimedia Commons「Alpenflage pants - front (14439007577).jpg」(Andrew Toskin、CC BY 2.0) からの k-means 実測。公的な色番号は確認できていない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "mm14-greygreen",
+    "name": "MM-14 グレーグリーン",
+    "nameEn": "MM-14 Grey Green",
+    "std": "MM-14 (実測)",
+    "stdEn": "MM-14 (measured)",
+    "code": "mm14-1",
+    "hex": "#656a52",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-mm14", "uniform"],
+      "country": ["ua"]
+    },
+    "note": "地色 (約 45%)。最大面積。Pantone 仕様では 18-0825 (グレーグリーン)",
+    "noteEn": "Ground color (about 45%), the largest area. 18-0825 (grey-green) in the Pantone specification",
+    "source": "app プリセット実測値 (src/core/camo.js、`node tools/extract-palette.mjs refs/private/mm14.jpg 8 --chroma=2.5 --median=5 --core=2 --max-edge=992`。ダークグレーだけは `--flatten=150` を足して折り目の影と分けた値)。参照画像は Wikimedia Commons「MM14.jpg」CC BY-SA 4.0 の布地写真。色数・色名・Pantone 番号は https://fr.wikipedia.org/wiki/Camouflage_MM-14 (番号と版の対応は明度順による推定)。Pantone の sRGB 値は公式の測色データが無いため採らない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "mm14-lightbeige",
+    "name": "MM-14 ライトベージュ",
+    "nameEn": "MM-14 Light Beige",
+    "std": "MM-14 (実測)",
+    "stdEn": "MM-14 (measured)",
+    "code": "mm14-2",
+    "hex": "#b0b090",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-mm14", "uniform"],
+      "country": ["ua"]
+    },
+    "note": "最明色 (約 20%)。大きな塊と横に走る細い筋。Pantone 仕様では 15-1216 (ライトベージュ)",
+    "noteEn": "Lightest color (about 20%). Large clusters and thin horizontal streaks. 15-1216 (light beige) in the Pantone specification",
+    "source": "app プリセット実測値 (src/core/camo.js、`node tools/extract-palette.mjs refs/private/mm14.jpg 8 --chroma=2.5 --median=5 --core=2 --max-edge=992`。ダークグレーだけは `--flatten=150` を足して折り目の影と分けた値)。参照画像は Wikimedia Commons「MM14.jpg」CC BY-SA 4.0 の布地写真。色数・色名・Pantone 番号は https://fr.wikipedia.org/wiki/Camouflage_MM-14 (番号と版の対応は明度順による推定)。Pantone の sRGB 値は公式の測色データが無いため採らない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "mm14-lightgreen",
+    "name": "MM-14 ライトグリーン",
+    "nameEn": "MM-14 Light Green",
+    "std": "MM-14 (実測)",
+    "stdEn": "MM-14 (measured)",
+    "code": "mm14-3",
+    "hex": "#959976",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-mm14", "uniform"],
+      "country": ["ua"]
+    },
+    "note": "2 番目に明るい色 (約 20%)。大きな塊とベージュの中の角片。Pantone 仕様では 17-0510 (ライトグリーン)",
+    "noteEn": "Second-lightest color (about 20%). Large clusters and small squares inside the beige. 17-0510 (light green) in the Pantone specification",
+    "source": "app プリセット実測値 (src/core/camo.js、`node tools/extract-palette.mjs refs/private/mm14.jpg 8 --chroma=2.5 --median=5 --core=2 --max-edge=992`。ダークグレーだけは `--flatten=150` を足して折り目の影と分けた値)。参照画像は Wikimedia Commons「MM14.jpg」CC BY-SA 4.0 の布地写真。色数・色名・Pantone 番号は https://fr.wikipedia.org/wiki/Camouflage_MM-14 (番号と版の対応は明度順による推定)。Pantone の sRGB 値は公式の測色データが無いため採らない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "mm14-swampgreen",
+    "name": "MM-14 スワンプグリーン",
+    "nameEn": "MM-14 Swamp Green",
+    "std": "MM-14 (実測)",
+    "stdEn": "MM-14 (measured)",
+    "code": "mm14-4",
+    "hex": "#7c886f",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-mm14", "uniform"],
+      "country": ["ua"]
+    },
+    "note": "青みのある灰緑 (約 10%)。地の上の独立した塊。Pantone 仕様では 17-0620 (スワンプグリーン)",
+    "noteEn": "Bluish grey green (about 10%). Separate clusters on the ground. 17-0620 (swamp green) in the Pantone specification",
+    "source": "app プリセット実測値 (src/core/camo.js、`node tools/extract-palette.mjs refs/private/mm14.jpg 8 --chroma=2.5 --median=5 --core=2 --max-edge=992`。ダークグレーだけは `--flatten=150` を足して折り目の影と分けた値)。参照画像は Wikimedia Commons「MM14.jpg」CC BY-SA 4.0 の布地写真。色数・色名・Pantone 番号は https://fr.wikipedia.org/wiki/Camouflage_MM-14 (番号と版の対応は明度順による推定)。Pantone の sRGB 値は公式の測色データが無いため採らない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "mm14-darkgrey",
+    "name": "MM-14 ダークグレー",
+    "nameEn": "MM-14 Dark Grey",
+    "std": "MM-14 (実測)",
+    "stdEn": "MM-14 (measured)",
+    "code": "mm14-5",
+    "hex": "#474d3c",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-mm14", "uniform"],
+      "country": ["ua"]
+    },
+    "note": "最暗色 (約 3%)。対角に伸びる階段状の鎖と孤立した角片。Pantone 仕様では 19-0414 (ダークグレー)",
+    "noteEn": "Darkest color (about 3%). Diagonal staircase chains and isolated squares. 19-0414 (dark grey) in the Pantone specification",
+    "source": "app プリセット実測値 (src/core/camo.js、`node tools/extract-palette.mjs refs/private/mm14.jpg 8 --chroma=2.5 --median=5 --core=2 --max-edge=992`。ダークグレーだけは `--flatten=150` を足して折り目の影と分けた値)。参照画像は Wikimedia Commons「MM14.jpg」CC BY-SA 4.0 の布地写真。色数・色名・Pantone 番号は https://fr.wikipedia.org/wiki/Camouflage_MM-14 (番号と版の対応は明度順による推定)。Pantone の sRGB 値は公式の測色データが無いため採らない。画像はリポジトリに含めない"
   }
 ]

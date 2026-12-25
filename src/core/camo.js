@@ -5507,6 +5507,164 @@ export function genVine(w, h, seed, scale, P, opt={}){
   return {type:'vine', w, h, index: out};
 }
 
+/* ================= 枝分かれする帯 (genBranch、Tundra 系) ================= */
+// 雪上迷彩 Tundra: 広い白地に、太い帯と細い帯が枝分かれしながら続く図案。実物の特徴と、それを担う仕組み:
+//   - 帯は途中で切れず、三つ又に分かれて画面の外まで続く → 点の網目の上で道を選び、選んだ辺を帯にする。
+//     幹を先に引き、そこから枝を伸ばす。幹の長さは画面ではなく図案の寸法で決める (画面を貫かせると、細かいスケールで水平な線の束になる)
+//   - 太い帯が輪に閉じず、交差もせず、白地が広く残る → 幹も枝も、まだ使っていない点のうち既存の帯から最も離れた点へだけ伸ばす
+//   - 枝先は丸く、帯の幅はゆるく変わり、股は水かきのように丸い → 円の列で描き、距離場をぼかして入隅を丸める
+//   - 2 色目の細い帯は 1 色目をよけて白地を通り、先端だけがときどき 1 色目に載る → 辺ごとに 1 色目までの距離を見て選ぶ
+// 斑点の腕 (genSpots の limbs) や筆の枝 (genLayered の limb) は図形を 1 個ずつ置くので、帯が図形の端で必ず途切れる。
+// 長さはすべて du (参照布の 1px。scale 1 のキャンバス幅 = P.view)。道の選択も面積合わせも du の格子の上で行い、出力の画素数を
+// 見ないので、プレビューと書き出しが同じ絵になる。周期的にしか作らないため opt.tileable は欠片除去だけに効く。
+// P.layers を順に刷る。color / frac (塗る面積比) / pitch 網目の間隔 / r [min,max] 帯の半幅 /
+//   pool [min,max,割合] 溜まりの半幅。分かれ目と、残りの点のうちこの割合に付く / load 面積を見積もるときの帯の平均幅 /
+//   trunk [min,max] 枝を出す前に、向きをそろえて伸ばす幹の辺の数 (省略時は幹なし) / size [min,max] 1 本の帯の辺の数 /
+//   ripple [波長, 振幅] 縁の波打ち / clear 先に刷った帯から空ける幅 / over 先端を先の帯に載せてよい枝の割合 /
+//   under なら、後から刷る帯はこの版をよけない (地の色むら)
+export function genBranch(w, h, seed, scale, P, opt={}){
+  const progress = typeof opt.progress === 'function' ? opt.progress : null;
+  // 縦横比は genVine と同じく基準寸法を長辺 768px に縮めてから 1/24 刻みに丸める (寸法の端数で網目の数を変えない)
+  const {rw, rh} = refSize(w, h, opt), shrink = 768/Math.max(rw, rh);
+  const pw = Math.max(1, Math.round(rw*shrink)), ph = Math.max(1, Math.round(rh*shrink));
+  const aspect = Math.round(Math.max(pw, ph)/Math.min(pw, ph)*24)/24, ratio = ph >= pw ? aspect : 1/aspect;
+  // 短い辺の下限。帯 1 本と、並べたときの隣の帯との隙間が入る幅で、これより狭いと地が残らない。
+  // 模様の大きさは他の手法と同じく幅だけで決める。横長で幅を広げるのは、短い辺がこの下限に届いたときだけ
+  const W = Math.max(P.view*scale, P.least, P.least/ratio), H = W*ratio, fat = .22*Math.min(W, H);   // fat: 狭い画面で溜まりが隣の帯とつながらない半幅の上限
+  const node = Math.max(3, Math.sqrt(W*H)/1024), gw = Math.round(W/node), gh = Math.round(H/node), N = gw*gh, cx = W/gw, cy = H/gh;
+  const FAR = 48, SOFT = 22;   // FAR: 帯の外側の距離を測る範囲、SOFT: ぼかす前に距離を切る値
+  const rng = mulberry32(seed ^ 0x6b2d), fields = [], index = new Uint8Array(w*h);
+  P.layers.forEach((L, li) => {
+    // 三角格子の網目 (行の間隔は pitch の flat 倍。正三角形の 0.87 より小さくすると帯が横へ寝る)。点 (i, j) は折り返す前の番号で持ち、ずらす量だけを折り返した番号から引く
+    const nx = Math.max(2, Math.round(W/L.pitch)), ny = 2*Math.max(1, Math.round(H/L.pitch/P.flat/2)), salt = seed ^ Math.imul(li+1, 0x3c71);
+    const id = (i, j) => wrapI(j, ny)*nx + wrapI(i, nx);
+    const pos = (i, j) => { const k = id(i, j); return [(i + (wrapI(j, 2) ? .75 : .25) + .7*(hash2(k, 1, salt)-.5))*W/nx, (j + .5 + .7*(hash2(k, 2, salt)-.5))*H/ny]; };
+    const around = (i, j) => { const o = wrapI(j, 2) ? 0 : -1; return [[i+1, j], [i-1, j], [i+o, j-1], [i+o+1, j-1], [i+o, j+1], [i+o+1, j+1]]; };
+    const used = new Map(), order = [], edges = [];   // used: 点 → その点から出る辺の向き。order は使った順
+    const heading = (p, q) => Math.atan2(q[1]-p[1], q[0]-p[0]);
+    const join = (a, b) => {
+      const p = pos(...a), q = pos(...b);
+      for(const [n, t, o] of [[a, heading(p, q), b], [b, heading(q, p), a]]){
+        const k = id(...n);
+        if(!used.has(k)){ used.set(k, {at: n, dirs: [], next: []}); order.push(used.get(k)); }
+        used.get(k).dirs.push(t); used.get(k).next.push(id(...o));
+      }
+      edges.push({a, b, p, q});
+      return Math.hypot(q[0]-p[0], q[1]-p[1]);
+    };
+    const wide = L.load, target = L.frac*W*H, most = target/(L.pitch*wide);   // most: 予算で引ける辺の数
+    // 先に刷った帯までの距離 (負が内側)。over の枝は先端だけ載ってよい。tight は、狭い画面で置き場が無いときの緩和 (1 で空ける幅を半分にし、2 で帯に載るのを許す)
+    const near = (x, y) => { let m = Infinity; for(const f of fields) m = Math.min(m, f[wrapI(Math.floor(y/cy), gh)*gw + wrapI(Math.floor(x/cx), gw)]); return m; };
+    const open = (p, q, over, tight) => {
+      for(let t=0;t<=8;t++) if(near(p[0] + (q[0]-p[0])*t/8, p[1] + (q[1]-p[1])*t/8) < (L.r[1] + (L.clear ?? 0))*(tight ? .5 : 1) && tight < 2 && !(over && t > 5)) return false;
+      return true;
+    };
+    let area = 0, rest = 0, tree = 0, lead = 0, aim = 0, keep = false;   // keep: 取り消さない帯 (1 周する幹、伸ばし直している帯)。rest: 伸ばす残りの辺の数、tree: 伸ばしている帯の点の数、lead: 幹の残り、aim: 幹の向き
+    const count = ([lo, hi]) => randInt(rng, lo, hi+1);
+    // 幹 (trunk) より狭い画面では、幹が 1 周して同じ点へ戻る道を引く。端で切れた短い棒が残らず、並べると帯が続いて見える
+    if(L.trunk && nx <= L.trunk[1]){
+      // 右上・右下への半歩を同じ数だけ使うと、ちょうど 1 周する。同じ向きを続けやすくして、大きく蛇行させる
+      // 上下に動く幅を網目の行数より小さく抑え、上下に並ぶ自分の帯とつながらないようにする (2 行なら横へまっすぐ)
+      const k = Math.min(ny-2, Math.max(1, Math.round(nx*randRange(rng, .3, .7)))), left = [k, k, nx-k];
+      let at = [randInt(rng, 0, nx), randInt(rng, 0, ny)], last = rng() < .5 ? 0 : 1;
+      for(let s=k+nx;s>0;s--){
+        if(!left[last] || rng() < .45){ const r = rng()*s; last = r < left[0] ? 0 : r < left[0]+left[1] ? 1 : 2; }
+        left[last]--;
+        const o = wrapI(at[1], 2) ? 1 : 0, to = last === 2 ? [at[0]+1, at[1]] : [at[0]+o, at[1] + (last ? 1 : -1)];
+        area += join(at, to)*wide;
+        at = to;
+      }
+      tree = order.length; rest = Math.max(1, count(L.size) - edges.length); keep = true;
+    }
+    // 枝を伸ばす。候補は、使った点の隣で、出発点とそのつながる先のほかに使った点と隣り合わないもの。
+    // 幹の無い版は面積を満たすため、隣り合う点 1 つにつき 15% は見逃し、置き場が尽きてきたら (miss > 40) 60% まで緩める。帯から最も離れた候補を選ぶ
+    for(let miss=0;area < target && miss < 300;){
+      // 残りが帯 1 本ぶんに満たなければ、新しい帯を始めず、今ある帯のどれかを伸ばす (始めると、最後の 1 本だけ短い棒で終わる)
+      if(rest <= 0 && order.length && target - area < L.size[0]*.6*L.pitch*wide){ rest = 1; tree = order.length; lead = 0; keep = true; }
+      const fresh = rest <= 0, first = order.length - tree;   // 枝を出せるのは、いま伸ばしている帯の点だけ
+      if(fresh){ lead = L.trunk ? count(L.trunk) : 0; aim = randRange(rng, .2, .9)*(rng() < .5 ? -1 : 1) + (rng() < .5 ? Math.PI : 0); }
+      let best = null, far = -Infinity;
+      for(let t=0;t<24;t++){
+        const a = fresh ? [randInt(rng, 0, nx), randInt(rng, 0, ny)] : order[lead > 0 ? order.length-1 : randInt(rng, first, order.length)].at, from = used.get(id(...a));
+        const b = around(...a)[randInt(rng, 0, 6)], over = rng() < (L.over ?? 0);
+        if(fresh ? from || around(...a).some(n => used.has(id(...n))) : from.dirs.length > 2) continue;
+        if(used.has(id(...b)) || around(...b).some(n => id(...n) !== id(...a) && used.has(id(...n)) && !from?.next.includes(id(...n)) && (L.trunk || rng() < (miss > 40 ? .4 : .85)))) continue;
+        const p = pos(...a), q = pos(...b), d = heading(p, q);
+        if(from?.dirs.some(v => Math.cos(v-d) > (lead > 0 ? -.2 : .55)) || !open(p, q, over && !fresh, miss > 250 ? 2 : miss > 200 ? 1 : 0)) continue;
+        let gap = 2.5*L.pitch;
+        for(let y=-4;y<=4;y++) for(let x=-3;x<=3;x++){
+          const n = used.get(id(b[0]+x, b[1]+y));
+          if(n && n !== from){ const z = pos(b[0]+x, b[1]+y); gap = Math.min(gap, Math.hypot(z[0]-q[0], z[1]-q[1])); }
+        }
+        gap += (lead > 0 ? Math.cos(d-aim)*1.5 : rng()*.8)*L.pitch;
+        if(gap > far){ far = gap; best = {a, b, over}; }
+      }
+      if(!best){
+        if(lead > 0 && !fresh){ lead = 0; continue; }   // 幹が行き止まりなら、そこからは枝にする
+        // 伸びる先が無く短いまま止まった帯は、離れた棒に見えるので取り消して別の場所からやり直す
+        if(!fresh && !keep && tree < 1 + Math.min(most, L.size[0]*(miss < 150 ? .6 : .4))) for(const {a, b, p, q} of edges.splice(1-tree)){
+          for(const n of [a, b]) if(used.delete(id(...n))) order.pop();
+          area -= Math.hypot(q[0]-p[0], q[1]-p[1])*wide;
+        }
+        miss++; rest = 0;
+        continue;
+      }
+      if(fresh){ rest = count(L.size); tree = 1; keep = false; }
+      area += join(best.a, best.b)*wide; rest--; tree++; lead--;
+      aim += randRange(rng, -.5, .5);
+    }
+    // 辺を円の列にする。両端の太さは点ごとに決め、辺どうしでそろえる。行き止まりの先端は少し手前で止める
+    const f = new Float32Array(N).fill(FAR);
+    // 溜まり: 分かれ目と、帯の途中のところどころを pool の太さまで膨らませる
+    const thick = (n) => { const k = id(...n), R = used.get(k).dirs.length > 2 || hash2(k, 4, salt) < L.pool[2] ? L.pool : L.r; return Math.min(fat, R[0] + (R[1]-R[0])*hash2(k, 3, salt)); };
+    for(const {a, b, p, q} of edges){
+      const len = Math.hypot(q[0]-p[0], q[1]-p[1]), ux = (q[0]-p[0])/len, uy = (q[1]-p[1])/len;
+      const tip = (n) => used.get(id(...n)).dirs.length < 2, cutA = tip(a) ? randRange(rng, 0, .3) : 0, cutB = tip(b) ? randRange(rng, 0, .3) : 0;
+      const pts = [], rad = [], m = Math.max(3, Math.round(len/48));
+      for(let i=0;i<=m;i++){
+        const t = cutA + (1-cutA-cutB)*i/m, off = i === 0 || i === m ? 0 : randRange(rng, -1, 1)*L.r[1]*.55;
+        pts.push([p[0] + ux*len*t - uy*off, p[1] + uy*len*t + ux*off]);
+        // 溜まりの隣は、太さを急に戻さない (戻すと数珠玉に見える)
+        const side = i === 1 ? thick(a) : i === m-1 ? thick(b) : 0;
+        rad.push(i === 0 ? thick(a)*(tip(a) ? randRange(rng, .5, .9) : 1) : i === m ? thick(b)*(tip(b) ? randRange(rng, .5, .9) : 1) : Math.max(side*.7, randRange(rng, L.r[0], L.r[1])));
+      }
+      let px = 1e9, py = 0;
+      for(const [x, y, r] of inkLine(pts, rad, [])){
+        if(Math.hypot(x-px, y-py) < r*.35) continue;   // 円の間隔。輪郭のくぼみは半径の 2% 以下で、下のぼかしで消える
+        px = x; py = y;
+        const R = r + FAR;
+        for(let gy=Math.ceil((y-R)/cy-.5);gy<=(y+R)/cy-.5;gy++){
+          const row = wrapI(gy, gh)*gw, dy = (gy+.5)*cy - y;
+          for(let gx=Math.ceil((x-R)/cx-.5);gx<=(x+R)/cx-.5;gx++){
+            const k = row + wrapI(gx, gw), dx = (gx+.5)*cx - x, v = r + f[k];
+            if(v > 0 && dx*dx + dy*dy < v*v) f[k] = Math.sqrt(dx*dx + dy*dy) - r;
+          }
+        }
+      }
+    }
+    if(!L.under) fields.push(f);
+    // 入隅を丸め、縁を波打たせてから、面積が frac になるように輪郭を一律に動かす (動かす幅は fit まで)
+    const cell = Math.max(1.01, P.round/node), clip = f.map(v => Math.max(-SOFT, Math.min(SOFT, v)));
+    const g = wormBlur(wormBlur(clip, gw, gh, cell, true), gw, gh, cell, false);
+    [1, 2.3].forEach((m, o) => {
+      const kx = Math.max(2, Math.round(W*m/L.ripple[0])), ky = Math.max(2, Math.round(H*m/L.ripple[0])), noise = pgnoiseOf(kx, ky, salt ^ (0x91+o));
+      for(let y=0;y<gh;y++) for(let x=0;x<gw;x++) g[y*gw+x] += noise((x+.5)/gw*kx, (y+.5)/gh*ky)*2*L.ripple[1]/m;
+    });
+    const cut = Math.max(-P.fit, Math.min(P.fit, quantile(g, L.frac)));
+    for(let y=0;y<h;y++){
+      const v = (y+.5)/h*gh - .5, y0 = Math.floor(v), fy = v-y0, r0 = wrapI(y0, gh)*gw, r1 = wrapI(y0+1, gh)*gw;
+      for(let x=0;x<w;x++){
+        const t = (x+.5)/w*gw - .5, x0 = Math.floor(t), fx = t-x0, c0 = wrapI(x0, gw), c1 = wrapI(x0+1, gw);
+        if((g[r0+c0]*(1-fx) + g[r0+c1]*fx)*(1-fy) + (g[r1+c0]*(1-fx) + g[r1+c1]*fx)*fy < cut) index[y*w+x] = L.color;
+      }
+    }
+    if(progress) progress((li+1)/P.layers.length*.9);
+  });
+  for(let p=0;p<8;p++) if(!cleanupFragments(index, w, h, P.minFrag*(w/W)**2, opt.tileable !== false, P.colors.length)) break;
+  if(progress) progress(1);
+  return {type:'branch', w, h, index};
+}
+
 /* ================= 滴る版の図案 (genDrip、Leibermuster 系) ================= */
 // 1945 年の Leibermuster。参照布で見える特徴と、それを担う仕組み:
 //   - 黒が最上層で、太い弧から指のような滴が真下へ垂れる → 背骨 1 本に、下側だけから出る先細りの滴を足した線の集合
@@ -6159,6 +6317,7 @@ export function generate(key, w, h, seed, scale, opt={}){
     case 'worm':   return genWorm(w, h, seed, scale, P, opt);
     case 'layered': return genLayered(w, h, seed, scale, P, opt);
     case 'vine':   return genVine(w, h, seed, scale, P, opt);
+    case 'branch': return genBranch(w, h, seed, scale, P, opt);
     case 'drip':   return genDrip(w, h, seed, scale, P, opt);
     case 'mottle': return genMottle(w, h, seed, scale, P, opt);
     case 'burst':  return genBurst(w, h, seed, scale, P, opt);

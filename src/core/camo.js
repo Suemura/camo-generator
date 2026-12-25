@@ -4658,7 +4658,7 @@ function traceEdge(f, gw, gh, sx, sy, wrap){
   return lines;
 }
 // genLayered の flame (炎の縁、ゼーゲツァーン系) の歯。輪郭 line に沿って、外へ伸びる歯と内へ食い込む切れ込みを交互に置く。
-// 1 本は、根元が広く先へ細る曲がった爪で、[符号 (1: 外へ足す / -1: 内へ削る), 円の列 [x, y, r]] で返す。
+// 1 本は、根元が広く先へ細る曲がった爪で、[符号 (1: 外へ足す / -1: 内へ削る), 円の列 [x, y, 半径, 向き]] で返す。
 //   pitch: 歯の間隔、len: 長さの範囲、width: 根元の幅 (いずれも du)、notch: 切れ込みの長さの比、curl: 曲がりの強さ、fork: 途中で 2 股になる割合
 // 等間隔に同じ歯が並ぶと歯車に見える。間隔は 1 本ごとに、長さは 1 本ごとと数本の群れごとの両方で変え、
 // 傾きと曲がりは隣の数本でそろえてから所々で向きを変える (実物は草むらが風で倒れたように並ぶ)。
@@ -4682,6 +4682,7 @@ export function flameTeeth(line, F, r, room){
     return [q[0]+c*dx, q[1]+c*dy];
   };
   let lean = randRange(r, -1, 1), gust = randRange(r, .3, 1), left = 0;
+  const fits = (c, sign) => { const [x, y, , a] = c[c.length-1]; return room(x + Math.cos(a)*6, y + Math.sin(a)*6, sign); };   // 先端の 6 du 先まで見る
   const claw = (s, sign, len, w) => {
     const i = Math.round(s/STEP), [x, y] = P(i), a = P(i-sm), b = P(i+sm);
     const face = Math.atan2(-(b[0]-a[0]), b[1]-a[1]) + (sign < 0 ? Math.PI : 0);
@@ -4699,12 +4700,13 @@ export function flameTeeth(line, F, r, room){
     const root = w*.35 + (sign > 0 ? 8 : 0);   // 根元を縁の内側に置き、付け根で首が細ったり切れ込みで切り離されたりしないようにする
     for(let k=0;k<4;k++, len*=.68){
       if(len < 7) return;
-      const c = lay(x - Math.cos(face)*root, y - Math.sin(face)*root, face + slant, curl, len+root, w), tip = c[c.length-1];
-      if(!room(tip[0] + Math.cos(tip[3])*6, tip[1] + Math.sin(tip[3])*6, sign)) continue;
+      const c = lay(x - Math.cos(face)*root, y - Math.sin(face)*root, face + slant, curl, len+root, w);
+      if(!fits(c, sign)) continue;
       out.push([sign, c]);
       if(len > 26 && r() < F.fork){
         const q = c[Math.floor(c.length*randRange(r, .35, .55))], turn = -Math.sign(curl)*randRange(r, .5, .95);
-        out.push([sign, lay(q[0], q[1], q[3]+turn, -turn*.5, len*randRange(r, .35, .55), q[2]*1.7)]);
+        const twig = lay(q[0], q[1], q[3]+turn, -turn*.5, len*randRange(r, .35, .55), q[2]*1.7);
+        if(fits(twig, sign)) out.push([sign, twig]);   // 枝も同じ判定を通す。向かい側の縁に届く枝は捨てる
       }
       return;
     }
@@ -5040,8 +5042,8 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   // 炎の縁 (flame): 輪郭の全周に、曲がって尖った歯と切れ込みを並べる (ゼーゲツァーン系)。saw は歯が縦にしか伸びず、縁の向きに沿わない。
   // 輪郭は配置用の格子 (plan) でたどる。描く格子でたどると、縮小プレビューと書き出しで歯の並びが変わる。
   // 丸めた後に足す (先に足すと歯先が丸まる)。高スケールで歯が描画格子より細かくなるときは、間隔と太さを格子に合わせて広げ、
-  // 本数を減らして縁の荒れを残す。それでも塊より歯が目立つほど粗い格子 (sx 14 以上) では縮め、20 で無くす
-  const flameK = Math.min(1, Math.max(0, (20-sx)/6));
+  // 本数を減らして縁の荒れを残す。塊の太さが格子の数目盛りになる粗い格子 (sx 14 以上) では、歯が塊を埋めないように縮めていき、34 で無くす
+  const flameK = Math.min(1, Math.max(0, (34-sx)/20));
   const flameEdge = (E, raw, T, salt) => {
     const o = E.slice(), {gw: pw, gh: ph, sx: px, sy: py} = PG, L = new Float32Array(pw*ph), r = mulberry32((seed ^ salt) >>> 0);
     const look = (f, x, y) => {
@@ -5051,14 +5053,23 @@ export function genLayered(w, h, seed, scale, P, opt={}){
     for(let j=0;j<ph;j++) for(let i=0;i<pw;i++) L[j*pw+i] = look(E, i*px, j*py);
     const pad = Math.max(5, 2.5*Math.max(sx, sy)), room = (x, y, sign) => look(raw, x, y)*sign < (sign > 0 ? -9 : -4);
     const z = Math.max(1, sx/5.5), S = {...T, len: T.len.map(v => v*flameK*Math.sqrt(z)), pitch: T.pitch.map(v => v*z), width: T.width.map(v => v*z)};
-    for(const line of traceEdge(L, pw, ph, px, py, wrap)) for(const [sign, claw] of flameTeeth(line, S, r, room)) for(const [x, y, rad] of claw){
+    // 円は 3 du おき。格子が粗いときは、輪郭が変わらない間隔まで間引く (先端は必ず残す)
+    const sparse = claw => {
+      let [lx, ly] = claw[0];
+      return claw.filter(([x, y], k) => {
+        if(k && k < claw.length-1 && Math.abs(x-lx) + Math.abs(y-ly) < sx*.45) return false;
+        lx = x; ly = y;
+        return true;
+      });
+    };
+    for(const line of traceEdge(L, pw, ph, px, py, wrap)) for(const [sign, claw] of flameTeeth(line, S, r, room)) for(const [x, y, rad] of sparse(claw)){
       const R = rad+pad;
       for(let j=Math.ceil((y-R)/sy);j<=(y+R)/sy;j++){
         if(!wrap && (j < 0 || j >= gh)) continue;
         const row = wrapI(j, gh)*gw;
         for(let i=Math.ceil((x-R)/sx);i<=(x+R)/sx;i++){
           if(!wrap && (i < 0 || i >= gw)) continue;
-          const k = row + wrapI(i, gw), d = (rad - Math.hypot(i*sx-x, j*sy-y))*sign;
+          const k = row + wrapI(i, gw), d = (rad - Math.sqrt((i*sx-x)**2 + (j*sy-y)**2))*sign;
           if(sign > 0 ? d > o[k] : d < o[k]) o[k] = d;
         }
       }

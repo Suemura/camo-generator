@@ -58,9 +58,12 @@ describe("flameTeeth", () => {
     for (const side of [1, -1])
       expect(bend.filter((b) => b * side > 0.3).length / bend.length).toBeGreaterThan(0.2);
   });
-  it("歯先を置けない所では縮めるか、置かない", () => {
-    const short = flameTeeth(line, FLAME, mulberry32(7), (_, y) => Math.abs(y) < 25);
-    for (const [, c] of short) expect(Math.abs(c[c.length - 1][1])).toBeLessThan(45);
+  it("歯先を置けない所では縮めるか、置かない。2 股の枝も同じ", () => {
+    const room = (_: number, y: number) => Math.abs(y) < 25;
+    for (const [, c] of flameTeeth(line, { ...FLAME, fork: 1 }, mulberry32(7), room)) {
+      const [x, y, , a] = c[c.length - 1];
+      expect(room(x, y + Math.sin(a) * 6)).toBe(true);
+    }
     expect(flameTeeth(line, FLAME, mulberry32(7), () => false)).toEqual([]);
   });
 });
@@ -111,6 +114,16 @@ describe("saegezahn76 の炎の縁", () => {
       });
     }
   }, 60_000);
+
+  it("歯が 1〜2px になる高スケールの小さい画像でも、縁の荒れが残る", () => {
+    const scale = 5; // 256px の ×5 は 512px の ×10 と同じ粗さの格子
+    for (const m of P.marks.keys()) {
+      const off = single(m, 1234, scale);
+      const on = single(m, 1234, scale, FLAME);
+      const changed = on.reduce((n, v, i) => n + (v === off[i] ? 0 : 1), 0);
+      expect(changed / off.filter((v) => v > 0).length, `版 ${m}`).toBeGreaterThan(0.1);
+    }
+  });
 
   testSamePictureMore(KEY);
 });

@@ -999,6 +999,27 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       },
     ],
   },
+  m2008tr: {
+    summary: {
+      ja: "トルコ軍が 2008 年に導入した迷彩で、「nano」とも呼ばれる。カーキの地に緑と赤褐色の横長の塊を置いた乾燥地向けの配色で、2019 年ごろまで使われたとされる。",
+      en: "A pattern introduced by the Turkish Armed Forces in 2008, also nicknamed “nano”. Its arid colorway sets horizontal green and reddish-brown shapes on khaki, and it is said to have been worn until about 2019.",
+    },
+    trivia: {
+      ja: "当時の報道では、7 つの地域を写した衛星写真をもとに、スイスの生地会社が柄を起こしたという。一方、柄の開発は TÜBİTAK（トルコ科学技術研究機構）によるとする資料もあり、誰の設計かは説明が分かれる。",
+      en: "Press reports of the time say a Swiss textile company drew the pattern from satellite photos of seven regions. Another source credits its development to TÜBİTAK, Turkey’s scientific research council, so accounts of who designed it differ.",
+    },
+    sources: [
+      camopedia("Turkey"),
+      {
+        label: "Milliyet (2008): TSK'ya nano teknolojiyle üretilen yeni kamuflaj kıyafeti",
+        url: "https://www.milliyet.com.tr/gundem/tskya-nano-teknoljiyle-uretilen-yeni-kamuflaj-kiyafeti-874870",
+      },
+      {
+        label: "Hürriyet (2005): En şık bizim ordu olsun istedim",
+        url: "https://www.hurriyet.com.tr/kelebek/en-sik-bizim-ordu-olsun-istedim-38771899",
+      },
+    ],
+  },
 };
 
 /** 関連する迷彩の組 (原型と派生、配色違い、置き換え、強い影響)。どちらの詳細画面にも互いを出すので片方向だけ書く */
@@ -1070,6 +1091,7 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["nfp_green", "nfp_navy"],
   ["berezka", "ttsko84"],
   ["cce", "bme"],
+  ["m10rs", "m2008tr"],
 ];
 
 export function relatedPresets(key: PresetKey): PresetKey[] {

@@ -6897,5 +6897,56 @@
     "note": "縦に近い細い茎。面積は最小",
     "noteEn": "Thin, nearly vertical stems. Smallest area",
     "source": "app プリセット実測値 (src/core/camo.js)。幅 960px の PNG で数えた画素の最頻値。参照は Wikimedia Commons「File:Bariolage multi-environnement pattern.svg」(Kilyann Le Hen, CC BY-SA 4.0、https://commons.wikimedia.org/wiki/File:Bariolage_multi-environnement_pattern.svg) の図で、実物の布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m2008tr-olive",
+    "name": "M2008 オリーブグリーン",
+    "nameEn": "M2008 Olive Green",
+    "std": "M2008 (実測)",
+    "stdEn": "M2008 (measured)",
+    "code": "m2008tr-1",
+    "hex": "#96907c",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-m2008tr", "uniform"],
+      "country": ["tr"]
+    },
+    "note": "塊のあいだをつなぐ版",
+    "noteEn": "Connects the other shapes",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m2008tr.jpg 3 --max-edge=600 --core=2 --median=3 --chroma=4)。参照は Camopedia「Turkey」の布地写真 (https://www.camopedia.org/images/0/00/Turkey9.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m2008tr-khaki",
+    "name": "M2008 カーキ",
+    "nameEn": "M2008 Khaki",
+    "std": "M2008 (実測)",
+    "stdEn": "M2008 (measured)",
+    "code": "m2008tr-2",
+    "hex": "#c4b093",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-m2008tr", "uniform"],
+      "country": ["tr"]
+    },
+    "note": "最も明るい版。横長の島に分かれる",
+    "noteEn": "Lightest color, split into horizontal islands",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m2008tr.jpg 3 --max-edge=600 --core=2 --median=3 --chroma=4)。参照は Camopedia「Turkey」の布地写真 (https://www.camopedia.org/images/0/00/Turkey9.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m2008tr-redbrown",
+    "name": "M2008 レッドブラウン",
+    "nameEn": "M2008 Red Brown",
+    "std": "M2008 (実測)",
+    "stdEn": "M2008 (measured)",
+    "code": "m2008tr-3",
+    "hex": "#9f8178",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-m2008tr", "uniform"],
+      "country": ["tr"]
+    },
+    "note": "横長の塊。面積は最も小さい",
+    "noteEn": "Horizontal shapes. Smallest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m2008tr.jpg 3 --max-edge=600 --core=2 --median=3 --chroma=4)。参照は Camopedia「Turkey」の布地写真 (https://www.camopedia.org/images/0/00/Turkey9.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
   }
 ]

@@ -28,6 +28,7 @@ export const COUNTRY_LABEL: Record<string, L10n> = {
   be: { ja: "ベルギー", en: "Belgium" },
   kr: { ja: "韓国", en: "South Korea" },
   at: { ja: "オーストリア", en: "Austria" },
+  tr: { ja: "トルコ", en: "Turkey" },
   rs: { ja: "セルビア", en: "Serbia" },
   no: { ja: "ノルウェー", en: "Norway" },
   // ISO 3166-1 から削除されたコード。迷彩を制定した当時の国名で示す (rh: 現ジンバブエ、dd: 東ドイツ)

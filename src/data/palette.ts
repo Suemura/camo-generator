@@ -105,6 +105,7 @@ export const USE_LABEL: Record<string, L10n> = {
     en: "Erbsentarn M57 (Austria)",
   },
   "camo-m10rs": { ja: "M-MDU-10 (セルビア)", en: "M-MDU-10 (Serbia)" },
+  "camo-m2008tr": { ja: "M2008 Nano (トルコ)", en: "M2008 Nano (Turkey)" },
   "camo-ttsmkk44": { ja: "TTsMKK (ソ連 1944)", en: "TTsMKK (USSR 1944)" },
   "camo-platanenmuster": {
     ja: "プラタナス迷彩 (ドイツ 1937)",

@@ -61,8 +61,9 @@ describe("genSpots", () => {
       const remap = P.remap as number[] | undefined;
       const nSrc = remap ? remap.length : P.colors.length;
       it("layers の color は 1..(元図案の版数-1) を重複なく覆う (0 は地色)", () => {
-        const layers = P.layers as { color: number }[];
-        const colors = layers.map((l) => l.color).sort((a, b) => a - b);
+        const layers = P.layers as { color?: number }[];
+        // on の層は下の色から選ぶので、自分の色を持たない
+        const colors = layers.flatMap((l) => l.color ?? []).sort((a, b) => a - b);
         expect(colors).toEqual(Array.from({ length: nSrc - 1 }, (_, i) => i + 1));
       });
       if (remap) {
@@ -102,6 +103,41 @@ describe("genSpots", () => {
       });
     });
   }
+});
+
+// 下の色に応じて色を選ぶ小斑 (L.on、エルプセンムスター 44)
+describe("L.on (下の色で決まる斑の色)", () => {
+  type Layer = { color?: number; on?: Record<string, Record<string, number>> };
+  const layersOf = (k: PresetKey) => PRESETS[k].layers as Layer[];
+  const P = PRESETS.erbsenmuster44;
+  const patches = layersOf("erbsenmuster44").filter((l) => !l.on);
+  const dots = layersOf("erbsenmuster44").find((l) => l.on) as Layer;
+
+  it("on を持つのは erbsenmuster44 だけ", () => {
+    expect(KEYS.filter((k) => layersOf(k).some((l) => l.on))).toEqual(["erbsenmuster44"]);
+  });
+  it("対応表は全色を下の色として持ち、自分と同じ色は選ばない", () => {
+    const on = dots.on as Record<string, Record<string, number>>;
+    expect(Object.keys(on)).toEqual(P.colors.map((_, i) => String(i)));
+    for (const [under, opts] of Object.entries(on)) expect(Object.keys(opts)).not.toContain(under);
+  });
+  it.each(SEEDS)("seed %i: 地の上にも塊の上にも下と違う色の斑が出る", (seed) => {
+    // 塊 1 層の 2 色だけで生成し、地の上にも塊の上にも、下と違う色の斑が現れることを見る
+    const L = { ...dots, zone: undefined, on: { 0: { 1: 1 }, 1: { 0: 1 } } };
+    const base = { ...P, minFrag: 0, layers: [patches[0], { ...L, frac: 0 }] };
+    const under = genSpots(512, 512, seed, 1.0, base).index;
+    const all = genSpots(512, 512, seed, 1.0, { ...base, layers: [patches[0], L] }).index;
+    let on0 = 0;
+    let on1 = 0;
+    for (let i = 0; i < all.length; i++) {
+      if (all[i] === under[i]) continue;
+      if (under[i] === 0) on0++;
+      else on1++;
+    }
+    expect(on0).toBeGreaterThan(0);
+    expect(on1).toBeGreaterThan(0);
+    expect(new Set(all)).toEqual(new Set([0, 1]));
+  });
 });
 
 // 六方格子ドット量子化 (P.dots、M05 系) の回帰ガード。

@@ -981,8 +981,8 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       en: "A general-purpose camouflage unveiled by the French military in 2022. The name means “multi-environment camouflage”. It replaces separate woodland and desert patterns, with issue to units reported to begin in December 2024.",
     },
     trivia: {
-      ja: "自然物のような形に混じる三角形は、軍用車両の「スコルピオン」迷彩から着想を得たもの。色数は 6 色とされ、雪の多い地域向けには別の版がある。",
-      en: "The triangles among its natural shapes were inspired by the “Scorpion” camouflage on French military vehicles. It is described as a six-color design, and a separate version exists for snowy areas.",
+      ja: "自然物のような形に混じる三角形は、「スコルピオン」迷彩から着想を得たもの。色数は 6 色とされ、雪の多い地域向けの版も予定されていると報じられた。",
+      en: "The triangles among its natural shapes were inspired by the “Scorpion” camouflage. It is described as a six-color design, and a version for snowy areas was reported to be planned.",
     },
     sources: [
       {

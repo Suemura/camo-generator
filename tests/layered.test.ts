@@ -150,7 +150,7 @@ describe("jgsdf1 (尖った腕の塊)", () => {
       const { index } = generate("jgsdf1", 512, 512, seed, scale);
       const n = [0, 0, 0, 0];
       for (const v of index) n[v]++;
-      // 参照の実測: 地 / 緑 / 赤茶 / 焦茶
+      // 参照の実測: 地 / 緑 / 赤茶 / チャコール
       for (const [c, want] of [0.38, 0.21, 0.145, 0.27].entries())
         expect(Math.abs(n[c] / index.length - want), `seed ${seed} 色 ${c}`).toBeLessThan(0.06);
     }
@@ -163,8 +163,13 @@ describe("jgsdf1 (尖った腕の塊)", () => {
   it.each([
     [384, 384, 1536, 1536, 2],
     [543, 768, 1240, 1754, 1.2],
+    [536, 768, 1668, 2388, 1],
+    [768, 321, 3440, 1440, 2],
+    [768, 64, 4096, 256, 1],
   ])("%s×%s のプレビューと %s×%s の書き出しが同じ絵 (×%s)", (w, h, W, H, scale) => {
-    const a = generate("jgsdf1", w, h, 1234, scale).index;
+    // 短辺が下限 64px に引き上げられたプレビューは縦横比が別物なので、元の寸法 (full) を渡したときだけ一致する
+    const opt = Math.min(w, h) === 64 ? { full: { w: W, h: H } } : {};
+    const a = generate("jgsdf1", w, h, 1234, scale, opt).index;
     const b = generate("jgsdf1", W, H, 1234, scale).index;
     let diff = 0;
     for (let y = 0; y < h; y++)
@@ -173,6 +178,9 @@ describe("jgsdf1 (尖った腕の塊)", () => {
         if (b[p] !== a[y * w + x]) diff++;
       }
     expect(diff / a.length).toBeLessThan(0.1);
+  });
+  it("aspectEdge は layered の中で jgsdf1 だけが使う", () => {
+    expect(keys.filter((k) => PRESETS[k].aspectEdge)).toEqual(["jgsdf1"]);
   });
   it("halo は jgsdf1 だけが使い、外すと地色の線が消える", () => {
     type M = { halo?: number };

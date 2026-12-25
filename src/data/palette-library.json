@@ -5780,7 +5780,7 @@
     "std": "陸自迷彩 1 型 (実測)",
     "stdEn": "JGSDF Type 1 (measured)",
     "code": "jgsdf1-3",
-    "hex": "#7a564f",
+    "hex": "#7b564f",
     "tags": {
       "hue": "brown",
       "use": ["camo-jgsdf1", "uniform"],
@@ -5791,20 +5791,20 @@
     "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <後期の布の部分> 4 --core=2 --max-edge=700 --median=5 --chroma=3)。参照は Camopedia「Japan_comp3.jpg」の 2nd (https://www.camopedia.org/index.php/Japan。使う範囲は camo.js のコメントに記載、透かしは除く) で、測色値ではない。色の呼び名は https://www.military-spec-an.com/entry/JGSDF1STcamouniformPXitemdeadstock による。画像はリポジトリに含めない"
   },
   {
-    "id": "jgsdf1-mahogany",
-    "name": "陸自迷彩 1 型 マホガニーブラウン",
-    "nameEn": "JGSDF Type 1 Mahogany Brown",
+    "id": "jgsdf1-charcoal",
+    "name": "陸自迷彩 1 型 チャコールグレー",
+    "nameEn": "JGSDF Type 1 Charcoal Grey",
     "std": "陸自迷彩 1 型 (実測)",
     "stdEn": "JGSDF Type 1 (measured)",
     "code": "jgsdf1-4",
     "hex": "#515150",
     "tags": {
-      "hue": "brown",
+      "hue": "grey",
       "use": ["camo-jgsdf1", "uniform"],
       "country": ["jp"]
     },
-    "note": "黒に近い焦茶。この布ではほぼ無彩色に写っている",
-    "noteEn": "Almost black brown. It appears nearly neutral on this cloth",
+    "note": "収集家の呼び名はマホガニーブラウン、Camopedia では黒。参照写真ではほぼ無彩色",
+    "noteEn": "Called mahogany brown by a collector and black by Camopedia. Nearly neutral in the reference photo",
     "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <後期の布の部分> 4 --core=2 --max-edge=700 --median=5 --chroma=3)。参照は Camopedia「Japan_comp3.jpg」の 2nd (https://www.camopedia.org/index.php/Japan。使う範囲は camo.js のコメントに記載、透かしは除く) で、測色値ではない。色の呼び名は https://www.military-spec-an.com/entry/JGSDF1STcamouniformPXitemdeadstock による。画像はリポジトリに含めない"
   }
 ]

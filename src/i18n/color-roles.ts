@@ -72,7 +72,6 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   重なりブラウン: "Overlap Brown",
   ダークパープル: "Dark Purple",
   ペールグレーグリーン: "Pale Grey Green",
-  マホガニーブラウン: "Mahogany Brown",
 };
 
 /** 色役割名の表示。en で未定義なら ja 名をそのまま返す (URL 由来のカスタム名など) */

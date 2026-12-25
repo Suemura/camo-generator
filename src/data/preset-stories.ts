@@ -800,6 +800,10 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
         label: "ナナシノミコト: 陸上自衛隊 旧迷彩作業服",
         url: "https://nanashinomikoto.com/%e7%86%8a%e7%ac%b9%e6%9f%84%e3%81%a8%e5%86%b7%e6%88%a6%e6%9c%9f-%ef%bd%9e-%e9%99%b8%e4%b8%8a%e8%87%aa%e8%a1%9b%e9%9a%8a-%e6%97%a7%e8%bf%b7%e5%bd%a9%e4%bd%9c%e6%a5%ad%e6%9c%8d-%e3%83%8e%e3%83%bc",
       },
+      {
+        label: "Wikipedia (ja): 迷彩服2型",
+        url: "https://ja.wikipedia.org/wiki/%E8%BF%B7%E5%BD%A9%E6%9C%8D2%E5%9E%8B",
+      },
       camopedia("Japan"),
     ],
   },

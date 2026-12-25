@@ -3599,15 +3599,19 @@ const INK = {
 // 図形と地は間引いた格子の「符号付き距離」として作り、出力画素では B-spline 補間して重ねる。
 // 輪郭が出力解像度によらず滑らかで、8192px でも全画素分の実数配列を持たない
 const LAYER_GRID_MAX = 1536;
-// 縦横比を、誤差 0.25% 以内で最も分母の小さい分数にそろえる。プレビューと書き出しは辺の丸めで縦横比がわずかに違い
-// (A4 で 768/543 と 3508/2480)、図形の個数やノイズの格子数の四捨五入が割れて別の絵になるのを防ぐ
-function plainRatio(r){
-  for(let q=1;;q++){ const p = Math.max(1, Math.round(r*q)); if(Math.abs(p/q/r - 1) <= .0025) return p/q; }
+// 布の縦横比 (H/W)。画素数からそのまま決めると、書き出しとプレビューで辺の丸めだけ縦横比がずれ (1668×2388 に対する
+// 536×768)、図形の個数やノイズの格子数の四捨五入が割れて別の絵になる。P.aspectEdge があるときは、長辺がそれを超える
+// 出力を src/lib/generate.ts の previewSize と同じ式で縮めて丸め、プレビューと同じ比にする。布と画素の縦横の縮尺は
+// 最大で 0.5px / 短辺 だけずれるが、継ぎ目は布の周期 (W, H) で閉じるので切れない。
+// 縮小版を作る側が元の寸法を opt.full で渡せば、短辺の下限 64px に当たる寸法や 192px の粗いプレビューでも比がそろう
+function clothAspect(w, h, edge, full){
+  const {w: fw, h: fh} = full ?? {w, h}, k = Math.min(1, edge/Math.max(fw, fh));
+  return Math.max(1, Math.round(fh*k)) / Math.max(1, Math.round(fw*k));
 }
 export function genLayered(w, h, seed, scale, P, opt={}){
   const wrap = opt.tileable !== false;
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
-  const u = (w/512) / scale / 2, W = w/u, H = P.plan ? W*plainRatio(h/w) : h/u;   // u: 1 du の画素数
+  const u = (w/512) / scale / 2, W = w/u, H = P.aspectEdge ? W*clothAspect(w, h, P.aspectEdge, opt.full) : h/u;   // u: 1 du の画素数
   const node = Math.max(1, 2*u, Math.sqrt(w*h)/LAYER_GRID_MAX);
   const gw = Math.max(4, Math.round(w/node)), gh = Math.max(4, Math.round(h/node)), N = gw*gh;
   const sx = W/gw, sy = H/gh;
@@ -3736,9 +3740,11 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   const inks = P.marks.map(() => new Float32Array(N).fill(-40));
   // plan (du): 配置の判定だけを、出力の画素数に依存しない間隔の格子で行う。描く格子は 1 画素より細かくできず、
   // 高スケールでは縮小プレビューと書き出しで間隔が違う。大きな図形を他の版へ寄せる・避けさせる図案では、
-  // その差で候補の順位が入れ替わり、別の絵になる
+  // その差で候補の順位が入れ替わり、別の絵になる。
+  // 細長い画像の高スケールでは布が広くなりすぎるので、描く格子と同じ節点数で頭打ちにする (間隔は W と H だけで決まる)
   const G = {gw, gh, sx, sy};
-  const PG = P.plan ? {gw: Math.max(4, Math.round(W/P.plan)), gh: Math.max(4, Math.round(H/P.plan))} : G;
+  const step = P.plan && Math.max(P.plan, Math.sqrt(W*H)/LAYER_GRID_MAX);
+  const PG = P.plan ? {gw: Math.max(4, Math.round(W/step)), gh: Math.max(4, Math.round(H/step))} : G;
   if(P.plan){ PG.sx = W/PG.gw; PG.sy = H/PG.gh; }
   const plans = P.plan ? P.marks.map(() => new Float32Array(PG.gw*PG.gh).fill(-40)) : inks;
   const cellIn = (g, x, y) => wrapI(Math.round(y/g.sy), g.gh)*g.gw + wrapI(Math.round(x/g.sx), g.gw);
@@ -5759,13 +5765,15 @@ export const PRESETS = {
     // 実測: refs/private/jgsdf1_3.jpg (Camopedia の Japan_comp3.jpg) の後期側から、透かしと文字を除いた 3 区画
     // (x 435〜799、y 0〜269 / 335〜479 / 515〜598) を縦につなぎ、
     // node tools/extract-palette.mjs <つないだ画像> 4 --core=2 --max-edge=700 --median=5 --chroma=3
-    // 面積比 (jgsdf1.jpg と上の画像の平均): 地 0.38 / 緑 0.21 / 赤茶 0.145 / 焦茶 0.27
-    colors:[{name:'ペールグレーグリーン', hex:'#b2b6ad'}, {name:'グリーン', hex:'#546d66'}, {name:'レッドブラウン', hex:'#7a564f'}, {name:'マホガニーブラウン', hex:'#515150'}],
-    flat:true, plan:8, minFrag:220, rippleSize:[62,50],
+    // jgsdf1.jpg (透かしを除く) の同じ測り方は 9b9f9d / 42605b / 6a5053 / 4f4c4a。全体に暗く、地の緑みも出ないので使わない。
+    // 暗色は収集家の呼び名がマホガニーブラウンだが、どちらの写真でもほぼ無彩色なので、実測値に合う名前にする
+    // 面積比 (jgsdf1.jpg と上の画像の平均): 地 0.38 / 緑 0.21 / 赤茶 0.145 / チャコール 0.27
+    colors:[{name:'ペールグレーグリーン', hex:'#b2b6ad'}, {name:'グリーン', hex:'#546d66'}, {name:'レッドブラウン', hex:'#7b564f'}, {name:'チャコールグレー', hex:'#515150'}],
+    flat:true, plan:8, aspectEdge:768, minFrag:220, rippleSize:[62,50],   // aspectEdge は Preview.tsx の PREVIEW_EDGE と同じ値
     patches:[],
     // 版ごとに「太い胴から腕が出る塊」と「曲がった帯」を混ぜる。塊だけでは同じ形の繰り返しに見え、帯だけでは広い面が出ない。
     // 後の版は先の版を避けて置く (avoid)。重ねると腕が他の色の塊を横切り、縁を接して並ぶ実物の配置にならない。
-    // 焦茶を最後に刷るのは、腕の間に緑や赤茶が挟まって見える実物に合わせるため
+    // チャコールを最後に刷るのは、腕の間に緑や赤茶が挟まって見える実物に合わせるため
     marks:[
       {color:1, ripple:7, round:3, cover:.275, draw:[
         {ink:'fang', n:3.8, len:[320,520], r:[32,58], arms:[2,4], slope:[-.35,.35], steep:.3, fork:.35, body:.5, hook:1, gap:420},

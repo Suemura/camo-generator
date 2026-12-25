@@ -1194,15 +1194,25 @@ function applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, top, targetFrac, see
 // 最近傍で実寸に広げる。意図: ABU のようなピクセル迷彩は輪郭がすべて縦横の階段で、実寸で合成すると
 // 端数の参照位置とパッチの輪郭がセルの途中を通り、階段の幅が不揃いになって欠けたセルが残る。
 // 格子の上なら継ぎ目もセルの境目にしか通らない。grid を返すので SVG も同じ図形になる。
-// P.cells = scale 1 で横幅に入るセル数。出力寸法によらないので、プレビューと書き出しが同じ絵になる
-const CELLS_MAX = 512;   // 横のセル数の上限。これを超える scale ではソースを間引いて参照する
+// P.cells = scale 1 で横幅に入るセル数。
+const CELLS_MAX = 512;    // 横のセル数の上限。これを超える scale ではソースを間引いて参照する
+const CELLS_EDGE = 768;   // 格子を決める基準の長辺。src/components/Preview.tsx の PREVIEW_EDGE と同じ値にする
+// 横 gw / 縦 gh のセル数。書き出しの画素数から直接決めると、プレビュー寸法の丸めだけで gh が 1 行ずれ、
+// パッチの配置がすべて変わる。そこで src/lib/generate.ts の previewSize と同じ式で長辺を CELLS_EDGE に縮め、
+// その寸法から決める。1 セル 1px の下限もこの寸法で見るので、縦長で gw が抑えられる scale でも一致する。
+// 絵が一致しないことがある条件:
+//   - 長辺が CELLS_EDGE 未満の画像どうし、またはそれと大きい画像 (192px の粗いプレビューなど)
+//   - 縦横比が 12:1 を超える (previewSize が短辺を 64px に引き上げ、プレビューの縦横比自体が変わる)
+//   - 書き出しを長辺 2048px に縮めた共有画像。2 回丸めるので、CELLS_EDGE に縮めた短辺が 1px ずれることがある。
+//     UI の用紙・生地では Letter (短辺 593.45) だけが当たり、多くの scale で 1 セルずれる
+export function cellGrid(w, h, scale, P){
+  const s = Math.min(1, CELLS_EDGE / Math.max(w, h));
+  const cw = Math.max(1, Math.round(w*s)), ch = Math.max(1, Math.round(h*s));
+  const gw = Math.min(cw, CELLS_MAX, Math.max(8, Math.round(P.cells * scale)));
+  return {gw, gh: Math.min(ch, Math.max(4, Math.round(gw*ch/cw)))};
+}
 function quiltOnCells(w, h, seed, scale, P, opt){
-  let gw = Math.min(w, CELLS_MAX, Math.max(8, Math.round(P.cells * scale)));
-  let gh = Math.min(h, Math.max(4, Math.round(h * gw / w)));
-  const long = Math.max(gw, gh);
-  if(long > 2*CELLS_MAX){   // 縦長: 長辺で抑える
-    gw = Math.max(1, Math.round(gw * 2*CELLS_MAX / long)); gh = Math.max(1, Math.round(gh * 2*CELLS_MAX / long));
-  }
+  const {gw, gh} = cellGrid(w, h, scale, P);
   const k = Math.max(1, P.cells * scale / gw);   // 1 セルが参照するソースのセル数
   const {index: cell} = genQuilt(gw, gh, seed, 1, {
     ...P, cells: 0, organic: false, cellSrc: 0,
@@ -4674,11 +4684,12 @@ export const PRESETS = {
     // cells 128: 512px で 1 セル 4px。参照の短辺に入るセル数 (約 140) に近く、実物比較で縮尺が揃う
     // patchR 25: 単位はセル。緑の帯の太さ (約 20 セル) より大きく、512px に 18 枚入る
     // slopeLock: ほつれは右上がり。反転で傾きが逆になると流れが折れる
-    // spread: ソースは 160x117 セルで 1 リピートに満たない。同じ幹と扇の反復を減らす
+    // spread: ソースは 160x117 セルで 1 リピートに満たない。同じ幹と扇の反復を減らす。
+    //   0.5 より 0.7 のほうが、シードごとの緑の面積比の振れも小さい
     // frac はソース図案の実測面積比
     name: 'ABU デジタルタイガーストライプ風 (米空軍)', kind: 'quilt', src: 'abu', ref: 'abu',
-    cells: 128, patchR: 25, slopeLock: true, spread: 0.5, fragCells: 2,
-    frac: [0.223, 0.313, 0.394, 0.071], divw: [1, 1, 1, 1],
+    cells: 128, patchR: 25, slopeLock: true, spread: 0.7, fragCells: 2,
+    frac: [0.225, 0.310, 0.402, 0.063], divw: [1, 1, 1, 1],
     // 実測: node tools/extract-palette.mjs refs/private/abu.jpg 4 --crop=1000,700,800,800 --max-edge=800 --core=3 --median=9 --blur=3 --chroma=5
     //   写真全体で測ると緑とスレートブルーが明るさのムラに埋もれるので、明るさの揃った中央だけで測る
     colors: [

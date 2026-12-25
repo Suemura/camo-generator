@@ -38,7 +38,7 @@ export function findRef(key, root = path.resolve(import.meta.dirname, "..")) {
 export async function loadRgba(file, opt = {}) {
   const { default: sharp } = await import("sharp");
   let img = sharp(file).rotate(); // EXIF の向きを反映
-  if (opt.turn) img = sharp(await img.toBuffer()).rotate(opt.turn);
+  if (opt.turn) img = sharp(await img.png().toBuffer()).rotate(opt.turn);
   if (opt.crop) {
     const [left, top, width, height] = opt.crop;
     img = sharp(await img.png().toBuffer()).extract({ left, top, width, height });

@@ -5728,15 +5728,19 @@ export function genMottle(w, h, seed, scale, P, opt={}){
 //   rough しきい値に混ぜる白色ノイズ。大きいほど粒がつながって固まる
 //   lobes {n 芯の数, r 芯の半径, step 芯の間隔, link 芯どうしを帯でつなぐ確率} / fringe 粒の届く距離
 //   profile [[芯の縁からの距離 (fringe の倍数), 濃さ], ...]
-//   streak {gap 筋の間隔, tuft 筋の束の間隔, amp 濃さの差, len 届く距離の差, core 芯の縁の凹凸}
+//   streak {gap 筋の間隔, tuft 筋の束の間隔, amp 濃さの差, len 届く距離の差, core 芯の縁の凹凸}。無ければ筋の無い雲になる
+//   lobes.lean 芯を継ぐ向きを、斑ごとに決めた 1 本の軸からこの角度 (ラジアン) までに抑える。小さいほど細長い斑になる
+//   pixel 粒を縦横に揃った正方形にする。正方形の格子 (grid) を返すので SVG でも書き出せる。jitter は使わない
 // 寸法はすべて参照画像の px (scale 1 のキャンバス幅 = P.view)。斑の配置・面積合わせ・粒の格子は基準寸法 (refSize) から決め、
 // 画素を塗る所だけが出力の画素数を見る。周期的にしか作らないため opt.tileable は見ない。計算量が画素数に線形なので opt.baseMax も見ない。
 export function genBurst(w, h, seed, scale, P, opt={}){
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
   const { rw, rh } = refSize(w, h, opt);
   const W = P.view*scale, H = W*rh/rw, TAU = Math.PI*2;
-  // 粒はプレビューで 1.5px を下回らせない (それより細かいと灰色に潰れる)。間隔だけを広げ、濃さは変えない
-  const grain = Math.max(P.grain, 1.5*previewPx(rw, rh)*W/rw);
+  const pixel = !!P.pixel, streak = P.streak ?? {gap: 1e9, tuft: 1e9, amp: 0, len: 0, core: 0};
+  // 粒はプレビューで 1.5px を下回らせない (それより細かいと灰色に潰れる)。間隔だけを広げ、濃さは変えない。
+  // 正方形は 2.5px を下限にする (1px と 2px の辺が混ざると、大きさのそろった正方形に見えない)
+  const grain = Math.max(P.grain, (pixel ? 2.5 : 1.5)*previewPx(rw, rh)*W/rw);
   const nx = Math.max(3, Math.round(W/grain)), ny = Math.max(3, Math.round(H/grain));
   const rng = mulberry32(seed ^ 0x6b57);
 
@@ -5766,12 +5770,12 @@ export function genBurst(w, h, seed, scale, P, opt={}){
   // 斑の形: 芯を枝分かれに継ぎ足す。継ぐ向きは、ほかの芯から離れる候補を採る (丸く固まらせない)
   const lobes = [];
   for(const s of spots){
-    const n = randInt(rng, P.lobes.n[0], P.lobes.n[1]+1), own = [];
+    const n = randInt(rng, P.lobes.n[0], P.lobes.n[1]+1), own = [], axis = hash2(lobes.length, 7, seed ^ 0x3d29)*TAU, lean = P.lobes.lean;
     for(let k=0;k<n;k++){
       const r = k ? P.lobes.r[0] + (P.lobes.r[1]-P.lobes.r[0])*rng()**1.5 : P.lobes.r[1], fringe = randRange(rng, ...P.fringe);
       let at = {x: 0, y: 0, dx: 0, dy: 0}, far = -1;
       for(let c=0;c<3 && k;c++){
-        const q = own[Math.floor(rng()*k)], a = rng()*TAU, d = randRange(rng, ...P.lobes.step);
+        const q = own[Math.floor(rng()*k)], b = rng(), a = lean == null ? b*TAU : axis + (b < .5 ? 0 : TAU/2) + (b*4%2-1)*lean, d = randRange(rng, ...P.lobes.step);
         const x = q.x + Math.cos(a)*d, y = q.y + Math.sin(a)*d;
         let m = Infinity;
         for(const o of own) m = Math.min(m, Math.hypot(o.x-x, o.y-y));
@@ -5781,8 +5785,8 @@ export function genBurst(w, h, seed, scale, P, opt={}){
       if(rng() >= P.lobes.link) at.dx = at.dy = 0;
       const around = TAU*(r + fringe*.7) + 2*Math.hypot(at.dx, at.dy), id = (lobes.length + k)*8;
       own.push({...at, s, r, fringe, bend: ring(5, id), edge: ring(11, id+1), len: ring(7, id+2),
-        tuft: ring(Math.max(8, Math.round(around/P.streak.tuft)), id+3),
-        streak: ring(2*Math.max(4, Math.round(around/Math.max(P.streak.gap, 4*grain))), id+4, true)});
+        tuft: ring(Math.max(8, Math.round(around/streak.tuft)), id+3),
+        streak: ring(2*Math.max(4, Math.round(around/Math.max(streak.gap, 4*grain))), id+4, true)});
     }
     // 斑の重心を置き場所に合わせる
     const mx = own.reduce((a, o) => a+o.x, 0)/n, my = own.reduce((a, o) => a+o.y, 0)/n;
@@ -5814,9 +5818,9 @@ export function genBurst(w, h, seed, scale, P, opt={}){
           const a = Math.min(.999999, (cap < 0 ? cap + around : cap)/around);
           const q = row + wrapI(i, gx), z = (L.streak(a) + L.tuft(a))*.6;
           const core = k*(L.r + ((L.r0 ?? 0) - L.r)*(len ? m/len : 0))*(1 + .3*L.bend(a) + .15*L.edge(a));
-          const t = (d - core - k*P.streak.core*z)/(k*L.fringe*(1 + .5*L.len(a) + P.streak.len*z));
+          const t = (d - core - k*streak.core*z)/(k*L.fringe*(1 + .5*L.len(a) + streak.len*z));
           if(t >= end) continue;
-          const c = prof(t)*(1 + P.streak.amp*z*Math.min(1, Math.max(0, .3 + t*1.5)));
+          const c = prof(t)*(1 + streak.amp*z*Math.min(1, Math.max(0, .3 + t*1.5)));
           if(c > F[q]) F[q] = c;
         }
       }
@@ -5834,16 +5838,29 @@ export function genBurst(w, h, seed, scale, P, opt={}){
     if(sum/F.length > P.area) hi = k; else lo = k;
   }
   if(progress) progress(.2);
-  const F = paint(nx, ny, Math.sqrt(lo*hi)), on = new Uint8Array(nx*ny), px = new Float32Array(nx*ny), py = new Float32Array(nx*ny);
+  const F = paint(nx, ny, Math.sqrt(lo*hi)), on = new Uint8Array(nx*ny);
   const blue = blueNoise();
   for(let q=0;q<on.length;q++){
     const i = q%nx, j = (q/nx)|0;
     on[q] = blue[(j&63)*64 + (i&63)] + P.rough*(hash2(i, j, seed ^ 0x51c3)-.5) < F[q]*(1+P.rough) - P.rough/2 ? 1 : 0;
+  }
+  if(progress) progress(.4);
+  if(pixel){
+    const out = new Uint8Array(w*h);
+    for(let y=0;y<h;y++){
+      const row = Math.floor((y+.5)*ny/h)*nx;
+      for(let x=0;x<w;x++) out[y*w+x] = on[row + Math.floor((x+.5)*nx/w)];
+    }
+    if(progress) progress(1);
+    return {type:'burst', w, h, index: out, grid: {gw: nx, gh: ny, cellPx: w/nx, cellColor: on}};
+  }
+
+  const px = new Float32Array(nx*ny), py = new Float32Array(nx*ny);
+  for(let q=0;q<on.length;q++){
+    const i = q%nx, j = (q/nx)|0;
     px[q] = i + .5 + P.jitter*(hash2(i, j, seed ^ 0x1f3b) - .5);
     py[q] = j + .5 + P.jitter*(hash2(i, j, seed ^ 0x2e75) - .5);
   }
-  if(progress) progress(.4);
-
   // 粒: 揺らした格子点を、近いほど重く混ぜた多数決で塗る。つながった粒は丸く溶け、孤立した粒も残る
   const out = new Uint8Array(w*h);
   for(let y=0;y<h;y++){

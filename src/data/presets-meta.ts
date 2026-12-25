@@ -1194,8 +1194,8 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
   dpnu: {
     label: { ja: "DPNU 風 (オーストラリア海軍)", en: "DPNU-inspired (Royal Australian Navy)" },
     note: {
-      ja: "2008〜 5 色。DPCU の丸い斑点を灰色系に",
-      en: "2008– 5 colors. DPCU’s round spots in greys",
+      ja: "2008〜2020 年代初め 5 色。DPCU の丸い斑点を灰色系に",
+      en: "2008–early 2020s 5 colors. DPCU’s round spots in greys",
     },
     country: "au",
     group: "woodland",

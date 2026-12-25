@@ -7848,7 +7848,7 @@
     },
     "note": "地の色。面積が最も広い",
     "noteEn": "Ground color. Largest area",
-    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=1 --median=3 --chroma=2 --flatten=80。参照は Camopedia「Japan」(https://camopedia.org/index.php/Japan) の布地写真で、布の測色値ではない。紫への色かぶりの有無は未確認。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=1 --max-edge=600 --median=3 --chroma=2 --flatten=80 --crop=0,0,600,290。参照は Camopedia「Japan」(https://camopedia.org/index.php/Japan) の布地写真 Japan10.jpg で、布の測色値ではない。紫への色かぶりの有無は未確認。画像はリポジトリに含めない"
   },
   {
     "id": "jmsdf-digital-blue-grey",
@@ -7865,7 +7865,7 @@
     },
     "note": "横に長く連なる塊",
     "noteEn": "Long sideways clusters",
-    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=1 --median=3 --chroma=2 --flatten=80。参照は Camopedia「Japan」(https://camopedia.org/index.php/Japan) の布地写真で、布の測色値ではない。紫への色かぶりの有無は未確認。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=1 --max-edge=600 --median=3 --chroma=2 --flatten=80 --crop=0,0,600,290。参照は Camopedia「Japan」(https://camopedia.org/index.php/Japan) の布地写真 Japan10.jpg で、布の測色値ではない。紫への色かぶりの有無は未確認。画像はリポジトリに含めない"
   },
   {
     "id": "jmsdf-digital-pale-blue",
@@ -7882,7 +7882,7 @@
     },
     "note": "青灰の塊に沿う細い筋",
     "noteEn": "Thin streaks along the blue-grey clusters",
-    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=1 --median=3 --chroma=2 --flatten=80。参照は Camopedia「Japan」(https://camopedia.org/index.php/Japan) の布地写真で、布の測色値ではない。紫への色かぶりの有無は未確認。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=1 --max-edge=600 --median=3 --chroma=2 --flatten=80 --crop=0,0,600,290。参照は Camopedia「Japan」(https://camopedia.org/index.php/Japan) の布地写真 Japan10.jpg で、布の測色値ではない。紫への色かぶりの有無は未確認。画像はリポジトリに含めない"
   },
   {
     "id": "jmsdf-digital-dark-grey",
@@ -7899,7 +7899,7 @@
     },
     "note": "地に散る短い片",
     "noteEn": "Short pieces scattered on the ground",
-    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=1 --median=3 --chroma=2 --flatten=80。参照は Camopedia「Japan」(https://camopedia.org/index.php/Japan) の布地写真で、布の測色値ではない。紫への色かぶりの有無は未確認。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=1 --max-edge=600 --median=3 --chroma=2 --flatten=80 --crop=0,0,600,290。参照は Camopedia「Japan」(https://camopedia.org/index.php/Japan) の布地写真 Japan10.jpg で、布の測色値ではない。紫への色かぶりの有無は未確認。画像はリポジトリに含めない"
   },
   {
     "id": "rmn-digital-grey-brown",
@@ -7916,7 +7916,7 @@
     },
     "note": "オフホワイトと入り組む地の色",
     "noteEn": "Ground color interlocking with off-white",
-    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --median=5 --chroma=2 (ネイビーブルーのみ --core=1 --chroma=1.5 の部分範囲)。参照は Camopedia「Malaysia」(https://camopedia.org/index.php/Malaysia) の布地写真で、布の測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2 --crop=0,0,600,270 (ネイビーブルーのみ --core=1 --max-edge=600 --chroma=1.5 --crop=400,370,200,130)。参照は Camopedia「Malaysia」(https://camopedia.org/index.php/Malaysia) の布地写真 Malaysia22.jpg で、布の測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "rmn-digital-off-white",
@@ -7933,7 +7933,7 @@
     },
     "note": "最も明るい版",
     "noteEn": "Lightest layer",
-    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --median=5 --chroma=2 (ネイビーブルーのみ --core=1 --chroma=1.5 の部分範囲)。参照は Camopedia「Malaysia」(https://camopedia.org/index.php/Malaysia) の布地写真で、布の測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2 --crop=0,0,600,270 (ネイビーブルーのみ --core=1 --max-edge=600 --chroma=1.5 --crop=400,370,200,130)。参照は Camopedia「Malaysia」(https://camopedia.org/index.php/Malaysia) の布地写真 Malaysia22.jpg で、布の測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "rmn-digital-blue",
@@ -7950,7 +7950,7 @@
     },
     "note": "全面に散る大小の塊",
     "noteEn": "Clusters of all sizes across the pattern",
-    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --median=5 --chroma=2 (ネイビーブルーのみ --core=1 --chroma=1.5 の部分範囲)。参照は Camopedia「Malaysia」(https://camopedia.org/index.php/Malaysia) の布地写真で、布の測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2 --crop=0,0,600,270 (ネイビーブルーのみ --core=1 --max-edge=600 --chroma=1.5 --crop=400,370,200,130)。参照は Camopedia「Malaysia」(https://camopedia.org/index.php/Malaysia) の布地写真 Malaysia22.jpg で、布の測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "rmn-digital-navy-blue",
@@ -7967,7 +7967,7 @@
     },
     "note": "小さな塊。面積は最小",
     "noteEn": "Small clusters. Smallest area",
-    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --median=5 --chroma=2 (ネイビーブルーのみ --core=1 --chroma=1.5 の部分範囲)。参照は Camopedia「Malaysia」(https://camopedia.org/index.php/Malaysia) の布地写真で、布の測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2 --crop=0,0,600,270 (ネイビーブルーのみ --core=1 --max-edge=600 --chroma=1.5 --crop=400,370,200,130)。参照は Camopedia「Malaysia」(https://camopedia.org/index.php/Malaysia) の布地写真 Malaysia22.jpg で、布の測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "pcg-blue-grey-green",
@@ -7984,7 +7984,7 @@
     },
     "note": "紺と組み合う地の色",
     "noteEn": "Ground color interlocking with navy",
-    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --median=5 --chroma=2。参照は Camopedia「Philippines」(https://camopedia.org/index.php/Philippines) の布地写真で、布の測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2 --crop=0,0,600,255。参照は Camopedia「Philippines」(https://camopedia.org/index.php/Philippines) の布地写真 Philippines13.jpg で、布の測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "pcg-blue-navy-blue",
@@ -8001,7 +8001,7 @@
     },
     "note": "大きな塊",
     "noteEn": "Large clusters",
-    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --median=5 --chroma=2。参照は Camopedia「Philippines」(https://camopedia.org/index.php/Philippines) の布地写真で、布の測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2 --crop=0,0,600,255。参照は Camopedia「Philippines」(https://camopedia.org/index.php/Philippines) の布地写真 Philippines13.jpg で、布の測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "pcg-blue-light-grey",
@@ -8018,7 +8018,7 @@
     },
     "note": "横に流れる塊と小片",
     "noteEn": "Sideways clusters and small pieces",
-    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --median=5 --chroma=2。参照は Camopedia「Philippines」(https://camopedia.org/index.php/Philippines) の布地写真で、布の測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2 --crop=0,0,600,255。参照は Camopedia「Philippines」(https://camopedia.org/index.php/Philippines) の布地写真 Philippines13.jpg で、布の測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "pcg-blue-black",
@@ -8035,7 +8035,7 @@
     },
     "note": "横に流れるまとまった塊",
     "noteEn": "Compact sideways clusters",
-    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --median=5 --chroma=2。参照は Camopedia「Philippines」(https://camopedia.org/index.php/Philippines) の布地写真で、布の測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2 --crop=0,0,600,255。参照は Camopedia「Philippines」(https://camopedia.org/index.php/Philippines) の布地写真 Philippines13.jpg で、布の測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "dpnu-pale-grey",
@@ -8052,7 +8052,7 @@
     },
     "note": "最も明るい版。DPCU のサンドに当たる",
     "noteEn": "Lightest layer, in place of sand in DPCU",
-    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=6 --core=3 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真で、布の測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=6 --core=3 --max-edge=600 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真 Australia9.jpg で、布の測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "dpnu-olive-green",
@@ -8069,7 +8069,7 @@
     },
     "note": "DPCU のミッドグリーンに当たる",
     "noteEn": "In place of mid green in DPCU",
-    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=6 --core=3 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真で、布の測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=6 --core=3 --max-edge=600 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真 Australia9.jpg で、布の測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "dpnu-light-grey",
@@ -8086,7 +8086,7 @@
     },
     "note": "広く続く明るい灰",
     "noteEn": "Broad, continuous light grey",
-    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=6 --core=3 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真で、布の測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=6 --core=3 --max-edge=600 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真 Australia9.jpg で、布の測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "dpnu-grey",
@@ -8103,7 +8103,7 @@
     },
     "note": "他の色の間に挟まる中間の灰",
     "noteEn": "Mid grey between the other colors",
-    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=6 --core=3 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真で、布の測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=6 --core=3 --max-edge=600 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真 Australia9.jpg で、布の測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "dpnu-dark-grey",
@@ -8120,7 +8120,7 @@
     },
     "note": "青みのある丸い斑点",
     "noteEn": "Round spots with a blue cast",
-    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=6 --core=3 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真で、布の測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=6 --core=3 --max-edge=600 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真 Australia9.jpg で、布の測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "pla99-navy-pale-lavender",
@@ -8137,7 +8137,7 @@
     },
     "note": "最も明るい版。M81 のサンドに当たる",
     "noteEn": "Lightest layer, in place of sand in M81",
-    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=3 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真で、布の測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=3 --max-edge=600 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China33.jpg で、布の測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "pla99-navy-slate-blue",
@@ -8154,7 +8154,7 @@
     },
     "note": "M81 のグリーンに当たる",
     "noteEn": "In place of green in M81",
-    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=3 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真で、布の測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=3 --max-edge=600 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China33.jpg で、布の測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "pla99-navy-blue-grey",
@@ -8171,7 +8171,7 @@
     },
     "note": "M81 のブラウンに当たる。面積が最も広い",
     "noteEn": "In place of brown in M81. Largest area",
-    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=3 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真で、布の測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=3 --max-edge=600 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China33.jpg で、布の測色値ではない。画像はリポジトリに含めない"
   },
   {
     "id": "pla99-navy-black",
@@ -8188,6 +8188,6 @@
     },
     "note": "最上層の枝。実測では真っ黒ではなく暗い灰",
     "noteEn": "Branches on top. Measured as dark grey rather than pure black",
-    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=3 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真で、布の測色値ではない。画像はリポジトリに含めない"
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=3 --max-edge=600 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China33.jpg で、布の測色値ではない。画像はリポジトリに含めない"
   }
 ]

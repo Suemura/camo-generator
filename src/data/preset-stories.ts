@@ -1256,8 +1256,8 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       en: "A working-uniform camouflage adopted by the Royal Australian Navy in 2008. It recolors the army’s DPCU in greys, and patrol boat crews in the north received it first.",
     },
     trivia: {
-      ja: "上腕には反射テープが付く。迷彩服でありながら、海に落ちた乗員を見つけやすくするためのもの。",
-      en: "The upper arms carry reflective tape: although the uniform is camouflaged, the tape helps rescuers find a sailor who falls overboard.",
+      ja: "上腕には反射テープが付く。海に落ちた乗員を見つけやすくするためのもの。2021 年秋からは、マルチカム系の後継迷彩 MMPU への置き換えが始まった。",
+      en: "Reflective tape on the upper arms helps rescuers find a sailor who falls overboard. A MultiCam-style successor, MMPU, began replacing it in the fall of 2021.",
     },
     sources: [
       camopedia("Australia"),
@@ -1358,13 +1358,9 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["pla07", "xingkong21"],
   ["rok_granite", "wavepat"],
   ["auscam", "dpnu"],
-  ["dpnu", "nfp_navy"],
   ["woodland", "pla99_navy"],
   ["pla99_navy", "pla07_ocean"],
   ["jasdf_digital", "jmsdf_digital"],
-  ["nwu1", "jmsdf_digital"],
-  ["nwu1", "pcg_blue"],
-  ["rmn_digital", "pcg_blue"],
 ];
 
 export function relatedPresets(key: PresetKey): PresetKey[] {

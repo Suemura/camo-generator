@@ -726,6 +726,8 @@ function growLayer(grid, gw, gh, rng, o){
   // seedReach: seedNear の色から離れていても、マンハッタン距離 seedReach 以内なら種を置く (トーロスの枝に付く葉)。
   // apart と組にすると、先の塊の隣に 1 セルの隙間を空けて次の塊が並ぶ。seedNear だけでは種が必ず接するので、apart が種を全て捨てる。
   // 種は食える空きセルに限る (塊の内側に落ちて試行を使い切らないように)。タイル時だけ端を越えて探す
+  // 距離は、この層で先に添えた塊からも測る (同じ色なので)。そのため、前の層の塊からは seedReach より離れることがある。
+  // 60 回探して見つからなければ、seedNear だけのときと同じく任意の位置に置く (トーロスでは起きていない)
   const withinReach = (x, y)=>{
     if(!o.canEat.has(grid[y*gw+x])) return false;
     const R = o.seedReach;

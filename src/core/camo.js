@@ -4197,12 +4197,11 @@ export function genLayered(w, h, seed, scale, P, opt={}){
 export function genVine(w, h, seed, scale, P, opt={}){
   const wrap = opt.tileable !== false;
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
-  // 本数と節点数は、プレビューと同じ長辺 768px に縮めた寸法の縦横比から決める。実寸から決めると、
-  // 端数の丸めで本数が 1 つずれ、プレビューと書き出しが別の絵になる。さらに長辺 / 短辺を 1/24 刻みに丸め、
-  // 192px の粗いプレビューと 2048px の共有画像でも (UI の用紙・画素プリセットなら) 同じ本数にする。
-  // px を自由入力した寸法では、縮小時の端数で縦横比が刻みの境界をまたぐと (例: 2150×3000)、
-  // この 2 つだけ節点数が変わって別の絵になりうる。768px のプレビューと書き出しは、縦横比 12:1 まで一致する
-  const shrink = 768 / Math.max(w, h), pw = Math.max(1, Math.round(w*shrink)), ph = Math.max(1, Math.round(h*shrink));
+  // 本数と節点数は、基準寸法 (opt.ref) を長辺 768px に縮めた縦横比から決める。出力の画素数から決めると、
+  // 端数の丸めで本数が 1 つずれ、プレビューと書き出しが別の絵になる。opt.ref が無い呼び出しでも
+  // 寸法違いで本数が揃いやすいように、長辺 / 短辺をさらに 1/24 刻みに丸める
+  const {rw, rh} = refSize(w, h, opt);
+  const shrink = 768 / Math.max(rw, rh), pw = Math.max(1, Math.round(rw*shrink)), ph = Math.max(1, Math.round(rh*shrink));
   const aspect = Math.round(Math.max(pw, ph)/Math.min(pw, ph)*24)/24;
   const ratio = ph >= pw ? aspect : 1/aspect;
   // 横長では高さが間隔の minTall 倍を下回らないように本数を増やす (縦に節点が足りないと蛇行も穴も出ない)

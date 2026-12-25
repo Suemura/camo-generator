@@ -1417,8 +1417,8 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
   },
   k17_coast: {
     summary: {
-      ja: "ベトナム人民軍が 2017 年に導入した K17 迷彩の沿岸警備隊型。淡い水色の地に、黒・青・灰を重ねる。",
-      en: "The Coast Guard version of K17, introduced by the Vietnam People’s Army in 2017. It puts black, blue and grey on pale blue.",
+      ja: "ベトナム人民軍が 2017 年に導入した K17 迷彩の沿岸警備隊型。淡い水色・黒・青・灰の 4 色で、海軍型と同じ原図を使う。",
+      en: "The Coast Guard version of K17, introduced by the Vietnam People’s Army in 2017. It combines pale blue, black, blue and grey, using the same design as the Navy version.",
     },
     trivia: {
       ja: "K17 には、国連平和維持活動の要員に支給された乾燥地向けの配色もある。",
@@ -1432,8 +1432,8 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       en: "A blue version of K07, the woodland-style pattern the Vietnam People’s Army adopted in 2007. The Coast Guard adopted it, and naval infantry wore it too.",
     },
     trivia: {
-      ja: "元の陸軍型は、明るい黄緑の地から「ライム・ウッドランド」とも呼ばれる。",
-      en: "The original Army version is sometimes nicknamed “lime woodland” after its lime green base.",
+      ja: "元の K07 は全軍で使われ、明るい黄緑の地から「ライム・ウッドランド」とも呼ばれる。",
+      en: "The original K07, worn by all branches, is sometimes nicknamed “lime woodland” after its lime green base.",
     },
     sources: [camopedia("Vietnam")],
   },
@@ -1590,7 +1590,6 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["jasdf_digital", "jmsdf_digital"],
   ["k17_navy", "k17_coast"],
   ["k07_coast", "k17_coast"],
-  ["woodland", "k07_coast"],
   ["pla_ripple", "pla_oceanic90"],
   ["pla_oceanic90", "pla99_navy"],
   ["dpnu", "mmpu"],

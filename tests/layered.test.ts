@@ -522,3 +522,41 @@ describe("vsr93 (縦に流れる塊)", () => {
     });
   }
 });
+
+describe("m2015hu (硬い境界の重ね刷りと途切れた枝)", () => {
+  // 参照の実測: サンド / ダークタン / 銅茶 / オリーブ / 緑 / 焦げ茶 / クリーム
+  const REF = [0.28, 0.15, 0.125, 0.1, 0.205, 0.085, 0.05];
+  const SEEDS = [1234, 777, 211025];
+
+  for (const [w, h, scale, tol] of [
+    [512, 512, 1, 0.06],
+    [512, 512, 2, 0.05],
+    [256, 1024, 1, 0.08],
+    [1024, 256, 1, 0.08],
+  ]) {
+    it(`${w}×${h} ×${scale}: 面積比が実測に近く、中間色を含まない`, () => {
+      for (const seed of SEEDS) {
+        const { index } = generate("m2015hu", w, h, seed, scale);
+        const n = new Array(7).fill(0);
+        for (const c of index) n[c]++; // 7 以上 (中間色) が混ざると合計が合わなくなる
+        expect(n.slice(0, 7).reduce((a, b) => a + b)).toBe(w * h);
+        REF.forEach((v, c) => {
+          expect(Math.abs(n[c] / index.length - v), `色 ${c}`).toBeLessThan(tol);
+        });
+      }
+    });
+  }
+
+  it("低スケールでも 7 色がすべて残る", () => {
+    for (const seed of SEEDS) {
+      expect(new Set(generate("m2015hu", 512, 512, seed, 0.4).index).size).toBe(7);
+    }
+  });
+
+  it("途切れた枝 (trail) を使う layered は m2015hu だけ", () => {
+    const users = (Object.keys(PRESETS) as (keyof typeof PRESETS)[]).filter(
+      (k) => PRESETS[k].kind === "layered" && JSON.stringify(PRESETS[k]).includes('"trail"'),
+    );
+    expect(users).toEqual(["m2015hu"]);
+  });
+});

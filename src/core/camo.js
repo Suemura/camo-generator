@@ -5509,10 +5509,10 @@ export function genSheaf(w, h, seed, scale, P, opt={}){
     const m = rag ? 26 : 20, L = [], R = [], p = r()*6.28, q = r()*6.28, curl = randRange(r, -.25, .25);
     for(let i=0;i<=m;i++){
       const t = i/m, d = a + turn*t + curl*Math.sin(t*5 + p), v = t < peak ? Math.pow(t/peak, .65) : Math.pow((1-t)/(1-peak), .85);
-      const nx = -Math.sin(d), ny = Math.cos(d), s = wide/2*v;
+      const nx = -Math.sin(d), ny = Math.cos(d), s = wide/2*v;   // 三角関数がこの手法の計算時間の大半なので、下で使い回す
       const l = s*(1 + .3*Math.sin(p + t*8) + (rag && r() < .16 ? randRange(r, -.5, 1)*rag : 0)), k = s*(1 + .3*Math.sin(q + t*9) + (rag && r() < .16 ? randRange(r, -.5, 1)*rag : 0));
       L.push([x + nx*l, y + ny*l]); R.push([x - nx*k, y - ny*k]);
-      x += Math.cos(d)*len/m; y += Math.sin(d)*len/m;
+      x += ny*len/m; y -= nx*len/m;
     }
     return L.concat(R.reverse());
   };
@@ -5549,7 +5549,8 @@ export function genSheaf(w, h, seed, scale, P, opt={}){
     }
     return ops;
   };
-  const sheaf = (r, S) => {
+  // solid: 面積合わせに使う面だけを作り、乱数列の末尾にある細線と点描を省く
+  const sheaf = (r, S, solid) => {
     const ops = [], a = r()*Math.PI*2, bend = (r() < .5 ? -1 : 1)*randRange(r, S.bend[0], S.bend[1]), g = randRange(r, .75, 1.2), len = randRange(r, S.spine[0], S.spine[1])*g;
     // 株の背骨: 曲率 bend の弧。u は葉先へ向かう位置 (0..1 が背骨、1 より先は葉先)、v は横へのずれ (du)
     const at = (u, v) => {
@@ -5573,6 +5574,7 @@ export function genSheaf(w, h, seed, scale, P, opt={}){
       put(S.blade, randRange(r, .45, 1.05), v*24, v*S.fan + randRange(r, -.12, .12), bend*randRange(r, .5, 1.5) + randRange(r, -.3, .3), randRange(r, .2, .5));
     }
     for(let k=count(r, S.slit.n);k>0;k--) put(S.slit, randRange(r, 0, 1.1), randRange(r, -30, 30), randRange(r, -.35, .35), bend*.5, randRange(r, .3, .7), {cut: true});
+    if(solid) return ops;
     // 細線: 片側に並ぶ、肋骨のような弧の列
     for(let n=count(r, S.hair.n), k=0, u0=randRange(r, -.1, .5), v0=randRange(r, 14, 40), t0=randRange(r, .2, .9);k<n;k++)
       put(S.hair, u0 + randRange(r, -.12, .3), side*(v0 + k*randRange(r, 6, 10)), side*t0 + randRange(r, -.12, .12), bend + randRange(r, -.2, .2), .4, {hair: true, keep: r()});
@@ -5587,7 +5589,8 @@ export function genSheaf(w, h, seed, scale, P, opt={}){
     ops.dots = dots;
     return ops;
   };
-  // 細線は基準の画面で 1px を割る太さなら、その比で間引き、残りを 1px に太らせる
+  // 細線の幅は基準の画面の 1.5px、点描の直径は 1.24px を下限にする。それより細いものは残りを下限まで太らせ、
+  // その分だけ (細線は幅の比、点描は面積の比で) 数を減らす
   const draw = (map, mw, mh, ops, x, y, z, bit, fine) => {
     for(const o of ops) if(!o.hair) fill(map, mw, mh, o.pts, x, y, z, bit, o.cut);
     if(!fine) return;
@@ -5605,7 +5608,12 @@ export function genSheaf(w, h, seed, scale, P, opt={}){
   };
   const step = Math.max(2.5, Math.sqrt(W*H)/1000), gw = Math.max(8, Math.round(W/step)), gh = Math.max(8, Math.round(H/step));
   [[P.shard, shard, 1], [P.sheaf, sheaf, 2]].forEach(([S, make, bit], li) => {
-    const rng = mulberry32((seed ^ (0x5e1f + li*0x2d3b)) >>> 0), nx = Math.max(1, Math.round(W/S.pitch)), ny = Math.max(1, Math.round(H/S.pitch)), n = nx*ny;
+    // 升目が多いとき (keep でないとき) は輪郭を保持せず、位置と乱数の開始点だけを残して、描くたびに作り直す。縦長の高スケールでは
+    // 図形が数万個になり、全頂点を持つと 2GB 近くになる。一部だけ保持する案は、回収が遅れて最大使用量がほとんど減らない。
+    // mulberry32 の状態は 1 回引くごとに一定の数だけ進むので、引いた回数から途中の状態を作れる
+    const salt = seed ^ (0x5e1f + li*0x2d3b), draws = mulberry32(salt), from = c => mulberry32((salt + Math.imul(c, 0x6D2B79F5)) | 0);
+    let calls = 0;
+    const rng = () => { calls++; return draws(); }, nx = Math.max(1, Math.round(W/S.pitch)), ny = Math.max(1, Math.round(H/S.pitch)), n = nx*ny, keep = n <= 2500;
     const order = Array.from({length: n}, (_, i) => i), map = new Uint8Array(gw*gh), put = [], target = S.frac*gw*gh;
     const area = m => { let on = 0; for(let i=0;i<m.length;i++) if(m[i]) on++; return on; };
     for(let i=n-1;i>0;i--){ const j = (rng()*(i+1))|0; [order[i], order[j]] = [order[j], order[i]]; }
@@ -5613,19 +5621,21 @@ export function genSheaf(w, h, seed, scale, P, opt={}){
     const every = Math.max(1, Math.floor(n/32));
     for(let k=0;k<n*3;k++){
       const i = order[k%n], o = (k/n|0)*.5, x = (i%nx + .5 + o + randRange(rng, -.4, .4))*W/nx, y = ((i/nx|0) + .5 + o + randRange(rng, -.4, .4))*H/ny;
-      const ops = make(rng, S);
-      put.push([ops, x, y]);
+      const start = calls, ops = make(rng, S);
+      put.push([start, x, y, keep ? ops : null]);
       draw(map, gw, gh, ops, x, y, 1, bit);
       if(k%every === 0 && area(map) >= target) break;
     }
     // 残りの差は全体の拡大縮小で合わせる。輪郭を太らせると、角と線の先が鈍る
     let z = 1;
     for(let t=0;t<4;t++){
+      const prev = z;
       z = Math.max(.45, Math.min(1.35, z*Math.sqrt(target/Math.max(1, area(map)))));
+      if(z === prev || t === 3) break;   // 大きさが動かないときと、もう測らない最後の回は描き直さない
       map.fill(0);
-      for(const [ops, x, y] of put) draw(map, gw, gh, ops, x, y, z, bit);
+      for(const [c, x, y, ops] of put) draw(map, gw, gh, ops ?? make(from(c), S, true), x, y, z, bit);
     }
-    for(const [ops, x, y] of put) draw(index, w, h, ops, x, y, z, bit, true);
+    for(const [c, x, y, ops] of put) draw(index, w, h, ops ?? make(from(c), S), x, y, z, bit, true);
     if(progress) progress((li+1)*.45);
   });
   if(progress) progress(1);

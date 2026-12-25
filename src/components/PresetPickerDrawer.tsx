@@ -17,6 +17,7 @@ import {
   type PresetMeta,
 } from "@/data/presets-meta";
 import { type L10n, type Lang, type MessageKey, pickOr, useI18n } from "@/i18n";
+import { Icon } from "./Icon";
 import { PresetDetail } from "./PresetDetail";
 import styles from "./PresetPickerDrawer.module.scss";
 
@@ -169,7 +170,7 @@ export function PresetPickerDrawer({ open, current, initialDetail, onPick, onClo
             onClick={onClose}
             aria-label={t("common.close")}
           >
-            ✕
+            <Icon name="close" />
           </button>
         </header>
         {detail ? (
@@ -237,7 +238,7 @@ export function PresetPickerDrawer({ open, current, initialDetail, onPick, onClo
                   <section key={g.key} className={styles.group}>
                     {g.label && (
                       <h3 id={headingId} className={styles.groupTitle}>
-                        {g.label} <span className="mono">{g.items.length}</span>
+                        {g.label} <span>{g.items.length}</span>
                       </h3>
                     )}
                     <div

@@ -69,14 +69,14 @@ export function PaletteSection({
               </label>
               <div className={styles.meta} tabIndex={lib ? 0 : -1}>
                 <span className={styles.name}>{name}</span>
-                <span className={`${styles.hex} mono`}>
+                <span className={styles.hex}>
                   {l ? `${l.std} ${l.code} · ` : ""}
                   {hex}
                 </span>
                 {l && (
                   <div className={styles.detail} role="tooltip">
                     <strong>{l.name}</strong>{" "}
-                    <span className="mono">
+                    <span>
                       {l.std} {l.code}
                     </span>
                     {l.note && <p>{l.note}</p>}

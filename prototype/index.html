@@ -2687,13 +2687,16 @@ function rasterShards(mesh, w, h, fill){
 //   鱗の角に近づくほど小さくなるので、線が 3 本集まる所が自然に太る。まとめた鱗の内側でも段差が出ない
 // genSplinter のパワー図は輪郭が直線で、間隔もキャンバス全体で一定 (ジッタ格子) なので使えない。
 // 図案は u ではなく「512px・scale 1.0 基準の単位」の W×H トーラス上で組み、画素数はラスタ化にだけ使う。
-// 点の取捨が画素数に左右されないので、プレビューと書き出しで同じ絵になる。
+// 点の取捨が画素数に左右されないので、縦横比の丸め (cellSites) が一致する限りプレビューと書き出しの配置は同じになる。
 // トーラス上で閉じるので opt.tileable は参照せず、縮小生成もしないので opt.baseMax も参照しない。
 function cellSites(w, h, seed, scale, P){
-  // 縦横比は 2 の対数で 1/48 刻みに丸める。縮小プレビューは高さの丸めで縦横比が僅かにずれ、
-  // そのまま使うと点の採否が変わって別の絵になる (丸めによる伸縮は最大 0.7%)
-  const ar = 2 ** (Math.round(Math.log2(h/w)*48)/48);
-  // 短辺に大きい鱗が 1 枚は収まる広さを確保する。極端な横長では、その分だけ図案を縮める
+  // 縦横比は 2 の対数で 1/24 刻みに丸める (丸めによる伸縮は最大 1.5%)。縮小プレビューは高さの丸めで縦横比が
+  // 僅かにずれ、そのまま使うと点の採否が変わって別の配置になる。よく使う比 (1:1 / 5:4 / 4:3 / √2 / 3:2 / 16:9 / 2:1 /
+  // Letter) は境目から離れているが、丸めの境目に近い比 (1200×1024 など) ではプレビューと書き出しが両側に分かれうる。
+  // ここには出力の縦横比が届かないので、これ以上は防げない
+  const ar = 2 ** (Math.round(Math.log2(h/w)*24)/24);
+  // 短辺に大きい鱗が 1 枚は収まる広さを確保する。短辺が足りない横長と低スケールでは、その分だけ図案を縮める。
+  // この間はスケールを変えても絵が変わらない。範囲は「横 ÷ 縦 × 0.29」以下 (16:9 は ×0.52、4:1 は ×1.17、8:1 は ×2.3、16:1 は ×4.7 まで)
   const W = 512*scale*Math.max(1, (P.minSpan ?? 150) / (512*scale*Math.min(1, ar))), H = W*ar;
   // 周期ノイズの格子数。軸ごとに 3 以上を保証し、低スケールや細長いキャンバスで場が一定値に潰れるのを防ぐ
   const gx = c => Math.max(3, Math.round(W/c)), gy = c => Math.max(3, Math.round(H/c));
@@ -2781,7 +2784,9 @@ function genCells(w, h, seed, scale, P, opt={}){
   const reach = P.warp.reduce((a, q) => a + q.amp, 0)*Math.SQRT2;
   const [k0, k1] = P.round, kmax = Math.max(k0, k1);
   const [t0, t1] = P.line, wob = noise(P.wobble.cell, 0x3f09), wa = P.wobble.amp, vary = P.vary ?? 0;
-  const tmax = Math.max(t0, t1)*(1 + vary)*(1 + wa), w0 = P.warpMin ?? 1;
+  // 線の幅は 1 画素を下回らせない。画素の中心 1 点で判定するので、細いと線が途切れて鱗どうしがつながる
+  const tmin = 0.5*Math.max(W/w, H/h);
+  const tmax = Math.max(tmin, Math.max(t0, t1)*(1 + vary)*(1 + wa)), w0 = P.warpMin ?? 1;
   const ux = W/w, uy = H/h, out = new Uint8Array(w*h);
   // 画素を区画に分け、届きうる点だけへ候補を絞ってから塗る。点の格子 1 マス分の候補は使い回す
   const bw = Math.max(4, Math.round(12/ux)), pool = new Map();
@@ -2832,7 +2837,7 @@ function genCells(w, h, seed, scale, P, opt={}){
         const k = k0 + (k1 - k0)*f;
         let sum = 0;
         for(let i=0; i<ng; i++) if(i !== a) sum += Math.exp((da - Math.sqrt(gd[i]))/k);
-        const half = (t1 + (t0 - t1)*f) * cv[a] * (1 + wa*2*(wob(px, py) - 0.5));
+        const half = Math.max(tmin, (t1 + (t0 - t1)*f) * cv[a] * (1 + wa*2*(wob(px, py) - 0.5)));
         // 他の鱗が無い (キャンバス全体が 1 枚) ときは線を引かない
         out[y*w + x] = sum > 0 && -k*Math.log(sum)/2 < half ? 1 : 0;
       }

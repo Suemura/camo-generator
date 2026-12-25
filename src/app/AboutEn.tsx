@@ -95,6 +95,11 @@ export function AboutEn() {
       <p>
         The typeface is <a href={LINKS.murecho}>{CREDITS.murecho}</a> (SIL OFL, self-hosted).
       </p>
+
+      <h2>Source code</h2>
+      <p>
+        Available on <a href={LINKS.repository}>GitHub</a>.
+      </p>
     </>
   );
 }

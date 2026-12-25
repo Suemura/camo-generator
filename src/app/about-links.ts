@@ -14,6 +14,7 @@ export const LINKS = {
   ccBy20: "https://creativecommons.org/licenses/by/2.0/",
   ccBy30: "https://creativecommons.org/licenses/by/3.0/",
   camogen: "https://github.com/glederrey/camogen",
+  repository: "https://github.com/Suemura/camo-generator",
   murecho: "https://github.com/positype/Murecho-Project",
 } as const;
 

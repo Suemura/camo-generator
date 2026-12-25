@@ -1,7 +1,6 @@
 // 迷彩プリセットのピッカー: 大カテゴリ (すべて / 用途 / 国 / 系統 / 年代) をタブで切替、
 // その軸のタグをチップで絞り込む。タグ未選択時はタグごとに見出しを付けてグループ表示する。
 // 各カードの ⓘ から由来の説明 (PresetDetail) に切り替えられる。選択前に読み比べられるよう、選択とは別のボタンにしている。
-// カラーライブラリ (PaletteLibraryDrawer) と同じ操作体系。プリセットが増えても縦に伸び続けない。
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { PresetKey } from "@/core/camo.js";
 import { COUNTRY_LABEL } from "@/data/countries";

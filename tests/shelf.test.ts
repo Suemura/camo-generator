@@ -12,7 +12,15 @@ describe("年代の棚", () => {
     shelf.forEach((d, i) => {
       expect(d.year).toBe(shelf[0].year + i * 10);
     });
-    expect(shelf.find((d) => d.year === 1970)?.items).toEqual([]);
+    // 1931 年と 1981 年だけを渡すと、間の 40〜70 年代は空の棚になる
+    expect(decades(["splinter", "woodland"]).map((d) => d.items)).toEqual([
+      ["splinter"],
+      [],
+      [],
+      [],
+      [],
+      ["woodland"],
+    ]);
   });
   it("年代の中は古い順に並ぶ", () => {
     const d = shelf.find((x) => x.year === 1940)?.items ?? [];

@@ -146,6 +146,44 @@ describe("m98no (大きな塊を fuse / under / fit で作る)", () => {
       expect(Math.abs(green - 27)).toBeLessThan(4);
     });
   }
+  it("タンは腕を張り出した塊になる (丸い塊や棒だけに戻らない)", () => {
+    // 塊の面積 ÷ 縦横の外接長方形。円は 0.79、枝分かれした塊は 0.5 前後になる
+    const S = 512;
+    const { index } = generate("m98no", S, S, 1234, 2);
+    const seen = new Uint8Array(S * S);
+    const fills: number[] = [];
+    for (let i = 0; i < index.length; i++) {
+      if (seen[i] || index[i] !== 2) continue;
+      const stack = [i];
+      seen[i] = 1;
+      let [n, x0, x1, y0, y1] = [0, S, 0, S, 0];
+      while (stack.length) {
+        const q = stack.pop() as number;
+        const [x, y] = [q % S, (q / S) | 0];
+        n++;
+        x0 = Math.min(x0, x);
+        x1 = Math.max(x1, x);
+        y0 = Math.min(y0, y);
+        y1 = Math.max(y1, y);
+        for (const [nx, ny] of [
+          [x - 1, y],
+          [x + 1, y],
+          [x, y - 1],
+          [x, y + 1],
+        ]) {
+          const j = ny * S + nx;
+          if (nx < 0 || ny < 0 || nx >= S || ny >= S || seen[j] || index[j] !== 2) continue;
+          seen[j] = 1;
+          stack.push(j);
+        }
+      }
+      // 端で切れた塊は形が分からないので数えない
+      if (x0 > 0 && y0 > 0 && x1 < S - 1 && y1 < S - 1)
+        fills.push(n / ((x1 - x0 + 1) * (y1 - y0 + 1)));
+    }
+    expect(fills.length).toBeGreaterThan(1);
+    expect(Math.min(...fills)).toBeLessThan(0.5);
+  });
   it("under / fit を使うのは m98no だけ", () => {
     const has = KEYS.filter((k) =>
       (PRESETS[k].layers as { under?: number; fit?: number }[]).some(

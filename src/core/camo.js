@@ -1861,7 +1861,9 @@ function applyDots(out, w, h, u, P, wrap){
    → 層の全部品を 1 枚の距離場へ滑らかな最小値で集め、場から塗る。
    L: r [min,max] / fuse 溶け合う幅 / gap 同じ層の別の塊との隙間 (いずれも 512px・scale 1 基準 px。gap は負で接触可)
       aspect [min,max] 楕円の長短比 (省略時は円) / lobe 輪郭のゆがみ
-      arm {n, r, step, fork} 部品を数珠つなぎにして腕を作る。n の下限を負にすると単独の割合が増える。fork は枝分かれの確率
+      arm {limbs, solo, bend, n, r, step} 中心の部品から limbs [min,max] 本の腕を四方へ伸ばす。n は腕 1 本の部品数、
+        r は中心に対する半径比、step は部品の間隔 (半径の和に対する比)、bend は腕の曲がり (rad)。
+        solo は短い腕が 1 本だけの小さな塊の割合 (中心の半径は 0.75 倍)
       under px 先に刷った fuse の層の下へ潜る版にする。塗るのは地色のままの画素だけで、frac は見えている面積になる。
         部品は上の版から「中心が隠れない」か「under px 以上離れる」位置だけに置く (細い三日月と細い隙間を作らない)
       fit 面積を frac に合わせるために輪郭を内側へ寄せてよい上限 px (省略時は寄せない) */
@@ -1913,9 +1915,9 @@ function fitInset(field, target, max, free){
 function fuseLayer(out, w, h, u, L, rng, wrap, above){
   const field = new Float32Array(w*h).fill(1e6);   // 層の輪郭からの距離。0 以下が本体
   const k = Math.max(1, L.fuse * u), gap = (L.gap ?? 0) * u, C = L.arm;
-  // 3 個以上が集まる場所では、まだ輪郭の外 (距離 k 以内) にある場も後の部品に引き下げられて輪郭になる。
-  // そこまで滑らかに混ぜるには 2k 先まで読む必要があり、k で打ち切ると大きな塊の輪郭に段が出る
-  const reach = (L.fit ? 2*k : k) + 2;
+  // 読み取り範囲は 2k。3 個以上が集まる所では、輪郭の少し外にある場も後の部品に引き下げられて輪郭になる。
+  // k で打ち切ると、遠い部品の寄与が途中から欠け、輪郭に 1〜2px の段が出る
+  const reach = 2*k + 2;
   const target = L.frac * w * h, parts = [];
   const under = L.under !== undefined, free = under ? (i) => out[i] === 0 : () => true;
   let painted = 0;
@@ -1950,29 +1952,37 @@ function fuseLayer(out, w, h, u, L, rng, wrap, above){
   while(painted < target && fails < failLimit){
     const R = randRange(rng, L.r[0], L.r[1]) * u, before = parts.length;
     let x = 0, y = 0, far = -Infinity;
-    for(let c=0;c<8;c++){
+    // 枝分かれした塊は 1 個が大きく、偏るとタイルの繰り返しが目立つので、候補を増やして均す
+    for(let c=C ? 32 : 8;c>0;c--){
       const px = rng()*w, py = rng()*h, d = room(px, py, R, before);
       if(d >= gap && d > far && clear(px, py, R)){ far = d; x = px; y = py; }
     }
     if(far === -Infinity){ fails++; continue; }
-    oval(x, y, R, rng() * Math.PI*2);
+    // 2 個目からは、確率 solo で小さな豆形の塊にする
+    const solo = C && before > 0 && rng() < (C.solo ?? 0);
+    oval(x, y, solo ? R*0.75 : R, rng() * Math.PI*2);
     if(!C) continue;
-    // 腕: 直前の部品の縁へ、少しずつ向きを変えながら継ぎ足す。ほかの塊に近づきすぎる向きは捨てる
-    const first = parts.length - 1;
-    let th = rng() * Math.PI*2, r0 = R;
-    for(let i=randInt(rng, C.n[0], C.n[1] + 1); i>0; i--){
-      if(L.fit && painted >= target) break;   // 塗りすぎを部品 1 個ぶんまでに抑え、内寄せで腕が痩せるのを防ぐ
-      if(rng() < (C.fork ?? 0)){
-        const q = parts[randInt(rng, first, parts.length)];
-        x = q.cx; y = q.cy; r0 = q.R; th = rng() * Math.PI*2;
-      }
-      const r = R * randRange(rng, C.r[0], C.r[1]), step = (r0 + r) * randRange(rng, C.step[0], C.step[1]);
-      for(let t=0;t<6;t++){
-        const a = th + randRange(rng, -1, 1) * (0.7 + t*0.4), nx = x + Math.cos(a)*step, ny = y + Math.sin(a)*step;
-        if(room(nx, ny, r, before) < gap || !clear(nx, ny, r)) continue;
-        x = at(nx, w); y = at(ny, h); th = a; r0 = r;
-        oval(x, y, r, rng() * Math.PI*2);
-        break;
+    const count = solo ? 1 : randInt(rng, C.limbs[0], C.limbs[1] + 1), turn = rng() * Math.PI*2, bend = C.bend ?? 0.4;
+    for(let j=0;j<count;j++){
+      let ax = x, ay = y, ar = R, a = turn + (j + randRange(rng, -0.3, 0.3)) * Math.PI*2 / count;
+      const root = parts.length;
+      for(let i=solo ? 1 : randInt(rng, C.n[0], C.n[1] + 1); i>0; i--){
+        if(L.fit && painted >= target) break;
+        const q = R * randRange(rng, C.r[0], C.r[1]), step = (ar + q) * randRange(rng, C.step[0], C.step[1]);
+        let next = null;
+        for(let t=0;t<8;t++){
+          const b = a + randRange(rng, -1, 1) * bend * (1 + t*0.3), nx = ax + Math.cos(b)*step, ny = ay + Math.sin(b)*step;
+          // 自分の中心や別の腕に先端が触れると、湾が閉じて穴になる
+          if(room(nx, ny, q, before) < gap || !clear(nx, ny, q)) continue;
+          if(parts.length > root && parts.slice(before, root).some((o) => room(nx, ny, q, 1, [o]) < gap)) continue;
+          // 下へ潜る版は、上の版に接する向きを優先する (実物は 2 色が長い境界で噛み合う)
+          const touch = !under || room(nx, ny, 0, above.length, above) <= q*0.7;
+          if(touch || !next) next = [nx, ny, b];
+          if(touch) break;
+        }
+        if(!next) break;
+        ax = at(next[0], w); ay = at(next[1], h); a = next[2]; ar = q;
+        oval(ax, ay, q, rng() * Math.PI*2);
       }
     }
   }
@@ -4738,19 +4748,22 @@ export const PRESETS = {
   },
   m98no: {
     // ノルウェー軍の M/98 (1998 年頃〜)。実物の特徴:
-    //   - 3 色だけの、丸い腕を伸ばした大きな塊。腕の間は滑らかにくびれ、小片や細い枝が無い → fuse + arm
+    //   - 3 色だけの、太く丸い腕を 3〜4 方向へ伸ばした大きな塊が主役で、腕の間は深い湾になる。
+    //     小片や細い枝は無く、豆形の小さな塊が少し混じる → fuse + arm (limbs / solo)
     //   - 隣り合う色は広い面で接し、間に細い筋を残さない → 緑はタンを避けて置く (under)
     // 版の順は写真から決まらない (Camopedia は M/75 の地を緑とする)。面積が最大で、画面全体につながって見える
     // 暗い緑を地にし、どの写真でも輪郭が切れないタンを最上層にする。
     // 参照は CC BY-SA と権利表記の無い写真なので、ソース図案は作らず目視比較と実測にだけ使う
     name: 'M/98 風 (ノルウェー)', kind: 'spots', ref: 'm98no',
     // frac は見えている面積の目標。布の写真 3 枚の平均 (暗い緑 42.5 / 緑 27 / タン 30.5%。各写真に入る塊は数個で、
-    // 1 枚ずつではタンだけでも 16〜39% と振れる)。塊の寸法は、参照の一辺を 512px とみなしたとき、画面に入る数が合う値
+    // 1 枚ずつではタンだけでも 16〜39% と振れる)。塊の寸法と腕の数は、
+    // 参照の一辺を 512px とみなしたとき、塊の幅と輪郭の複雑さ (凸包に対する充填率、周長²/面積) が写真に近づく値。
+    // これ以上大きくすると 1 枚に数個しか入らず、タイルの繰り返しが目立つ
     layers: [
-      {color: 2, frac: 0.305, r: [42, 62], aspect: [1, 1.3], lobe: 0.12, fuse: 44, gap: 38, fit: 12,
-       arm: {n: [1, 4], r: [0.55, 0.9], step: [0.75, 1.0], fork: 0.65}},
-      {color: 1, frac: 0.27, r: [42, 60], aspect: [1, 1.3], lobe: 0.12, fuse: 44, gap: 36, fit: 12, under: 30,
-       arm: {n: [1, 4], r: [0.55, 0.9], step: [0.75, 1.0], fork: 0.5}},
+      {color: 2, frac: 0.305, r: [36, 46], aspect: [1, 1.3], lobe: 0.12, fuse: 36, gap: 34, fit: 12,
+       arm: {limbs: [3, 4], solo: 0.35, bend: 0.6, n: [1, 4], r: [0.7, 1.05], step: [0.75, 0.95]}},
+      {color: 1, frac: 0.27, r: [37, 48], aspect: [1, 1.3], lobe: 0.12, fuse: 30, gap: 30, fit: 12, under: 30,
+       arm: {limbs: [3, 4], solo: 0.1, bend: 0.8, n: [1, 4], r: [0.62, 1.0], step: [0.75, 0.95]}},
     ],
     minFrag: 300,   // 実物には小片が無い。1 辺 17px 相当より小さい欠けは隣の色にする
     // 実測: node tools/extract-palette.mjs refs/private/m98no.jpg 3 --core=3 --max-edge=500 --median=5 --chroma=2

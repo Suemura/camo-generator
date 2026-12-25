@@ -5744,8 +5744,9 @@ export function genBurst(w, h, seed, scale, P, opt={}){
   const nx = Math.max(3, Math.round(W/grain)), ny = Math.max(3, Math.round(H/grain));
   const rng = mulberry32(seed ^ 0x6b57);
 
-  // 斑の置き場所: 候補のうち、置いた斑から最も遠いものを採る。細長いキャンバスでは長辺に沿って数を増やし、1 つの斑が短辺を巻かないようにする
-  const count = Math.max(Math.round(W*H/P.per), Math.round(Math.max(W/H, H/W)));
+  // 斑の置き場所: 候補のうち、置いた斑から最も遠いものを採る。細長いキャンバスでは長辺に沿って数を増やし、1 つの斑が短辺を巻かないようにする。
+  // ただし長辺に並ぶ斑の数の 2 倍までにする。scale が小さいと面積も狭く、縦横比だけで増やすと、斑を縮めきれずに地が埋まる
+  const count = Math.max(1, Math.round(W*H/P.per), Math.min(Math.round(Math.max(W/H, H/W)), Math.round(2*Math.max(W, H)/Math.sqrt(P.per))));
   const spots = [];
   for(let i=0;i<count;i++){
     let at = null, far = -1;

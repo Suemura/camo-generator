@@ -832,6 +832,69 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "2000s",
     svg: true,
   },
+  soldier2000: {
+    label: { ja: "ソルジャー 2000 風 (南アフリカ)", en: "Soldier 2000-inspired (South Africa)" },
+    note: {
+      ja: "1994 年〜 5 色。茶の地に緑と灰の塊が群れ、淡い塊の中に暗い小斑が入る。縁の一部は指のように裂ける",
+      en: "1994– 5 colors. Clustered green and grey shapes on brown, with dark flecks inside the pale ones and some edges split into fingers",
+    },
+    country: "za",
+    group: "woodland",
+    env: ["arid", "transitional"],
+    era: "1990s",
+    svg: false,
+  },
+  sumpfmuster43: {
+    label: { ja: "ズンプフムスター 43 風 (ドイツ)", en: "Sumpfmuster 43-inspired (Germany)" },
+    note: {
+      ja: "1943 年〜 4 色。緑が主体の直線多角形。縁の片側だけが網点でぼけ、細い縦線が重なる",
+      en: "1943– 4 colors. Mostly green, with straight-edged polygons stippled along one side of each edge, under thin vertical strokes",
+    },
+    country: "de",
+    group: "geometric",
+    env: ["forest", "transitional"],
+    era: "1940s",
+    svg: false,
+  },
+  darah64: {
+    label: {
+      ja: "ロレン・ダラー・ムンガリル風 (インドネシア)",
+      en: "Loreng Darah Mengalir-inspired (Indonesia)",
+    },
+    note: {
+      ja: "1964 年〜 4 色。太い焦げ茶の縦縞が蛇行しながら枝分かれし、縦長の穴が開く。配色は現行版",
+      en: "1964– 4 colors. Broad dark brown vertical stripes meander and branch, with elongated gaps. Colors follow the current version",
+    },
+    country: "id",
+    group: "stroke",
+    env: ["jungle", "forest"],
+    era: "1960s",
+    svg: false,
+  },
+  m98no: {
+    label: { ja: "M/98 風 (ノルウェー)", en: "M/98-inspired (Norway)" },
+    note: {
+      ja: "1998 年頃〜 3 色。暗い緑の地に、丸い腕を伸ばした緑とタンの大きな塊。小さな斑は無い",
+      en: "c. 1998– 3 colors. Large green and tan shapes with rounded arms on dark green, with no small spots",
+    },
+    country: "no",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1990s",
+    svg: false,
+  },
+  leibermuster45: {
+    label: { ja: "ライバームスター 45 風 (ドイツ)", en: "Leibermuster 45-inspired (Germany)" },
+    note: {
+      ja: "1945 年 8 色。滴の垂れる黒い弧の下に、上下の縁がほつれた緑と赤褐色。白く光る粒が群れる",
+      en: "1945 8 colors. Dripping black arches over green and red-brown patches with frayed upper and lower edges, plus clusters of highlighted pebbles",
+    },
+    country: "de",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1940s",
+    svg: false,
+  },
   jgsdf1: {
     label: { ja: "陸自迷彩 1 型風 (熊笹迷彩)", en: "JGSDF Type 1-inspired" },
     // 採用年は資料で食い違うので書かない。era は、基準にした後期の布が広く使われた年代

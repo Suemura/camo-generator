@@ -116,9 +116,23 @@ export const USE_LABEL: Record<string, L10n> = {
   },
   "camo-puma89": { ja: "wz.89 プーマ (ポーランド)", en: "wz. 89 Puma (Poland)" },
   "camo-moro68": { ja: "wz.68 Moro (ポーランド)", en: "wz. 68 Moro (Poland)" },
+  "camo-soldier2000": { ja: "ソルジャー 2000 (南アフリカ)", en: "Soldier 2000 (South Africa)" },
+  "camo-sumpfmuster43": {
+    ja: "ズンプフムスター 43 (ドイツ)",
+    en: "Sumpfmuster 43 (Germany)",
+  },
+  "camo-darah64": {
+    ja: "ダラー・ムンガリル (インドネシア)",
+    en: "Darah Mengalir (Indonesia)",
+  },
+  "camo-leibermuster45": {
+    ja: "ライバームスター 45 (ドイツ)",
+    en: "Leibermuster 45 (Germany)",
+  },
   "camo-jgsdf1": { ja: "陸自迷彩 1 型", en: "JGSDF Type 1" },
   "camo-cce": { ja: "CCE (フランス)", en: "CCE (France)" },
   "camo-jasdf_digital": { ja: "空自デジタル迷彩", en: "JASDF Digital" },
+  "camo-m98no": { ja: "M/98 (ノルウェー)", en: "M/98 (Norway)" },
 };
 
 const uniq = (xs: string[]) => Array.from(new Set(xs));

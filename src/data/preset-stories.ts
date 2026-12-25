@@ -782,6 +782,68 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
     },
     sources: [wikipedia("Airman_Battle_Uniform"), camopedia("USA")],
   },
+  soldier2000: {
+    summary: {
+      ja: "南アフリカ国防軍の迷彩。国内のさまざまな地形と季節で使えることを目指し、科学産業研究評議会 (CSIR) が開発した。1994 年に大規模な支給が始まった。",
+      en: "The camouflage of the South African National Defence Force, developed by the CSIR research council to work across the country's varied terrain and seasons. Large-scale issue began in 1994.",
+    },
+    trivia: {
+      ja: "それまでの制服は「ニュートリア」と呼ばれる茶色の無地で、この迷彩も茶を地色にしている。2022 年に発表された新しい作戦用の迷彩は、別の図案。",
+      en: "It replaced a plain brown uniform known as “nutria”, and keeps brown as its base color. The new operational camouflage announced in 2022 is a different design.",
+    },
+    sources: [wikipedia("Soldier_2000"), camopedia("South_Africa")],
+  },
+  sumpfmuster43: {
+    summary: {
+      ja: "ドイツ国防軍が 1943 年から支給した迷彩。1931 年制定のスプリンター迷彩を元に、図形の縁へ網点を足してぼかし、色の比を緑が多くなるように逆転させた。",
+      en: "Issued by the German Wehrmacht from 1943. It reworked the 1931 splinter pattern by adding a dithered border around the shapes and reversing the color ratio so that green dominates.",
+    },
+    trivia: {
+      ja: "名前は「湿地の柄」の意味。緑が強いものや黄褐色が強いものがあるが、意図した変更ではなく、工場ごとの製造条件の違いとみられている。",
+      en: "The name means “marsh pattern”. Some prints look greener and others more tan, which appears to reflect manufacturing conditions at individual factories rather than deliberate design.",
+    },
+    sources: [camopedia("Germany_(Third_Reich)"), wikipedia("Sumpftarnmuster")],
+  },
+  darah64: {
+    summary: {
+      ja: "インドネシア陸軍の特殊部隊 RPKAD（現在の Kopassus）が 1964 年に導入した迷彩。1980 年代半ばに使われなくなり、1990 年代に図案を少し変えて復活した。",
+      en: "Introduced in 1964 by RPKAD, the Indonesian Army special forces now called Kopassus. It fell out of use in the mid-1980s and was revived in the 1990s with a slightly altered design.",
+    },
+    trivia: {
+      ja: "名前はインドネシア語で「流れる血の迷彩」。Camopedia によれば、英国のデニソン・スモックを写すつもりが製造時の手違いで縦縞になったという。現行版は式典と訓練で着用される。",
+      en: "The name is Indonesian for “flowing blood camouflage”. According to Camopedia it was meant to copy the British Denison smock, but a manufacturing error produced the vertical stripes. The current version is worn for ceremonies and training.",
+    },
+    sources: [camopedia("Indonesia")],
+  },
+  m98no: {
+    summary: {
+      ja: "ノルウェー軍が 1998 年頃に導入した標準迷彩。それまでの M/75 とよく似た図案で、配色が違う。",
+      en: "The standard camouflage of the Norwegian Armed Forces, introduced around 1998. Its shapes closely follow the older M/75 pattern, in different colors.",
+    },
+    trivia: {
+      ja: "同じ系統の砂漠用が 2003 年に登場した。2025 年からは新しい戦闘服の配備が始まり、M/98 は順次置き換えられる予定。",
+      en: "A desert version followed in 2003. A new combat uniform began to arrive in 2025 and is due to replace M/98 over time.",
+    },
+    sources: [
+      wikipedia("M98_camouflage_pattern"),
+      camopedia("Norway"),
+      {
+        label: "Joint Forces News",
+        url: "https://www.joint-forces.com/kit-camo/33505-norwegian-army-m98-pattern",
+      },
+    ],
+  },
+  leibermuster45: {
+    summary: {
+      ja: "第二次世界大戦中のドイツが最後に開発した迷彩。1945 年に、ごく限られた数だけが部隊へ支給された。赤外線による探知への対策も意図していたとされる。",
+      en: "The last camouflage Germany developed during World War II, issued to units in very limited numbers in 1945. It is said to have been intended to counter infrared detection as well.",
+    },
+    trivia: {
+      ja: "名前は、考案者とされるライバー兄弟に由来する。戦後は西ドイツとベルギーも採用を検討して一定数の制服を作ったが、どちらも全面的な採用には至らなかった。",
+      en: "It is named after the Leiber brothers, who are credited with the design. After the war both West Germany and Belgium considered it and had uniforms made, but neither adopted it across its forces.",
+    },
+    sources: [wikipedia("Leibermuster"), camopedia("Germany_(Third_Reich)")],
+  },
   jgsdf1: {
     summary: {
       ja: "陸上自衛隊の最初の迷彩服の柄。採用時期は資料により 1960 年代後半とも 1970 年代初めともされる。1990 年代に、斑点柄の 2 型へ替わった。",
@@ -868,6 +930,8 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["tigerstripe", "abu"],
   ["ucp", "abu"],
   ["abu", "ocp"],
+  ["splinter", "sumpfmuster43"],
+  ["leibermuster45", "taz83"],
   ["jgsdf1", "jgsdf2"],
 ];
 

@@ -71,6 +71,8 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   重なりグリーン: "Overlap Green",
   重なりブラウン: "Overlap Brown",
   ダークパープル: "Dark Purple",
+  オーカー: "Ochre",
+  エメラルドグリーン: "Emerald Green",
   ペールグレーグリーン: "Pale Grey Green",
 };
 

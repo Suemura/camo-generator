@@ -36,11 +36,14 @@ function darkExtent(w: number, h: number, seed: number): number {
 }
 
 describe("角片単位のクラスタ成長 (MM-14)", () => {
-  it("brush / chain / growClean を使うのは mm14 だけ (既存の成長系へ波及しない)", () => {
-    const users = Object.entries(PRESETS)
-      .filter(([, P]) => /"(brush|chain|growClean)":/.test(JSON.stringify(P)))
-      .map(([key]) => key);
-    expect(users).toEqual(["mm14"]);
+  it("brush / chain / growClean の利用先をオプションごとに固定する (既存の成長系へ波及しない)", () => {
+    const usersOf = (option: string) =>
+      Object.entries(PRESETS)
+        .filter(([, P]) => JSON.stringify(P).includes(`"${option}":`))
+        .map(([key]) => key);
+    expect(usersOf("brush")).toEqual(["mm14", "jasdf_digital"]);
+    expect(usersOf("chain")).toEqual(["mm14"]);
+    expect(usersOf("growClean")).toEqual(["mm14"]);
   });
 
   it.each([1234, 777, 211025])("暗色は約 3%% のまま全スケールで刷り切れる (seed %i)", (seed) => {

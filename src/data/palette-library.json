@@ -5128,6 +5128,91 @@
     "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/telo_mimetico.jpg 3 --core --max-edge=1000)。参照は Wikimedia Commons「Wartime Italian M1929.jpg」(Thimbleweed、CC BY-SA 3.0。実物から図案と色を描き起こした画像) で、測色値ではない。画像はリポジトリに含めない"
   },
   {
+    "id": "jasdf_digital-lightgrey",
+    "name": "空自デジタル迷彩 ライトグレー",
+    "nameEn": "JASDF Digital Light Grey",
+    "std": "空自デジタル迷彩 (実測)",
+    "stdEn": "JASDF Digital (measured)",
+    "code": "jasdf_digital-1",
+    "hex": "#959294",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-jasdf_digital", "uniform"],
+      "country": ["jp"]
+    },
+    "note": "地色。最大面積",
+    "noteEn": "Ground color. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js。測り方は PRESETS.jasdf_digital のコメント)。参照は Camopedia「Japan」の布地写真 (https://www.camopedia.org/images/3/3b/Japan6.jpg。権利表記は不明) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "jasdf_digital-bluegrey",
+    "name": "空自デジタル迷彩 ブルーグレー",
+    "nameEn": "JASDF Digital Blue Grey",
+    "std": "空自デジタル迷彩 (実測)",
+    "stdEn": "JASDF Digital (measured)",
+    "code": "jasdf_digital-2",
+    "hex": "#40505b",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-jasdf_digital", "uniform"],
+      "country": ["jp"]
+    },
+    "note": "塊で密に並ぶ版。青緑寄りの暗い灰",
+    "noteEn": "Densely packed clusters. A dark grey leaning teal",
+    "source": "app プリセット実測値 (src/core/camo.js。測り方は PRESETS.jasdf_digital のコメント)。参照は Camopedia「Japan」の布地写真 (https://www.camopedia.org/images/3/3b/Japan6.jpg。権利表記は不明) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "jasdf_digital-grey",
+    "name": "空自デジタル迷彩 グレー",
+    "nameEn": "JASDF Digital Grey",
+    "std": "空自デジタル迷彩 (実測)",
+    "stdEn": "JASDF Digital (measured)",
+    "code": "jasdf_digital-3",
+    "hex": "#636069",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-jasdf_digital", "uniform"],
+      "country": ["jp"]
+    },
+    "note": "塊で密に並ぶ版。わずかに紫がかった灰",
+    "noteEn": "Densely packed clusters. A grey with a slight purple cast",
+    "source": "app プリセット実測値 (src/core/camo.js。測り方は PRESETS.jasdf_digital のコメント)。参照は Camopedia「Japan」の布地写真 (https://www.camopedia.org/images/3/3b/Japan6.jpg。権利表記は不明) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "jasdf_digital-redbrown",
+    "name": "空自デジタル迷彩 レッドブラウン",
+    "nameEn": "JASDF Digital Red Brown",
+    "std": "空自デジタル迷彩 (実測)",
+    "stdEn": "JASDF Digital (measured)",
+    "code": "jasdf_digital-4",
+    "hex": "#654438",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-jasdf_digital", "uniform"],
+      "country": ["jp"]
+    },
+    "note": "少数の独立した塊",
+    "noteEn": "A few isolated patches",
+    "source": "app プリセット実測値 (src/core/camo.js。測り方は PRESETS.jasdf_digital のコメント)。参照は Camopedia「Japan」の布地写真 (https://www.camopedia.org/images/3/3b/Japan6.jpg。権利表記は不明) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "jasdf_digital-brownblack",
+    "name": "空自デジタル迷彩 ブラウンブラック",
+    "nameEn": "JASDF Digital Brown Black",
+    "std": "空自デジタル迷彩 (実測)",
+    "stdEn": "JASDF Digital (measured)",
+    "code": "jasdf_digital-5",
+    "hex": "#362c31",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-jasdf_digital", "uniform"],
+      "country": ["jp"]
+    },
+    "note": "少数の独立した塊。最小面積",
+    "noteEn": "A few isolated patches. Smallest area",
+    "source": "app プリセット実測値 (src/core/camo.js。測り方は PRESETS.jasdf_digital のコメント)。参照は Camopedia「Japan」の布地写真 (https://www.camopedia.org/images/3/3b/Japan6.jpg。権利表記は不明) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
     "id": "erbsentarn57-pinkgrey",
     "name": "エルプセンタルン M57 ピンクグレー",
     "nameEn": "Erbsentarn M57 Pinkish Grey",

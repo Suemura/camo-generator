@@ -2,6 +2,7 @@ import { useState } from "react";
 import { PRESET_META } from "@/data/presets-meta";
 import { useI18n } from "@/i18n";
 import type { Format } from "@/lib/export";
+import { fabricActive } from "@/lib/fabric";
 import { type AppState, LIMITS, type Unit } from "@/lib/state";
 import { fromPx, outputPx, PAPER_PRESETS, PX_PRESETS, toPx } from "@/lib/units";
 import styles from "./ExportSection.module.scss";
@@ -213,6 +214,9 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
         </button>
       </div>
       {!svgOk && <p className="hint">{t("export.svgHint")}</p>}
+      {svgOk && fabricActive(state.fabric) && (
+        <p className={`hint ${styles.warn}`}>{t("export.svgNoFabric")}</p>
+      )}
     </div>
   );
 }

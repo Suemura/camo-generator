@@ -61,6 +61,23 @@ export const en: Record<MessageKey, string> = {
   "palette.library": "Library",
   "palette.extract": "Extract from image…",
 
+  "fabric.title": "Fabric",
+  "fabric.reset": "Remove fabric effects",
+  "fabric.ripstop": "Ripstop",
+  "fabric.grid": "Grid spacing",
+  "fabric.weave": "Weave",
+  "fabric.fade": "Fading",
+  "fabric.soil": "Dirt",
+  "fabric.hint":
+    "Laid over the pattern without changing its shape. Included in exported and shared images (not in SVG).",
+  "fabric.fineHint":
+    "At this size the threads are too fine to show clearly, or at all, in the preview.",
+  "fabric.fineGrid":
+    "At this size the grid lines are too fine to show clearly, or at all, in the preview.",
+  "fabric.fineExport": "They will appear in the exported image.",
+  "fabric.fineLost":
+    "The same applies to the export. Increase the pixel size or DPI to make them visible.",
+
   "axis.aria": "Category",
   "axis.hue": "By hue",
   "axis.country": "By country",
@@ -114,6 +131,9 @@ export const en: Record<MessageKey, string> = {
   "export.svgOnlyGrid": "SVG is available for cell-grid (digital) presets only",
   "export.svgHint":
     "SVG is not supported for organic-shape presets (vectorization is future work).",
+
+  "export.svgNoFabric":
+    "Fabric effects are not included in SVG. Use PNG, JPG or WebP to keep them.",
 
   "share.title": "Share",
   "share.copyLink": "Copy link",

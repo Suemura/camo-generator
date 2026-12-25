@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { GenResult } from "@/core/camo.js";
 import { type MessageKey, useI18n } from "@/i18n";
 import { downloadBlob, drawToCanvas } from "@/lib/export";
+import { type FabricLayer, fabricActive } from "@/lib/fabric";
 import { type Model3D, STAGES_3D, type Stage3D } from "@/lib/preview3d-math";
 import type { Scene3D } from "@/lib/scene3d";
 import { hasWebGL } from "@/lib/webgl";
@@ -23,11 +24,13 @@ interface Props {
   palette: string[];
   model: Model3D;
   repeat: { x: number; y: number };
+  /** 布の質感。柄と同じテクスチャに描き込む */
+  fabric: FabricLayer;
   /** 保存画像のファイル名 (拡張子なし) */
   fileName: string;
 }
 
-export function Preview3D({ res, palette, model, repeat, fileName }: Props) {
+export function Preview3D({ res, palette, model, repeat, fabric, fileName }: Props) {
   const { t } = useI18n();
   const toast = useToast();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -45,6 +48,8 @@ export function Preview3D({ res, palette, model, repeat, fileName }: Props) {
   const [stage, setStage] = useState<Stage3D>("studio");
   const [spin, setSpin] = useState(false);
   const lastResRef = useRef<GenResult | null>(null);
+  /** 待っているテクスチャの描き直し (質感オンのとき) */
+  const pendingDrawRef = useRef<(() => void) | null>(null);
 
   // three の読み込みとシーン構築。unmount で dispose
   useEffect(() => {
@@ -98,15 +103,29 @@ export function Preview3D({ res, palette, model, repeat, fileName }: Props) {
   // (再生成しない: 形状 / 色分離)
   useEffect(() => {
     if (status !== "ready" || !res) return;
-    srcRef.current ??= document.createElement("canvas");
-    drawToCanvas(res, palette, srcRef.current);
-    if (lastResRef.current !== res) {
-      lastResRef.current = res;
-      sceneRef.current?.setSource(srcRef.current);
-    } else {
-      sceneRef.current?.refreshSource();
+    const draw = () => {
+      pendingDrawRef.current = null;
+      srcRef.current ??= document.createElement("canvas");
+      drawToCanvas(res, palette, srcRef.current, fabric);
+      if (lastResRef.current !== res) {
+        lastResRef.current = res;
+        sceneRef.current?.setSource(srcRef.current);
+      } else {
+        sceneRef.current?.refreshSource();
+      }
+    };
+    if (lastResRef.current !== res || !fabricActive(fabric.settings)) {
+      draw();
+      return;
     }
-  }, [res, palette, status]);
+    // 質感は 2 倍に拡大した画素ぶんの計算になるので、色や強さを動かしている間は積まず、止まった値で 1 回描く
+    pendingDrawRef.current = draw;
+    const timer = setTimeout(draw, 80);
+    return () => {
+      clearTimeout(timer);
+      pendingDrawRef.current = null;
+    };
+  }, [res, palette, fabric, status]);
 
   useEffect(() => {
     const scene = sceneRef.current;
@@ -156,6 +175,7 @@ export function Preview3D({ res, palette, model, repeat, fileName }: Props) {
     const root = rootRef.current;
     if (!scene || !root) return;
     try {
+      pendingDrawRef.current?.(); // 変えた直後でも今の色で保存する
       const shot = scene.capture(CAPTURE_EDGE);
       const out = document.createElement("canvas");
       out.width = shot.width;

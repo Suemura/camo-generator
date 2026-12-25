@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { type GenResult, PRESETS } from "@/core/camo.js";
 import { type MessageKey, useI18n } from "@/i18n";
 import { drawToCanvas } from "@/lib/export";
+import type { FabricLayer } from "@/lib/fabric";
 import { generateAsync, previewSize } from "@/lib/generate";
 import { MODELS_3D, type Model3D, scale2x, textureRepeat, tileSizeMm } from "@/lib/preview3d-math";
 import { type AppState, effectivePalette } from "@/lib/state";
@@ -12,7 +13,7 @@ import styles from "./Preview.module.scss";
 import { Preview3D } from "./Preview3D";
 
 export type ViewMode = "single" | "tile" | "3d";
-const PREVIEW_EDGE = 768;
+export const PREVIEW_EDGE = 768;
 const COARSE_EDGE = 192; // まず粗い結果を即表示してフリーズ感を消す
 
 const MODEL_LABEL: Record<Model3D, MessageKey> = {
@@ -23,7 +24,7 @@ const MODEL_LABEL: Record<Model3D, MessageKey> = {
   sphere: "preview.sphere",
 };
 
-type Tagged = GenResult & { preset: string; colors: number };
+type Tagged = GenResult & { preset: string; colors: number; seed: number };
 
 interface Props {
   state: AppState;
@@ -54,7 +55,11 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
       try {
         setGenerating(true);
         setProgress(0);
-        const tag = { preset: state.preset, colors: PRESETS[state.preset].colors.length };
+        const tag = {
+          preset: state.preset,
+          colors: PRESETS[state.preset].colors.length,
+          seed: state.seed,
+        };
         const req = {
           preset: state.preset,
           seed: state.seed,
@@ -92,6 +97,15 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
     };
   }, [state.preset, state.seed, state.scale, state.tileable, out.w, out.h]);
 
+  // 布の質感は着色後に重ねる。寸法は 3D と同じ mm なので、書き出しと細かさが揃う。
+  // むらのシードは表示中の形状に合わせる (生成中に古い形状のむらだけが先に変わらないように)
+  const tile = useMemo(() => tileSizeMm(state), [state.w, state.h, state.unit, state.dpi]);
+  const seed = res?.seed ?? state.seed;
+  const fabric = useMemo<FabricLayer>(
+    () => ({ settings: state.fabric, seed, tile }),
+    [state.fabric, seed, tile],
+  );
+
   // 着色・描画
   useEffect(() => {
     const el = canvas.current;
@@ -100,7 +114,7 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
     if (mode === "3d") return; // 2D canvas は DOM に無い。着色は Preview3D 側
     if (mode === "tile") {
       const tmp = document.createElement("canvas");
-      drawToCanvas(res, pal, tmp);
+      drawToCanvas(res, pal, tmp, fabric);
       el.width = res.w * 2;
       el.height = res.h * 2;
       const ctx = el.getContext("2d");
@@ -111,14 +125,13 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
         ctx.fillRect(0, 0, el.width, el.height);
       }
     } else {
-      drawToCanvas(res, pal, el);
+      drawToCanvas(res, pal, el, fabric);
     }
-  }, [res, pal, mode, state.preset]);
+  }, [res, pal, mode, state.preset, fabric]);
 
   // 3D 用: 旧プリセットの形状に新パレットを当てない (2D と同じガード)
   const fits = res && res.preset === state.preset && pal.length >= res.colors;
   const texRes = useMemo(() => (mode === "3d" && fits ? scale2x(res) : null), [mode, fits, res]);
-  const tile = useMemo(() => tileSizeMm(state), [state.w, state.h, state.unit, state.dpi]);
   const repeat = useMemo(() => textureRepeat(tile), [tile]);
 
   const physical =
@@ -166,6 +179,7 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
               palette={pal}
               model={model}
               repeat={repeat}
+              fabric={fabric}
               fileName={`camo-${state.preset}-${state.seed}`}
             />
           ) : (

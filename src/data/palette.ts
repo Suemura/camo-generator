@@ -133,9 +133,14 @@ export const USE_LABEL: Record<string, L10n> = {
   "camo-jigsaw56": { ja: "ジグソー m/56 (ベルギー)", en: "Jigsaw m/56 (Belgium)" },
   "camo-flachentarn58": { ja: "フレッヒェンタルン (東ドイツ)", en: "Flächentarn (East Germany)" },
   "camo-vsr93": { ja: "VSR-93 (ロシア)", en: "VSR-93 (Russia)" },
+  "camo-flora98": { ja: "フローラ (ロシア)", en: "Flora (Russia)" },
+  "camo-ttsko84": { ja: "TTsKO (ソ連 1984)", en: "TTsKO (USSR 1984)" },
+  "camo-bme": { ja: "BME (フランス)", en: "BME (France)" },
+  "camo-m2015hu": { ja: "2015M (ハンガリー)", en: "2015M (Hungary)" },
   "camo-mkk38": { ja: "MKK アメーバ (ソ連 1938)", en: "MKK “Amoeba” (USSR 1938)" },
   "camo-cce": { ja: "CCE (フランス)", en: "CCE (France)" },
   "camo-jasdf_digital": { ja: "空自デジタル迷彩", en: "JASDF Digital" },
+  "camo-nfp": { ja: "NFP (オランダ)", en: "NFP (Netherlands)" },
   "camo-m98no": { ja: "M/98 (ノルウェー)", en: "M/98 (Norway)" },
 };
 

@@ -5332,6 +5332,142 @@
     "source": "app プリセット実測値 (src/core/camo.js、参照の原点 (70,95) から 100×100px を切り出し、node tools/extract-palette.mjs <切り出し> 6 --core=2 --max-edge=200 --median=9 --chroma=2)。参照は Wikimedia Commons「Oesterreich Erbsentarn.jpg」(Mediatus、CC BY-SA 3.0。布地のスキャン) で、測色値ではない。画像はリポジトリに含めない"
   },
   {
+    "id": "m10rs-khaki",
+    "name": "M-MDU-10 カーキ",
+    "nameEn": "M-MDU-10 Khaki",
+    "std": "M-MDU-10 (実測)",
+    "stdEn": "M-MDU-10 (measured)",
+    "code": "m10rs-1",
+    "hex": "#7e7a61",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-m10rs", "uniform"],
+      "country": ["rs"]
+    },
+    "note": "最も明るい版。面積は最も小さい",
+    "noteEn": "Lightest color. Smallest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m10rs.jpg 6 --max-edge=600 --blur=2 --chroma=2.5 --core=2)。k=6 のうち 1 つは透かし文字のクラスタで除外。参照は Camopedia「Serbia」の布地写真 (https://www.camopedia.org/images/c/c4/Serbia6.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m10rs-lgreen",
+    "name": "M-MDU-10 ライトグリーン",
+    "nameEn": "M-MDU-10 Light Green",
+    "std": "M-MDU-10 (実測)",
+    "stdEn": "M-MDU-10 (measured)",
+    "code": "m10rs-2",
+    "hex": "#6d7257",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-m10rs", "uniform"],
+      "country": ["rs"]
+    },
+    "note": "カーキと溶け合う明るい緑",
+    "noteEn": "Light green that blends into the khaki",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m10rs.jpg 6 --max-edge=600 --blur=2 --chroma=2.5 --core=2)。k=6 のうち 1 つは透かし文字のクラスタで除外。参照は Camopedia「Serbia」の布地写真 (https://www.camopedia.org/images/c/c4/Serbia6.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m10rs-green",
+    "name": "M-MDU-10 グリーン",
+    "nameEn": "M-MDU-10 Green",
+    "std": "M-MDU-10 (実測)",
+    "stdEn": "M-MDU-10 (measured)",
+    "code": "m10rs-3",
+    "hex": "#535b46",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-m10rs", "uniform"],
+      "country": ["rs"]
+    },
+    "note": "暗い方の緑",
+    "noteEn": "The darker of the two greens",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m10rs.jpg 6 --max-edge=600 --blur=2 --chroma=2.5 --core=2)。k=6 のうち 1 つは透かし文字のクラスタで除外。参照は Camopedia「Serbia」の布地写真 (https://www.camopedia.org/images/c/c4/Serbia6.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m10rs-brown",
+    "name": "M-MDU-10 ブラウン",
+    "nameEn": "M-MDU-10 Brown",
+    "std": "M-MDU-10 (実測)",
+    "stdEn": "M-MDU-10 (measured)",
+    "code": "m10rs-4",
+    "hex": "#4d3c35",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-m10rs", "uniform"],
+      "country": ["rs"]
+    },
+    "note": "大きな塊で載る赤みの茶。最大面積",
+    "noteEn": "Reddish brown in large shapes. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m10rs.jpg 6 --max-edge=600 --blur=2 --chroma=2.5 --core=2)。k=6 のうち 1 つは透かし文字のクラスタで除外。参照は Camopedia「Serbia」の布地写真 (https://www.camopedia.org/images/c/c4/Serbia6.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m10rs-black",
+    "name": "M-MDU-10 ブラック",
+    "nameEn": "M-MDU-10 Black",
+    "std": "M-MDU-10 (実測)",
+    "stdEn": "M-MDU-10 (measured)",
+    "code": "m10rs-5",
+    "hex": "#313130",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-m10rs", "uniform"],
+      "country": ["rs"]
+    },
+    "note": "ブラウンの上にも重なる最暗色",
+    "noteEn": "Darkest color, also printed over the brown",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m10rs.jpg 6 --max-edge=600 --blur=2 --chroma=2.5 --core=2)。k=6 のうち 1 つは透かし文字のクラスタで除外。参照は Camopedia「Serbia」の布地写真 (https://www.camopedia.org/images/c/c4/Serbia6.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ttsmkk44-darkgreen",
+    "name": "TTsMKK ダークグリーン",
+    "nameEn": "TTsMKK Dark Green",
+    "std": "TTsMKK (実測)",
+    "stdEn": "TTsMKK (measured)",
+    "code": "ttsmkk44-1",
+    "hex": "#51592c",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-ttsmkk44", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "最も広く、図案全体につながって見える色",
+    "noteEn": "Largest area; the color that visually connects the whole pattern",
+    "source": "app プリセット実測値 (src/core/camo.js、参照画像から中央の透かしの帯を除き、node tools/extract-palette.mjs <画像> 3 --max-edge=600 --core=3 --median=5 --flatten=200)。参照は Camopedia「USSR」(https://www.camopedia.org/index.php/USSR) の布地スウォッチ Ussr2.jpg (権利表記なし)。照明を補正した写真の値で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ttsmkk44-foliagegreen",
+    "name": "TTsMKK フォリッジグリーン",
+    "nameEn": "TTsMKK Foliage Green",
+    "std": "TTsMKK (実測)",
+    "stdEn": "TTsMKK (measured)",
+    "code": "ttsmkk44-2",
+    "hex": "#6e7743",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-ttsmkk44", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "中間の緑。黄褐色の塊に食い込んで切り分ける。色の呼び名は Camopedia の説明による",
+    "noteEn": "Mid green that cuts into the yellow-tan shapes. The color name follows Camopedia",
+    "source": "app プリセット実測値 (src/core/camo.js、参照画像から中央の透かしの帯を除き、node tools/extract-palette.mjs <画像> 3 --max-edge=600 --core=3 --median=5 --flatten=200)。参照は Camopedia「USSR」(https://www.camopedia.org/index.php/USSR) の布地スウォッチ Ussr2.jpg (権利表記なし)。照明を補正した写真の値で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ttsmkk44-tan",
+    "name": "TTsMKK タン",
+    "nameEn": "TTsMKK Tan",
+    "std": "TTsMKK (実測)",
+    "stdEn": "TTsMKK (measured)",
+    "code": "ttsmkk44-3",
+    "hex": "#edba8c",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-ttsmkk44", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "黄褐色の布地の色。桃色寄り。参照が古い布の写真なので、退色や変色を含む可能性がある",
+    "noteEn": "Yellow-tan cloth color, leaning pink. The reference is a photo of old cloth, so fading or discoloration may be included",
+    "source": "app プリセット実測値 (src/core/camo.js、参照画像から中央の透かしの帯を除き、node tools/extract-palette.mjs <画像> 3 --max-edge=600 --core=3 --median=5 --flatten=200)。参照は Camopedia「USSR」(https://www.camopedia.org/index.php/USSR) の布地スウォッチ Ussr2.jpg (権利表記なし)。照明を補正した写真の値で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
     "id": "jgsdf1-ground",
     "name": "陸自迷彩 1 型 ペールグレーグリーン",
     "nameEn": "JGSDF Type 1 Pale Grey Green",

@@ -744,6 +744,31 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "1950s",
     svg: false,
   },
+  m10rs: {
+    label: { ja: "M-MDU-10 風 (セルビア)", en: "M-MDU-10-inspired (Serbia)" },
+    note: {
+      ja: "2010〜 5 色。大きな塊の縁だけが四角いピクセルに崩れ、内側に明るい点が抜ける",
+      en: "2010– 5 colors. Large solid shapes whose edges crumble into square pixels, with light specks inside",
+    },
+    country: "rs",
+    group: "digital",
+    env: ["forest", "transitional"],
+    era: "2010s",
+    svg: true,
+  },
+  ttsmkk44: {
+    label: { ja: "TTsMKK 風 (ソ連 1944)", en: "TTsMKK-inspired (USSR 1944)" },
+    note: {
+      ja: "1944 年〜 3 色。階段状の輪郭の塊が斜めに流れ、黄褐色の細い枝が残る",
+      en: "1944– 3 colors. Stair-stepped shapes flow diagonally, leaving thin yellow-tan slivers",
+    },
+    country: "ru",
+    // ベリョースカと同じく粗い版由来の階段で、デジタル迷彩ではない
+    group: "other",
+    env: ["forest"],
+    era: "1940s",
+    svg: true,
+  },
   jgsdf1: {
     label: { ja: "陸自迷彩 1 型風 (熊笹迷彩)", en: "JGSDF Type 1-inspired" },
     // 採用年は資料で食い違うので書かない。era は、基準にした後期の布が広く使われた年代

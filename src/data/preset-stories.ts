@@ -677,6 +677,40 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       camopedia("Austria"),
     ],
   },
+  m10rs: {
+    summary: {
+      ja: "セルビア軍が 2010 年秋から使うデジタル迷彩。軍事技術研究所 (VTI) が、先代の M-MDU-02 の柄を縮小して細かく崩し、ピクセル化した。",
+      en: "A digital pattern used by the Serbian Army since fall 2010. The Military Technical Institute (VTI) scaled down, fragmented and pixelated the earlier M-MDU-02.",
+    },
+    trivia: {
+      ja: "もとになった M-MDU-02 はユーゴスラビア時代の M89「オークリーフ」の形を受け継いでいるため、ピクセル化した今の柄にも 1989 年の図案の名残がある。",
+      en: "M-MDU-02 itself kept the shapes of the Yugoslav-era M89 “oak leaf” design, so the pixelated pattern still carries traces of a 1989 print.",
+    },
+    sources: [
+      camopedia("Serbia"),
+      {
+        label: "Joint Forces News: Serbian M-MDU-10 Camo",
+        url: "https://www.joint-forces.com/kit-camo/28956-serbian-m-mdu-10-camo-unficyp",
+      },
+    ],
+  },
+  ttsmkk44: {
+    summary: {
+      ja: "ソ連が第二次世界大戦中の 1944 年に採用した 3 色の迷彩服の柄。戦中から 1950 年代にかけて、主に偵察・狙撃・国境警備の部隊が使ったとされる。ただし、戦場で実際に使われたかは不明とする資料もある。",
+      en: "The pattern of a three-color camouflage suit introduced by the Soviet Union in 1944, during the Second World War. It is said to have been used mainly by reconnaissance, sniper and border units into the 1950s, though one source considers its wartime field use uncertain.",
+    },
+    trivia: {
+      ja: "TTsMKK は「三色迷彩服」にあたるロシア語の略で、本来は柄ではなく服の名前。ドイツ軍の赤外線暗視装置への対策だったという説もあるが、確認されていない。",
+      en: "TTsMKK abbreviates the Russian for “three-color camouflage suit”, so it names the garment rather than the pattern. One unconfirmed theory says it was meant to counter German infrared night vision.",
+    },
+    sources: [
+      camopedia("USSR"),
+      {
+        label: "MegaCamo: Soviet and Russian Camouflage Nomenclature",
+        url: "https://megacamo.com/russian-camouflage-nomenclature/",
+      },
+    ],
+  },
   jgsdf1: {
     summary: {
       ja: "陸上自衛隊の最初の迷彩服の柄。採用時期は資料により 1960 年代後半とも 1970 年代初めともされる。1990 年代に、斑点柄の 2 型へ替わった。",
@@ -753,6 +787,7 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["multicam", "mtp"],
   ["dpm", "mtp"],
   ["ddpm", "mtp"],
+  ["berezka", "ttsmkk44"],
   ["jgsdf1", "jgsdf2"],
 ];
 

@@ -1,8 +1,18 @@
 // 成長系 (genGrowth) の層オプション。既定では無効で、有効にしたプリセットにだけ効くことを固定する。
 //   rim         — 別の版から指定セル離す (花崗岩デジタルのベージュは地にしか接さない)
+//   fray        — 塊の内部を保ったまま縁だけを角片に崩す (M-MDU-10)
+//   rough       — 成長の進みやすさにむらを付け、輪郭を入り組ませる (M-MDU-10)
 //   sizeByWidth — 塊の大きさを幅基準にし、縦横比を変えても粒度と面積比を保つ
+//   flow        — 塊を flowField の向きへ伸ばす (TTsMKK の斜めの流れ)
 import { describe, expect, it } from "vitest";
-import { type GenResult, generate, genGrowth, PRESETS, type PresetKey } from "../src/core/camo.js";
+import {
+  flowField,
+  type GenResult,
+  generate,
+  genGrowth,
+  PRESETS,
+  type PresetKey,
+} from "../src/core/camo.js";
 
 const P = PRESETS.rok_granite;
 type Layer = { rim?: number };
@@ -102,9 +112,9 @@ describe("genGrowth の rim", () => {
 });
 
 describe("genGrowth の sizeByWidth", () => {
-  it("有効なのは rok_granite と jasdf_digital だけ (他は共有 URL の絵が変わるので無効のまま)", () => {
+  it("有効なのは rok_granite 以降に足したプリセットだけ (以前のものは共有 URL の絵が変わるので無効のまま)", () => {
     const on = (Object.keys(PRESETS) as PresetKey[]).filter((k) => PRESETS[k].sizeByWidth);
-    expect(on).toEqual(["rok_granite", "jasdf_digital"]);
+    expect(on).toEqual(["rok_granite", "jasdf_digital", "m10rs", "ttsmkk44"]);
   });
   it("正方形では有効・無効の出力が同じ", () => {
     for (const key of ["marpat", "rok_granite"] as const) {
@@ -138,6 +148,177 @@ describe("genGrowth の sizeByWidth", () => {
         const s = stats(generate("rok_granite", 512, h, seed, scale));
         expect(maxAreaDiff(s.area, sq.area)).toBeLessThan(0.02);
       }
+    }
+  });
+});
+
+describe("genGrowth の fray", () => {
+  const M = PRESETS.m10rs;
+  type FrayLayer = { color: number; fray?: Record<string, unknown> };
+  const layers = M.layers as FrayLayer[];
+  const BLACK = 4;
+  const run = (P: typeof M, seed: number, opt = {}) => genGrowth(512, 512, seed, 1, P, opt);
+  // 最後の層 (黒) の崩れだけを、間隔を画面より広げて 1 か所に減らす。それより前の層は同じ出力になる
+  const calm = {
+    ...M,
+    layers: layers.map((l, i) =>
+      i === layers.length - 1 ? { ...l, fray: { ...l.fray, gap: 300 } } : l,
+    ),
+  };
+
+  it("fray / rough を持つのは m10rs だけ", () => {
+    const on = (Object.keys(PRESETS) as PresetKey[]).filter(
+      (k) =>
+        PRESETS[k].kind === "growth" && /"(fray|rough)":/.test(JSON.stringify(PRESETS[k].layers)),
+    );
+    expect(on).toEqual(["m10rs"]);
+  });
+  it("崩れが途切れる長い縁が無く、面積は大きく変わらない", () => {
+    for (const seed of SEEDS) {
+      const a = run(M, seed);
+      const b = run(calm, seed);
+      if (!a.grid || !b.grid) throw new Error("grid が無い");
+      const { gw, gh, cellColor: before } = b.grid;
+      const after = a.grid.cellColor;
+      const R = 10; // 間隔 5 + 角片 5 セル
+      let edge = 0;
+      let frayed = 0;
+      for (let y = R; y < gh - R; y++) {
+        for (let x = R; x < gw - R; x++) {
+          const i = y * gw + x;
+          if (before[i] !== BLACK) continue;
+          if ([i - 1, i + 1, i - gw, i + gw].every((j) => before[j] === BLACK)) continue;
+          edge++;
+          let hit = false;
+          for (let dy = -R; dy <= R && !hit; dy++) {
+            for (let dx = -R; dx <= R && !hit; dx++) {
+              const j = i + dy * gw + dx;
+              hit = before[j] !== after[j];
+            }
+          }
+          if (hit) frayed++;
+        }
+      }
+      expect(frayed / edge).toBeGreaterThan(0.97);
+      expect(Math.abs(stats(a).area[BLACK] - stats(b).area[BLACK])).toBeLessThan(0.05);
+    }
+  });
+  it("rough の強さ 0 は指定なしと同じ出力", () => {
+    const zero = { ...M, layers: layers.map((l) => ({ ...l, rough: { amp: 0, w: 46, h: 26 } })) };
+    const none = { ...M, layers: layers.map((l) => ({ ...l, rough: undefined })) };
+    expect(run(zero, 1234).index).toEqual(run(none, 1234).index);
+  });
+  it("アプリと同じ progress ありの経路で、プレビュー (768px) と書き出し (1024px) のセル格子が一致する", () => {
+    const opt = { progress: () => {} };
+    const small = generate("m10rs", 768, 768, 1234, 1, opt).grid;
+    const large = generate("m10rs", 1024, 1024, 1234, 1, opt).grid;
+    expect(small?.cellColor).toEqual(large?.cellColor);
+  });
+  it("非タイル生成では、画像の端まで続く塗りの切り口を縁とみなさない", () => {
+    // gap 0 / 1 セルの切れ込みだけにすると、縁と判定されたセルがすべて地へ戻る
+    const layer = { ...layers[0], fray: undefined };
+    const fray = { gap: 0, size: 1, walk: 1, notch: 1 };
+    const base = { ...M, growClean: false };
+    let checked = 0;
+    for (const seed of SEEDS) {
+      const opt = { tileable: false };
+      const before = run({ ...base, layers: [layer] }, seed, opt).grid;
+      const after = run({ ...base, layers: [{ ...layer, fray }] }, seed, opt).grid;
+      if (!before || !after) throw new Error("grid が無い");
+      const { gw, gh, cellColor: g } = before;
+      for (let y = 0; y < gh; y++) {
+        for (let x = 0; x < gw; x++) {
+          if (x > 0 && x < gw - 1 && y > 0 && y < gh - 1) continue;
+          const i = y * gw + x;
+          const inner = [
+            x > 0 ? i - 1 : i,
+            x < gw - 1 ? i + 1 : i,
+            y > 0 ? i - gw : i,
+            y < gh - 1 ? i + gw : i,
+          ];
+          if (!inner.every((j) => g[j] === 1)) continue;
+          checked++;
+          expect(after.cellColor[i]).toBe(1);
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(100);
+  });
+  it("非タイル生成でも決定的に動く", () => {
+    const opt = { tileable: false };
+    expect(run(M, 777, opt).index).toEqual(run(M, 777, opt).index);
+  });
+});
+
+describe("genGrowth の flow", () => {
+  type FlowOpt = { flow?: number; elongX?: number; elongY?: number };
+  const T = PRESETS.ttsmkk44;
+  /** 1 色だけを育て、右上がりの対角と右下がりの対角で自己相関を比べる (正 = 右上がりに流れる) */
+  const slant = (opt: FlowOpt, flowField?: object) => {
+    const layer = { color: 1, ratio: 0.4, eat: [0], min: 0.01, max: 0.03, compact: 0.8, ...opt };
+    let diff = 0;
+    for (const seed of SEEDS) {
+      const { grid } = genGrowth(512, 512, seed, 1, { ...T, flowField, layers: [layer] });
+      if (!grid) throw new Error("grid が無い");
+      const { gw, gh, cellColor: g } = grid;
+      const D = 6;
+      for (let y = 0; y < gh; y++) {
+        for (let x = 0; x < gw; x++) {
+          if (!g[y * gw + x]) continue;
+          const nx = (x + D) % gw;
+          diff += g[((y - D + gh) % gh) * gw + nx] - g[((y + D) % gh) * gw + nx];
+        }
+      }
+    }
+    // 1 色の面積で割って比率にする
+    return diff / (512 / 6) ** 2 / 0.4 / SEEDS.length;
+  };
+  it("flow を持つのは ttsmkk44 だけ", () => {
+    const on = (Object.keys(PRESETS) as PresetKey[]).filter(
+      (k) => PRESETS[k].flowField || (layersOf(k) as FlowOpt[]).some((l) => l.flow),
+    );
+    expect(on).toEqual(["ttsmkk44"]);
+  });
+  it("指定した角度に流れ、角度の符号で向きが反転する", () => {
+    expect(slant({ flow: 4 }, { angle: Math.PI / 4 })).toBeGreaterThan(0.2);
+    expect(slant({ flow: 4 }, { angle: -Math.PI / 4 })).toBeLessThan(-0.2);
+  });
+  // 格子が 1 マスの軸は周期ノイズが定数になり、向きが場所で変わらない。scale の下限と極端な縦横比で起きる
+  it.each([
+    [85, 85, 0.4],
+    [85, 21, 1],
+    [87, 49, 0.7],
+    [21, 85, 0.4],
+    [85, 85, 1],
+  ])("sway の向きは縦横どちらにも変わり、継ぎ目で飛ばない (%i×%i, scale %f)", (gw, gh, scale) => {
+    const F = T.flowField as { angle: number; sway: number; waves: number };
+    const range = (v: number[]) => Math.max(...v) - Math.min(...v);
+    const xs = Array.from({ length: gw }, (_, x) => x);
+    const ys = Array.from({ length: gh }, (_, y) => y);
+    for (const seed of SEEDS) {
+      const at = flowField(F, gw, gh, seed, scale);
+      // 1 本の行・列は偶然そろうことがあるので、全体で最も変化する行・列を見る
+      expect(Math.max(...ys.map((y) => range(xs.map((x) => at(x, y)))))).toBeGreaterThan(0.5);
+      expect(Math.max(...xs.map((x) => range(ys.map((y) => at(x, y)))))).toBeGreaterThan(0.5);
+      for (const y of ys) expect(at(gw, y)).toBeCloseTo(at(0, y), 10);
+      for (const x of xs) expect(at(x, gh)).toBeCloseTo(at(x, 0), 10);
+      for (const y of ys)
+        for (const x of xs) expect(Math.abs(at(x, y))).toBeLessThanOrEqual(F.sway);
+    }
+  });
+  it("flow: 0 は指定なしと同じ出力", () => {
+    const base = PRESETS.marpat;
+    const zero = { ...base, layers: layersOf("marpat").map((l) => ({ ...l, flow: 0 })) };
+    expect(genGrowth(256, 256, 1234, 1, zero).index).toEqual(
+      generate("marpat", 256, 256, 1234, 1).index,
+    );
+  });
+  it("プレビューと書き出しの寸法で同じ絵になる", () => {
+    const base = generate("ttsmkk44", 512, 512, 1234, 1).grid;
+    for (const n of [768, 1024, 2048]) {
+      const g = generate("ttsmkk44", n, n, 1234, 1).grid;
+      expect([g?.gw, g?.gh]).toEqual([base?.gw, base?.gh]);
+      expect(g?.cellColor).toEqual(base?.cellColor);
     }
   });
 });

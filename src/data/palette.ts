@@ -140,6 +140,7 @@ export const USE_LABEL: Record<string, L10n> = {
   "camo-mkk38": { ja: "MKK アメーバ (ソ連 1938)", en: "MKK “Amoeba” (USSR 1938)" },
   "camo-m89yu": { ja: "M89 オークリーフ (ユーゴスラビア)", en: "M89 Oak Leaf (Yugoslavia)" },
   "camo-mmdu02": { ja: "M-MDU-02 (セルビア)", en: "M-MDU-02 (Serbia)" },
+  "camo-vz95": { ja: "vz.95 (チェコ)", en: "vz. 95 (Czech Republic)" },
   "camo-cce": { ja: "CCE (フランス)", en: "CCE (France)" },
   "camo-jasdf_digital": { ja: "空自デジタル迷彩", en: "JASDF Digital" },
   "camo-nfp": { ja: "NFP (オランダ)", en: "NFP (Netherlands)" },

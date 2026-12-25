@@ -7220,5 +7220,73 @@
     "note": "他の色と同じ大きさの塊になる",
     "noteEn": "Forms shapes as large as the other colors",
     "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Serbia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/5/56/Serbia4.jpg)"
+  },
+  {
+    "id": "vz95-brown",
+    "name": "vz.95 ブラウン",
+    "nameEn": "vz. 95 Brown",
+    "std": "vz.95 (実測)",
+    "stdEn": "vz. 95 (measured)",
+    "code": "vz95-1",
+    "hex": "#5a4e3a",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-vz95", "uniform"],
+      "country": ["cz"]
+    },
+    "note": "大きな面。オリーブと上下に噛み合う",
+    "noteEn": "Broad areas that interlock vertically with the olive",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <画像> 4 --crop=0,152,1135,1429 --core=3 --median=7 --chroma=3 --max-edge=700)。参照は Wikimedia Commons「Dvě varianty lesního maskovacího vzoru.jpg」(Chekotay、CC BY-SA 4.0) の左側、1995〜2007 年の配色と説明された布の写真で、測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Dv%C4%9B_varianty_lesn%C3%ADho_maskovac%C3%ADho_vzoru.jpg)"
+  },
+  {
+    "id": "vz95-olivegreen",
+    "name": "vz.95 オリーブグリーン",
+    "nameEn": "vz. 95 Olive Green",
+    "std": "vz.95 (実測)",
+    "stdEn": "vz. 95 (measured)",
+    "code": "vz95-2",
+    "hex": "#787243",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-vz95", "uniform"],
+      "country": ["cz"]
+    },
+    "note": "チェコ語の資料では濃緑 (tmavozelená)。写真では黄みの強いオリーブに写る",
+    "noteEn": "Called dark green (tmavozelená) in Czech sources, but reads as a yellowish olive in the photo",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <画像> 4 --crop=0,152,1135,1429 --core=3 --median=7 --chroma=3 --max-edge=700)。参照は Wikimedia Commons「Dvě varianty lesního maskovacího vzoru.jpg」(Chekotay、CC BY-SA 4.0) の左側、1995〜2007 年の配色と説明された布の写真で、測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Dv%C4%9B_varianty_lesn%C3%ADho_maskovac%C3%ADho_vzoru.jpg)"
+  },
+  {
+    "id": "vz95-lightgreen",
+    "name": "vz.95 ライトグリーン",
+    "nameEn": "vz. 95 Light Green",
+    "std": "vz.95 (実測)",
+    "stdEn": "vz. 95 (measured)",
+    "code": "vz95-3",
+    "hex": "#9ea657",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-vz95", "uniform"],
+      "country": ["cz"]
+    },
+    "note": "角のように枝分かれする図形。最も明るく、面積は最小",
+    "noteEn": "Antler-like branching shapes. Lightest and smallest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <画像> 4 --crop=0,152,1135,1429 --core=3 --median=7 --chroma=3 --max-edge=700)。参照は Wikimedia Commons「Dvě varianty lesního maskovacího vzoru.jpg」(Chekotay、CC BY-SA 4.0) の左側、1995〜2007 年の配色と説明された布の写真で、測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Dv%C4%9B_varianty_lesn%C3%ADho_maskovac%C3%ADho_vzoru.jpg)"
+  },
+  {
+    "id": "vz95-black",
+    "name": "vz.95 ブラック",
+    "nameEn": "vz. 95 Black",
+    "std": "vz.95 (実測)",
+    "stdEn": "vz. 95 (measured)",
+    "code": "vz95-4",
+    "hex": "#202725",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-vz95", "uniform"],
+      "country": ["cz"]
+    },
+    "note": "幹から枝が伸びる図形。一番上に載る",
+    "noteEn": "Branching shapes printed on top",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <画像> 4 --crop=0,152,1135,1429 --core=3 --median=7 --chroma=3 --max-edge=700)。参照は Wikimedia Commons「Dvě varianty lesního maskovacího vzoru.jpg」(Chekotay、CC BY-SA 4.0) の左側、1995〜2007 年の配色と説明された布の写真で、測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Dv%C4%9B_varianty_lesn%C3%ADho_maskovac%C3%ADho_vzoru.jpg)"
   }
 ]

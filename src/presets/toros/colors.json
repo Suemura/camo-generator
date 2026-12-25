@@ -1,0 +1,44 @@
+{
+  "uses": {
+    "camo-toros": {
+      "ja": "トーロス",
+      "en": "Toros"
+    }
+  },
+  "colors": [
+    {
+      "id": "toros-white",
+      "name": "トーロス ホワイトグレー",
+      "nameEn": "Toros White Grey",
+      "std": "トーロス (実測)",
+      "stdEn": "Toros (measured)",
+      "code": "toros-1",
+      "hex": "#cacaca",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-toros"],
+        "country": ["ru"]
+      },
+      "note": "地色。白い布だが、写真の明るさのまま測っている",
+      "noteEn": "Ground color. The cloth is white, but the value keeps the exposure of the photo",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/toros.jpg 2 --max-edge=600 --core=3 --median=5 --crop=0,30,600,240)。参照画像は Camopedia 「Russia66.jpg」 (https://www.camopedia.org/images/e/ed/Russia66.jpg、権利表記不明)。画像はリポジトリに含めない"
+    },
+    {
+      "id": "toros-grey",
+      "name": "トーロス グレー",
+      "nameEn": "Toros Grey",
+      "std": "トーロス (実測)",
+      "stdEn": "Toros (measured)",
+      "code": "toros-2",
+      "hex": "#70706f",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-toros"],
+        "country": ["ru"]
+      },
+      "note": "葉形シルエットの色 (約 21%)",
+      "noteEn": "Color of the leaf-shaped silhouettes (about 21%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/toros.jpg 2 --max-edge=600 --core=3 --median=5 --crop=0,30,600,240)。参照画像は Camopedia 「Russia66.jpg」 (https://www.camopedia.org/images/e/ed/Russia66.jpg、権利表記不明)。画像はリポジトリに含めない"
+    }
+  ]
+}

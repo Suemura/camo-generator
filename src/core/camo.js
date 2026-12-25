@@ -594,6 +594,8 @@ function growCluster(grid, gw, gh, rng, sx, sy, o){
     }
     return true;
   };
+  // keepGap: brush が足す角片にも apart を守らせる (トーロスの葉の間の切れ目)。apart だけだと、成長するセルは離れていても
+  // 角片のはみ出しが隙間を埋め、隣の塊とつながる
   if(apart && !apartOk(sx,sy)) return 0;
   const push = (x,y)=>{
     if(wrap){ x = wrapI(x, gw); y = wrapI(y, gh); }
@@ -634,6 +636,7 @@ function growCluster(grid, gw, gh, rng, sx, sy, o){
       else if(qx>=gw || qy>=gh) continue;
       const q = qy*gw+qx;
       if(!eat.has(grid[q])) continue;
+      if(o.keepGap && apart && !apartOk(qx,qy)) continue;
       grid[q] = o.color; placed++;
       if(apart) own.add(q);
       push(qx+1,qy); push(qx-1,qy); push(qx,qy+1); push(qx,qy-1);
@@ -720,6 +723,19 @@ function growLayer(grid, gw, gh, rng, o){
       [strat[i], strat[j]] = [strat[j], strat[i]];
     }
   }
+  // seedReach: seedNear の色から離れていても、マンハッタン距離 seedReach 以内なら種を置く (トーロスの枝に付く葉)。
+  // apart と組にすると、先の塊の隣に 1 セルの隙間を空けて次の塊が並ぶ。seedNear だけでは種が必ず接するので、apart が種を全て捨てる。
+  // 種は食える空きセルに限る (塊の内側に落ちて試行を使い切らないように)。タイル時だけ端を越えて探す
+  const withinReach = (x, y)=>{
+    if(!o.canEat.has(grid[y*gw+x])) return false;
+    const R = o.seedReach;
+    for(let dy=-R; dy<=R; dy++) for(let dx=-(R-Math.abs(dy)); dx<=R-Math.abs(dy); dx++){
+      const nx = x+dx, ny = y+dy;
+      if(!o.wrap && (nx<0 || nx>=gw || ny<0 || ny>=gh)) continue;
+      if(grid[wrapI(ny,gh)*gw + wrapI(nx,gw)] === o.seedNear) return true;
+    }
+    return false;
+  };
   let guard = 0;
   const maxTries = o.maxTries ?? 4000;   // 種を置ける場所が残っていないときの安全弁
   while(budget > 0 && guard++ < maxTries){
@@ -733,7 +749,7 @@ function growLayer(grid, gw, gh, rng, o){
       let ok = false;
       for(let t=0;t<60 && !ok;t++){
         sx = randInt(rng, 0, gw); sy = randInt(rng, 0, gh);
-        ok = grid[sy*gw+sx] === o.seedNear ||
+        ok = o.seedReach ? withinReach(sx, sy) : grid[sy*gw+sx] === o.seedNear ||
              grid[sy*gw+wrapI(sx-1,gw)]===o.seedNear ||
              grid[wrapI(sy-1,gh)*gw+sx]===o.seedNear;
       }
@@ -744,7 +760,7 @@ function growLayer(grid, gw, gh, rng, o){
       color: o.color, target: size, canEat: o.canEat,
       compact: o.compact, drift: o.drift, jitter: o.jitter,
       wander: o.wander, elongX: o.elongX, elongY: o.elongY, wrap: o.wrap, brush: o.brush, rim: o.rim, rough: o.rough,
-      flow: o.flow, flowAt: o.flowAt, apart: o.apart,
+      flow: o.flow, flowAt: o.flowAt, apart: o.apart, keepGap: o.keepGap,
     });
   }
 }
@@ -916,11 +932,11 @@ export function genGrowth(w, h, seed, scale, P, opt={}){
     }
     growLayer(grid, gw, gh, rng, {
       color: L.color, ratio: L.ratio, canEat: new Set(L.eat),
-      seedNear: L.seedNear, stratify: L.stratify,
+      seedNear: L.seedNear, seedReach: L.seedReach, stratify: L.stratify,
       minSize: cells(L.min), maxSize: cells(L.max), maxTries,
       compact: L.compact, drift: L.drift, jitter: L.jitter,
       wander: L.wander, elongX: L.elongX, elongY: L.elongY, wrap, brush: L.brush, chain: L.chain, rim: L.rim, rough,
-      flow: L.flow, flowAt, apart: L.apart,
+      flow: L.flow, flowAt, apart: L.apart, keepGap: L.keepGap,
     });
     if(prev) frayLayer(grid, prev, gw, gh, rng, wrap, L);
   }

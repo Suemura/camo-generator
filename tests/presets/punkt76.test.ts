@@ -77,5 +77,13 @@ describe("punkt76 の点", () => {
     });
   }
 
+  it("横長でも、模様スケールを下げると絵が変わる", () => {
+    // 短辺の下限に掛かると、それより小さいスケールがすべて同じ絵になる
+    const at = (w: number, h: number, scale: number) => generate(KEY, w, h, 1234, scale).index;
+    expect(at(384, 192, 0.7)).not.toEqual(at(384, 192, 1));
+    expect(at(384, 192, 0.5)).not.toEqual(at(384, 192, 0.7));
+    expect(at(256, 256, 0.4)).not.toEqual(at(256, 256, 0.5));
+  });
+
   testSamePictureMore(KEY);
 });

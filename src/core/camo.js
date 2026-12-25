@@ -3149,13 +3149,16 @@ export function genSplinter(w, h, seed, scale, P, opt={}){
 
 // 色面と点の配置。長さの単位は参照画像の px。塗る前の形をテストからも調べられるように分けてある
 export function dotLayout(rw, rh, seed, scale, P, progress=null){
+  // 短辺が least より短くならないようにする。周期的に作るので、短辺が色面 1 つより短いと、同じ面が上下 (左右) につながって
+  // 帯になり、点も両隣から届いて無地の面が残らない。ここに掛かると scale を下げても絵が変わらないので、下限はできるだけ小さく取る
   const W = Math.max(P.view*scale, P.least*Math.max(1, rw/rh)), H = W*rh/rw, K = P.colors.length;
 
   // 色面。距離を測る格子は、出力の画素数によらず長辺 GRID 升にする
   const GRID = 512, gw = Math.max(8, Math.round(GRID*Math.min(1, W/H))), gh = Math.max(8, Math.round(GRID*Math.min(1, H/W)));
   const n = gw*gh, val = new Float32Array(n*K), sx = W/gw, sy = H/gh;
   for(let c=0;c<K;c++) P.fields.forEach(([cell, amp], o) => {
-    const nx = Math.max(2, Math.round(W/cell)), ny = Math.max(2, Math.round(H/cell));
+    // 升は 1 つでもよい。2 つを下限にすると、短辺が短い横長・縦長で升がつぶれ、面が細長くなる
+    const nx = Math.max(1, Math.round(W/cell)), ny = Math.max(1, Math.round(H/cell));
     const f = pgnoiseOf(nx, ny, seed ^ (c*16 + o + 1)*0x2b67);
     // 色ごとに格子をずらす。揃えると勾配の節が全色で重なり、面の縁が格子に寄る
     const ox = hash2(c, o, seed ^ 0x51c3), oy = hash2(c, o, seed ^ 0x6d09);

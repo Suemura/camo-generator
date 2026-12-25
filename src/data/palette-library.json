@@ -5891,5 +5891,73 @@
     "note": "全面に重なる細い縦線",
     "noteEn": "Thin vertical strokes over the whole pattern",
     "source": "app プリセット実測値 (src/core/camo.js、細くて k-means では分離しないため、左右 5px より 22% 以上暗い画素の中央値、縦 7px 平均)。参照は Camopedia「Sumpfmuster43.png」(https://www.camopedia.org/images/a/af/Sumpfmuster43.png、実物布地の写真、権利表記なし) から中央の透かしの帯 (y 284〜330) を除いたもので、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "darah64-cream",
+    "name": "ダラー・ムンガリル クリーム",
+    "nameEn": "Darah Mengalir Cream",
+    "std": "ダラー・ムンガリル (実測)",
+    "stdEn": "Darah Mengalir (measured)",
+    "code": "darah64-1",
+    "hex": "#f3d597",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-darah64", "uniform"],
+      "country": ["id"]
+    },
+    "note": "地色",
+    "noteEn": "Ground color",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/darah64.jpg 4 --core --max-edge=500)。参照は Wikimedia Commons「Loreng khas.jpg」(Ivan Harimurti、CC BY-SA 4.0。現行版の図案を描いた画像) で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "darah64-green",
+    "name": "ダラー・ムンガリル グリーン",
+    "nameEn": "Darah Mengalir Green",
+    "std": "ダラー・ムンガリル (実測)",
+    "stdEn": "Darah Mengalir (measured)",
+    "code": "darah64-2",
+    "hex": "#003b01",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-darah64", "uniform"],
+      "country": ["id"]
+    },
+    "note": "縞に寄り添う大きな塊。1964 年系の布では灰みの緑に見える",
+    "noteEn": "Large patches beside the stripes. Looks greyish green on 1964-type cloth",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/darah64.jpg 4 --core --max-edge=500)。参照は Wikimedia Commons「Loreng khas.jpg」(Ivan Harimurti、CC BY-SA 4.0。現行版の図案を描いた画像) で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "darah64-red",
+    "name": "ダラー・ムンガリル レッド",
+    "nameEn": "Darah Mengalir Red",
+    "std": "ダラー・ムンガリル (実測)",
+    "stdEn": "Darah Mengalir (measured)",
+    "code": "darah64-3",
+    "hex": "#c40306",
+    "tags": {
+      "hue": "other",
+      "use": ["camo-darah64", "uniform"],
+      "country": ["id"]
+    },
+    "note": "短い縦の筆跡。1964 年系の布では赤茶に見える",
+    "noteEn": "Short vertical strokes. Looks reddish brown on 1964-type cloth",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/darah64.jpg 4 --core --max-edge=500)。参照は Wikimedia Commons「Loreng khas.jpg」(Ivan Harimurti、CC BY-SA 4.0。現行版の図案を描いた画像) で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "darah64-brown",
+    "name": "ダラー・ムンガリル ダークブラウン",
+    "nameEn": "Darah Mengalir Dark Brown",
+    "std": "ダラー・ムンガリル (実測)",
+    "stdEn": "Darah Mengalir (measured)",
+    "code": "darah64-4",
+    "hex": "#460000",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-darah64", "uniform"],
+      "country": ["id"]
+    },
+    "note": "枝分かれする太い縦縞。最大面積。1964 年系の布では紫みの茶に見える",
+    "noteEn": "Broad branching vertical stripes. Largest area. Looks purplish brown on 1964-type cloth",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/darah64.jpg 4 --core --max-edge=500)。参照は Wikimedia Commons「Loreng khas.jpg」(Ivan Harimurti、CC BY-SA 4.0。現行版の図案を描いた画像) で、布の測色値ではない。画像はリポジトリに含めない"
   }
 ]

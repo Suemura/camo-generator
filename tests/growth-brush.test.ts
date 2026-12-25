@@ -43,7 +43,7 @@ describe("角片単位のクラスタ成長 (MM-14)", () => {
         .map(([key]) => key);
     expect(usersOf("brush")).toEqual(["mm14", "jasdf_digital", "m10rs"]);
     expect(usersOf("chain")).toEqual(["mm14"]);
-    expect(usersOf("growClean")).toEqual(["mm14", "m10rs"]);
+    expect(usersOf("growClean")).toEqual(["mm14", "m10rs", "ttsmkk44"]);
   });
 
   it.each([1234, 777, 211025])("暗色は約 3%% のまま全スケールで刷り切れる (seed %i)", (seed) => {

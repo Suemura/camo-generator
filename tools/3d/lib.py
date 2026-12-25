@@ -2,7 +2,7 @@
 
 規約: 単位 m・Z up で組み、書き出し時に glTF の Y up へ変換する。
 UV は型紙上の実寸で「1.0 = 1m」。アプリ側はタイル実寸から repeat を決めるだけで柄が実寸になる。
-頂点色 = 焼き込み AO。マテリアル名 (camo / webbing / buckle / plastic / thread / lining / metal) をアプリ側で着色する。
+頂点色 = 焼き込み AO。マテリアル名 (camo / webbing / buckle / plastic / thread / lining / metal / hardware) をアプリ側で着色する。
 """
 import json
 import struct
@@ -162,22 +162,23 @@ class Build:
         self.add(mat, P.reshape(-1, 3), f, None if uv is None else np.asarray(uv).reshape(-1, 2))
 
     def stitches(self, P, N, pitch=0.0042, dash=0.0028, width=0.0008, lift=0.0003):
-        """縫い目。点線の 1 目を小さな菱形断面の板で置く"""
+        """縫い目。点線の 1 目を、中央に稜線のある細長い板で置く (菱形にすると寄ったとき糸に見えない)"""
         d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
         k = int(d[-1] / pitch)
         if k < 1:
             return
         at = lambda t, A: np.stack([np.interp(t, d, A[:, j]) for j in range(3)], 1)
         t0 = (np.arange(k) + 0.2) * pitch
-        a, b, m = at(t0, P), at(t0 + dash, P), at(t0 + dash / 2, P)
+        a, b = at(t0, P), at(t0 + dash, P)
         n = at(t0, N)
         n /= np.linalg.norm(n, axis=1, keepdims=True)
         s = np.cross(b - a, n)
         s *= width / 2 / np.maximum(np.linalg.norm(s, axis=1, keepdims=True), 1e-9)
-        v = np.stack([a, m - s + n * lift * 0.6, m + s + n * lift * 0.6, b, m + n * lift * 1.6], 1).reshape(-1, 3)
-        o = np.arange(k)[:, None, None] * 5
-        f = (np.array([[0, 2, 4], [2, 3, 4], [3, 1, 4], [1, 0, 4]])[None] + o).reshape(-1, 3)
-        nn = np.repeat(n, 5, 0)
+        e = (b - a) * 0.2
+        v = np.stack([a - s, a + s, b + s, b - s, a + e + n * lift * 1.6, b - e + n * lift * 1.6], 1).reshape(-1, 3)
+        o = np.arange(k)[:, None, None] * 6
+        f = (np.array([[0, 1, 4], [1, 2, 5], [1, 5, 4], [2, 3, 5], [3, 0, 4], [3, 4, 5]])[None] + o).reshape(-1, 3)
+        nn = np.repeat(n, 6, 0)
         self.add("thread", v, f, None, nn, occlude=False)
 
     def bake_ao(self, rays=96, dist=0.16, strength=0.85, floor=None):

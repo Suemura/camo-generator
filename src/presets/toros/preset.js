@@ -19,11 +19,13 @@ export default {
     {color: 1, ratio: 0.065, eat: [0], brush: 2, seedNear: 1, seedReach: 3, apart: 1, keepGap: true, min: 0.010, max: 0.018, compact: 0, drift: 1.6, jitter: 1.0, wander: 0.5, flow: 2.2},
     {color: 1, ratio: 0.028, eat: [0], brush: 2, min: 0.015, max: 0.015, compact: 0, drift: 1.6, jitter: 1.0, wander: 0.5, flow: 2.2, apart: 3, keepGap: true},
   ],
-  // 実測: node tools/extract-palette.mjs refs/private/toros.jpg 2 --max-edge=600 --core=3 --median=5 --crop=0,30,600,240
-  // 透かしより上の、光の当たる部分で測る。下側は皺の影で白地まで暗く写る (同じ条件で白 #b4b5b7)。
-  // 白い布が灰に写っているが、白の基準が無いので明るさは補正しない
+  // 布の見え方は写真で大きく違うので、3 つの写真で「灰 ÷ 白地」の比 (線形の明るさ) を測り、その相乗平均 0.47 を採った:
+  //   - メーカー (Tactic-9) が自社サイトに載せていた柄見本 (Internet Archive、2017 年): 0.69。白地は中立の白で、灰はわずかに寒色
+  //   - 布の写真 (Vitaly Kuzmin。Camopedia の Russia66 はこの写真の切り抜き): 0.19〜0.29。皺の影と強い階調で、灰が暗く出る
+  //   - 雪の上で着た写真 (販売店): 0.53。画像が粗く、にじみで薄く出る
+  // 白地の明るさは判断値。どの写真でも布は白く見えるので、皺の影で灰に写った値 (#cacaca) は使わない
   colors: [
-    {name: 'ホワイトグレー', hex: '#cacaca'},
-    {name: 'グレー',         hex: '#70706f'},
+    {name: 'ホワイト', hex: '#f0f1f1'},
+    {name: 'グレー',   hex: '#abacad'},
   ],
 };

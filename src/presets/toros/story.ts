@@ -10,6 +10,12 @@ export default {
     ja: "「トーロス」は、海氷がぶつかって盛り上がった氷の丘を指す言葉。布の写真を比べると、葉の形も並びもベリョースカと重なる。",
     en: "“Toros” is a word for a ridge of piled-up sea ice. Comparing photos of the cloth, the leaf shapes and their layout line up with Berezka.",
   },
-  sources: [camopedia("Russia")],
+  sources: [
+    camopedia("Russia"),
+    {
+      label: "Internet Archive: Tactic-9 (Маскирующие рисунки)",
+      url: "https://web.archive.org/web/20170120040840/http://tactic-9.ru/index.php?module=page&slice=maskirujushie-risunki",
+    },
+  ],
   related: ["berezka"],
 } satisfies PresetStory;

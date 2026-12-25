@@ -769,6 +769,69 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "1940s",
     svg: true,
   },
+  platanenmuster: {
+    label: {
+      ja: "プラタナス迷彩風 夏面 (ドイツ)",
+      en: "Plane tree pattern-inspired, summer side (Germany)",
+    },
+    note: {
+      ja: "1937 年〜 4 色。赤みのある地に茶で縁取った緑の塊、その上に暗い紫褐色の楕円斑が散る",
+      en: "1937– 4 colors. Green shapes edged in brown on a reddish ground, scattered with dark purplish ovals",
+    },
+    country: "de",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1930s",
+    svg: false,
+  },
+  erbsenmuster44: {
+    label: { ja: "エルプセンムスター 44 風 (ドイツ)", en: "Erbsenmuster 44-inspired (Germany)" },
+    note: {
+      ja: "1944 年。小さな丸斑が全面に並び、下の塊に応じて斑の色が切り替わる。通称ピードット",
+      en: "1944. Small round dots cover everything and change color with the patch beneath. Nicknamed pea dot",
+    },
+    country: "de",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1940s",
+    svg: false,
+  },
+  puma89: {
+    label: { ja: "wz.89 プーマ風 (ポーランド)", en: "wz. 89 Puma-inspired (Poland)" },
+    note: {
+      ja: "1989〜1993 年頃 2 色。明るい網目が鱗を区切る爬虫類柄。大きい鱗と細かい鱗の帯が入れ替わる",
+      en: "1989–c. 1993 2 colors. Reptile skin with a light mesh around dark scales, shifting between large and small",
+    },
+    country: "pl",
+    group: "other",
+    env: ["forest"],
+    era: "1980s",
+    svg: false,
+  },
+  moro68: {
+    label: { ja: "wz.68 Moro 風 (ポーランド)", en: "wz. 68 Moro-inspired (Poland)" },
+    note: {
+      ja: "1968 年〜 2 色。灰緑の地を虫食い状の短い縦線が埋める。遠目には無地に近い。スケールを一定以上に上げても細かさは変わらない",
+      en: "1968– 2 colors. Short, worm-like vertical lines fill a grey-green ground. Close to a solid color from afar. Beyond a certain scale the lines get no finer",
+    },
+    country: "pl",
+    group: "stroke",
+    env: ["forest", "transitional"],
+    era: "1960s",
+    svg: false,
+  },
+  abu: {
+    label: { ja: "ABU 風 (デジタルタイガーストライプ)", en: "ABU-inspired (Digital Tiger Stripe)" },
+    note: {
+      ja: "空軍 2007〜 4 色。タイガーストライプをピクセルの階段で描く",
+      en: "Air Force 2007– 4 colors. Tigerstripe redrawn in pixel steps",
+    },
+    country: "us",
+    group: "digital",
+    env: ["urban", "transitional"],
+    era: "2000s",
+    svg: true,
+  },
   jgsdf1: {
     label: { ja: "陸自迷彩 1 型風 (熊笹迷彩)", en: "JGSDF Type 1-inspired" },
     // 採用年は資料で食い違うので書かない。era は、基準にした後期の布が広く使われた年代

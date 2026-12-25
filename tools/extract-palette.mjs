@@ -1,6 +1,6 @@
 // リファレンス画像からパレット既定値を実測する (規約: 既定色は感覚で決めず参照画像から抽出)。
 // UI の「画像から抽出」と同じ k-means (src/core/kmeans.js) を Node から呼ぶので結果が一致する。
-// usage: node tools/extract-palette.mjs <image> [k=4] [--core[=R]] [--max-edge=N] [--flatten=SIGMA] [--blur=SIGMA] [--median=N] [--chroma=W]
+// usage: node tools/extract-palette.mjs <image> [k=4] [--core[=R]] [--max-edge=N] [--flatten=SIGMA] [--blur=SIGMA] [--median=N] [--chroma=W] [--crop=X,Y,W,H]
 //   例: node tools/extract-palette.mjs refs/private/woodland.png 4
 //       node tools/extract-palette.mjs refs/private/jgsdf2.jpg 4 --core
 // 出力: 暗→明の hex 一覧と、PRESETS.colors にそのまま貼れるスニペット
@@ -18,6 +18,7 @@
 // --median=N / --chroma=W: tools/gen-src.mjs と同じ前処理。明度が近く色相だけが違う版
 //   (ベジェタートの緑と赤茶) は RGB の k-means では織り目の明暗に負けて混ざるので、色度を重く見て分ける。
 //   出力する hex はどちらも元の RGB で測る。
+// --crop=X,Y,W,H: 縮小の前に測る範囲を切り出す。照明が片寄った写真から、明るさの揃った部分だけで測る。
 
 import { kmeans, lum, rgbToHex } from "../src/core/kmeans.js";
 import { loadRgba, toLabFeature } from "./image.mjs";
@@ -30,7 +31,7 @@ const [file, kArg] = argv.filter((a) => !a.startsWith("--"));
 const k = Number(kArg || 4);
 if (!file) {
   console.error(
-    "usage: node tools/extract-palette.mjs <image> [k=4] [--core[=R]] [--max-edge=N] [--flatten=SIGMA] [--blur=SIGMA] [--median=N] [--chroma=W]",
+    "usage: node tools/extract-palette.mjs <image> [k=4] [--core[=R]] [--max-edge=N] [--flatten=SIGMA] [--blur=SIGMA] [--median=N] [--chroma=W] [--crop=X,Y,W,H]",
   );
   process.exit(1);
 }
@@ -46,8 +47,15 @@ const medianArg = flags.find((a) => a.startsWith("--median="));
 const median = medianArg ? Number(medianArg.slice(9)) : undefined;
 const chromaArg = flags.find((a) => a.startsWith("--chroma="));
 const chroma = chromaArg ? Number(chromaArg.slice(9)) : undefined;
+const cropArg = flags.find((a) => a.startsWith("--crop="));
+const crop = cropArg ? cropArg.slice(7).split(",").map(Number) : undefined;
+if (cropArg && !(crop.length === 4 && crop.every((v) => Number.isInteger(v) && v >= 0))) {
+  console.error("--crop=X,Y,W,H は 0 以上の整数 4 つ");
+  process.exit(1);
+}
 
 const { data, w, h } = await loadRgba(file, {
+  ...(crop ? { crop } : {}),
   maxEdge,
   ...(flattenSigma ? { flatten: flattenSigma } : {}),
   ...(blurSigma ? { blur: blurSigma } : {}),

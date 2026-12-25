@@ -711,6 +711,77 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       },
     ],
   },
+  platanenmuster: {
+    summary: {
+      ja: "ナチス・ドイツの武装親衛隊が 1937 年頃から使った、両面プリントの被服の柄。表裏で春夏と秋冬の配色に分かれ、これは緑の入る夏側にあたる。",
+      en: "A pattern printed on reversible garments used by Nazi Germany's Waffen-SS from about 1937. One side carried spring/summer colors and the other autumn/winter; this is the greener summer side.",
+    },
+    trivia: {
+      ja: "「プラタナス」の名は当時の呼び名ではなく、戦後の収集家が付けたもの。使用の終わりは資料によって 1942 年とも 1944 年ともされる。",
+      en: "“Plane tree” is not the period name; postwar collectors coined it. Sources give the end of its use as either 1942 or 1944.",
+    },
+    sources: [
+      wikipedia("German_World_War_II_camouflage_patterns"),
+      {
+        label: "Wikipedia (de): Flecktarn",
+        url: "https://de.wikipedia.org/wiki/Flecktarn",
+      },
+    ],
+  },
+  erbsenmuster44: {
+    summary: {
+      ja: "ドイツで 1944 年 3 月に導入された、季節を問わず使うための迷彩。名前は「エンドウ豆の柄」の意味で、武装親衛隊の被服に使われた。",
+      en: "Introduced in Germany in March 1944 for use in all seasons. The name means “pea pattern”, and it was printed for Waffen-SS clothing.",
+    },
+    trivia: {
+      ja: "生地の種類が多く、色の違う布が数多く残っている。資料では、意図した配色違いではなく生産上のばらつきとみられている。",
+      en: "It was printed on many kinds of fabric, and surviving cloth varies widely in color. That is put down to production differences rather than separate color versions.",
+    },
+    sources: [
+      camopedia("Germany_(Third_Reich)"),
+      wikipedia("German_World_War_II_camouflage_patterns"),
+    ],
+  },
+  puma89: {
+    summary: {
+      ja: "ポーランド軍が 1989 年に採用した迷彩。爬虫類の皮膚のような柄で、1993 年頃から wz.93 パンテラに置き換えられた。",
+      en: "Adopted by the Polish military in 1989, with a design like reptile skin. The wz. 93 Pantera began to replace it around 1993.",
+    },
+    trivia: {
+      ja: "ポーランド語で「蛙」を意味する「ジャバ (Żaba)」の名でも知られる。英語圏の収集家は「レプタイル（爬虫類）」と呼ぶ。",
+      en: "It is also known as Żaba, Polish for “frog”. English-speaking collectors call it the “reptile” pattern.",
+    },
+    sources: [camopedia("Poland"), wikipedia("Wz._89_Puma")],
+  },
+  moro68: {
+    summary: {
+      ja: "ポーランド人民軍が 1968 年に導入し、1980 年代末まで使った柄の陸軍版。灰緑の地に虫のような短い線が並び、空軍・海軍や警察には線の色を変えた版があった。",
+      en: "The army version of a pattern the Polish People's Army introduced in 1968 and wore until the late 1980s. Worm-like marks cover a grey-green ground; the air force, navy, and police had versions with marks in other colors.",
+    },
+    trivia: {
+      ja: "ポーランドでは「モロ」が迷彩服全般を指す言葉としても広まった。名前の由来は、作業・保護服を意味する語の略とも、布地の名「モーラ」とも言われ、定まっていない。",
+      en: "In Poland “moro” also became an everyday word for any camouflage clothing. Its origin is unsettled: some trace it to an abbreviation for work and protective clothing, others to a cloth called “mora”.",
+    },
+    sources: [
+      wikipedia("Wz._68_Moro"),
+      camopedia("Poland"),
+      {
+        label: "Spider's Web: Moro, czyli legendarny kamuflaż polskiego wojska",
+        url: "https://spidersweb.pl/2022/10/moro-kamuflaz-polskiego-wojska.html",
+      },
+    ],
+  },
+  abu: {
+    summary: {
+      ja: "米空軍が 2007 年に支給を始めた戦闘服 ABU の柄。2011 年までにウッドランドと 3 カラーデザートの戦闘服を置き換え、2021 年に OCP へ交代した。",
+      en: "The pattern of the US Air Force's ABU uniform, issued from 2007. By 2011 it had replaced the woodland and desert uniforms, and it gave way to OCP in 2021.",
+    },
+    trivia: {
+      ja: "2003 年の試作は、ベトナム戦争期のタイガーストライプにならった青と灰色の縞だった。試着した隊員の意見を受けて、縁をピクセル状に変え、UCP に近い落ち着いた色に改めた。",
+      en: "The 2003 prototype had blue and gray stripes modeled on Vietnam-era tigerstripe. After wear tests, it was given pixel-like edges and muted colors close to UCP.",
+    },
+    sources: [wikipedia("Airman_Battle_Uniform"), camopedia("USA")],
+  },
   jgsdf1: {
     summary: {
       ja: "陸上自衛隊の最初の迷彩服の柄。採用時期は資料により 1960 年代後半とも 1970 年代初めともされる。1990 年代に、斑点柄の 2 型へ替わった。",
@@ -788,6 +859,11 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["dpm", "mtp"],
   ["ddpm", "mtp"],
   ["berezka", "ttsmkk44"],
+  ["flecktarn", "platanenmuster"],
+  ["wz93", "puma89"],
+  ["tigerstripe", "abu"],
+  ["ucp", "abu"],
+  ["abu", "ocp"],
   ["jgsdf1", "jgsdf2"],
 ];
 

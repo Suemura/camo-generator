@@ -194,6 +194,9 @@ export class Scene3D {
     this.controls.touches.ONE = TOUCH.ROTATE;
     // 見たい角度で手を離したのに勝手に回り出さないよう、触ったら止める
     this.controls.addEventListener("start", this.onUserStart);
+    // ズームは慣性がなく、OrbitControls がイベント処理の中でカメラを動かし終える。
+    // loop の update() は「動いていない」を返すので、変化の通知を受けて描く
+    this.controls.addEventListener("change", this.onControlsChange);
 
     this.applyStage("studio", null);
     document.addEventListener("visibilitychange", this.onVisibility);
@@ -316,6 +319,8 @@ normal = normalize(tbn * mapN);
   };
 
   private onUserStart = () => this.setSpin(false);
+
+  private onControlsChange = () => this.invalidate();
 
   setSpin(on: boolean) {
     if (this.controls.autoRotate === on) return;
@@ -629,8 +634,8 @@ normal = normalize(tbn * mapN);
   // 止まっている間は描かない (電池と GPU の節約)
   private loop = () => {
     if (!this.running || this.disposed) return;
-    const moved = this.controls.update();
-    if (moved || this.dirty) this.render();
+    this.controls.update(); // 動いたら change 経由で dirty になる
+    if (this.dirty) this.render();
     this.raf = requestAnimationFrame(this.loop);
   };
 
@@ -650,6 +655,7 @@ normal = normalize(tbn * mapN);
     document.removeEventListener("visibilitychange", this.onVisibility);
     this.renderer.domElement.removeEventListener("webglcontextrestored", this.onRestored);
     this.controls.removeEventListener("start", this.onUserStart);
+    this.controls.removeEventListener("change", this.onControlsChange);
     this.controls.dispose();
     for (const p of this.cache.values()) {
       p.then((o) =>

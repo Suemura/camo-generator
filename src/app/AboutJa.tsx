@@ -66,6 +66,10 @@ export function AboutJa() {
           の布地をつなぎ合わせたインデックス化データ
         </li>
         <li>
+          ABU のソースマップは <a href={LINKS.wikimediaAbu}>{CREDITS.abuFileTitle}</a> (
+          {CREDITS.abuPhotographer} 撮影、パブリックドメイン) のインデックス化データ
+        </li>
+        <li>
           クイルト方式は Efros &amp; Freeman (2001) Image Quilting
           の考え方を有機輪郭パッチに拡張したもの
         </li>

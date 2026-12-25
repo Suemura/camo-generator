@@ -61,10 +61,15 @@ describe("genSpots", () => {
       const remap = P.remap as number[] | undefined;
       const nSrc = remap ? remap.length : P.colors.length;
       it("layers の color は 1..(元図案の版数-1) を重複なく覆う (0 は地色)", () => {
-        const layers = P.layers as { color: number }[];
+        // on の層は下の色から選ぶので、自分の色を持たない
+        // fuse の層の縁は、独立した層を持たず halo としてだけ現れる版になりうる (プラタナス迷彩の茶)
+        const layers = P.layers as { color?: number; fuse?: number; halo?: { color: number } }[];
+        const edges = layers.flatMap((l) => (l.fuse && l.halo ? [l.halo.color] : []));
         // 重なりの色 (overprint) は層を持たず、2 つの版の交わりとして現れる
         const overlaps = ((P.overprint ?? []) as number[][]).map((o) => o[2]);
-        const colors = [...layers.map((l) => l.color), ...overlaps].sort((a, b) => a - b);
+        const colors = [...layers.flatMap((l) => l.color ?? []), ...edges, ...overlaps].sort(
+          (a, b) => a - b,
+        );
         expect(colors).toEqual(Array.from({ length: nSrc - 1 }, (_, i) => i + 1));
       });
       if (remap) {
@@ -206,6 +211,42 @@ describe("lobes / halo.p", () => {
   });
 });
 
+// 下の色に応じて色を選ぶ小斑 (L.on、エルプセンムスター 44)
+describe("L.on (下の色で決まる斑の色)", () => {
+  type Layer = { color?: number; frac: number; on?: Record<string, Record<string, number>> };
+  const layersOf = (k: PresetKey) => PRESETS[k].layers as Layer[];
+  const P = PRESETS.erbsenmuster44;
+  const patches = layersOf("erbsenmuster44").filter((l) => !l.on);
+  const dots = layersOf("erbsenmuster44").find((l) => l.on) as Layer;
+
+  it("on を持つのは erbsenmuster44 だけ", () => {
+    expect(KEYS.filter((k) => layersOf(k).some((l) => l.on))).toEqual(["erbsenmuster44"]);
+  });
+  it("対応表は全色を下の色として持ち、自分と同じ色は選ばない", () => {
+    const on = dots.on as Record<string, Record<string, number>>;
+    expect(Object.keys(on)).toEqual(P.colors.map((_, i) => String(i)));
+    for (const [under, opts] of Object.entries(on)) expect(Object.keys(opts)).not.toContain(under);
+  });
+  it.each(SEEDS)("seed %i: 斑の色は中心の下にある色で決まる", (seed) => {
+    // 塊 1 層の上に、地 (0) では 2、塊 (1) では 3 を選ぶ斑を置く。斑が無いときの色と画素ごとに比べ、
+    // 対応どおりの割合を見る。塊の縁をまたぐ斑は中心の色で全体を刷るので、1 にはならない
+    const L = { ...dots, zone: undefined, fill: 0, on: { 0: { 2: 1 }, 1: { 3: 1 } } };
+    const gen = (layer: typeof L) =>
+      genSpots(512, 512, seed, 1.0, { ...P, minFrag: 0, layers: [patches[0], layer] }).index;
+    const under = gen({ ...L, frac: 0 });
+    const all = gen(L);
+    const painted = [0, 0];
+    const matched = [0, 0];
+    for (let i = 0; i < all.length; i++) {
+      if (all[i] === under[i]) continue;
+      painted[under[i]]++;
+      if (all[i] === under[i] + 2) matched[under[i]]++;
+    }
+    expect(Math.min(...painted)).toBeGreaterThan(0);
+    expect((matched[0] + matched[1]) / (painted[0] + painted[1])).toBeGreaterThan(0.9);
+  });
+});
+
 // 六方格子ドット量子化 (P.dots、M05 系) の回帰ガード。
 // dots は層スタンプ後・remap / 欠片除去前に掛かる後処理で、rng を消費しない。
 // 「dots を持つプリセットが増えていないか」と「後処理が実際に出力を変えているか」を固定する
@@ -227,5 +268,69 @@ describe("P.dots (六方格子ドット量子化)", () => {
   it.each(DOTTED)("%s: 小キャンバス × 高 scale (ピッチ下限 3px) でも全色が出現する", (key) => {
     const r = generate(key, 128, 128, 1234, 2.0);
     expect(new Set(r.index).size).toBe(PRESETS[key].colors.length);
+  });
+});
+
+describe("L.fuse (溶け合う層)", () => {
+  const isDark = (v: number) => v === 3;
+
+  it("fuse を持つのは platanenmuster だけ", () => {
+    const has = KEYS.filter((k) => (PRESETS[k].layers as { fuse?: number }[]).some((l) => l.fuse));
+    expect(has).toEqual(["platanenmuster"]);
+  });
+  // 縁の幅はスケールに反比例して縮むので、細かい模様で 0px にならないことも見る。
+  // seed 6 × 4 は、暗色に切られた縁の断片が欠片除去で地へ併合されて触れていたケース
+  const edgeCases = [
+    ...SEEDS.flatMap((seed) => [1, 3, 5, 10].map((scale) => ({ seed, scale }))),
+    { seed: 6, scale: 4 },
+  ];
+  for (const { seed, scale } of edgeCases) {
+    it(`seed ${seed} × ${scale}: 緑は地に直接触れない (茶の縁が途切れない)`, () => {
+      const { index } = generate("platanenmuster", 512, 512, seed, scale);
+      let touch = 0;
+      for (let y = 0; y < 512; y++) {
+        for (let x = 0; x < 512; x++) {
+          const a = index[y * 512 + x];
+          for (const b of [index[y * 512 + ((x + 1) % 512)], index[((y + 1) % 512) * 512 + x]]) {
+            if ((a === 0 && b === 2) || (a === 2 && b === 0)) touch++;
+          }
+        }
+      }
+      expect(touch).toBe(0);
+    });
+  }
+  it("大きな暗色の塊の中に刷り残しがある", () => {
+    const top = (PRESETS.platanenmuster.layers as { color: number; mass: object }[])[1];
+    // 暗色の版だけを刷り、外の地とつながらない明るい領域を数える
+    const { index } = genSpots(512, 512, 777, 1.0, {
+      ...PRESETS.platanenmuster,
+      layers: [{ ...top, frac: 0 }],
+    });
+    const seen = new Uint8Array(index.length);
+    const areas: number[] = [];
+    for (let s = 0; s < index.length; s++) {
+      if (seen[s] || isDark(index[s])) continue;
+      const stack = [s];
+      seen[s] = 1;
+      let n = 0;
+      while (stack.length) {
+        const i = stack.pop() as number;
+        n++;
+        const x = i % 512;
+        const y = (i / 512) | 0;
+        for (const j of [
+          y * 512 + ((x + 511) % 512),
+          y * 512 + ((x + 1) % 512),
+          ((y + 511) % 512) * 512 + x,
+          ((y + 1) % 512) * 512 + x,
+        ]) {
+          if (seen[j] || isDark(index[j])) continue;
+          seen[j] = 1;
+          stack.push(j);
+        }
+      }
+      areas.push(n);
+    }
+    expect(areas.length).toBeGreaterThanOrEqual(2);
   });
 });

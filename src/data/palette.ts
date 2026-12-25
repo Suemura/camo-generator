@@ -99,6 +99,10 @@ export const USE_LABEL: Record<string, L10n> = {
     ja: "テロ・ミメティコ (イタリア M1929)",
     en: "Telo mimetico (Italy M1929)",
   },
+  "camo-platanenmuster": {
+    ja: "プラタナス迷彩 (ドイツ 1937)",
+    en: "Plane tree pattern (Germany 1937)",
+  },
   "camo-cce": { ja: "CCE (フランス)", en: "CCE (France)" },
 };
 

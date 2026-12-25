@@ -143,3 +143,49 @@ describe("telo_mimetico の面積比 (代表シード)", () => {
     expect(Math.min(...ratios(w, h, seed, 0.4))).toBeGreaterThan(0.02);
   });
 });
+
+describe("jgsdf1 (尖った腕の塊)", () => {
+  it.each([0.7, 1, 2])("×%s で面積比が参照の実測に近い", (scale) => {
+    for (const seed of [1234, 777, 211025]) {
+      const { index } = generate("jgsdf1", 512, 512, seed, scale);
+      const n = [0, 0, 0, 0];
+      for (const v of index) n[v]++;
+      // 参照の実測: 地 / 緑 / 赤茶 / 焦茶
+      for (const [c, want] of [0.38, 0.21, 0.145, 0.27].entries())
+        expect(Math.abs(n[c] / index.length - want), `seed ${seed} 色 ${c}`).toBeLessThan(0.06);
+    }
+  });
+  it("progress の有無で絵が変わらない", () => {
+    const a = generate("jgsdf1", 512, 512, 777, 1).index;
+    expect(generate("jgsdf1", 512, 512, 777, 1, { progress: () => {} }).index).toEqual(a);
+  });
+  // 配置の判定が画素数や辺の丸めに左右されると、書き出しがプレビューと別の絵になる (画素の 2 割以上が変わる)
+  it.each([
+    [384, 384, 1536, 1536, 2],
+    [543, 768, 1240, 1754, 1.2],
+  ])("%s×%s のプレビューと %s×%s の書き出しが同じ絵 (×%s)", (w, h, W, H, scale) => {
+    const a = generate("jgsdf1", w, h, 1234, scale).index;
+    const b = generate("jgsdf1", W, H, 1234, scale).index;
+    let diff = 0;
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const p = Math.floor(((y + 0.5) * H) / h) * W + Math.floor(((x + 0.5) * W) / w);
+        if (b[p] !== a[y * w + x]) diff++;
+      }
+    expect(diff / a.length).toBeLessThan(0.1);
+  });
+  it("halo は jgsdf1 だけが使い、外すと地色の線が消える", () => {
+    type M = { halo?: number };
+    expect(keys.filter((k) => (PRESETS[k].marks as M[]).some((m) => m.halo))).toEqual(["jgsdf1"]);
+    const ground = () =>
+      generate("jgsdf1", 384, 384, 5, 1).index.reduce((s, v) => s + (v === 0 ? 1 : 0), 0);
+    const P = PRESETS.jgsdf1;
+    const on = ground();
+    try {
+      PRESETS.jgsdf1 = { ...P, marks: (P.marks as M[]).map((m) => ({ ...m, halo: 0 })) };
+      expect(ground()).toBeLessThan(on);
+    } finally {
+      PRESETS.jgsdf1 = P;
+    }
+  });
+});

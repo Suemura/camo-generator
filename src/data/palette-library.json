@@ -5126,5 +5126,73 @@
     "note": "大きな島状の斑。黄土色寄り",
     "noteEn": "Large island-like patches. Close to ochre",
     "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/telo_mimetico.jpg 3 --core --max-edge=1000)。参照は Wikimedia Commons「Wartime Italian M1929.jpg」(Thimbleweed、CC BY-SA 3.0。実物から図案と色を描き起こした画像) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "jgsdf1-ground",
+    "name": "陸自迷彩 1 型 ペールグレーグリーン",
+    "nameEn": "JGSDF Type 1 Pale Grey Green",
+    "std": "陸自迷彩 1 型 (実測)",
+    "stdEn": "JGSDF Type 1 (measured)",
+    "code": "jgsdf1-1",
+    "hex": "#b2b6ad",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-jgsdf1", "uniform"],
+      "country": ["jp"]
+    },
+    "note": "地色。最大面積",
+    "noteEn": "Ground color. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <後期の布の部分> 4 --core=2 --max-edge=700 --median=5 --chroma=3)。参照は Camopedia「Japan_comp3.jpg」の 2nd (https://www.camopedia.org/index.php/Japan。使う範囲は camo.js のコメントに記載、透かしは除く) で、測色値ではない。色の呼び名は https://www.military-spec-an.com/entry/JGSDF1STcamouniformPXitemdeadstock による。画像はリポジトリに含めない"
+  },
+  {
+    "id": "jgsdf1-green",
+    "name": "陸自迷彩 1 型 グリーン",
+    "nameEn": "JGSDF Type 1 Green",
+    "std": "陸自迷彩 1 型 (実測)",
+    "stdEn": "JGSDF Type 1 (measured)",
+    "code": "jgsdf1-2",
+    "hex": "#546d66",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-jgsdf1", "uniform"],
+      "country": ["jp"]
+    },
+    "note": "曲がった帯と、腕の出る塊。青み寄り",
+    "noteEn": "Curved bands and branching shapes. Slightly bluish",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <後期の布の部分> 4 --core=2 --max-edge=700 --median=5 --chroma=3)。参照は Camopedia「Japan_comp3.jpg」の 2nd (https://www.camopedia.org/index.php/Japan。使う範囲は camo.js のコメントに記載、透かしは除く) で、測色値ではない。色の呼び名は https://www.military-spec-an.com/entry/JGSDF1STcamouniformPXitemdeadstock による。画像はリポジトリに含めない"
+  },
+  {
+    "id": "jgsdf1-redbrown",
+    "name": "陸自迷彩 1 型 レッドブラウン",
+    "nameEn": "JGSDF Type 1 Red Brown",
+    "std": "陸自迷彩 1 型 (実測)",
+    "stdEn": "JGSDF Type 1 (measured)",
+    "code": "jgsdf1-3",
+    "hex": "#7a564f",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-jgsdf1", "uniform"],
+      "country": ["jp"]
+    },
+    "note": "4 色の中で最も面積が小さい",
+    "noteEn": "Smallest area of the four colors",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <後期の布の部分> 4 --core=2 --max-edge=700 --median=5 --chroma=3)。参照は Camopedia「Japan_comp3.jpg」の 2nd (https://www.camopedia.org/index.php/Japan。使う範囲は camo.js のコメントに記載、透かしは除く) で、測色値ではない。色の呼び名は https://www.military-spec-an.com/entry/JGSDF1STcamouniformPXitemdeadstock による。画像はリポジトリに含めない"
+  },
+  {
+    "id": "jgsdf1-mahogany",
+    "name": "陸自迷彩 1 型 マホガニーブラウン",
+    "nameEn": "JGSDF Type 1 Mahogany Brown",
+    "std": "陸自迷彩 1 型 (実測)",
+    "stdEn": "JGSDF Type 1 (measured)",
+    "code": "jgsdf1-4",
+    "hex": "#515150",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-jgsdf1", "uniform"],
+      "country": ["jp"]
+    },
+    "note": "黒に近い焦茶。この布ではほぼ無彩色に写っている",
+    "noteEn": "Almost black brown. It appears nearly neutral on this cloth",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <後期の布の部分> 4 --core=2 --max-edge=700 --median=5 --chroma=3)。参照は Camopedia「Japan_comp3.jpg」の 2nd (https://www.camopedia.org/index.php/Japan。使う範囲は camo.js のコメントに記載、透かしは除く) で、測色値ではない。色の呼び名は https://www.military-spec-an.com/entry/JGSDF1STcamouniformPXitemdeadstock による。画像はリポジトリに含めない"
   }
 ]

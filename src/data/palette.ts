@@ -127,6 +127,7 @@ export const USE_LABEL: Record<string, L10n> = {
   },
   "camo-cce": { ja: "CCE (フランス)", en: "CCE (France)" },
   "camo-jasdf_digital": { ja: "空自デジタル迷彩", en: "JASDF Digital" },
+  "camo-m98no": { ja: "M/98 (ノルウェー)", en: "M/98 (Norway)" },
 };
 
 const uniq = (xs: string[]) => Array.from(new Set(xs));

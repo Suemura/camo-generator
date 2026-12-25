@@ -2607,6 +2607,136 @@ function keepEdge(out, w, h, color, edge, wrap){
     if(out[l] === color || out[r] === color || out[t] === color || out[b] === color) out[i] = edge;
   }
 }
+/* ================= 四方へ腕を伸ばす融合版 (L.fuse + L.arm.limbs) =================
+   M/98 の実物は、1 つの中心から数本の太い腕が四方へ伸びた少数の大きな塊でできている。fuseLayer の腕は
+   直前の部品へ数珠つなぎに継ぎ足すので、この形にならない。塊が大きいぶん、1 個の増減で絵も面積比も変わる。
+   → 部品を距離場で溶け合わせる所は fuseLayer と同じで、配置を下図 (makeSketch) で決め、面積は輪郭の内寄せで合わせる。
+   L: r [min,max] / fuse 溶け合う幅 / gap 同じ層の別の塊との隙間 (いずれも 512px・scale 1 基準 px。gap は負で接触可)
+      aspect [min,max] 楕円の長短比 (省略時は円) / lobe 輪郭のゆがみ
+      arm {limbs, solo, bend, n, r, step} 中心の部品から limbs [min,max] 本の腕を四方へ伸ばす。n は腕 1 本の部品数、
+        r は中心に対する半径比、step は部品の間隔 (半径の和に対する比)、bend は腕の曲がり (rad)。
+        solo は短い腕が 1 本だけの小さな塊の割合 (中心の半径は 0.75 倍)
+      under px 先に刷った fuse の層の下へ潜る版にする。塗るのは地色のままの画素だけで、frac は見えている面積になる。
+        部品は上の版から「中心が隠れない」か「under px 以上離れる」位置だけに置く (細い三日月と細い隙間を作らない)
+      fit 面積を frac に合わせるために輪郭を内側へ寄せてよい上限 px (省略時は寄せない)。
+        幅が高さの 5×scale 倍を超える横長では、塊が画面の高さより大きくなり、上限まで寄せても面積は合わない */
+// 塗る面積が target 以下になる最小の内寄せ量 (px、上限 max)。塊が大きい図案では最後の 1 個ぶんの塗りすぎが
+// 面積比を 1 割近く動かすので、全体の輪郭を数 px 痩せさせて吸収する
+function fitInset(field, target, max, free){
+  const N = 256, bins = new Uint32Array(N);
+  let n = 0;
+  for(let i=0;i<field.length;i++) if(field[i] <= 0 && free(i)){ n++; bins[Math.min(N-1, Math.floor(-field[i] / max * N))]++; }
+  let b = 0;
+  while(n > target && b < N) n -= bins[b++];
+  return max * b / N;
+}
+// 配置を決める下図。塗った画素数で打ち切ると、丸めの差で部品が 1 個増減し、以降の乱数がずれて寸法ごとに別の絵になる。
+// → 配置は出力寸法によらない幅 512 の下図で決め、出力寸法では同じ部品を拡大して塗るだけにする。
+// 縦横比は 4% 刻みに丸める。プレビューと書き出しの寸法は整数への丸めで比がわずかに違い、そのままでは下図も揃わない。
+// 揃わないまま残るのは、2 つの比が丸めの境目をまたぐ場合だけ (1:1・4:3・3:2・16:9・A 判などの比は境目から離れている)
+function makeSketch(w, h, scale){
+  const W = 512, H = Math.max(1, Math.round(W * Math.exp(Math.round(Math.log(h / w) / 0.04) * 0.04)));
+  return {w: W, h: H, u: 1 / scale, out: new Uint8Array(W*H), parts: []};
+}
+// arm.limbs を持つ層を刷る。sketch は同じ絵の層で共有する
+function limbLayer(out, w, h, u, L, rng, wrap, sketch){
+  const parts = [], field = placeLimbs(sketch, L, rng, wrap, parts);
+  if(w === sketch.w && h === sketch.h){ paintFused(out, field, u, L); return; }
+  const sx = w / sketch.w, sy = h / sketch.h, k = Math.max(1, L.fuse * u);
+  const full = new Float32Array(w*h).fill(1e6);
+  for(const {cx, cy, R, make} of parts)
+    eachNear(w, h, make((cx + 0.5)*sx - 0.5, (cy + 0.5)*sy - 0.5, R*sx), 2*k + 2, wrap, (i, d) => { full[i] = smoothMin(full[i], d, k); });
+  paintFused(out, full, u, L);
+}
+function paintFused(out, field, u, L){
+  const free = L.under !== undefined ? (i) => out[i] === 0 : () => true;
+  const level = L.fit ? -fitInset(field, L.frac * field.length, L.fit * u, free) : 0;
+  for(let i=0;i<field.length;i++) if(field[i] <= level && free(i)) out[i] = L.color;
+}
+// 下図の上で部品を置く。parts に部品を積み、下図の寸法の距離場を返す
+function placeLimbs(sketch, L, rng, wrap, parts){
+  const {w, h, u, out, parts: above} = sketch;
+  const field = new Float32Array(w*h).fill(1e6);   // 層の輪郭からの距離。0 以下が本体
+  const k = Math.max(1, L.fuse * u), gap = (L.gap ?? 0) * u, C = L.arm;
+  // 読み取り範囲は 2k。3 個以上が集まる所では、輪郭の少し外にある場も後の部品に引き下げられて輪郭になる。
+  // k で打ち切ると、遠い部品の寄与が途中から欠け、輪郭に 1〜2px の段が出る
+  const reach = 2*k + 2;
+  const target = L.frac * w * h;
+  const under = L.under !== undefined, free = under ? (i) => out[i] === 0 : () => true;
+  let painted = 0;
+  const put = (s) => {
+    parts.push(s);
+    eachNear(w, h, s, reach, wrap, (i, d) => {
+      const f = smoothMin(field[i], d, k);
+      if(f <= 0 && field[i] > 0 && free(i)) painted++;
+      field[i] = f;
+    });
+  };
+  const at = (v, n) => wrap ? wrapI(v, n) : v;
+  const aspect = () => L.aspect ? randRange(rng, L.aspect[0], L.aspect[1]) : 1;
+  const oval = (x, y, R, angle) => {
+    const e = aspect(), v = [rng(), rng()];
+    // 出力寸法でも同じ形を作れるよう、形の乱数を控えておく
+    const make = (cx, cy, r) => { let i = 0; return makeOval(() => v[i++], cx, cy, r, e, angle, L.lobe ?? 0); };
+    put({...make(x, y, R), make});
+  };
+  // (x,y) に半径 R を置いたとき、部品 0..n-1 との隙間の最小値
+  const room = (x, y, R, n, list=parts) => {
+    let m = Infinity;
+    for(let i=0;i<n;i++){
+      const q = list[i], dx = wrap ? wrapD(x - q.cx, w) : x - q.cx, dy = wrap ? wrapD(y - q.cy, h) : y - q.cy;
+      m = Math.min(m, Math.sqrt(dx*dx + dy*dy) - R - q.R);
+    }
+    return m;
+  };
+  // 上の版との位置関係が「中心は見えている」か「十分離れている」なら置ける
+  const clear = (x, y, R) => {
+    if(!under) return true;
+    const d = room(x, y, 0, above.length, above);
+    return d >= 0 && (d <= R*0.7 || d >= R + L.under * u);
+  };
+  const failLimit = under ? 3000 : 400;            // 下へ潜る版は置ける場所が少なく、候補の大半が捨てられる
+  let fails = 0;
+  while(painted < target && fails < failLimit){
+    const R = randRange(rng, L.r[0], L.r[1]) * u, before = parts.length;
+    let x = 0, y = 0, far = -Infinity;
+    // 枝分かれした塊は 1 個が大きく、偏るとタイルの繰り返しが目立つので、候補を増やして均す
+    for(let c=0;c<32;c++){
+      const px = rng()*w, py = rng()*h, d = room(px, py, R, before);
+      if(d >= gap && d > far && clear(px, py, R)){ far = d; x = px; y = py; }
+    }
+    if(far === -Infinity){ fails++; continue; }
+    // 2 個目からは、確率 solo で小さな豆形の塊にする
+    const solo = before > 0 && rng() < (C.solo ?? 0);
+    oval(x, y, solo ? R*0.75 : R, rng() * Math.PI*2);
+    const count = solo ? 1 : randInt(rng, C.limbs[0], C.limbs[1] + 1), turn = rng() * Math.PI*2, bend = C.bend ?? 0.4;
+    for(let j=0;j<count;j++){
+      let ax = x, ay = y, ar = R, a = turn + (j + randRange(rng, -0.3, 0.3)) * Math.PI*2 / count;
+      const root = parts.length;
+      for(let i=solo ? 1 : randInt(rng, C.n[0], C.n[1] + 1); i>0; i--){
+        if(L.fit && painted >= target) break;
+        const q = R * randRange(rng, C.r[0], C.r[1]), step = (ar + q) * randRange(rng, C.step[0], C.step[1]);
+        let next = null;
+        for(let t=0;t<8;t++){
+          const b = a + randRange(rng, -1, 1) * bend * (1 + t*0.3), nx = ax + Math.cos(b)*step, ny = ay + Math.sin(b)*step;
+          // 自分の中心や別の腕に先端が触れると、湾が閉じて穴になる
+          if(room(nx, ny, q, before) < gap || !clear(nx, ny, q)) continue;
+          if(parts.length > root && parts.slice(before, root).some((o) => room(nx, ny, q, 1, [o]) < gap)) continue;
+          // 下へ潜る版は、上の版に接する向きを優先する (実物は 2 色が長い境界で噛み合う)
+          const touch = !under || room(nx, ny, 0, above.length, above) <= q*0.7;
+          if(touch || !next) next = [nx, ny, b];
+          if(touch) break;
+        }
+        if(!next) break;
+        ax = at(next[0], w); ay = at(next[1], h); a = next[2]; ar = q;
+        oval(ax, ay, q, rng() * Math.PI*2);
+      }
+    }
+  }
+  paintFused(out, field, u, L);
+  above.push(...parts);
+  return field;
+}
 // P.layers を版の順に処理する。各層: color (index 値) / frac (塗る面積比。後の版に覆われる分を含む) /
 // r [min,max] (平均半径、512px・scale 1 基準 px) / elong / lobe (高調波振幅の範囲) /
 // gap (同層の中心間距離の下限 = (R1+R2)·(1+gap)。負なら重なって融合する) /
@@ -2624,6 +2754,7 @@ function keepEdge(out, w, h, color, edge, wrap){
 // P.overprint [[a, b, c], ...] なら色 a と b が重なった所を独立した色 c にする (上記 overprintTable)。
 //   色は組の中でも組の間でも重複させず、c は層に使わない (違反は例外)。c も colors の 1 色なので、配色を変えても重なりの形は残り、色だけを差し替えられる /
 // fuse があれば、斑を 1 つずつ刷る代わりに層全体を距離場で溶け合わせる (上記 fuseLayer。間隔制約も層の中で完結する) /
+//   arm.limbs もあれば、中心から四方へ腕を伸ばす大きな塊にする (上記 limbLayer) /
 // rough なら輪郭に細かいぎざつきを足す (上記 makeSpot 参照) /
 // on {下の色: {斑の色: 重み}} なら color の代わりに、下にある色から斑の色を選ぶ (上記 spotColorOn 参照)。
 //   間隔は同じ層の斑どうしだけで取り、下の塊には制約されない。zone は色ごとの偏り、
@@ -2642,9 +2773,15 @@ function genSpots(w, h, seed, scale, P, opt={}){
   checkOverprint(P);
   const placed = [];                          // {cx, cy, R, li, patch}
   const layers = P.layers;
+  let sketch = null;                          // arm.limbs の層が共有する下図 (後の L.under が先の部品を避ける)
   for(let li=0; li<layers.length; li++){
     const L = layers[li];
     if(progress) progress(li / layers.length);
+    if(L.arm?.limbs){                         // fuse も持つので、fuseLayer より先に判定する
+      sketch ??= makeSketch(w, h, scale);
+      limbLayer(out, w, h, u, L, rng, wrap, sketch);
+      continue;
+    }
     if(L.fuse){ fuseLayer(out, w, h, u, L, rng, wrap, seed); continue; }
     const target = L.frac * w * h;
     const rLo = L.r[0]*u, rHi = L.r[1]*u;
@@ -6452,6 +6589,34 @@ const PRESETS = {
         {at:0, slot:.24, wob:[2,.05], w:[2,.065,.05]},
         {at:.1, slot:.1, wob:[1.5,.35], w:[2,.02,.07]}],
        cut:[{at:0, wob:[13,.045], w:[3,-.035,.045]}, {at:0, wob:[2,.12], w:[3.5,-.02,.05]}]},
+    ],
+  },
+  m98no: {
+    // ノルウェー軍の M/98 (1998 年頃〜)。実物の特徴:
+    //   - 3 色だけの、太く丸い腕を 3〜4 方向へ伸ばした大きな塊が主役で、腕の間は深い湾になる。
+    //     小片や細い枝は無く、豆形の小さな塊が少し混じる → fuse + arm (limbs / solo)
+    //   - 隣り合う色は広い面で接し、間に細い筋を残さない → 緑はタンを避けて置く (under)
+    // 版の順は写真から決まらない (Camopedia は M/75 の地を緑とする)。面積が最大で、画面全体につながって見える
+    // 暗い緑を地にし、どの写真でも輪郭が切れないタンを最上層にする。
+    // 参照は CC BY-SA と権利表記の無い写真なので、ソース図案は作らず目視比較と実測にだけ使う
+    name: 'M/98 風 (ノルウェー)', kind: 'spots', ref: 'm98no',
+    // frac は見えている面積の目標。布の写真 3 枚の平均 (暗い緑 42.5 / 緑 27 / タン 30.5%。各写真に入る塊は数個で、
+    // 1 枚ずつではタンだけでも 16〜39% と振れる)。3 枚は Commons の M98 camo.jpg (m98no) と、Camopedia の Norway の頁にある
+    // Norway5.jpg (m98no_2) と Norway6.jpg。塊の寸法と腕の数は、参照の一辺を 512px とみなしたとき、塊の幅と輪郭の複雑さ
+    // (凸包に対する充填率、周長²/面積) が写真に近づく値。これ以上大きくすると 1 枚に数個しか入らず、タイルの繰り返しが目立つ
+    layers: [
+      {color: 2, frac: 0.305, r: [36, 46], aspect: [1, 1.3], lobe: 0.12, fuse: 36, gap: 34, fit: 12,
+       arm: {limbs: [3, 4], solo: 0.35, bend: 0.6, n: [1, 4], r: [0.7, 1.05], step: [0.75, 0.95]}},
+      {color: 1, frac: 0.27, r: [37, 48], aspect: [1, 1.3], lobe: 0.12, fuse: 30, gap: 30, fit: 12, under: 30,
+       arm: {limbs: [3, 4], solo: 0.1, bend: 0.8, n: [1, 4], r: [0.62, 1.0], step: [0.75, 0.95]}},
+    ],
+    minFrag: 300,   // 実物には小片が無い。1 辺 17px 相当より小さい欠けは隣の色にする
+    // 実測: node tools/extract-palette.mjs refs/private/m98no.jpg 3 --core=3 --max-edge=500 --median=5 --chroma=2
+    // もう 1 枚の布 (m98no_2) は全体に白く褪せているので使わない。着用写真の色は前者に近い
+    colors: [
+      {name:'ダークオリーブ', hex:'#504a2f'},
+      {name:'グリーン',       hex:'#7d793c'},
+      {name:'タン',           hex:'#a58054'},
     ],
   },
 };

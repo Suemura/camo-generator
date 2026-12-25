@@ -556,9 +556,9 @@ normal = normalize(tbn * mapN);
   }
 
   /** 半径 r の被写体が、操作部に隠れない範囲へ収まるカメラ距離 */
-  private frameDistance(r: number) {
+  private frameDistance(r: number, { top, bottom } = this.inset) {
     const { w, h } = this.size;
-    const free = Math.max(h * 0.3, h - this.inset.top - this.inset.bottom);
+    const free = Math.max(h * 0.3, h - top - bottom);
     const half = Math.tan((FOV * Math.PI) / 360) * (free / h);
     return fitDistance(r, (Math.atan(half) * 360) / Math.PI, w / free);
   }
@@ -619,8 +619,13 @@ normal = normalize(tbn * mapN);
     const ratio = this.renderer.getPixelRatio();
     const max = this.renderer.capabilities.maxTextureSize;
     const k = Math.min(longEdge, max) / Math.max(size.x, size.y);
+    const position = this.camera.position.clone();
     try {
-      this.camera.clearViewOffset(); // 保存画像には操作部が無いので、被写体を中央に戻す
+      // 保存画像には操作部が無いので、被写体を中央に戻し、避けていた分だけ近づく
+      this.camera.clearViewOffset();
+      this.camera.position.multiplyScalar(
+        this.frameDistance(1, { top: 0, bottom: 0 }) / this.frameDistance(1),
+      );
       this.renderer.setPixelRatio(1);
       this.renderer.setSize(Math.round(size.x * k), Math.round(size.y * k), false);
       this.renderer.render(this.scene, this.camera);
@@ -635,6 +640,7 @@ normal = normalize(tbn * mapN);
     } finally {
       this.renderer.setPixelRatio(ratio);
       this.renderer.setSize(size.x, size.y, false);
+      this.camera.position.copy(position);
       this.shiftView();
       this.render();
     }

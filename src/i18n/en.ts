@@ -53,6 +53,7 @@ export const en: Record<MessageKey, string> = {
   "palette.edit": "Edit colors",
   "palette.close": "Close editor",
   "palette.editSlot": "{n}. Edit {name}",
+  "palette.role": "Role: {name}",
   "palette.replace": "Replace {name}",
 
   "fabric.title": "Fabric",

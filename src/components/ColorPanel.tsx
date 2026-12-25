@@ -88,6 +88,9 @@ export function ColorPanel(props: Props) {
             type="button"
             className={styles.slot}
             aria-pressed={i === slot}
+            aria-label={[i + 1, s.role, s.isDefault ? null : nameOf(s), s.hex]
+              .filter(Boolean)
+              .join(" ")}
             onClick={() => onSlot(i)}
           >
             <span className={styles.chip} style={{ background: s.hex }} />
@@ -101,6 +104,7 @@ export function ColorPanel(props: Props) {
         <div className={styles.edit}>
           <h3>{t("palette.replace", { name: nameOf(current) })}</h3>
           <p className={styles.note}>
+            {!current.isDefault && <b>{t("palette.role", { name: current.role })}</b>}
             {current.code ? `${current.code} · ${current.hex}` : current.hex}
             {current.note && <span>{current.note}</span>}
           </p>
@@ -171,6 +175,10 @@ export function ColorPanel(props: Props) {
               placeholder={t("library.search")}
               value={q}
               onChange={(e) => setQ(e.target.value)}
+              // 文字があるときの Esc は検索の取り消し。パネルは App 側で開いたままにする
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && !e.nativeEvent.isComposing) setQ("");
+              }}
             />
           </div>
           <p className="srOnly" role="status">

@@ -10,11 +10,11 @@
 .origin { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); color: var(--color-fg-muted); }
 
 .palette { display: flex; flex-direction: column; gap: var(--space-1_5); min-width: 0; }
-.dots { display: flex; align-items: center; gap: 10px;
+.dots { display: flex; align-items: center; gap: var(--space-1);
   // 8 色以上は丸を縮めて 1 列に収める。押せる範囲は ::after で隣との隙間まで広げ、44px を保つ
-  &:has(> :nth-child(8)) { gap: 6px; } }
+  &:has(> :nth-child(8)) { gap: var(--space-0_5); } }
 .dot { position: relative; flex: 0 1 48px; min-width: 0; aspect-ratio: 1; padding: 0; border: 0; border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px var(--color-slot-border); color: var(--color-ink); font-size: var(--text-md); font-weight: 800; cursor: pointer;
-  &::after { content: ""; position: absolute; inset: -3px; }
+  &::after { content: ""; position: absolute; inset: calc(var(--space-0_5) / -2); }
   &[data-light="true"] { color: var(--color-paper); }
   &:hover { outline: 2px solid var(--color-fg-subtle); outline-offset: 2px; }
   &[aria-pressed="true"] { outline: 3px solid var(--color-fg); outline-offset: 3px; }
@@ -38,7 +38,7 @@
   > input { flex: 1; min-width: 0; margin: 0; }
   > output { flex: none; width: 5ch; text-align: right; } }
 
-.actions { display: flex; flex-direction: column; gap: 10px;
+.actions { display: flex; flex-direction: column; gap: var(--space-1);
   > button { width: 100%; } }
 .actions > .export { min-height: 56px; font-size: var(--text-lg); font-weight: 900; }
 
@@ -48,10 +48,9 @@
 
 @media (max-width: 1279px) {
   .main { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: var(--space-2) var(--space-4); padding-top: var(--space-2); }
-  .name { order: 1; }
-  .actions { order: 2; flex-direction: row-reverse; }
-  .palette { order: 3; }
-  .controls { order: 4; }
+  // 左の列 → 右の列の順に読む。DOM と同じ順なので Tab も同じに進む
+  .main { grid-auto-flow: column; grid-template-rows: auto auto; }
+  .actions { flex-direction: row-reverse; }
   .actions > .export { min-height: var(--touch-target); font-size: var(--text-md); }
   .ticker > span:nth-child(n + 7) { display: none; }
 }
@@ -59,7 +58,6 @@
   .ticker { padding: var(--space-1_5) var(--space-2) 0; > span:nth-child(n + 4) { display: none; } }
   .main { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-1_5); padding: var(--space-1_5) var(--space-2) var(--space-1); }
   .name { gap: var(--space-0_5); }
-  .actions { order: 5; }
   .dots { gap: var(--space-1); }
   .dot { flex-basis: 44px; }
   .actions > button, .actions > .export { min-height: 52px; }

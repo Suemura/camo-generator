@@ -16,7 +16,7 @@ export type ViewMode = "single" | "tile" | "3d";
 export const PREVIEW_EDGE = 768;
 const COARSE_EDGE = 192; // まず粗い結果を即表示してフリーズ感を消す
 /** タイル表示の 1 枚の長辺 (CSS px)。狭い画面でも継ぎ目が縦横に見える大きさにする */
-const tileEdge = (width: number) => (width < 700 ? 192 : 384);
+export const tileEdge = (width: number) => (width < 700 ? 192 : 384);
 
 export type Tagged = GenResult & { preset: string; colors: number; seed: number };
 

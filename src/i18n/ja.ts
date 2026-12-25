@@ -53,6 +53,7 @@ export const ja = {
   "palette.edit": "色をまとめて編集",
   "palette.close": "編集を閉じる",
   "palette.editSlot": "{n}. {name} を編集",
+  "palette.role": "役割: {name}",
   "palette.replace": "{name}を替える",
 
   "fabric.title": "布の質感",

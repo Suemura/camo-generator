@@ -5,7 +5,14 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ExportPanel } from "@/components/ExportPanel";
 import { ExtractDialog } from "@/components/ExtractDialog";
 import { FabricPanel } from "@/components/FabricPanel";
-import { fits, PREVIEW_EDGE, Preview, type Tagged, type ViewMode } from "@/components/Preview";
+import {
+  fits,
+  PREVIEW_EDGE,
+  Preview,
+  type Tagged,
+  tileEdge,
+  type ViewMode,
+} from "@/components/Preview";
 import { Sample } from "@/components/Sample";
 import { PANEL_ID, type Panel, Selvage, Ticker } from "@/components/Selvage";
 import { ToastProvider, useToast } from "@/components/Toast";
@@ -60,6 +67,7 @@ function Generator() {
   const [res, setRes] = useState<Tagged | null>(null);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [picked, setPicked] = useState(0);
+  const [lockRatio, setLockRatio] = useState(true);
   const [extractOpen, setExtractOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [busyProgress, setBusyProgress] = useState<number | null>(null);
@@ -96,19 +104,25 @@ function Generator() {
 
   // パネルを開いたら中へ、閉じたら開いたときのボタンへフォーカスを移す (狭い画面ではボタンごと入れ替わる)
   const panelRef = useRef<HTMLElement>(null);
-  const lastPanel = useRef<Panel | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const openPanel = (p: Panel | null, from: HTMLElement) => {
+    if (p) opener.current = from;
+    setPanel(p);
+  };
   useEffect(() => {
     if (!panel) {
-      // 押したときの activeElement は使わない (Safari はボタンを押してもフォーカスしない)
-      if (lastPanel.current)
-        document.querySelector<HTMLElement>(`[data-opens="${lastPanel.current}"]`)?.focus();
+      opener.current?.focus();
       return;
     }
-    lastPanel.current = panel;
     panelRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.isComposing) return;
       // 上に重なったダイアログの Esc は、そのダイアログだけを閉じる。先に判定するため capture で受ける
-      if (e.key === "Escape" && !document.querySelector('[aria-modal="true"]')) setPanel(null);
+      if (document.querySelector('[aria-modal="true"]')) return;
+      // 文字の入った検索欄では、検索の取り消しに使う (ColorPanel)
+      const el = e.target;
+      if (el instanceof HTMLInputElement && el.type === "search" && el.value) return;
+      setPanel(null);
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
@@ -264,13 +278,19 @@ function Generator() {
           {panel === "fabric" && (
             <FabricPanel
               state={state}
-              shownEdge={mode === "tile" ? PREVIEW_EDGE : PREVIEW_EDGE * 2}
+              shownEdge={
+                mode === "tile"
+                  ? Math.min(PREVIEW_EDGE, tileEdge(window.innerWidth) * window.devicePixelRatio)
+                  : PREVIEW_EDGE * 2
+              }
               onChange={update}
             />
           )}
           {panel === "export" && (
             <ExportPanel
               state={state}
+              lock={lockRatio}
+              onLock={setLockRatio}
               sample={<Sample state={state} res={res} />}
               onChange={update}
               onExport={onExport}
@@ -299,7 +319,7 @@ function Generator() {
           onSlot={setPicked}
           shares={shares}
           panel={panel}
-          onPanel={setPanel}
+          onPanel={openPanel}
           theme={theme}
           onToggleTheme={toggle}
         />

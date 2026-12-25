@@ -16,7 +16,7 @@
 .print { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1);
   > :global(.input) { width: 80px; }
   > :global(.select) { flex: 1; min-width: 130px; } }
-.formats { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px;
+.formats { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: var(--space-1);
   > button { min-height: 64px; padding: 0; font-size: var(--text-lg); font-weight: 800;
     &:disabled { border-style: dashed; } } }
 .share { display: flex; flex-direction: column; gap: var(--space-1); }

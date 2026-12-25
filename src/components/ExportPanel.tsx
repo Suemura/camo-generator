@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { PRESET_META } from "@/data/presets-meta";
 import { useI18n } from "@/i18n";
 import type { Format } from "@/lib/export";
@@ -23,6 +23,9 @@ interface Props {
   state: AppState;
   /** 書き出す 1 枚の全体像 */
   sample: ReactNode;
+  /** 比率の固定。パネルを閉じても保つため呼び出し側が持つ */
+  lock: boolean;
+  onLock: (on: boolean) => void;
   onChange: (patch: Partial<AppState>) => void;
   onExport: (format: Format) => void;
   onCopyLink: () => void;
@@ -31,9 +34,8 @@ interface Props {
 }
 
 export function ExportPanel(props: Props) {
-  const { state, sample, onChange, onExport, onCopyLink, onShare, busy } = props;
+  const { state, sample, lock, onLock, onChange, onExport, onCopyLink, onShare, busy } = props;
   const { t, pick } = useI18n();
-  const [lock, setLock] = useState(true);
   const out = outputPx(state);
   const svgOk = PRESET_META[state.preset].svg;
   const ratio = state.w / state.h;
@@ -109,7 +111,7 @@ export function ExportPanel(props: Props) {
             />
           </div>
           <label className="toggle">
-            <input type="checkbox" checked={lock} onChange={(e) => setLock(e.target.checked)} />
+            <input type="checkbox" checked={lock} onChange={(e) => onLock(e.target.checked)} />
             {t("export.lockRatio")}
           </label>
         </div>

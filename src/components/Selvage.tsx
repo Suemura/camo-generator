@@ -1,6 +1,6 @@
 // 帯: 生地の耳にあたる操作部。柄名、色、シードと大きさ、書き出しの入口を常に出す。
 // 詳しい設定 (色 / 布の質感 / 書き出し) は帯の上に開くパネルに分ける。
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type MouseEvent, useEffect, useRef, useState } from "react";
 import type { Theme } from "@/app/useTheme";
 import type { PresetKey } from "@/core/camo.js";
 import { COUNTRY_LABEL } from "@/data/countries";
@@ -26,7 +26,8 @@ interface Props {
   /** 色ごとの面積比。形状ができるまでは null */
   shares: number[] | null;
   panel: Panel | null;
-  onPanel: (p: Panel | null) => void;
+  /** from は押したボタン。閉じたときにフォーカスを戻す先になる (Safari は押しただけではフォーカスしない) */
+  onPanel: (p: Panel | null, from: HTMLElement) => void;
   theme: Theme;
   onToggleTheme: () => void;
 }
@@ -65,13 +66,11 @@ export function Selvage(props: Props) {
   };
 
   const current = slots[slot];
-  const toggle = (p: Panel) => onPanel(panel === p ? null : p);
   const opener = (p: Panel) => ({
     type: "button" as const,
-    "data-opens": p,
     "aria-expanded": panel === p,
     "aria-controls": panel === p ? PANEL_ID : undefined,
-    onClick: () => toggle(p),
+    onClick: (e: MouseEvent<HTMLElement>) => onPanel(panel === p ? null : p, e.currentTarget),
   });
 
   return (
@@ -120,9 +119,9 @@ export function Selvage(props: Props) {
                   n: i + 1,
                   name: s.name ?? t("palette.custom"),
                 })}
-                onClick={() => {
+                onClick={(e) => {
                   onSlot(i);
-                  onPanel("color");
+                  onPanel("color", e.currentTarget);
                 }}
               >
                 {i + 1}

@@ -7,11 +7,17 @@
 .panelHead { display: none; align-items: center; justify-content: space-between; margin-bottom: var(--space-1);
   h2 { font-size: var(--text-xl); font-weight: 900; } }
 .band { flex: none; }
+// 低い画面で背の高いパネルを開いたら、潰さずにページを縦へ伸ばす
+.layout[data-panel="color"] { min-height: 800px; }
 
-@media (max-width: 1279px) { .layout { min-height: 680px; } }
+@media (max-width: 1279px) {
+  .layout { min-height: 680px; }
+  .layout[data-panel="color"], .layout[data-panel="export"] { min-height: 920px; }
+}
 @media (max-width: 699px) {
   // 狭い画面ではパネルが帯と入れ替わる
   .panel { max-height: 64dvh; padding: var(--space-1) var(--space-2) var(--space-2); border-bottom: 0; order: 1; }
   .panelHead { display: flex; }
+  .layout[data-panel] { min-height: 680px; }
   .layout[data-panel] .band { display: none; }
 }

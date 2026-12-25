@@ -10,6 +10,7 @@
 .edit { display: flex; flex-direction: column; gap: var(--space-1);
   h3 { font-size: var(--text-md); } }
 .note { margin: 0; color: var(--color-fg-muted); font-size: var(--text-xs);
+  > b { display: block; }
   > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; } }
 .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1);
   > * { padding: 0 var(--space-1); } }
@@ -26,14 +27,14 @@
 .search { flex: none; width: 220px; }
 // 3 段目が少し覗く高さにして、下に続きがあることを示す
 .colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: var(--space-1); max-height: 164px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
-.color { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer;
+.color { display: flex; flex-direction: column; gap: var(--space-0_5); width: 100%; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer;
   > span:first-child { height: 44px; box-shadow: inset 0 0 0 1px var(--color-slot-border); }
   > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-xs); }
   &:hover > span:last-child { text-decoration: underline; }
   &[aria-pressed="true"] { > span:first-child { box-shadow: inset 0 0 0 3px var(--color-fg), inset 0 0 0 5px var(--color-bg); } > span:last-child { font-weight: 700; } }
   &:focus-visible { box-shadow: none; > span:first-child { box-shadow: var(--focus-ring-inset); } } }
 
-@media (max-width: 1023px) {
+@media (max-width: 1279px) {
   .filters { flex-wrap: wrap; }
   .links { flex: 1 0 100%; }
   .search { flex: 1; }

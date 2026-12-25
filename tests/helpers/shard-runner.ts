@@ -1,8 +1,7 @@
 // CI でテストを複数ジョブに分ける (TEST_SHARD=2/4 なら 4 分割の 2 番目)。
 // Vitest の --shard はファイル単位でしか分けないので、生成の重いテストが集まった 1 ファイルが
 // そのまま全体の下限になる。ここでは全ファイルを読み込み、テスト 1 件ずつ順番に割り振る。
-import type { RunnerTask, RunnerTestFile } from "vitest";
-import { VitestTestRunner } from "vitest/runners";
+import { type RunnerTask, type RunnerTestFile, TestRunner } from "vitest";
 
 /** ファイル内で index 番目のテストを受け持つジョブ (0 始まり) */
 export function shardOf(index: number, count: number): number {
@@ -18,7 +17,7 @@ export function parseShard(value: string): { shard: number; count: number } {
   return { shard: Number(m[1]) - 1, count: Number(m[2]) };
 }
 
-export default class ShardRunner extends VitestTestRunner {
+export default class ShardRunner extends TestRunner {
   onCollected(files: RunnerTestFile[]) {
     const { shard, count } = parseShard(process.env.TEST_SHARD ?? "");
     for (const file of files) {

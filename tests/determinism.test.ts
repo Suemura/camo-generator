@@ -45,7 +45,10 @@ describe("generate() は決定的", () => {
     expect(sha(base("cce"))).not.toBe(sha(base("woodland")));
   });
   it("index マップのハッシュ (回帰スナップショット)", () => {
-    const snap = Object.fromEntries(keys.map((k) => [k, sha(base(k))]));
+    // 使い回さず作り直す。先に走った別プリセットの生成が共有状態を壊す回帰も、ここで検知する
+    const snap = Object.fromEntries(
+      keys.map((k) => [k, sha(generate(k, 256, 256, 1234, 1.0).index)]),
+    );
     expect(snap).toMatchSnapshot();
   });
 });

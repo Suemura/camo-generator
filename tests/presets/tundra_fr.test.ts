@@ -54,19 +54,62 @@ describe("Tundra (genBranch)", () => {
     }
   });
 
-  it("緑の帯が左右を貫き、小さな島に分かれない", () => {
+  /** 緑だけを描く。タンの先端が緑の細い所に載ると、見た目の上で 2 つに分かれるため */
+  const green = (size: number, seed: number, scale: number, edit = {}) => {
     const P = PRESETS[KEY] as (typeof PRESETS)[typeof KEY] & { layers: { color: number }[] };
+    const layers = P.layers.filter((L) => L.color === GREEN).map((L) => ({ ...L, ...edit }));
+    return genBranch(size, size, seed, scale, { ...P, layers }).index;
+  };
+
+  it("×1 では緑の帯が左右につながり、短い棒が残らない", () => {
     for (const seed of SEEDS) {
-      for (const scale of [1, 2]) {
-        // 緑だけを描く。タンの先端が緑の細い所に載ると、見た目の上で 2 つに分かれるため
-        const layers = P.layers.filter((L) => L.color === GREEN);
-        const { index } = genBranch(384, 384, seed, scale, { ...P, layers });
-        const parts = components(index, 384, 384, GREEN);
-        const all = parts.reduce((n, c) => n + c.size, 0);
-        const big = parts.reduce((a, b) => (a.size > b.size ? a : b));
-        expect(big.cols, `${seed} ×${scale}`).toBe(384);
-        if (scale === 1) expect(big.size / all).toBeGreaterThan(0.95);
+      const parts = components(green(384, seed, 1), 384, 384, GREEN);
+      expect(Math.max(...parts.map((c) => c.cols)), `${seed}`).toBe(384);
+      // 660 du の画面での面積。半幅 23・長さ 200 du の棒が約 1 万 du²
+      for (const c of parts) expect(c.size * (660 / 384) ** 2).toBeGreaterThan(8000);
+    }
+  });
+
+  it("帯の長さは図案の寸法で決まり、高いスケールでも画面を貫かず、輪に閉じない", () => {
+    for (const seed of SEEDS) {
+      const index = green(512, seed, 5);
+      const parts = components(index, 512, 512, GREEN);
+      expect(Math.max(...parts.map((c) => c.cols))).toBeLessThan(512 * 0.6);
+      expect(parts.length).toBeGreaterThan(15);
+      // 輪に閉じると、中の地が本体から切り離される
+      const ground = components(index, 512, 512, 0);
+      const all = ground.reduce((n, c) => n + c.size, 0);
+      expect(Math.max(...ground.map((c) => c.size)) / all).toBeGreaterThan(0.98);
+    }
+  });
+
+  it("分かれ目と途中に、細い所の 2 倍を超える溜まりができる", () => {
+    // 緑の中で最も太い所の半幅 (du)
+    const widest = (index: Uint8Array) => {
+      const n = 384;
+      let left = index.map((c) => +(c === GREEN));
+      let steps = 0;
+      while (left.some((v) => v > 0)) {
+        const now = left;
+        left = now.map((v, i) => {
+          const x = i % n;
+          const y = (i - x) / n;
+          return v &&
+            now[y * n + ((x + 1) % n)] &&
+            now[y * n + ((x + n - 1) % n)] &&
+            now[((y + 1) % n) * n + x] &&
+            now[((y + n - 1) % n) * n + x]
+            ? 1
+            : 0;
+        });
+        steps++;
       }
+      return (steps * 660) / n;
+    };
+    for (const seed of SEEDS) {
+      const pooled = widest(green(384, seed, 1));
+      expect(pooled).toBeGreaterThan(44);
+      expect(pooled).toBeGreaterThan(widest(green(384, seed, 1, { pool: [18, 26, 0] })) * 1.2);
     }
   });
 

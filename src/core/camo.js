@@ -5152,15 +5152,16 @@ export function genVine(w, h, seed, scale, P, opt={}){
 /* ================= 枝分かれする帯 (genBranch、Tundra 系) ================= */
 // 雪上迷彩 Tundra: 広い白地に、太い帯と細い帯が枝分かれしながら続く図案。実物の特徴と、それを担う仕組み:
 //   - 帯は途中で切れず、三つ又に分かれて画面の外まで続く → 点の網目の上で道を選び、選んだ辺を帯にする。
-//     画面を横に貫く道 (lines) を先に引き、そこから枝を伸ばす。道は 1 周して同じ点に戻るので、並べても帯がつながる
-//   - 枝が輪に閉じず、白地が広く残る (貫く道どうしは、縦に何本も入る細かいスケールでは交わることがある) → 枝は、まだ使っていない点のうち既存の帯から最も離れた点へだけ伸ばす
+//     幹を先に引き、そこから枝を伸ばす。幹の長さは画面ではなく図案の寸法で決める (画面を貫かせると、細かいスケールで水平な線の束になる)
+//   - 帯が輪に閉じず、並走も交差もせず、白地が広く残る → 幹も枝も、まだ使っていない点のうち既存の帯から最も離れた点へだけ伸ばす
 //   - 枝先は丸く、帯の幅はゆるく変わり、股は水かきのように丸い → 円の列で描き、距離場をぼかして入隅を丸める
 //   - 2 色目の細い帯は 1 色目をよけて白地を通り、先端だけがときどき 1 色目に載る → 辺ごとに 1 色目までの距離を見て選ぶ
 // 斑点の腕 (genSpots の limbs) や筆の枝 (genLayered の limb) は図形を 1 個ずつ置くので、帯が図形の端で必ず途切れる。
 // 長さはすべて du (参照布の 1px。scale 1 のキャンバス幅 = P.view)。道の選択も面積合わせも du の格子の上で行い、出力の画素数を
 // 見ないので、プレビューと書き出しが同じ絵になる。周期的にしか作らないため opt.tileable は欠片除去だけに効く。
 // P.layers を順に刷る。color / frac (塗る面積比) / pitch 網目の間隔 / r [min,max] 帯の半幅 /
-//   lines 画面を横に貫く帯の縦の間隔 (省略時は貫かない) / size [min,max] lines が無いときの 1 本あたりの辺の数 /
+//   pool [min,max,割合] 溜まりの半幅。分かれ目と、残りの点のうちこの割合に付く / load 面積を見積もるときの帯の平均幅 /
+//   trunk [min,max] 枝を出す前に、向きをそろえて伸ばす幹の辺の数 (省略時は幹なし) / size [min,max] 1 本の帯の辺の数 /
 //   ripple [波長, 振幅] 縁の波打ち / clear 先に刷った帯から空ける幅 / over 先端を先の帯に載せてよい枝の割合 /
 //   under なら、後から刷る帯はこの版をよけない (地の色むら)
 export function genBranch(w, h, seed, scale, P, opt={}){
@@ -5171,8 +5172,8 @@ export function genBranch(w, h, seed, scale, P, opt={}){
   const aspect = Math.round(Math.max(pw, ph)/Math.min(pw, ph)*24)/24, ratio = ph >= pw ? aspect : 1/aspect;
   // 短い辺が least より狭いと、帯が自分自身とくっついて面になる
   const W = Math.max(P.view*scale, P.least, P.least/ratio), H = W*ratio;
-  const node = Math.max(3, Math.sqrt(W*H)/1536), gw = Math.round(W/node), gh = Math.round(H/node), N = gw*gh, cx = W/gw, cy = H/gh;
-  const FAR = 70, SOFT = 22;   // FAR: 帯の外側の距離を測る範囲、SOFT: ぼかす前に距離を切る値
+  const node = Math.max(3, Math.sqrt(W*H)/1024), gw = Math.round(W/node), gh = Math.round(H/node), N = gw*gh, cx = W/gw, cy = H/gh;
+  const FAR = 48, SOFT = 22;   // FAR: 帯の外側の距離を測る範囲、SOFT: ぼかす前に距離を切る値
   const rng = mulberry32(seed ^ 0x6b2d), fields = [], index = new Uint8Array(w*h);
   P.layers.forEach((L, li) => {
     // 三角格子の網目 (行の間隔は pitch の flat 倍。正三角形の 0.87 より小さくすると帯が横へ寝る)。点 (i, j) は折り返す前の番号で持ち、ずらす量だけを折り返した番号から引く
@@ -5184,22 +5185,28 @@ export function genBranch(w, h, seed, scale, P, opt={}){
     const heading = (p, q) => Math.atan2(q[1]-p[1], q[0]-p[0]);
     const join = (a, b) => {
       const p = pos(...a), q = pos(...b);
-      for(const [n, t] of [[a, heading(p, q)], [b, heading(q, p)]]){ const k = id(...n); if(!used.has(k)){ used.set(k, {at: n, dirs: []}); order.push(used.get(k)); } used.get(k).dirs.push(t); }
+      for(const [n, t, o] of [[a, heading(p, q), b], [b, heading(q, p), a]]){
+        const k = id(...n);
+        if(!used.has(k)){ used.set(k, {at: n, dirs: [], next: []}); order.push(used.get(k)); }
+        used.get(k).dirs.push(t); used.get(k).next.push(id(...o));
+      }
       edges.push({a, b, p, q});
       return Math.hypot(q[0]-p[0], q[1]-p[1]);
     };
-    const wide = L.r[0] + L.r[1], target = L.frac*W*H;
+    const wide = L.load, target = L.frac*W*H;
     // 先に刷った帯までの距離 (負が内側)。over の枝は先端だけ載ってよい
-    const near = (x, y) => { let m = FAR; for(const f of fields) m = Math.min(m, f[wrapI(Math.floor(y/cy), gh)*gw + wrapI(Math.floor(x/cx), gw)]); return m; };
+    const near = (x, y) => { let m = Infinity; for(const f of fields) m = Math.min(m, f[wrapI(Math.floor(y/cy), gh)*gw + wrapI(Math.floor(x/cx), gw)]); return m; };
     const open = (p, q, over) => {
       for(let t=0;t<=8;t++) if(near(p[0] + (q[0]-p[0])*t/8, p[1] + (q[1]-p[1])*t/8) < L.r[1] + (L.clear ?? 0) && !(over && t > 5)) return false;
       return true;
     };
-    let area = 0;
-    if(L.lines) for(let c=0, n=Math.max(1, Math.round(H/L.lines));c<n;c++){
-      // 右上・右下への半歩を同じ数だけ使うと、ちょうど 1 周して同じ点へ戻る。同じ向きを続けやすくして、大きく蛇行させる
+    let area = 0, rest = 0, tree = 0, lead = 0, aim = 0;   // rest: 伸ばす残りの辺の数、tree: 伸ばしている帯の点の数、lead: 幹の残り、aim: 幹の向き
+    const count = ([lo, hi]) => randInt(rng, lo, hi+1);
+    // 幹 (trunk) より狭い画面では、幹が 1 周して同じ点へ戻る道を引く。端で切れた短い棒が残らず、並べると帯が続いて見える
+    if(L.trunk && nx <= L.trunk[1]){
+      // 右上・右下への半歩を同じ数だけ使うと、ちょうど 1 周する。同じ向きを続けやすくして、大きく蛇行させる
       const k = Math.max(1, Math.round(nx*randRange(rng, .3, .7))), left = [k, k, nx-k];
-      let at = [randInt(rng, 0, nx), Math.floor((c + rng()*.6)*ny/n)], last = rng() < .5 ? 0 : 1;
+      let at = [randInt(rng, 0, nx), randInt(rng, 0, ny)], last = rng() < .5 ? 0 : 1;
       for(let s=k+nx;s>0;s--){
         if(!left[last] || rng() < .45){ const r = rng()*s; last = r < left[0] ? 0 : r < left[0]+left[1] ? 1 : 2; }
         left[last]--;
@@ -5207,42 +5214,48 @@ export function genBranch(w, h, seed, scale, P, opt={}){
         area += join(at, to)*wide;
         at = to;
       }
+      tree = order.length; rest = Math.max(1, count(L.size) - edges.length);
     }
-    // 枝を伸ばす。候補は、使った点の隣で、出発点のほかに使った点と隣り合わないもの (置き場が尽きてきたら緩める)。帯から最も離れた候補を選ぶ
-    let rest = 0, tree = 0;
-    for(let miss=0;area < target && miss < 120;){
-      const fresh = !L.lines && rest <= 0, first = L.lines ? 0 : order.length - tree;   // 枝を出せるのは、いま伸ばしている帯の点だけ
+    // 枝を伸ばす。候補は、使った点の隣で、出発点とそのつながる先のほかに使った点と隣り合わないもの (幹の無い版だけ、置き場が尽きてきたら緩める)。帯から最も離れた候補を選ぶ
+    for(let miss=0;area < target && miss < 300;){
+      // 残りが帯 1 本ぶんに満たなければ、新しい帯を始めず、今ある帯のどれかを伸ばす (始めると、最後の 1 本だけ短い棒で終わる)
+      if(rest <= 0 && order.length && target - area < L.size[0]*.6*L.pitch*wide){ rest = 1; tree = order.length; lead = 0; }
+      const fresh = rest <= 0, first = order.length - tree;   // 枝を出せるのは、いま伸ばしている帯の点だけ
+      if(fresh){ lead = L.trunk ? count(L.trunk) : 0; aim = randRange(rng, .2, .9)*(rng() < .5 ? -1 : 1) + (rng() < .5 ? Math.PI : 0); }
       let best = null, far = -Infinity;
       for(let t=0;t<24;t++){
-        const a = fresh ? [randInt(rng, 0, nx), randInt(rng, 0, ny)] : order[randInt(rng, first, order.length)].at, from = used.get(id(...a));
+        const a = fresh ? [randInt(rng, 0, nx), randInt(rng, 0, ny)] : order[lead > 0 ? order.length-1 : randInt(rng, first, order.length)].at, from = used.get(id(...a));
         const b = around(...a)[randInt(rng, 0, 6)], over = rng() < (L.over ?? 0);
         if(fresh ? from || around(...a).some(n => used.has(id(...n))) : from.dirs.length > 2) continue;
-        if(used.has(id(...b)) || around(...b).some(n => id(...n) !== id(...a) && used.has(id(...n)) && (L.lines ? miss < 40 : rng() < (miss > 40 ? .4 : .85)))) continue;
+        if(used.has(id(...b)) || around(...b).some(n => id(...n) !== id(...a) && used.has(id(...n)) && !from?.next.includes(id(...n)) && (L.trunk || rng() < (miss > 40 ? .4 : .85)))) continue;
         const p = pos(...a), q = pos(...b), d = heading(p, q);
-        if(from?.dirs.some(v => Math.cos(v-d) > .55) || !open(p, q, over && !fresh)) continue;
+        if(from?.dirs.some(v => Math.cos(v-d) > (lead > 0 ? -.2 : .55)) || !open(p, q, over && !fresh)) continue;
         let gap = 2.5*L.pitch;
         for(let y=-4;y<=4;y++) for(let x=-3;x<=3;x++){
           const n = used.get(id(b[0]+x, b[1]+y));
           if(n && n !== from){ const z = pos(b[0]+x, b[1]+y); gap = Math.min(gap, Math.hypot(z[0]-q[0], z[1]-q[1])); }
         }
-        gap += rng()*L.pitch*.8;
+        gap += (lead > 0 ? Math.cos(d-aim)*1.5 : rng()*.8)*L.pitch;
         if(gap > far){ far = gap; best = {a, b, over}; }
       }
       if(!best){
-        // 伸びる先が無く 2 辺以下で止まった帯は、短い棒に見えるので取り消して別の場所からやり直す
-        if(!L.lines && rest > 0 && tree < 4) for(const {a, b, p, q} of edges.splice(1-tree)){
+        if(lead > 0 && !fresh){ lead = 0; continue; }   // 幹が行き止まりなら、そこからは枝にする
+        // 伸びる先が無く短いまま止まった帯は、離れた棒に見えるので取り消して別の場所からやり直す
+        if(!fresh && tree < 1 + L.size[0]*(miss < 150 ? .6 : .4)) for(const {a, b, p, q} of edges.splice(1-tree)){
           for(const n of [a, b]) if(used.delete(id(...n))) order.pop();
-          area -= Math.hypot(q[0]-p[0], q[1]-p[1])*wide*.9;
+          area -= Math.hypot(q[0]-p[0], q[1]-p[1])*wide;
         }
         miss++; rest = 0;
         continue;
       }
-      if(fresh){ rest = randInt(rng, L.size[0], L.size[1]+1); tree = 1; }
-      area += join(best.a, best.b)*wide*.9; rest--; tree++;
+      if(fresh){ rest = count(L.size); tree = 1; }
+      area += join(best.a, best.b)*wide; rest--; tree++; lead--;
+      aim += randRange(rng, -.5, .5);
     }
     // 辺を円の列にする。両端の太さは点ごとに決め、辺どうしでそろえる。行き止まりの先端は少し手前で止める
     const f = new Float32Array(N).fill(FAR);
-    const thick = (n) => randRange(() => hash2(id(...n), 3, salt), L.r[0], L.r[1])*(used.get(id(...n)).dirs.length > 2 ? P.hub : 1);
+    // 溜まり: 分かれ目と、帯の途中のところどころを pool の太さまで膨らませる
+    const thick = (n) => { const k = id(...n), R = used.get(k).dirs.length > 2 || hash2(k, 4, salt) < L.pool[2] ? L.pool : L.r; return R[0] + (R[1]-R[0])*hash2(k, 3, salt); };
     for(const {a, b, p, q} of edges){
       const len = Math.hypot(q[0]-p[0], q[1]-p[1]), ux = (q[0]-p[0])/len, uy = (q[1]-p[1])/len;
       const tip = (n) => used.get(id(...n)).dirs.length < 2, cutA = tip(a) ? randRange(rng, 0, .3) : 0, cutB = tip(b) ? randRange(rng, 0, .3) : 0;
@@ -5250,9 +5263,14 @@ export function genBranch(w, h, seed, scale, P, opt={}){
       for(let i=0;i<=m;i++){
         const t = cutA + (1-cutA-cutB)*i/m, off = i === 0 || i === m ? 0 : randRange(rng, -1, 1)*L.r[1]*.55;
         pts.push([p[0] + ux*len*t - uy*off, p[1] + uy*len*t + ux*off]);
-        rad.push(i === 0 ? thick(a)*(tip(a) ? randRange(rng, .5, .9) : 1) : i === m ? thick(b)*(tip(b) ? randRange(rng, .5, .9) : 1) : randRange(rng, L.r[0], L.r[1]));
+        // 溜まりの隣は、太さを急に戻さない (戻すと数珠玉に見える)
+        const side = i === 1 ? thick(a) : i === m-1 ? thick(b) : 0;
+        rad.push(i === 0 ? thick(a)*(tip(a) ? randRange(rng, .5, .9) : 1) : i === m ? thick(b)*(tip(b) ? randRange(rng, .5, .9) : 1) : Math.max(side*.7, randRange(rng, L.r[0], L.r[1])));
       }
-      for(const [x, y, r] of inkThin(inkLine(pts, rad, []))){
+      let px = 1e9, py = 0;
+      for(const [x, y, r] of inkLine(pts, rad, [])){
+        if(Math.hypot(x-px, y-py) < r*.35) continue;   // 円の間隔。輪郭のくぼみは半径の 2% 以下で、下のぼかしで消える
+        px = x; py = y;
         const R = r + FAR;
         for(let gy=Math.ceil((y-R)/cy-.5);gy<=(y+R)/cy-.5;gy++){
           const row = wrapI(gy, gh)*gw, dy = (gy+.5)*cy - y;

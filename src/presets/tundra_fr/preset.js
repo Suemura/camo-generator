@@ -1,8 +1,8 @@
 export default {
   // 仏 特殊作戦司令部の山岳部隊などが使う雪上迷彩。実物の特徴 (布地写真 1 枚、一辺 600px、中央の透かしを除いて実測):
-  //   - 太い緑の帯が途中で切れず、三つ又に分かれて画面の外まで続く → 横に貫く道 (lines) を引き、そこから枝を伸ばす
-  //   - 緑の半幅は中央値 23px (四分位 23〜25)、分かれ目で 32px 前後。細いタンは 17px (15〜22) → r と hub。
-  //     r の下限を実測より細くすると、波打ちと丸めで帯がちぎれる
+  //   - 太い緑の帯が途中で切れず、三つ又に分かれて画面の外まで続く → 幹 (trunk) を引き、そこから枝を伸ばす
+  //   - 緑は半幅の中央値が 23px で、分かれ目と、帯の途中の溜まりでは 43〜59px まで膨らむ (細い所の 2〜3 倍)。タンの中央値は 17px → r と pool。
+  //     r の下限をこれより細くすると、波打ちと丸めで帯がちぎれる
   //   - 縁は 40〜60px おきに滑らかに波打ち、枝先は丸い → ripple と、入隅を丸める round
   //   - タンは緑をよけて白地を通るが、先端が 1 か所だけ緑の上に載る → clear と over
   //   - 白地は 2 版ある。明るさは同じで、色度だけが 12px ほどの幅で 3〜4% 切り替わり、境目は皺と無関係に波打つ。
@@ -10,11 +10,11 @@ export default {
   //   - 面積比は 2 つの白 69 / 緑 19〜20 / タン 12%。白地のうち青みの版が 31% → frac は覆われる前の値
   // 参照は図案の一部しか写らないので、×1 の 1 辺を写真よりやや広い 660px ぶんにし、枝分かれが複数入るようにする
   name: 'Tundra 風 (フランス)', kind: 'branch', ref: 'tundra_fr',
-  view: 660, least: 440, flat: 0.72, hub: 1.35, round: 16, fit: 5, minFrag: 900,
+  view: 660, least: 440, flat: 0.72, round: 16, fit: 7, minFrag: 900,
   layers: [
-    {color: 1, frac: 0.31, pitch: 170, r: [28, 62], size: [2, 5], ripple: [90, 10], under: true},
-    {color: 2, frac: 0.20, pitch: 165, r: [20, 36], lines: 480, ripple: [62, 7]},
-    {color: 3, frac: 0.12, pitch: 108, r: [13, 23], size: [5, 9], ripple: [50, 6], clear: 6, over: 0.5},
+    {color: 1, frac: 0.31, pitch: 170, r: [28, 50], pool: [50, 70, 0.3], load: 95, size: [2, 5], ripple: [90, 10], under: true},
+    {color: 2, frac: 0.20, pitch: 145, r: [18, 26], pool: [42, 60, 0.2], load: 66, trunk: [3, 5], size: [8, 14], ripple: [62, 6]},
+    {color: 3, frac: 0.12, pitch: 108, r: [12, 18], pool: [21, 29, 0.25], load: 38, size: [5, 9], ripple: [50, 6], clear: 8, over: 0.5},
   ],
   // 緑とタンの実測: node tools/extract-palette.mjs refs/private/tundra_fr.jpg 3 --max-edge=600 --core=3 --median=5 --chroma=3 --crop=0,0,600,280
   // (透かしより上の、影の少ない範囲)。下半分は影で全体に暗く写る。

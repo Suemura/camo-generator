@@ -494,3 +494,31 @@ describe("flachentarn58 (ちぎれた縁)", () => {
     }
   });
 });
+
+describe("vsr93 (縦に流れる塊)", () => {
+  // 参照の実測 タン 0.34 / 緑 0.54 / 茶 0.12。細長い布でも版が欠けず、比が大きく崩れない
+  for (const [w, h, scale] of [
+    [512, 512, 1],
+    [512, 512, 2],
+    [256, 1024, 1],
+    [1024, 256, 1],
+    [512, 512, 0.4],
+  ]) {
+    it(`${w}×${h} ×${scale}: 面積比が実測に近く、どの版も横より縦に長い`, () => {
+      for (const seed of [1234, 777, 211025]) {
+        const { index } = generate("vsr93", w, h, seed, scale);
+        const n = [0, 0, 0];
+        let [across, down] = [0, 0]; // 横に進む間と縦に進む間に、色が変わる回数
+        for (let i = 0; i < index.length; i++) {
+          n[index[i]]++;
+          if ((i + 1) % w && index[i] !== index[i + 1]) across++;
+          if (i + w < index.length && index[i] !== index[i + w]) down++;
+        }
+        [0.34, 0.54, 0.12].forEach((v, c) => {
+          expect(Math.abs(n[c] / index.length - v)).toBeLessThan(0.06);
+        });
+        if (scale >= 1) expect(across / down).toBeGreaterThan(1.2);
+      }
+    });
+  }
+});

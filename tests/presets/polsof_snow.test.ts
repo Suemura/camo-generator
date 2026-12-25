@@ -1,6 +1,7 @@
 // 弾ける斑の縁取り (genBurst の rim / sizes) の不変条件
 import { describe, expect, it } from "vitest";
 import { genBurst, generate, PRESETS } from "../../src/core/camo.js";
+import { libraryByHex } from "../../src/data/palette";
 import { expectSamePicture } from "../helpers/same-picture";
 
 const KEY = "polsof_snow";
@@ -68,5 +69,10 @@ describe("ポーランド特殊部隊 雪上迷彩 (縁取り)", () => {
 
   it.each([0.4, 2, 10])("×%f: 画面と書き出しが同じ絵になる", (scale) => {
     for (const seed of SEEDS) expectSamePicture(KEY, scale, seed);
+  });
+
+  it("どの色も、カラーライブラリで自分の迷彩の色として引ける", () => {
+    for (const c of P.colors)
+      expect(libraryByHex(c.hex)?.id, c.name).toMatch(new RegExp(`^${KEY}-`));
   });
 });

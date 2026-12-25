@@ -13,7 +13,7 @@
       "std": "ポーランド特殊部隊 雪上迷彩 (実測)",
       "stdEn": "Polish SOF Snow (measured)",
       "code": "polsof_snow-1",
-      "hex": "#f5f5f5",
+      "hex": "#f3f3f3",
       "tags": {
         "hue": "grey",
         "use": ["camo-polsof_snow", "uniform"],
@@ -30,7 +30,7 @@
       "std": "ポーランド特殊部隊 雪上迷彩 (実測)",
       "stdEn": "Polish SOF Snow (measured)",
       "code": "polsof_snow-2",
-      "hex": "#706554",
+      "hex": "#6f6553",
       "tags": {
         "hue": "brown",
         "use": ["camo-polsof_snow", "uniform"],
@@ -47,7 +47,7 @@
       "std": "ポーランド特殊部隊 雪上迷彩 (実測)",
       "stdEn": "Polish SOF Snow (measured)",
       "code": "polsof_snow-3",
-      "hex": "#c2b097",
+      "hex": "#c0af95",
       "tags": {
         "hue": "tan",
         "use": ["camo-polsof_snow", "uniform"],
@@ -64,7 +64,7 @@
       "std": "ポーランド特殊部隊 雪上迷彩 (実測)",
       "stdEn": "Polish SOF Snow (measured)",
       "code": "polsof_snow-4",
-      "hex": "#1b1b1b",
+      "hex": "#1a1b1b",
       "tags": {
         "hue": "black",
         "use": ["camo-polsof_snow", "uniform"],

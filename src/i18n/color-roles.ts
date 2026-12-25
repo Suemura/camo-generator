@@ -43,6 +43,7 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   ペールグレー: "Pale Grey",
   ペールブルーグレー: "Pale Blue Grey",
   スレートグレー: "Slate Grey",
+  スレートブルー: "Slate Blue",
   ペールサンド: "Pale Sand",
   ミッドオリーブ: "Mid Olive",
   セージグリーン: "Sage Green",

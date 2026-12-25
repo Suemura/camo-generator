@@ -95,6 +95,7 @@ export const USE_LABEL: Record<string, L10n> = {
   "camo-strichtarn": { ja: "シュトリヒタルン (Strichtarn)", en: "Strichtarn" },
   "camo-desert_night": { ja: "デザートナイト (米国)", en: "Desert Night (US)" },
   "camo-m05": { ja: "M05 (フィンランド)", en: "M05 (Finland)" },
+  "camo-abu": { ja: "ABU (米空軍)", en: "ABU (US Air Force)" },
   "camo-telo_mimetico": {
     ja: "テロ・ミメティコ (イタリア M1929)",
     en: "Telo mimetico (Italy M1929)",

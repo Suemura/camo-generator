@@ -35,7 +35,7 @@
 | --- | --- |
 | ウッドランド系 | ウッドランド (M81) / ERDL（米国 lowland・highland） / ベジェタート（イタリア） / wz.93 パンテラ（ポーランド） / CCE（フランス） / オーストラリア DPCU (Auscam) / TAZ 83 アルペンフラージュ（スイス） / 陸自迷彩 2 型 / フロッグスキン（ジャングル面） / DPM（英国） / フレックターン（ドイツ） / M/84（デンマーク） / Flectar-D（ロシア） / M05 森林型（フィンランド） / テロ・ミメティコ（イタリア） |
 | デザート系 | 3 カラーデザート (DCU) / 6 カラーデザート (DBDU) / フロッグスキン（ビーチ面） / デザート DPM（英国） / ヴュステンターン（ドイツ） / Tibetarn（中国） / Arid フレックターン / M/01・T/99（デンマーク） |
-| デジタル系 | MARPAT（ウッドランド・デザート） / AOR1 / AOR2 / UCP / CADPAT（カナダ） / 07 式 通用迷彩・海洋迷彩・荒漠迷彩・林地迷彩・城市迷彩（中国） / EMR（標準・デザート、ロシア） / NWU Type I（米海軍） / MM-14（ウクライナ） / 花崗岩デジタル（韓国） |
+| デジタル系 | MARPAT（ウッドランド・デザート） / AOR1 / AOR2 / UCP / CADPAT（カナダ） / 07 式 通用迷彩・海洋迷彩・荒漠迷彩・林地迷彩・城市迷彩（中国） / EMR（標準・デザート、ロシア） / NWU Type I（米海軍） / MM-14（ウクライナ） / 花崗岩デジタル（韓国） / ABU（米空軍） |
 | ストローク系 | タイガーストライプ / ローデシアン・ブラッシュストローク / リザード TAP47（フランス） / シュトリヒタルン（東ドイツ） |
 | 幾何 / 直線系 | スプリンター（ドイツ） / M90（スウェーデン） / デザートナイト（米国） |
 | その他 | マルチカム / OCP（スコーピオン W2、米国） / MTP（英国） / ベリョースカ KLMK（ソ連） / Schneetarn（スノー） / M/84 アーバン / M05 雪型（フィンランド） |
@@ -118,6 +118,7 @@ MARPAT、MultiCam などの名称は、それぞれの権利者の商標です�
 - `src/core/m81src.js`（ウッドランド / CCE）、`src/core/dcusrc.js`（DCU / DBDU）: 米国政府の図案（パブリックドメイン）
 - `src/core/erdlsrc.js`（ERDL）: Wikimedia Commons のスウォッチ画像（Illegitimate Barrister 作成、パブリックドメイン）
 - `src/core/vegetatosrc.js`（ベジェタート）: Wikimedia Commons の布写真「Vegetato deserto.jpg」（Menelicche 撮影、パブリックドメイン）
+- `src/core/abusrc.js`（ABU）: Wikimedia Commons の布写真「[ABU camouflage.jpg](https://commons.wikimedia.org/wiki/File:ABU_camouflage.jpg)」（TravisAF 撮影、パブリックドメイン）
 - `src/core/wz93src.js`（wz.93 パンテラ）: [米陸軍の写真 6904272](https://commons.wikimedia.org/wiki/File:Battle_Group_Poland_US_National_Guard_citizen_soldiers_teach_active_threat_response_(6904272).jpg)（Adrian Patoka 撮影、U.S. Army、パブリックドメイン）に写る制服の図案
 - `src/core/auscamsrc.js`（オーストラリア DPCU）: [DPCU closeup, 2005.jpg](https://commons.wikimedia.org/wiki/File:DPCU_closeup,_2005.jpg)（Larry Edmond 撮影、U.S. Army、パブリックドメイン）
 - `src/core/lizardsrc.js`（リザード TAP47）: [French Lizard Pattern Swatch from the 1950s.png](https://commons.wikimedia.org/wiki/File:French_Lizard_Pattern_Swatch_from_the_1950s.png)（CC0）

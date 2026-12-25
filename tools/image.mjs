@@ -27,7 +27,8 @@ export function findRef(key, root = path.resolve(import.meta.dirname, "..")) {
 /**
  * 画像を RGBA (Uint8ClampedArray) で読む。
  * @param {string} file
- * @param {{ maxEdge?: number, width?: number, height?: number, blur?: number, flatten?: number, median?: number }} [opt]
+ * @param {{ maxEdge?: number, width?: number, height?: number, blur?: number, flatten?: number, median?: number, turn?: number, crop?: number[] }} [opt]
+ *   turn: 最初に画像を時計回りに回す角度 (度)。crop: 続けて切り出す範囲 [x, y, w, h]
  *   maxEdge: 長辺をこれ以下に縮小 (比率維持)。width/height: その寸法に cover でリサイズ。
  *   blur: リサイズ後にガウシアンぼかし (布地の織り目を落として量子化を設計色へ収束させる)。
  *   median: リサイズ後に N×N のメディアンフィルタ (輪郭を保って織り目を落とす)。
@@ -37,6 +38,12 @@ export function findRef(key, root = path.resolve(import.meta.dirname, "..")) {
 export async function loadRgba(file, opt = {}) {
   const { default: sharp } = await import("sharp");
   let img = sharp(file).rotate(); // EXIF の向きを反映
+  if (opt.turn) img = sharp(await img.toBuffer()).rotate(opt.turn);
+  if (opt.crop) {
+    const [left, top, width, height] = opt.crop;
+    img = sharp(await img.png().toBuffer()).extract({ left, top, width, height });
+    img = sharp(await img.png().toBuffer());
+  }
   if (opt.width && opt.height) {
     img = img.resize(opt.width, opt.height, { fit: "cover" });
   } else if (opt.maxEdge) {

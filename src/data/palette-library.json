@@ -5126,5 +5126,73 @@
     "note": "大きな島状の斑。黄土色寄り",
     "noteEn": "Large island-like patches. Close to ochre",
     "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/telo_mimetico.jpg 3 --core --max-edge=1000)。参照は Wikimedia Commons「Wartime Italian M1929.jpg」(Thimbleweed、CC BY-SA 3.0。実物から図案と色を描き起こした画像) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "abu-tan",
+    "name": "ABU タン",
+    "nameEn": "ABU Tan",
+    "std": "ABU (実測)",
+    "stdEn": "ABU (measured)",
+    "code": "abu-1",
+    "hex": "#b9b8a7",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-abu", "uniform"],
+      "country": ["us"]
+    },
+    "note": "帯の縁取りと、間を埋める細いほつれ",
+    "noteEn": "Outlines of the bands and the fine frayed strokes between them",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/abu.jpg 4 --crop=1000,700,800,800 --max-edge=800 --core=3 --median=9 --blur=3 --chroma=5)。参照は Wikimedia Commons「ABU camouflage.jpg」(TravisAF、パブリックドメイン) の布地の写真で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "abu-grey",
+    "name": "ABU グレー",
+    "nameEn": "ABU Grey",
+    "std": "ABU (実測)",
+    "stdEn": "ABU (measured)",
+    "code": "abu-2",
+    "hex": "#868d87",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-abu", "uniform"],
+      "country": ["us"]
+    },
+    "note": "ほつれの下に広がる明るい灰",
+    "noteEn": "Light grey lying under the frayed strokes",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/abu.jpg 4 --crop=1000,700,800,800 --max-edge=800 --core=3 --median=9 --blur=3 --chroma=5)。参照は Wikimedia Commons「ABU camouflage.jpg」(TravisAF、パブリックドメイン) の布地の写真で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "abu-foliage",
+    "name": "ABU フォリッジグリーン",
+    "nameEn": "ABU Foliage Green",
+    "std": "ABU (実測)",
+    "stdEn": "ABU (measured)",
+    "code": "abu-3",
+    "hex": "#646f69",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-abu", "uniform"],
+      "country": ["us"]
+    },
+    "note": "横に流れる太い帯。最大面積",
+    "noteEn": "The wide horizontal bands. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/abu.jpg 4 --crop=1000,700,800,800 --max-edge=800 --core=3 --median=9 --blur=3 --chroma=5)。参照は Wikimedia Commons「ABU camouflage.jpg」(TravisAF、パブリックドメイン) の布地の写真で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "abu-slate",
+    "name": "ABU スレートブルー",
+    "nameEn": "ABU Slate Blue",
+    "std": "ABU (実測)",
+    "stdEn": "ABU (measured)",
+    "code": "abu-4",
+    "hex": "#5d6868",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-abu", "uniform"],
+      "country": ["us"]
+    },
+    "note": "細い幹と楔。UCP に無い色で、緑との差は小さい",
+    "noteEn": "Thin stems and wedges. Not found in UCP, and close to the green",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/abu.jpg 4 --crop=1000,700,800,800 --max-edge=800 --core=3 --median=9 --blur=3 --chroma=5)。参照は Wikimedia Commons「ABU camouflage.jpg」(TravisAF、パブリックドメイン) の布地の写真で、測色値ではない。画像はリポジトリに含めない"
   }
 ]

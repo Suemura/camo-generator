@@ -107,7 +107,7 @@ describe("genSpots", () => {
 
 // 下の色に応じて色を選ぶ小斑 (L.on、エルプセンムスター 44)
 describe("L.on (下の色で決まる斑の色)", () => {
-  type Layer = { color?: number; on?: Record<string, Record<string, number>> };
+  type Layer = { color?: number; frac: number; on?: Record<string, Record<string, number>> };
   const layersOf = (k: PresetKey) => PRESETS[k].layers as Layer[];
   const P = PRESETS.erbsenmuster44;
   const patches = layersOf("erbsenmuster44").filter((l) => !l.on);
@@ -121,22 +121,23 @@ describe("L.on (下の色で決まる斑の色)", () => {
     expect(Object.keys(on)).toEqual(P.colors.map((_, i) => String(i)));
     for (const [under, opts] of Object.entries(on)) expect(Object.keys(opts)).not.toContain(under);
   });
-  it.each(SEEDS)("seed %i: 地の上にも塊の上にも下と違う色の斑が出る", (seed) => {
-    // 塊 1 層の 2 色だけで生成し、地の上にも塊の上にも、下と違う色の斑が現れることを見る
-    const L = { ...dots, zone: undefined, on: { 0: { 1: 1 }, 1: { 0: 1 } } };
-    const base = { ...P, minFrag: 0, layers: [patches[0], { ...L, frac: 0 }] };
-    const under = genSpots(512, 512, seed, 1.0, base).index;
-    const all = genSpots(512, 512, seed, 1.0, { ...base, layers: [patches[0], L] }).index;
-    let on0 = 0;
-    let on1 = 0;
+  it.each(SEEDS)("seed %i: 斑の色は中心の下にある色で決まる", (seed) => {
+    // 塊 1 層の上に、地 (0) では 2、塊 (1) では 3 を選ぶ斑を置く。斑が無いときの色と画素ごとに比べ、
+    // 対応どおりの割合を見る。塊の縁をまたぐ斑は中心の色で全体を刷るので、1 にはならない
+    const L = { ...dots, zone: undefined, fill: 0, on: { 0: { 2: 1 }, 1: { 3: 1 } } };
+    const gen = (layer: typeof L) =>
+      genSpots(512, 512, seed, 1.0, { ...P, minFrag: 0, layers: [patches[0], layer] }).index;
+    const under = gen({ ...L, frac: 0 });
+    const all = gen(L);
+    const painted = [0, 0];
+    const matched = [0, 0];
     for (let i = 0; i < all.length; i++) {
       if (all[i] === under[i]) continue;
-      if (under[i] === 0) on0++;
-      else on1++;
+      painted[under[i]]++;
+      if (all[i] === under[i] + 2) matched[under[i]]++;
     }
-    expect(on0).toBeGreaterThan(0);
-    expect(on1).toBeGreaterThan(0);
-    expect(new Set(all)).toEqual(new Set([0, 1]));
+    expect(Math.min(...painted)).toBeGreaterThan(0);
+    expect((matched[0] + matched[1]) / (painted[0] + painted[1])).toBeGreaterThan(0.9);
   });
 });
 

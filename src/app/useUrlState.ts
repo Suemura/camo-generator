@@ -1,6 +1,6 @@
 // URL ⇄ 状態の 1 本道。変更は replaceState で即時反映 (履歴は汚さない)。
 import { useCallback, useEffect, useState } from "react";
-import { type AppState, parseState, serializeState } from "@/lib/state";
+import { type AppState, hasState, parseState, serializeState } from "@/lib/state";
 
 export function useUrlState() {
   // 初回アクセスでシード未指定なら毎回違う模様を見せる
@@ -18,7 +18,11 @@ export function useUrlState() {
   }, [state]);
 
   useEffect(() => {
-    const onPop = () => setState(parseState(window.location.search, randomSeed()));
+    const onPop = () => {
+      // 入口へ戻ったときはこの画面ごと閉じる (App)。ここで既定値を URL に書くと入口に戻れなくなる
+      if (hasState(window.location.search))
+        setState(parseState(window.location.search, randomSeed()));
+    };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);

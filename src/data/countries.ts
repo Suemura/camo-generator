@@ -26,12 +26,18 @@ export const COUNTRY_LABEL: Record<string, L10n> = {
   za: { ja: "南アフリカ", en: "South Africa" },
   id: { ja: "インドネシア", en: "Indonesia" },
   be: { ja: "ベルギー", en: "Belgium" },
+  es: { ja: "スペイン", en: "Spain" },
   kr: { ja: "韓国", en: "South Korea" },
   at: { ja: "オーストリア", en: "Austria" },
+  tr: { ja: "トルコ", en: "Turkey" },
   rs: { ja: "セルビア", en: "Serbia" },
   no: { ja: "ノルウェー", en: "Norway" },
-  // ISO 3166-1 から削除されたコード。迷彩を制定した当時の国名で示す (rh: 現ジンバブエ、dd: 東ドイツ)
+  hu: { ja: "ハンガリー", en: "Hungary" },
+  cz: { ja: "チェコ", en: "Czech Republic" },
+  // ISO 3166-1 から削除されたコード。迷彩を制定した当時の国名で示す (yu: 旧ユーゴスラビア、rh: 現ジンバブエ、dd: 東ドイツ、cs: 現チェコとスロバキア)
+  yu: { ja: "ユーゴスラビア", en: "Yugoslavia" },
   rh: { ja: "ローデシア", en: "Rhodesia" },
   dd: { ja: "東ドイツ", en: "East Germany" },
+  cs: { ja: "チェコスロバキア", en: "Czechoslovakia" },
   other: { ja: "その他", en: "Other" },
 };

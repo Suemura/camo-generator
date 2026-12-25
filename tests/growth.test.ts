@@ -76,11 +76,11 @@ const maxAreaDiff = (a: number[], b: number[]) => Math.max(...a.map((v, i) => Ma
 const SEEDS = [1234, 777, 211025];
 
 describe("genGrowth の rim", () => {
-  it("rim を持つのは rok_granite と jasdf_digital だけ", () => {
+  it("rim を持つのは rok_granite と jasdf_digital と m2008tr だけ", () => {
     const withRim = (Object.keys(PRESETS) as PresetKey[]).filter((k) =>
       layersOf(k).some((l) => l.rim),
     );
-    expect(withRim).toEqual(["rok_granite", "jasdf_digital"]);
+    expect(withRim).toEqual(["rok_granite", "jasdf_digital", "m2008tr"]);
   });
   it("ベージュの境界の 9 割以上が地になり、rim を外すと下回る", () => {
     const noRim = { ...P, layers: layersOf("rok_granite").map((l) => ({ ...l, rim: undefined })) };
@@ -115,7 +115,7 @@ describe("genGrowth の rim", () => {
 describe("genGrowth の sizeByWidth", () => {
   it("有効なのは rok_granite 以降に足したプリセットだけ (以前のものは共有 URL の絵が変わるので無効のまま)", () => {
     const on = (Object.keys(PRESETS) as PresetKey[]).filter((k) => PRESETS[k].sizeByWidth);
-    expect(on).toEqual(["rok_granite", "jasdf_digital", "m10rs", "ttsmkk44", "wavepat"]);
+    expect(on).toEqual(["rok_granite", "jasdf_digital", "m10rs", "ttsmkk44", "m2008tr", "wavepat"]);
   });
   it("正方形では有効・無効の出力が同じ", () => {
     for (const key of ["marpat", "rok_granite"] as const) {
@@ -167,12 +167,12 @@ describe("genGrowth の fray", () => {
     ),
   };
 
-  it("fray / rough を持つのは m10rs だけ", () => {
+  it("fray / rough を持つのは m10rs と m2008tr だけ", () => {
     const on = (Object.keys(PRESETS) as PresetKey[]).filter(
       (k) =>
         PRESETS[k].kind === "growth" && /"(fray|rough)":/.test(JSON.stringify(PRESETS[k].layers)),
     );
-    expect(on).toEqual(["m10rs"]);
+    expect(on).toEqual(["m10rs", "m2008tr"]);
   });
   it("崩れが途切れる長い縁が無く、面積は大きく変わらない", () => {
     for (const seed of SEEDS) {
@@ -274,11 +274,11 @@ describe("genGrowth の flow", () => {
     // 1 色の面積で割って比率にする
     return diff / (512 / 6) ** 2 / 0.4 / SEEDS.length;
   };
-  it("flow を持つのは ttsmkk44 と wavepat だけ", () => {
+  it("flow を持つのは ttsmkk44 と m2008tr と wavepat だけ", () => {
     const on = (Object.keys(PRESETS) as PresetKey[]).filter(
       (k) => PRESETS[k].flowField || (layersOf(k) as FlowOpt[]).some((l) => l.flow),
     );
-    expect(on).toEqual(["ttsmkk44", "wavepat"]);
+    expect(on).toEqual(["ttsmkk44", "m2008tr", "wavepat"]);
   });
   it("指定した角度に流れ、角度の符号で向きが反転する", () => {
     expect(slant({ flow: 4 }, { angle: Math.PI / 4 })).toBeGreaterThan(0.2);
@@ -321,6 +321,83 @@ describe("genGrowth の flow", () => {
       expect([g?.gw, g?.gh]).toEqual([base?.gw, base?.gh]);
       expect(g?.cellColor).toEqual(base?.cellColor);
     }
+  });
+});
+
+describe("m2008tr (横に流れ、縁だけが崩れる 3 色)", () => {
+  const [GREEN, KHAKI, BROWN] = [0, 1, 2];
+  const measure = (seed: number, scale = 1) => {
+    const { grid } = generate("m2008tr", 512, 512, seed, scale);
+    if (!grid) throw new Error("grid が無い");
+    const { gw, gh, cellColor: g } = grid;
+    const area = [0, 0, 0];
+    let across = 0; // 上下に隣り合う境目 (横に走る輪郭)
+    let along = 0; // 左右に隣り合う境目 (縦に走る輪郭)
+    let brown = 0;
+    let brownOnKhaki = 0;
+    let largest = 0;
+    const seen = new Uint8Array(g.length);
+    const right = (i: number) => i - (i % gw) + (((i % gw) + 1) % gw);
+    const left = (i: number) => i - (i % gw) + (((i % gw) + gw - 1) % gw);
+    const down = (i: number) => (i + gw) % (gw * gh);
+    const up = (i: number) => (i + gw * (gh - 1)) % (gw * gh);
+    for (let i = 0; i < g.length; i++) {
+      area[g[i]]++;
+      if (g[i] !== g[down(i)]) across++;
+      if (g[i] !== g[right(i)]) along++;
+      for (const j of [down(i), right(i)]) {
+        if (g[i] === g[j] || (g[i] !== BROWN && g[j] !== BROWN)) continue;
+        brown++;
+        if (g[i] === KHAKI || g[j] === KHAKI) brownOnKhaki++;
+      }
+      if (seen[i] || g[i] !== KHAKI) continue;
+      const stack = [i];
+      seen[i] = 1;
+      let size = 0;
+      for (let c = stack.pop(); c !== undefined; c = stack.pop()) {
+        size++;
+        for (const j of [right(c), left(c), down(c), up(c)]) {
+          if (seen[j] || g[j] !== KHAKI) continue;
+          seen[j] = 1;
+          stack.push(j);
+        }
+      }
+      largest = Math.max(largest, size);
+    }
+    return {
+      area: area.map((n) => n / g.length),
+      horizontal: across / along,
+      brownOnKhaki: brownOnKhaki / brown,
+      largestKhaki: largest / g.length,
+      edge: (across + along) / g.length,
+    };
+  };
+  it("面積比が、模様スケール 0.7〜2 で実物 2 枚の間に収まる", () => {
+    for (const seed of SEEDS) {
+      for (const scale of [0.7, 1, 1.5, 2]) {
+        const { area } = measure(seed, scale);
+        expect(area[GREEN]).toBeGreaterThan(0.4);
+        expect(area[GREEN]).toBeLessThan(0.51);
+        expect(area[KHAKI]).toBeGreaterThan(0.3);
+        expect(area[KHAKI]).toBeLessThan(0.41);
+        expect(Math.abs(area[BROWN] - 0.19)).toBeLessThan(0.02);
+      }
+    }
+  });
+  it("カーキの島はつながって 1 つの面にならない", () => {
+    const seeds = [...SEEDS, 1, 2, 3, 4, 5];
+    const mean = seeds.reduce((s, v) => s + measure(v).largestKhaki, 0) / seeds.length;
+    expect(mean).toBeLessThan(0.25);
+  });
+  it("塊は横に流れ、赤褐色はカーキにほとんど触れない", () => {
+    for (const seed of SEEDS) {
+      const m = measure(seed);
+      expect(m.horizontal).toBeGreaterThan(1.15);
+      expect(m.brownOnKhaki).toBeLessThan(0.2);
+    }
+  });
+  it("縁は細かく崩れる", () => {
+    for (const seed of SEEDS) expect(measure(seed).edge).toBeGreaterThan(0.2);
   });
 });
 

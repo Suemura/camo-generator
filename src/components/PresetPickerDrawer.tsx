@@ -1,7 +1,6 @@
 // 迷彩プリセットのピッカー: 大カテゴリ (すべて / 用途 / 国 / 系統 / 年代) をタブで切替、
 // その軸のタグをチップで絞り込む。タグ未選択時はタグごとに見出しを付けてグループ表示する。
 // 各カードの ⓘ から由来の説明 (PresetDetail) に切り替えられる。選択前に読み比べられるよう、選択とは別のボタンにしている。
-// カラーライブラリ (PaletteLibraryDrawer) と同じ操作体系。プリセットが増えても縦に伸び続けない。
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { PresetKey } from "@/core/camo.js";
 import { COUNTRY_LABEL } from "@/data/countries";
@@ -17,12 +16,15 @@ import {
   type PresetMeta,
 } from "@/data/presets-meta";
 import { type L10n, type Lang, type MessageKey, pickOr, useI18n } from "@/i18n";
+import { searchText } from "@/lib/preset-text";
+import { Icon } from "./Icon";
 import { PresetDetail } from "./PresetDetail";
 import styles from "./PresetPickerDrawer.module.scss";
 
 interface Props {
   open: boolean;
-  current: PresetKey;
+  /** 使用中の迷彩。入口ではまだ決まっていないので null */
+  current: PresetKey | null;
   /** 開いた直後に説明を表示する迷彩 (null なら一覧から始める) */
   initialDetail: PresetKey | null;
   onPick: (key: PresetKey) => void;
@@ -53,21 +55,6 @@ function hasTag(m: PresetMeta, axis: Exclude<Axis, "all">, key: string) {
   if (axis === "country") return m.country === key;
   if (axis === "group") return m.group === key;
   return m.era === key;
-}
-
-/** 検索対象: 表示名・補足・国名・全タグのラベル。両言語を常に含める (ja UI で "woodland"、en UI で「砂漠」も引ける) */
-function haystack(m: PresetMeta) {
-  const both = (l: L10n) => `${l.ja} ${l.en}`;
-  return [
-    both(m.label),
-    both(m.note),
-    both(country(m.country)),
-    ...m.env.map((e) => both(ENV_LABEL[e])),
-    both(ERA_LABEL[m.era]),
-    both(PRESET_GROUPS.find((g) => g.key === m.group)?.label ?? { ja: "", en: "" }),
-  ]
-    .join(" ")
-    .toLowerCase();
 }
 
 export function PresetPickerDrawer({ open, current, initialDetail, onPick, onClose }: Props) {
@@ -121,7 +108,7 @@ export function PresetPickerDrawer({ open, current, initialDetail, onPick, onClo
 
   const needle = q.trim().toLowerCase();
   const groups = useMemo((): { key: string; label: string | null; items: PresetKey[] }[] => {
-    const base = PRESET_KEYS.filter((k) => !needle || haystack(PRESET_META[k]).includes(needle));
+    const base = PRESET_KEYS.filter((k) => !needle || searchText(PRESET_META[k]).includes(needle));
     if (axis === "all") return [{ key: "all", label: null, items: base }];
     if (tag)
       return [
@@ -169,7 +156,7 @@ export function PresetPickerDrawer({ open, current, initialDetail, onPick, onClo
             onClick={onClose}
             aria-label={t("common.close")}
           >
-            ✕
+            <Icon name="close" />
           </button>
         </header>
         {detail ? (
@@ -237,7 +224,7 @@ export function PresetPickerDrawer({ open, current, initialDetail, onPick, onClo
                   <section key={g.key} className={styles.group}>
                     {g.label && (
                       <h3 id={headingId} className={styles.groupTitle}>
-                        {g.label} <span className="mono">{g.items.length}</span>
+                        {g.label} <span>{g.items.length}</span>
                       </h3>
                     )}
                     <div

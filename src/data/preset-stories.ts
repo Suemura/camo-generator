@@ -999,6 +999,191 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       },
     ],
   },
+  m2015hu: {
+    summary: {
+      ja: "2015 年に設計され、2016 年からハンガリー国防軍に導入された 7 色迷彩。幅広い環境や季節で使えることを狙っている。",
+      en: "A seven-color camouflage designed in 2015 and introduced into the Hungarian Defence Forces from 2016. It is meant to work across a wide range of terrain and seasons.",
+    },
+    trivia: {
+      ja: "「HunCam」とも呼ばれる。開発ではマルチカムの配色が参考にされたとされるが、柄は複製ではないと評されている。",
+      en: "It is also known as “HunCam”. MultiCam's colors are said to have informed its development, though a reviewer describes the pattern as influenced by MultiCam rather than a copy.",
+    },
+    sources: [
+      wikipedia("Hungarian_camouflage_pattern_2015M"),
+      {
+        label: "Joint Forces News: Hungarian 2015M Camouflage Pattern",
+        url: "https://www.joint-forces.com/kit-camo/68234-hungarian-2015m-camouflage-pattern",
+      },
+    ],
+  },
+  mkk38: {
+    summary: {
+      ja: "ソ連が 1938 年に導入し、最初に量産した迷彩服とされる MKK の柄。狙撃兵・工兵・空挺・偵察などの部隊が第二次世界大戦を通じて使った。",
+      en: "The pattern of the MKK, introduced in 1938 and described as the first mass-produced Soviet camouflage uniform. Snipers, engineers, airborne and reconnaissance units used it through the Second World War.",
+    },
+    trivia: {
+      ja: "MKK は服の名前で、柄は形から「アメーバ」と呼ばれる。配色は工場によって違い、季節向けの版もあったとみられる。これはカーキ地に赤褐色の版にあたる。登場の時期は資料で割れ、アメーバ形の柄自体は 1920 年代の迷彩服にもあったとする資料もある。",
+      en: "MKK names the garment; the pattern is called “amoeba” for its shapes. Colors varied by factory, and evidence suggests seasonal versions as well; this is the red-brown on khaki version. Sources differ on its origin, and one traces amoeba shapes to camouflage robes of the 1920s.",
+    },
+    sources: [
+      camopedia("USSR"),
+      {
+        label: "Istochnik: Camouflage Uniforms",
+        url: "https://istochnik.us/camouflage-uniforms/",
+      },
+    ],
+  },
+  m89yu: {
+    summary: {
+      ja: "ユーゴスラビア人民軍 (JNA) の 5 色迷彩で、通称は「オークリーフ」（オークの葉）。1989 年に作られ、1990 年に支給が始まった。連邦の解体後もセルビア側の部隊が 2003 年ごろまで使った。",
+      en: "A five-color pattern of the Yugoslav People's Army (JNA), nicknamed “oak leaf”. It was designed in 1989 and first issued in 1990. After the federation broke up, Serbian forces kept using it until around 2003.",
+    },
+    trivia: {
+      ja: "1993 年に採用された M93 は新しい型の野戦服で、柄は M89 と同じ版で刷られている。軍用のほかに、内務省 (MUP) の特別警察が着た青い配色もあった。",
+      en: "The M93, adopted in 1993, was a new series of field uniforms printed from the same screens as the M89. There was also a blue version, worn by the Interior Ministry (MUP) special police.",
+    },
+    sources: [
+      camopedia("Yugoslavia"),
+      camopedia("Serbia"),
+      {
+        label: "Joint Forces News: Serbian M-MDU-10 Camo",
+        url: "https://www.joint-forces.com/kit-camo/28956-serbian-m-mdu-10-camo-unficyp",
+      },
+    ],
+  },
+  mmdu02: {
+    summary: {
+      ja: "セルビアで 2001 年ごろに登場した、M89「オークリーフ」の配色替え。緑の 1 つが明るいタンに置き換わった。第 63 空挺旅団などが最初に使ったが、Camopedia は、最初の配色は製造費が高く、正式には採用されなかったとしている。",
+      en: "A recoloring of the M89 “oak leaf” that appeared in Serbia around 2001, with one of the greens replaced by light tan. The 63rd Parachute Brigade was among its first users, but according to Camopedia the first color version was never officially adopted because it was expensive to produce.",
+    },
+    trivia: {
+      ja: "名前は「2002 年型 迷彩柄 制服」にあたるセルビア語の略。後に配色を変えたものも作られ、2010 年にはこの柄を縮めてピクセル化した M-MDU-10 が登場した。",
+      en: "The name abbreviates the Serbian for “Model 2002 camouflage design uniform”. A second color variation followed, and in 2010 the pattern was scaled down and pixelated to make M-MDU-10.",
+    },
+    sources: [
+      camopedia("Serbia"),
+      {
+        label: "Joint Forces News: Serbian M-MDU-10 Camo",
+        url: "https://www.joint-forces.com/kit-camo/28956-serbian-m-mdu-10-camo-unficyp",
+      },
+    ],
+  },
+  vz95: {
+    summary: {
+      ja: "チェコ軍が 1995 年から導入した野戦・勤務服「vz.95」の森林用の柄。Camopedia は、チェコスロバキア時代の 1985 年に設計された「リーフ」柄の配色違いとし、元の柄は米国の ERDL の影響を受けたとみている。チェコの軍事サイト Armádní noviny は、色だけでなく斑の形にも手が入ったとしている。",
+      en: "The woodland pattern of the vz. 95 field and service uniform, which the Czech army began introducing in 1995. Camopedia describes it as a color variant of the “leaf” pattern designed in Czechoslovakia in 1985, itself influenced by the US ERDL. The Czech military site Armádní noviny says the shapes were revised as well as the colors.",
+    },
+    trivia: {
+      ja: "茶とベージュの 2 色の砂漠版もある。Camopedia は茶の部分が元のリーフ柄の茶の形と一致するとし、Armádní noviny は英軍の砂漠迷彩を基にしたとしていて、由来は資料で割れる。森林版の色は 2007 年と 2013 年の規格で変わり、2013 年には濃緑が茶色寄りになった。このプリセットは初期（1995〜2007 年）の配色に合わせている。",
+      en: "There is also a two-color desert version, and sources differ on its origin: Camopedia says its brown areas match those of the earlier leaf pattern, while Armádní noviny says it was based on the British desert camouflage. Standards issued in 2007 and 2013 changed the woodland colors, and the 2013 one shifted the dark green toward brown. This preset follows the early colors, used from 1995 to 2007.",
+    },
+    sources: [
+      camopedia("Czech_Republic"),
+      {
+        label: "Armádní noviny: Maskovací vzor 95",
+        url: "https://www.armadninoviny.cz/maskovaci-vzor-95.html",
+      },
+      {
+        label: "Armádní noviny: Maskovací vzor 95 – vlastnosti",
+        url: "https://www.armadninoviny.cz/maskovaci-vzor-95-vlastnosti-cast-2-.html",
+      },
+      {
+        label: "Wikipedia (cs): Stejnokroj vzor 95",
+        url: "https://cs.wikipedia.org/wiki/Stejnokroj_vzor_95",
+      },
+    ],
+  },
+  vz60: {
+    summary: {
+      ja: "チェコスロバキア軍が 1960 年に採用した柄。Camopedia は第 22 空挺旅団向けとし、チェコ軍の公式サイトも空挺兵の上着（1960〜1966 年）として紹介している。ほかの部隊でも使われたとする資料もある。",
+      en: "A pattern adopted by the Czechoslovak army in 1960. Camopedia says it was issued to the 22nd Airborne Brigade, and the Czech army's website shows it on a paratrooper blouse dated 1960–1966. Other sources say more units wore it too.",
+    },
+    trivia: {
+      ja: "mlok はサラマンダーのこと。鮮やかな配色から、収集家には「ピエロ柄（clown pattern）」とも呼ばれる。同じ「vz.60」の名には「針」（jehličí）と呼ばれる別の柄もあり、そちらが長く使われた。資料は 4 色とするが、布の写真では黄が 2 色に分かれるため、このプリセットは 5 色にしている。",
+      en: "Mlok means salamander, and collectors also call it the “clown pattern” for its bright colors. The vz. 60 name covers another pattern too, known as jehličí (needles), which stayed in use far longer. Sources describe four colors, but photos of the fabric show two distinct yellows, so this preset uses five.",
+    },
+    sources: [
+      camopedia("Czechoslovakia"),
+      {
+        label: "ČT24: Jehličí začalo maskovat armádu před 60 lety",
+        url: "https://ct24.ceskatelevize.cz/clanek/domaci/jehlici-zacalo-maskovat-armadu-pred-60-lety-vydrzelo-i-po-revoluci-356663",
+      },
+      {
+        label: "Armáda České republiky: Maskáče",
+        url: "https://acr.mo.gov.cz/scripts/detail.php?id=44804&tmplid=512",
+      },
+      {
+        label: "UniformEnjoyer: Czechoslovakian Vz 60 mlok",
+        url: "https://www.deviantart.com/uniformenjoyer/art/Czechoslovakian-Vz-60-mlok-1077572924",
+      },
+    ],
+  },
+  m59es: {
+    summary: {
+      ja: "スペイン陸軍が 1959〜60 年に導入した迷彩。Camopedia は、空挺部隊、特殊作戦中隊（COE）、スペイン外人部隊が使い、1980 年代半ばから減ったとする。スペインの収集家の資料は、陸軍初の迷彩服とし、イフニ戦争（1957〜58）で装備の不足が明らかになった後の近代化の一つに挙げている。",
+      en: "A camouflage introduced by the Spanish Army in 1959–60. According to Camopedia it was worn by paratroops, special operations companies (COE) and the Spanish Legion, and declined from the mid-1980s. A Spanish collector's site calls it the army's first camouflage uniform, part of the modernization that followed the equipment shortfalls exposed by the Ifni War (1957–58).",
+    },
+    trivia: {
+      ja: "「ロコソ」は「岩の多い」という意味の通称で、収集家には「ブラウン・アメーバ」とも呼ばれる。スペインの収集家のサイト Gagomilitaria によると、最初の M-59 の服は両面で着られ、茶の多い面がロコソ、裏は緑の多い面だった。",
+      en: "“Rocoso” (rocky) is a popular name; collectors also call it “brown amoeba”. The Spanish collector's site Gagomilitaria says the original M-59 uniform was reversible, with the brown-dominant rocoso side backed by a green-dominant one.",
+    },
+    sources: [
+      camopedia("Spain"),
+      {
+        label: "Gagomilitaria: El camuflaje español",
+        url: "https://gagomilitaria.blogspot.com/2015/12/el-camuflaje-espanol.html",
+      },
+    ],
+  },
+  xingkong21: {
+    summary: {
+      ja: "中国人民解放軍の「星空」迷彩のうち、21 式と呼ばれる版。07 式の後継にあたり、Camopedia によれば 2021 年に全軍での採用が公式に発表された。ここではジャングル（叢林）向けの配色を基にしている。",
+      en: "The Type 21 version of the Chinese People's Liberation Army's “Starry Sky” (Xingkong) camouflage, successor to Type 07. According to Camopedia, its adoption for the entire PLA was officially announced in 2021. This preset follows the jungle colorway.",
+    },
+    trivia: {
+      ja: "07 式と違い、軍種ごとの配色は無い。Camopedia はジャングル・ゴビ・砂漠・市街地の 4 配色を挙げ、色は環境で決まるとする。ほかに雪用の版もある。採用の年は資料で割れ、Wikipedia は 19 式と 21 式の服をまとめて「星空」と呼び、2019 年の採用としている。",
+      en: "Unlike Type 07, there are no separate colors for each service branch. Camopedia lists four colorways chosen by environment: jungle, Gobi, desert and urban. There is also a snow version. Sources differ on the date: Wikipedia treats the Type 19 and Type 21 uniforms together as Xingkong and dates its adoption to 2019.",
+    },
+    sources: [camopedia("China"), wikipedia("Xingkong_(camouflage)")],
+  },
+  mitchell53: {
+    summary: {
+      ja: "米国で 1953 年に登場した両面柄の片面。海兵隊のシェルターハーフ（携帯テントの布）に使われ、1959 年には両面のヘルメットカバーにも採用された。",
+      en: "One side of a reversible American pattern introduced in 1953. It was used for the Marine Corps shelter half, a piece of tent cloth, and from 1959 for a reversible helmet cover.",
+    },
+    trivia: {
+      ja: "裏面は葉の形を描いた緑の柄で、「ワインリーフ」などと呼ばれる。Vietnam Gear は、葉の面を夏用、この茶色の雲の面を冬用と説明している。",
+      en: "The other side carries a green leaf design known as “wine leaf”, among other names. Vietnam Gear describes the leaf side as the summer design and this brown cloud side as the winter one.",
+    },
+    sources: [
+      camopedia("USA"),
+      {
+        label: "Vietnam Gear: Mitchell Pattern Helmet Cover",
+        url: "https://www.vietnamgear.com/kit.aspx?kit=374",
+      },
+    ],
+  },
+  m2008tr: {
+    summary: {
+      ja: "トルコ軍が 2008 年に導入した迷彩で、「nano」とも呼ばれる。緑・カーキ・赤褐色の横長の塊が並ぶ乾燥地向けの配色で、2019 年ごろまで使われたとされる。",
+      en: "A pattern introduced by the Turkish Armed Forces in 2008, also nicknamed “nano”. Its arid colorway combines horizontal shapes in green, khaki and reddish brown, and it is said to have been worn until about 2019.",
+    },
+    trivia: {
+      ja: "当時の報道では、7 つの地域を写した衛星写真をもとに、スイスの生地会社が柄を起こしたという。一方、柄の開発は TÜBİTAK（トルコ科学技術研究機構）によるとする資料もあり、誰の設計かは説明が分かれる。",
+      en: "Press reports of the time say a Swiss textile company drew the pattern from satellite photos of seven regions. Another source credits its development to TÜBİTAK, Turkey’s scientific research council, so accounts of who designed it differ.",
+    },
+    sources: [
+      camopedia("Turkey"),
+      {
+        label: "Milliyet (2008): TSK'ya nano teknolojiyle üretilen yeni kamuflaj kıyafeti",
+        url: "https://www.milliyet.com.tr/gundem/tskya-nano-teknoljiyle-uretilen-yeni-kamuflaj-kiyafeti-874870",
+      },
+      {
+        label: "Hürriyet (2005): En şık bizim ordu olsun istedim",
+        url: "https://www.hurriyet.com.tr/kelebek/en-sik-bizim-ordu-olsun-istedim-38771899",
+      },
+    ],
+  },
   wavepat: {
     summary: {
       ja: "韓国海兵隊のデジタル迷彩。Camopedia は採用を 2010 年とする。2011 年 1 月の報道では、国防部の承認を受け、同年 9 月の新兵から着る予定とされた。",
@@ -1087,6 +1272,13 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["nfp_green", "nfp_navy"],
   ["berezka", "ttsko84"],
   ["cce", "bme"],
+  ["m2015hu", "multicam"],
+  ["mkk38", "ttsmkk44"],
+  ["m89yu", "mmdu02"],
+  ["mmdu02", "m10rs"],
+  ["erdl", "vz95"],
+  ["pla07", "xingkong21"],
+  ["m10rs", "m2008tr"],
   ["rok_granite", "wavepat"],
 ];
 

@@ -18,15 +18,14 @@
     "prepare": "git rev-parse --is-inside-work-tree >/dev/null 2>&1 && git config core.hooksPath .githooks && git config merge.ours.driver true || true"
   },
   "dependencies": {
+    "@fontsource/shippori-antique-b1": "^5.3.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "three": "^0.185.1"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.11",
-    "@fontsource/ibm-plex-mono": "^5.3.0",
-    "@fontsource/montserrat": "^5.3.0",
-    "@fontsource/open-sans": "^5.3.0",
+    "@fontsource-variable/murecho": "^5.3.2",
     "@types/node": "^26.4.1",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.5",

@@ -1,0 +1,17 @@
+.panel { display: flex; flex-direction: column; gap: var(--space-2); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  > button { flex: none; } }
+.effects { display: grid; grid-template-columns: repeat(auto-fit, minmax(156px, 1fr)); gap: var(--space-2) var(--space-4); }
+.effect { display: grid; grid-template-columns: 1fr auto; align-content: start;
+  > label, > output { font-weight: 700; }
+  > input, > p { grid-column: 1 / -1; margin: 0; }
+  > input:disabled { opacity: 0.45; } }
+@media (max-width: 699px) {
+  .effects { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+  .effect { grid-template-columns: 112px minmax(0, 1fr) 6ch; align-items: center; gap: 0 var(--space-1);
+    > output { order: 1; text-align: right; }
+    > input { grid-column: auto; }
+    > p { order: 2; }
+    // 狭い画面では 5 本のつまみを一度に見せる。補足は名前で足りるので省き、写らないときの案内だけ残す
+    > p:not([role]) { display: none; } }
+}

@@ -118,6 +118,8 @@ export class Scene3D {
   private request = 0;
   private model: Model3D | null = null;
   private radius = 200;
+  private size = { w: 1, h: 1 };
+  private inset = { top: 0, bottom: 0 };
   private mats: Record<string, MeshStandardMaterial>;
   private map: CanvasTexture | null = null;
   private src: HTMLCanvasElement | null = null;
@@ -555,11 +557,27 @@ normal = normalize(tbn * mapN);
     return m;
   }
 
+  /** 半径 r の被写体が、操作部に隠れない範囲へ収まるカメラ距離 */
+  private frameDistance(r: number, { top, bottom } = this.inset) {
+    const { w, h } = this.size;
+    const free = Math.max(h * 0.3, h - top - bottom);
+    const half = Math.tan((FOV * Math.PI) / 360) * (free / h);
+    return fitDistance(r, (Math.atan(half) * 360) / Math.PI, w / free);
+  }
+
+  /** 被写体の中心を、操作部に隠れない範囲の中央へずらす */
+  private shiftView() {
+    const { w, h } = this.size;
+    const { top, bottom } = this.inset;
+    if (top === bottom) this.camera.clearViewOffset();
+    else this.camera.setViewOffset(w, h, 0, (bottom - top) / 2, w, h);
+  }
+
   /** モデルごとの初期構図に戻す */
   resetView() {
     if (!this.model) return;
     const spec = SPEC[this.model];
-    const dist = fitDistance(this.radius, FOV, this.camera.aspect) / spec.zoom;
+    const dist = this.frameDistance(this.radius) / spec.zoom;
     const [az, el] = spec.view.map((d) => (d * Math.PI) / 180);
     this.controls.minDistance = dist * 0.3;
     this.controls.maxDistance = dist * 1.8;
@@ -576,14 +594,18 @@ normal = normalize(tbn * mapN);
     this.invalidate();
   }
 
-  resize(w: number, h: number) {
+  /** inset は上下に重なる操作部の高さ (px)。被写体はその間に収める */
+  resize(w: number, h: number, inset = this.inset) {
     if (w <= 0 || h <= 0) return;
-    const before = fitDistance(1, FOV, this.camera.aspect);
+    const before = this.frameDistance(1);
+    this.size = { w, h };
+    this.inset = inset;
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
+    this.shiftView();
     this.camera.updateProjectionMatrix();
     // 画面の縦横比が変わっても被写体が同じ大きさに見えるよう距離を合わせる
-    const k = fitDistance(1, FOV, this.camera.aspect) / before;
+    const k = this.frameDistance(1) / before;
     this.controls.minDistance *= k;
     this.controls.maxDistance *= k;
     this.camera.position.multiplyScalar(k);
@@ -599,7 +621,13 @@ normal = normalize(tbn * mapN);
     const ratio = this.renderer.getPixelRatio();
     const max = this.renderer.capabilities.maxTextureSize;
     const k = Math.min(longEdge, max) / Math.max(size.x, size.y);
+    const position = this.camera.position.clone();
     try {
+      // 保存画像には操作部が無いので、被写体を中央に戻し、避けていた分だけ近づく
+      this.camera.clearViewOffset();
+      this.camera.position.multiplyScalar(
+        this.frameDistance(1, { top: 0, bottom: 0 }) / this.frameDistance(1),
+      );
       this.renderer.setPixelRatio(1);
       this.renderer.setSize(Math.round(size.x * k), Math.round(size.y * k), false);
       this.renderer.render(this.scene, this.camera);
@@ -614,6 +642,8 @@ normal = normalize(tbn * mapN);
     } finally {
       this.renderer.setPixelRatio(ratio);
       this.renderer.setSize(size.x, size.y, false);
+      this.camera.position.copy(position);
+      this.shiftView();
       this.render();
     }
   }

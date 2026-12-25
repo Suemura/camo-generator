@@ -1,6 +1,7 @@
 // 成長系 (genGrowth) の層オプション。既定では無効で、有効にしたプリセットにだけ効くことを固定する。
 //   rim         — 別の版から指定セル離す (花崗岩デジタルのベージュは地にしか接さない)
 //   fray        — 塊の内部を保ったまま縁だけを角片に崩す (M-MDU-10)
+//   rough       — 成長の進みやすさにむらを付け、輪郭を入り組ませる (M-MDU-10)
 //   sizeByWidth — 塊の大きさを幅基準にし、縦横比を変えても粒度と面積比を保つ
 import { describe, expect, it } from "vitest";
 import { type GenResult, generate, genGrowth, PRESETS, type PresetKey } from "../src/core/camo.js";
@@ -135,59 +136,54 @@ describe("genGrowth の fray", () => {
   const layers = M.layers as FrayLayer[];
   const BLACK = 4;
   const run = (P: typeof M, seed: number, opt = {}) => genGrowth(512, 512, seed, 1, P, opt);
-  // 黒の面積のうち、最大の 4 近傍成分から離れた小片 (30 セル未満) の個数
-  const chips = (res: GenResult) => {
-    if (!res.grid) throw new Error("grid が無い");
-    const { gw, gh, cellColor: g } = res.grid;
-    const seen = new Uint8Array(g.length);
-    let n = 0;
-    for (let i = 0; i < g.length; i++) {
-      if (seen[i] || g[i] !== BLACK) continue;
-      const stack = [i];
-      seen[i] = 1;
-      let size = 0;
-      for (let c = stack.pop(); c !== undefined; c = stack.pop()) {
-        size++;
-        const x = c % gw;
-        const y = Math.floor(c / gw);
-        for (const j of [
-          y * gw + ((x + 1) % gw),
-          y * gw + ((x + gw - 1) % gw),
-          ((y + 1) % gh) * gw + x,
-          ((y + gh - 1) % gh) * gw + x,
-        ]) {
-          if (seen[j] || g[j] !== BLACK) continue;
-          seen[j] = 1;
-          stack.push(j);
-        }
-      }
-      if (size < 30) n++;
-    }
-    return n;
+  // 最後の層 (黒) の崩れだけを、間隔を画面より広げて 1 か所に減らす。それより前の層は同じ出力になる
+  const calm = {
+    ...M,
+    layers: layers.map((l, i) =>
+      i === layers.length - 1 ? { ...l, fray: { ...l.fray, gap: 300 } } : l,
+    ),
   };
 
-  it("fray を持つのは m10rs だけ", () => {
+  it("fray / rough を持つのは m10rs だけ", () => {
     const on = (Object.keys(PRESETS) as PresetKey[]).filter(
-      (k) => PRESETS[k].kind === "growth" && (PRESETS[k].layers as FrayLayer[]).some((l) => l.fray),
+      (k) =>
+        PRESETS[k].kind === "growth" && /"(fray|rough)":/.test(JSON.stringify(PRESETS[k].layers)),
     );
     expect(on).toEqual(["m10rs"]);
   });
-  it("塊から離れた角片が増え、面積は大きく変わらない", () => {
-    // 最後の層だけを切り替えるので、それより前の層は同じ出力になる
-    const off = {
-      ...M,
-      layers: layers.map((l, i) => (i === layers.length - 1 ? { ...l, fray: undefined } : l)),
-    };
+  it("崩れが途切れる長い縁が無く、面積は大きく変わらない", () => {
     for (const seed of SEEDS) {
       const a = run(M, seed);
-      const b = run(off, seed);
-      expect(chips(a)).toBeGreaterThan(chips(b) + 10);
+      const b = run(calm, seed);
+      if (!a.grid || !b.grid) throw new Error("grid が無い");
+      const { gw, gh, cellColor: before } = b.grid;
+      const after = a.grid.cellColor;
+      const R = 10; // 間隔 5 + 角片 5 セル
+      let edge = 0;
+      let frayed = 0;
+      for (let y = R; y < gh - R; y++) {
+        for (let x = R; x < gw - R; x++) {
+          const i = y * gw + x;
+          if (before[i] !== BLACK) continue;
+          if ([i - 1, i + 1, i - gw, i + gw].every((j) => before[j] === BLACK)) continue;
+          edge++;
+          let hit = false;
+          for (let dy = -R; dy <= R && !hit; dy++) {
+            for (let dx = -R; dx <= R && !hit; dx++) {
+              const j = i + dy * gw + dx;
+              hit = before[j] !== after[j];
+            }
+          }
+          if (hit) frayed++;
+        }
+      }
+      expect(frayed / edge).toBeGreaterThan(0.97);
       expect(Math.abs(stats(a).area[BLACK] - stats(b).area[BLACK])).toBeLessThan(0.05);
     }
   });
-  it("量を 0 にすると fray 無しと同じ出力", () => {
-    const zero = { ...M, layers: layers.map((l) => ({ ...l, fray: { out: 0, in: 0 } })) };
-    const none = { ...M, layers: layers.map((l) => ({ ...l, fray: undefined })) };
+  it("rough の強さ 0 は指定なしと同じ出力", () => {
+    const zero = { ...M, layers: layers.map((l) => ({ ...l, rough: { amp: 0, w: 46, h: 26 } })) };
+    const none = { ...M, layers: layers.map((l) => ({ ...l, rough: undefined })) };
     expect(run(zero, 1234).index).toEqual(run(none, 1234).index);
   });
   it("プレビュー (768px) と書き出し (1024px) でセル格子が一致する", () => {

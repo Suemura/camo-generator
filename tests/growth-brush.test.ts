@@ -36,7 +36,7 @@ function darkExtent(w: number, h: number, seed: number): number {
 }
 
 describe("角片単位のクラスタ成長 (MM-14)", () => {
-  it("brush / chain / growClean を使うのは mm14 と m10rs (brush のみ) だけ (既存の成長系へ波及しない)", () => {
+  it("brush / chain / growClean を使うのは mm14 と m10rs だけ (既存の成長系へ波及しない)", () => {
     const users = Object.entries(PRESETS)
       .filter(([, P]) => /"(brush|chain|growClean)":/.test(JSON.stringify(P)))
       .map(([key]) => key);

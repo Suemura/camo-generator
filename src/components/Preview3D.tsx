@@ -18,6 +18,13 @@ const STAGE_LABEL: Record<Stage3D, MessageKey> = {
   desert: "preview3d.stage.desert",
 };
 const CAPTURE_EDGE = 2400;
+/** 布の上に重なる操作部の高さ (TopBar と .controls)。狭い画面では上が 2 段になる */
+const insetFor = ({ clientWidth: w, clientHeight: h }: HTMLElement) => {
+  // パネルを開いて低くなったときは避ける余地がない。豆粒にせず、操作部の後ろに置く
+  if (h < 280) return { top: 8, bottom: 8 };
+  if (w < 700) return { top: 116, bottom: 60 };
+  return { top: w < 1100 ? 128 : 80, bottom: 80 };
+};
 
 interface Props {
   res: GenResult | null;
@@ -71,7 +78,7 @@ export function Preview3D({ res, palette, model, repeat, fabric, fileName }: Pro
         });
         sceneRef.current = scene;
         const parent = canvas.parentElement;
-        if (parent) scene.resize(parent.clientWidth, parent.clientHeight);
+        if (parent) scene.resize(parent.clientWidth, parent.clientHeight, insetFor(parent));
         scene.start();
         setSpin(!reducedMotion);
         setStatus("ready");
@@ -93,7 +100,7 @@ export function Preview3D({ res, palette, model, repeat, fabric, fileName }: Pro
     const parent = viewRef.current;
     if (!parent || status !== "ready") return;
     const ro = new ResizeObserver(() => {
-      sceneRef.current?.resize(parent.clientWidth, parent.clientHeight);
+      sceneRef.current?.resize(parent.clientWidth, parent.clientHeight, insetFor(parent));
     });
     ro.observe(parent);
     return () => ro.disconnect();

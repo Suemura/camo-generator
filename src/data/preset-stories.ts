@@ -742,6 +742,68 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       wikipedia("German_World_War_II_camouflage_patterns"),
     ],
   },
+  puma89: {
+    summary: {
+      ja: "ポーランド軍が 1989 年に採用した迷彩。爬虫類の皮膚のような柄で、1993 年頃から wz.93 パンテラに置き換えられた。",
+      en: "Adopted by the Polish military in 1989, with a design like reptile skin. The wz. 93 Pantera began to replace it around 1993.",
+    },
+    trivia: {
+      ja: "ポーランド語で「蛙」を意味する「ジャバ (Żaba)」の名でも知られる。英語圏の収集家は「レプタイル（爬虫類）」と呼ぶ。",
+      en: "It is also known as Żaba, Polish for “frog”. English-speaking collectors call it the “reptile” pattern.",
+    },
+    sources: [camopedia("Poland"), wikipedia("Wz._89_Puma")],
+  },
+  moro68: {
+    summary: {
+      ja: "ポーランド人民軍が 1968 年に導入し、1980 年代末まで使った柄の陸軍版。灰緑の地に虫のような短い線が並び、空軍・海軍や警察には線の色を変えた版があった。",
+      en: "The army version of a pattern the Polish People's Army introduced in 1968 and wore until the late 1980s. Worm-like marks cover a grey-green ground; the air force, navy, and police had versions with marks in other colors.",
+    },
+    trivia: {
+      ja: "ポーランドでは「モロ」が迷彩服全般を指す言葉としても広まった。名前の由来は、作業・保護服を意味する語の略とも、布地の名「モーラ」とも言われ、定まっていない。",
+      en: "In Poland “moro” also became an everyday word for any camouflage clothing. Its origin is unsettled: some trace it to an abbreviation for work and protective clothing, others to a cloth called “mora”.",
+    },
+    sources: [
+      wikipedia("Wz._68_Moro"),
+      camopedia("Poland"),
+      {
+        label: "Spider's Web: Moro, czyli legendarny kamuflaż polskiego wojska",
+        url: "https://spidersweb.pl/2022/10/moro-kamuflaz-polskiego-wojska.html",
+      },
+    ],
+  },
+  abu: {
+    summary: {
+      ja: "米空軍が 2007 年に支給を始めた戦闘服 ABU の柄。2011 年までにウッドランドと 3 カラーデザートの戦闘服を置き換え、2021 年に OCP へ交代した。",
+      en: "The pattern of the US Air Force's ABU uniform, issued from 2007. By 2011 it had replaced the woodland and desert uniforms, and it gave way to OCP in 2021.",
+    },
+    trivia: {
+      ja: "2003 年の試作は、ベトナム戦争期のタイガーストライプにならった青と灰色の縞だった。試着した隊員の意見を受けて、縁をピクセル状に変え、UCP に近い落ち着いた色に改めた。",
+      en: "The 2003 prototype had blue and gray stripes modeled on Vietnam-era tigerstripe. After wear tests, it was given pixel-like edges and muted colors close to UCP.",
+    },
+    sources: [wikipedia("Airman_Battle_Uniform"), camopedia("USA")],
+  },
+  soldier2000: {
+    summary: {
+      ja: "南アフリカ国防軍の迷彩。国内のさまざまな地形と季節で使えることを目指し、科学産業研究評議会 (CSIR) が開発した。1994 年に大規模な支給が始まった。",
+      en: "The camouflage of the South African National Defence Force, developed by the CSIR research council to work across the country's varied terrain and seasons. Large-scale issue began in 1994.",
+    },
+    trivia: {
+      ja: "それまでの制服は「ニュートリア」と呼ばれる茶色の無地で、この迷彩も茶を地色にしている。2022 年に発表された新しい作戦用の迷彩は、別の図案。",
+      en: "It replaced a plain brown uniform known as “nutria”, and keeps brown as its base color. The new operational camouflage announced in 2022 is a different design.",
+    },
+    sources: [wikipedia("Soldier_2000"), camopedia("South_Africa")],
+  },
+  sumpfmuster43: {
+    summary: {
+      ja: "ドイツ国防軍が 1943 年から支給した迷彩。1931 年制定のスプリンター迷彩を元に、図形の縁へ網点を足してぼかし、色の比を緑が多くなるように逆転させた。",
+      en: "Issued by the German Wehrmacht from 1943. It reworked the 1931 splinter pattern by adding a dithered border around the shapes and reversing the color ratio so that green dominates.",
+    },
+    trivia: {
+      ja: "名前は「湿地の柄」の意味。緑が強いものや黄褐色が強いものがあるが、意図した変更ではなく、工場ごとの製造条件の違いとみられている。",
+      en: "The name means “marsh pattern”. Some prints look greener and others more tan, which appears to reflect manufacturing conditions at individual factories rather than deliberate design.",
+    },
+    sources: [camopedia("Germany_(Third_Reich)"), wikipedia("Sumpftarnmuster")],
+  },
 };
 
 /** 関連する迷彩の組 (原型と派生、配色違い、置き換え、強い影響)。どちらの詳細画面にも互いを出すので片方向だけ書く */
@@ -799,6 +861,11 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["ddpm", "mtp"],
   ["berezka", "ttsmkk44"],
   ["flecktarn", "platanenmuster"],
+  ["wz93", "puma89"],
+  ["tigerstripe", "abu"],
+  ["ucp", "abu"],
+  ["abu", "ocp"],
+  ["splinter", "sumpfmuster43"],
 ];
 
 export function relatedPresets(key: PresetKey): PresetKey[] {

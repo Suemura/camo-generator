@@ -796,6 +796,66 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "1940s",
     svg: false,
   },
+  puma89: {
+    label: { ja: "wz.89 プーマ風 (ポーランド)", en: "wz. 89 Puma-inspired (Poland)" },
+    note: {
+      ja: "1989〜1993 年頃 2 色。明るい網目が鱗を区切る爬虫類柄。大きい鱗と細かい鱗の帯が入れ替わる",
+      en: "1989–c. 1993 2 colors. Reptile skin with a light mesh around dark scales, shifting between large and small",
+    },
+    country: "pl",
+    group: "other",
+    env: ["forest"],
+    era: "1980s",
+    svg: false,
+  },
+  moro68: {
+    label: { ja: "wz.68 Moro 風 (ポーランド)", en: "wz. 68 Moro-inspired (Poland)" },
+    note: {
+      ja: "1968 年〜 2 色。灰緑の地を虫食い状の短い縦線が埋める。遠目には無地に近い。スケールを一定以上に上げても細かさは変わらない",
+      en: "1968– 2 colors. Short, worm-like vertical lines fill a grey-green ground. Close to a solid color from afar. Beyond a certain scale the lines get no finer",
+    },
+    country: "pl",
+    group: "stroke",
+    env: ["forest", "transitional"],
+    era: "1960s",
+    svg: false,
+  },
+  abu: {
+    label: { ja: "ABU 風 (デジタルタイガーストライプ)", en: "ABU-inspired (Digital Tiger Stripe)" },
+    note: {
+      ja: "空軍 2007〜 4 色。タイガーストライプをピクセルの階段で描く",
+      en: "Air Force 2007– 4 colors. Tigerstripe redrawn in pixel steps",
+    },
+    country: "us",
+    group: "digital",
+    env: ["urban", "transitional"],
+    era: "2000s",
+    svg: true,
+  },
+  soldier2000: {
+    label: { ja: "ソルジャー 2000 風 (南アフリカ)", en: "Soldier 2000-inspired (South Africa)" },
+    note: {
+      ja: "1994 年〜 5 色。茶の地に緑と灰の塊が群れ、淡い塊の中に暗い小斑が入る。縁の一部は指のように裂ける",
+      en: "1994– 5 colors. Clustered green and grey shapes on brown, with dark flecks inside the pale ones and some edges split into fingers",
+    },
+    country: "za",
+    group: "woodland",
+    env: ["arid", "transitional"],
+    era: "1990s",
+    svg: false,
+  },
+  sumpfmuster43: {
+    label: { ja: "ズンプフムスター 43 風 (ドイツ)", en: "Sumpfmuster 43-inspired (Germany)" },
+    note: {
+      ja: "1943 年〜 4 色。緑が主体の直線多角形。縁の片側だけが網点でぼけ、細い縦線が重なる",
+      en: "1943– 4 colors. Mostly green, with straight-edged polygons stippled along one side of each edge, under thin vertical strokes",
+    },
+    country: "de",
+    group: "geometric",
+    env: ["forest", "transitional"],
+    era: "1940s",
+    svg: false,
+  },
 };
 
 export const PRESET_KEYS = Object.keys(PRESET_META) as PresetKey[];

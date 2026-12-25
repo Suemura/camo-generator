@@ -22,6 +22,7 @@ export const COUNTRY_LABEL: Record<string, L10n> = {
   pl: { ja: "ポーランド", en: "Poland" },
   ua: { ja: "ウクライナ", en: "Ukraine" },
   se: { ja: "スウェーデン", en: "Sweden" },
+  za: { ja: "南アフリカ", en: "South Africa" },
   kr: { ja: "韓国", en: "South Korea" },
   at: { ja: "オーストリア", en: "Austria" },
   rs: { ja: "セルビア", en: "Serbia" },

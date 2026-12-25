@@ -114,7 +114,7 @@ export function generateAsync(req: GenerateRequest, onProgress?: Progress): Prom
   });
 }
 
-const PREVIEW_EDGE = 768;
+export const PREVIEW_EDGE = 768;
 const SHARE_EDGE = 2048;
 /** 短辺の下限。これより細いと図案が潰れるので、細長い出力では長辺が上限を超えてもよい */
 const MIN_EDGE = 64;

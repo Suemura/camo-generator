@@ -2,6 +2,7 @@
 
 exports[`generate() は決定的 > index マップのハッシュ (回帰スナップショット) 1`] = `
 {
+  "abu": "97fe0fb6fee1dc46e15273935ac83e729253919c",
   "aor1": "ef4a3ae4460b68fc8faeac01bc1a50e4e33382bb",
   "aor2": "c209ab238458ed3d3116db601b2666131206fd5b",
   "arid_flecktarn": "61434003777a191b899ec30b62d28fdd7e7430c7",
@@ -38,6 +39,7 @@ exports[`generate() は決定的 > index マップのハッシュ (回帰スナ�
   "marpat": "437404ee7272e779c488f55b58b7254d234e9320",
   "marpat_desert": "21bd838c97849333b138415d3f97b17640bb8fd8",
   "mm14": "e7b9015b9d9e60a219b076a93948d44d65ff0b49",
+  "moro68": "c22ae21ef50739e239486d17d4688d2c65472614",
   "mtp": "265193077869f6835f314420b5115e53224e3535",
   "multicam": "5558bc09edde73364eaa73f51fde496b77996d55",
   "nwu1": "70814ef6c4fe1b54c4e3a94f8bce9acef7a59636",
@@ -48,10 +50,13 @@ exports[`generate() は決定的 > index マップのハッシュ (回帰スナ�
   "pla07_urban": "ed94a84adaf076248d296295bd50de62a77242e2",
   "pla07_woodland": "ed94a84adaf076248d296295bd50de62a77242e2",
   "platanenmuster": "cb7c5a25cb87a62ec27e8b872e454295cd1ee1bd",
+  "puma89": "edd94997d4346b9b28d85de49a0f2a8b388c5227",
   "rok_granite": "a9802d3135f08c71ef1c99b1e9d3f6d5f20669e4",
   "schneetarn": "b8b6e0b189f97dbce5e21b3f71c82dac85bec1a1",
+  "soldier2000": "4b899d485f1c9007398ba38d475cfb9863287ad9",
   "splinter": "be21a391bd727dca6fc7e0ef12ed789f2ef40d98",
   "strichtarn": "9b797d06b8a6ed315647d43192189527b5706dca",
+  "sumpfmuster43": "4c1b7d2da68fdb7b9fb959bbedf54d50ab3c30e1",
   "t99dk": "b8b6e0b189f97dbce5e21b3f71c82dac85bec1a1",
   "taz83": "b2abd4963cf40e74034486f926da822f10faeee2",
   "telo_mimetico": "c8c6a603849bd4b3d12161b1fc5be642973a2232",

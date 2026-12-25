@@ -132,6 +132,9 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
   const [extractOpen, setExtractOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [busyProgress, setBusyProgress] = useState<number | null>(null);
+  // 書き出しは Worker での生成中だけ取り消せる (メインスレッドでの生成と画像への変換は止められない)
+  const exporting = useRef<AbortController | null>(null);
+  const [cancelable, setCancelable] = useState(false);
   // ライブラリから選んだ色の id (スロット別)。同 hex が複数規格にある場合の表示名確定用
   const [slotIds, setSlotIds] = useState<(string | undefined)[]>([]);
 
@@ -191,20 +194,39 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
     return () => window.removeEventListener("keydown", onKey, true);
   }, [panel]);
 
+  // 書き出し中は押したボタンが無効になり、キャンセルボタンも消えるので、終わったらフォーカスを戻す
+  const [focusBack, setFocusBack] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const lost = () => document.activeElement === document.body;
+    if (!focusBack || !lost()) return;
+    focusBack.focus({ preventScroll: true });
+    // 書き出しパネルを閉じていて戻せないときは、パネルを開いたボタンへ
+    if (lost()) opener.current?.focus({ preventScroll: true });
+  }, [focusBack]);
+
   const renderFull = useCallback(async () => {
     const px = outputPx(state);
     setBusy(t("app.busy.generating", { w: px.w, h: px.h }));
     setBusyProgress(0);
+    const ctrl = new AbortController();
+    exporting.current = ctrl;
+    setCancelable(true);
     try {
-      return await generateAsync(generateRequest(state, "export"), setBusyProgress);
+      return await generateAsync(generateRequest(state, "export"), setBusyProgress, {
+        signal: ctrl.signal,
+        onMain: () => setCancelable(false),
+      });
     } finally {
       setBusy(null);
       setBusyProgress(null);
+      setCancelable(false);
     }
   }, [state, t]);
 
   const onExport = useCallback(
     async (format: Format) => {
+      const from = document.activeElement;
+      setFocusBack(null);
       try {
         const res = await renderFull();
         const name = exportFilename(state.preset, state.seed, res.w, res.h, format);
@@ -221,10 +243,12 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
         }
         toast(t("app.toast.exported", { name }), "success");
       } catch (e) {
-        toast(t("app.toast.exportFailed", { message: (e as Error).message }), "error");
+        if ((e as Error).name === "AbortError") toast(t("app.toast.exportCanceled"));
+        else toast(t("app.toast.exportFailed", { message: (e as Error).message }), "error");
       } finally {
         setBusy(null);
         setBusyProgress(null);
+        if (from instanceof HTMLElement && from !== document.body) setFocusBack(from);
       }
     },
     [renderFull, state, palette, toast, t],
@@ -277,6 +301,7 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
           onRes={setRes}
           busy={busy}
           busyProgress={busyProgress}
+          onCancelBusy={cancelable ? () => exporting.current?.abort() : undefined}
         />
         <TopBar
           mode={mode}

@@ -131,8 +131,9 @@ describe("P.overprint (重なりの色)", () => {
       ...(overprint ? { overprint } : {}),
     }).index;
 
-  it("重なりを持つのは erbsentarn57 だけ", () => {
-    expect(KEYS.filter((k) => PRESETS[k].overprint)).toEqual(["erbsentarn57"]);
+  it("重なりを持つ斑点系は erbsentarn57 だけ", () => {
+    const uses = KEYS.filter((k) => PRESETS[k].kind === "spots" && PRESETS[k].overprint);
+    expect(uses).toEqual(["erbsentarn57"]);
   });
   it("2 つの版の交わりだけが重なりの色になり、それ以外の画素は変わらない", () => {
     const plain = synth([L(1), L(2)]);

@@ -8191,6 +8191,108 @@
     "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/dpdu.jpg 6 --core=3 --max-edge=600 --median=5 --chroma=3。参照は Camopedia「Australia」(Australia16.jpg、権利表記なし、https://www.camopedia.org/index.php/Australia) の布の写真で、測色値ではない。画像はリポジトリに含めない"
   },
   {
+    "id": "cadpat_ar-sand",
+    "name": "CADPAT AR サンド",
+    "nameEn": "CADPAT AR Sand",
+    "std": "CADPAT AR (実測)",
+    "stdEn": "CADPAT AR (measured)",
+    "code": "cadpat_ar-1",
+    "hex": "#b09474",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-cadpat_ar", "uniform"],
+      "country": ["ca"]
+    },
+    "note": "地色。最大面積",
+    "noteEn": "Ground color. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/cadpat_ar.jpg 3 --max-edge=600 --median=5 --chroma=3 --core=2。参照は Camopedia「Canada」(Canada6.jpg、権利表記なし、https://www.camopedia.org/index.php/Canada) の布の写真で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "cadpat_ar-mauve",
+    "name": "CADPAT AR モーブブラウン",
+    "nameEn": "CADPAT AR Mauve Brown",
+    "std": "CADPAT AR (実測)",
+    "stdEn": "CADPAT AR (measured)",
+    "code": "cadpat_ar-2",
+    "hex": "#947160",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-cadpat_ar", "uniform"],
+      "country": ["ca"]
+    },
+    "note": "地色と入り組む大きな塊",
+    "noteEn": "Large areas interlocking with the ground color",
+    "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/cadpat_ar.jpg 3 --max-edge=600 --median=5 --chroma=3 --core=2。参照は Camopedia「Canada」(Canada6.jpg、権利表記なし、https://www.camopedia.org/index.php/Canada) の布の写真で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "cadpat_ar-dbrown",
+    "name": "CADPAT AR ダークブラウン",
+    "nameEn": "CADPAT AR Dark Brown",
+    "std": "CADPAT AR (実測)",
+    "stdEn": "CADPAT AR (measured)",
+    "code": "cadpat_ar-3",
+    "hex": "#683f2e",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-cadpat_ar", "uniform"],
+      "country": ["ca"]
+    },
+    "note": "2 色の上に散る小片",
+    "noteEn": "Small patches scattered over the other two colors",
+    "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/cadpat_ar.jpg 3 --max-edge=600 --median=5 --chroma=3 --core=2。参照は Camopedia「Canada」(Canada6.jpg、権利表記なし、https://www.camopedia.org/index.php/Canada) の布の写真で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "daguet-lbeige",
+    "name": "ダゲ ライトベージュ",
+    "nameEn": "Daguet Light Beige",
+    "std": "ダゲ (実測)",
+    "stdEn": "Daguet (measured)",
+    "code": "daguet-1",
+    "hex": "#d3b18e",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-daguet", "uniform"],
+      "country": ["fr"]
+    },
+    "note": "地色。最大面積",
+    "noteEn": "Ground color. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/daguet3.png 3 --core=2。参照は Wikimedia Commons「Bariolage Désert.png」(Youri BRIAND、CC0、https://commons.wikimedia.org/wiki/File:Bariolage_D%C3%A9sert.png) の図で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "daguet-dbeige",
+    "name": "ダゲ ダークベージュ",
+    "nameEn": "Daguet Dark Beige",
+    "std": "ダゲ (実測)",
+    "stdEn": "Daguet (measured)",
+    "code": "daguet-2",
+    "hex": "#a29275",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-daguet", "uniform"],
+      "country": ["fr"]
+    },
+    "note": "横に長い帯",
+    "noteEn": "Long horizontal bands",
+    "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/daguet3.png 3 --core=2。参照は Wikimedia Commons「Bariolage Désert.png」(Youri BRIAND、CC0、https://commons.wikimedia.org/wiki/File:Bariolage_D%C3%A9sert.png) の図で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "daguet-brown",
+    "name": "ダゲ ブラウン",
+    "nameEn": "Daguet Brown",
+    "std": "ダゲ (実測)",
+    "stdEn": "Daguet (measured)",
+    "code": "daguet-3",
+    "hex": "#5b3d3a",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-daguet", "uniform"],
+      "country": ["fr"]
+    },
+    "note": "暗いベージュに寄り添う横長の帯",
+    "noteEn": "Horizontal bands running along the dark beige ones",
+    "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/daguet3.png 3 --core=2。参照は Wikimedia Commons「Bariolage Désert.png」(Youri BRIAND、CC0、https://commons.wikimedia.org/wiki/File:Bariolage_D%C3%A9sert.png) の図で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
     "id": "wineleaf53-palegreen",
     "name": "ワインリーフ ペールグリーン",
     "nameEn": "Wine Leaf Pale Green",

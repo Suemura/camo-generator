@@ -1166,6 +1166,42 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "1960s",
     svg: false,
   },
+  taz90: {
+    label: { ja: "TAZ 90 風 (スイス)", en: "TAZ 90-inspired (Switzerland)" },
+    note: {
+      ja: "1993〜 4 色。塊の上下の縁が縦の鋸歯になり、先の丸い緑の腕が重なる",
+      en: "1993– 4 colors. Patches with upright saw-tooth edges under round-tipped green arms",
+    },
+    country: "ch",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1990s",
+    svg: false,
+  },
+  taz07: {
+    label: { ja: "TAZ 07 風 (スイス)", en: "TAZ 07-inspired (Switzerland)" },
+    note: {
+      ja: "2000 年代〜 4 色。TAZ 90 と同じ図案の乾燥地用配色。赤茶とモーブに淡い緑",
+      en: "2000s– 4 colors. TAZ 90 recolored for arid regions in red-brown, mauve and pale green",
+    },
+    country: "ch",
+    group: "desert",
+    env: ["arid"],
+    era: "2000s",
+    svg: false,
+  },
+  mut16: {
+    label: { ja: "MUT 16 風 (スイス)", en: "MUT 16-inspired (Switzerland)" },
+    note: {
+      ja: "2020 年代〜 4 色。TAZ 90 と同じ図案から黒をなくし、茶とベージュに寄せた配色",
+      en: "2020s– 4 colors. TAZ 90 recolored in browns and beige, without black",
+    },
+    country: "ch",
+    group: "woodland",
+    env: ["transitional", "forest", "urban"],
+    era: "2020s",
+    svg: false,
+  },
   jmsdf_digital: {
     // 導入年は二次資料で 2010〜2013 年に割れるため、年代だけを書く
     label: { ja: "海自デジタル迷彩風 (日本)", en: "JMSDF Digital-inspired (Japan)" },

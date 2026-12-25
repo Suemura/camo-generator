@@ -3617,6 +3617,28 @@ export function cellSites(w, h, seed, scale, P){
     }
     return true;
   };
+  // ribs: まっすぐな境目を先に作る。軸の両側に 2 点ずつ向かい合わせに置くと、その間の境目が 2 枚ぶん直線に続く
+  // (ばらばらの点だけでは、境目は角ごとに 60 度近く折れる)。片側か両側の 2 点は 1 枚にまとめ、面を細長くする
+  if(P.ribs){
+    const R = P.ribs, want = Math.max(1, Math.round(W*H/R.area));
+    for(let k=0, n=0; k<want*40 && n<want; k++){
+      const cx = rng()*W, cy = rng()*H, th = (rng() < 0.5 ? 1 : -1)*(45 + R.lean*(2*rng() - 1))*Math.PI/180;
+      const cs = Math.cos(th), sn = Math.sin(th), a = randRange(rng, R.along[0], R.along[1])/2, d = randRange(rng, R.across[0], R.across[1])/2;
+      const slip = R.slip*(2*rng() - 1), both = rng() < R.both, lone = rng() < 0.5 ? 0 : 1;
+      const four = [[-a-slip, -d], [a-slip, -d], [-a+slip, d], [a+slip, d]].map(([p, q]) => {
+        const x = cx + p*cs - q*sn, y = cy + p*sn + q*cs, mx = Math.floor(x/W), my = Math.floor(y/H);
+        return {x: x - mx*W, y: y - my*H, mx, my};
+      });
+      if(!four.every(p => around(p.x, p.y, 1, (s, X, Y) => (X-p.x)**2 + (Y-p.y)**2 >= R.r*R.r))) continue;
+      const base = sites.length;
+      four.forEach((p, i) => {
+        const side = i >> 1, joint = i & 1 && (both || side !== lone), q = four[i-1];
+        const s = {x: p.x, y: p.y, r: R.r, g: base + i - (joint ? 1 : 0), kx: joint ? p.mx-q.mx : 0, ky: joint ? p.my-q.my : 0, rib: n, side};
+        sites.push(s); bins[binAt(s.x, s.y)].push(s);
+      });
+      n++;
+    }
+  }
   const tries = Math.ceil((P.tries ?? 9)*W*H/(r0*r0));
   for(let k=0; k<tries; k++){
     const x = rng()*W, y = rng()*H, r = r0*(r1/r0)**size(x, y)*(1 + spread*(2*rng() - 1));
@@ -3627,11 +3649,11 @@ export function cellSites(w, h, seed, scale, P){
   // merge: 最寄りの点と 2 つで 1 枚にする。g は鱗の番号、(kx, ky) は相手から見た周期のずれ
   const paired = new Uint8Array(sites.length);
   for(const s of sites){
-    if(paired[s.g] || hash2(s.g, 1, seed ^ 0x5b3d) >= (P.merge ?? 0)) continue;
+    if(paired[s.g] || s.rib !== undefined || hash2(s.g, 1, seed ^ 0x5b3d) >= (P.merge ?? 0)) continue;
     let best = null, bd = Infinity, bmx = 0, bmy = 0;
     around(s.x, s.y, 1, (o, X, Y, mx, my) => {
       const d = (X-s.x)**2 + (Y-s.y)**2;
-      if(o !== s && !paired[o.g] && d < bd){ bd = d; best = o; bmx = mx; bmy = my; }
+      if(o !== s && !paired[o.g] && o.rib === undefined && d < bd){ bd = d; best = o; bmx = mx; bmy = my; }
     });
     if(!best) continue;
     paired[s.g] = paired[best.g] = 1;
@@ -3641,6 +3663,7 @@ export function cellSites(w, h, seed, scale, P){
 }
 export function genCells(w, h, seed, scale, P, opt={}){
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
+  if(P.bands) return genPlates(w, h, seed, scale, P, opt, progress);
   const { rw, rh } = refSize(w, h, opt);
   const { W, H, around, binAt, size, noise } = cellSites(rw, rh, seed, scale, P);
   if(progress) progress(0.2);
@@ -3710,6 +3733,297 @@ export function genCells(w, h, seed, scale, P, opt={}){
     }
     if(progress) progress(0.2 + 0.8*y1/h);
   }
+  return {type:'cells', w, h, index: out};
+}
+
+// 亀甲の大きな面と黒い帯 (P.bands、韓国海兵隊のタートルシェル系)。鱗を網目で区切る Puma と違い、面そのものに色が付く:
+//   - 茶・灰緑・カーキの大きな面が、角を共有して画面を埋める → 点群の最寄り分割を多角形として求め、隣と色が
+//     重ならないように塗り分ける (frac で面積比も合わせる)。帯の両脇には点を向かい合わせに置く (cellSites の ribs)
+//   - 黒は面の境目の一部だけを太らせた帯。1〜3 本の境目をたどり、必ず面の角で終わる。片端は尖って角へ消え、
+//     反対の端は太いまま向かいの面の縁で断ち切られることがある → 境目の折れ線からの距離を、位置で変わる幅と比べる。
+//     幅は左右で別々に揺らす。帯が通るのは ribs の境目、同じ色の面が隣り合った境目、斜めの境目の順に選ぶ
+//   - 境目には地色の細い線が一定の太さで残る → 縁までの距離を、輪郭を歪ませたときの伸び縮みで割って測る。
+//     地色の面の縁では線が面に溶けて見えなくなる (実物と同じ)
+// 境目を黒い線で一様に太らせると、割れたガラスや等幅の網に見える。帯の本数を面積比 frac で抑え、帯どうしは
+// 尖った端でだけ角を共有させる。多角形と帯は cellSites の単位 (512px・scale 1.0 基準) で組み、画素はラスタ化にだけ使う。
+// P.frac: 面の色ごとの面積比 (添字 = 色)。P.ground / P.line / P.floor: 境目の線の色、太さ、太さの下限 (プレビューの px)
+// P.bands: {color, frac, half, len, taper, blunt, turn, vary, wave, smooth} — half は帯の半幅 [min, max]、len は長さ
+//   [min, max]、taper は尖る区間が長さに占める割合 [min, max]、blunt は太いまま終わる端の割合、turn は帯の向きから
+//   外れてよい角度 (度)、vary / wave は幅の揺れの割合と周期、smooth は折れをならす回数
+function genPlates(w, h, seed, scale, P, opt, progress){
+  const { rw, rh } = refSize(w, h, opt), B = P.bands;
+  const { W, H, sites, around, binAt, noise } = cellSites(rw, rh, seed, scale, P);
+  const rng = mulberry32(seed ^ 0x2f6b);
+
+  /* --- 1. 面の多角形。頂点は点からの相対座標、辺 k は頂点 k → k+1 で、向こう側は点 g (周期像 mx, my) --- */
+  const id = new Map(sites.map((s, c) => [s, c]));
+  const big = 8*P.r[1], he = [], cells = sites.map((s, c) => {
+    let poly = [[-big, -big], [big, -big], [big, big], [-big, big]].map(([x, y]) => ({x, y, n: null}));
+    const near = [];
+    around(s.x, s.y, 3, (o, X, Y, mx, my) => {
+      if(o !== s || mx || my) near.push({g: id.get(o), mx, my, x: X-s.x, y: Y-s.y, l: Math.hypot(X-s.x, Y-s.y)});
+    });
+    near.sort((a, b) => a.l - b.l || a.g - b.g);
+    for(const n of near){
+      const q = (n.x*n.x + n.y*n.y)/2, side = poly.map(p => p.x*n.x + p.y*n.y - q), next = [];
+      if(side.every(v => v <= 0)) continue;
+      poly.forEach((p, k) => {
+        const e = (k+1) % poly.length, r = poly[e], t = side[k]/(side[k] - side[e]);
+        const cut = lab => ({x: p.x + (r.x-p.x)*t, y: p.y + (r.y-p.y)*t, n: lab});
+        if(side[k] <= 0){ next.push(p); if(side[e] > 0) next.push(cut(n)); }
+        else if(side[e] <= 0) next.push(cut(p.n));
+      });
+      poly = next;
+    }
+    const m = poly.length, first = he.length;
+    let area = 0;
+    poly.forEach((p, k) => {
+      const r = poly[(k+1) % m];
+      area += (p.x*r.y - p.y*r.x)/2;
+      he.push({id: first+k, c, next: first + (k+1)%m, prev: first + (k+m-1)%m, n: p.n, ax: p.x, ay: p.y, bx: r.x, by: r.y,
+        len: Math.hypot(r.x-p.x, r.y-p.y), twin: -1, used: false});
+    });
+    return {c, first, m, area, color: -1, bands: [], mate: null};
+  });
+  const edgesOf = c => he.slice(c.first, c.first + c.m);
+  for(const e of he) if(e.n){
+    const t = edgesOf(cells[e.n.g]).find(o => o.n && o.n.g === e.c && o.n.mx === -e.n.mx && o.n.my === -e.n.my);
+    if(t) e.twin = t.id;
+    // merge で 1 枚にまとめた相手。間の辺には線も帯も置かない
+    const s = sites[e.c], o = sites[e.n.g];
+    if(s.g === o.g && s !== o && e.n.mx + s.kx === o.kx && e.n.my + s.ky === o.ky){ e.joint = true; cells[e.c].mate = e.n; }
+  }
+
+  /* --- 2. 塗り分け。同じ色の隣り合いを避けながら、面積比を目標へ寄せる --- */
+  const nc = P.frac.length, got = new Array(nc).fill(0), sum = P.frac.reduce((a, b) => a + b, 0), mean = W*H/cells.length;
+  const order = cells.filter(c => !c.mate || c.c < c.mate.g).map(c => c.c);
+  for(let i=order.length-1; i>0; i--){ const j = Math.floor(rng()*(i+1)); [order[i], order[j]] = [order[j], order[i]]; }
+  for(let pass=0; pass<12; pass++) for(const i of order){
+    const c = cells[i], touch = new Array(nc).fill(0), all = c.mate ? [c, cells[c.mate.g]] : [c];
+    const area = all.reduce((a, q) => a + q.area, 0);
+    if(c.color >= 0) got[c.color] -= area;
+    for(const q of all) for(const e of edgesOf(q)) if(e.n && !e.joint && cells[e.n.g].color >= 0) touch[cells[e.n.g].color] += e.len;
+    let best = 0, bs = Infinity;
+    for(let k=0; k<nc; k++){
+      const sc = touch[k]/P.r[1]*6 + 2*(got[k] + area/2 - P.frac[k]/sum*W*H)/mean;
+      if(sc < bs){ bs = sc; best = k; }
+    }
+    for(const q of all) q.color = best;
+    got[best] += area;
+  }
+
+  // 線はプレビューの 1px を下回らせないが、細長い用紙の大きい scale では面を埋めてしまうので、太さに上限を置く
+  const dot = Math.max(W/rw, H/rh), line = Math.max(P.line, P.floor*Math.min(dot*previewPx(rw, rh), Math.max(dot, 10)))/2;
+  const wmax = B.half[1]*(1 + B.vary), far = line*4, pad = wmax + far;
+
+  /* --- 3. 帯の道筋。角 (3 つの辺が集まる点) に番号を振り、帯の途中の角は他の帯に使わせない --- */
+  const node = new Int32Array(he.length).fill(-1), into = e => { const t = he[e.next].twin; return t < 0 ? null : he[t]; };
+  let nn = 0;
+  for(const e of he) if(node[e.id] < 0){
+    for(let q=e, k=0; q && node[q.id] < 0 && k < 8; k++, q=into(q)) node[q.id] = nn;
+    nn++;
+  }
+  const state = new Uint8Array(nn);   // 0 = 空き、1 = 帯の端、2 = 帯の途中
+  const close = Array.from({length: nn}, () => []);   // 短い辺でつながる隣の角
+  for(const e of he) if(e.twin >= 0 && e.len < P.r[0]*0.6) close[node[e.twin]].push(node[e.id]);
+  const start = e => node[e.prev];
+  const cand = he.filter(e => e.twin > e.id && !e.joint).map(e => {
+    const same = cells[e.c].color === cells[he[e.twin].c].color;
+    const p = sites[e.c], q = sites[e.n.g], rib = p.rib !== undefined && p.rib === q.rib && p.side !== q.side;
+    const slope = Math.abs((e.bx-e.ax)*(e.by-e.ay))/(e.len*e.len)*2;   // 0 = 縦横、1 = 斜め 45 度
+    return {e, rib, sc: (rib ? 4 : 0) + (same ? 2 : 0) + 0.6*slope + 0.7*rng() + Math.min(1, e.len/P.r[1])*0.5};
+  }).sort((a, b) => b.sc - a.sc || a.e.id - b.e.id);
+  const tiny = P.r[0]*0.2, turn = Math.cos(B.turn*Math.PI/180), goal = B.frac*W*H;
+  let black = 0;
+  for(const { e, rib } of cand){
+    if(black >= goal) break;
+    if(e.used || e.len < tiny*2 || state[node[e.id]] > 1 || state[start(e)] > 1) continue;
+    const want = randRange(rng, B.len[0], B.len[1]);
+    // 帯は斜め 45 度に近い向き (axis) を保って進む。角ごとに同じ側へ曲がると、面を囲む輪になる
+    const lean = (e.bx-e.ax)*(e.by-e.ay) < 0 ? -Math.PI/4 : Math.PI/4, dir = Math.atan2(e.by-e.ay, e.bx-e.ax);
+    const axis = dir + (rib ? 0 : (Math.round((dir-lean)/Math.PI)*Math.PI + lean - dir)*0.6), vx = Math.cos(axis), vy = Math.sin(axis);
+    let path = [e], len = e.len;
+    e.used = he[e.twin].used = true;
+    const flip = () => { path = path.reverse().map(q => he[q.twin]); };
+    if(rng() < 0.5) flip();
+    for(let end=0; end<2; end++, flip()) while(len < want){
+      const a = path[path.length-1], q = into(a), v = node[a.id];
+      if(!q || state[v]) break;
+      let best = null, bs = turn;
+      for(const o of [he[a.next], he[q.next]]){
+        if(o.used || o.joint || o.twin < 0 || state[node[o.id]] > 1 || len + o.len > B.len[1]*1.15 || node[o.id] === start(path[0])) continue;
+        const cs = Math.abs((o.bx-o.ax)*vx + (o.by-o.ay)*vy)/o.len;
+        if(cs > bs){ bs = cs; best = o; }
+      }
+      // 4 枚が集まる角は短い辺 1 本でつながる。向きによらず、その先へまっすぐ続くときだけ渡る
+      if(!best) for(const o of [he[a.next], he[q.next]]){
+        if(o.len > tiny || o.used || o.joint || o.twin < 0 || state[node[o.id]] || node[o.id] === start(path[0])) continue;
+        const z = into(o);
+        if(z && [he[o.next], he[z.next]].some(t => t.id !== a.id && !t.used && !t.joint && t.twin >= 0 && t.len > tiny
+          && Math.abs((t.bx-t.ax)*vx + (t.by-t.ay)*vy)/t.len > turn && state[node[t.id]] < 2 && len + t.len <= B.len[1]*1.15)) best = o;
+      }
+      if(!best) break;
+      state[v] = 2; best.used = he[best.twin].used = true;
+      path.push(best); len += best.len;
+    }
+    if(len < B.len[0]*0.8){
+      path.forEach((q, k) => { q.used = he[q.twin].used = false; if(k) state[start(q)] = 0; });
+      continue;
+    }
+    const tail = node[path[path.length-1].id], head = start(path[0]);
+    // 端の向かいの面が帯の脇の面とまとめられていると、太い端を断ち切る縁が無い
+    const shut = q => { const o = he[q.next]; return !o.joint && o.twin >= 0 && !he[he[o.twin].next].joint; };
+    const cut = [shut(he[path[0].twin]), shut(path[path.length-1])];
+    // 太い端は、他の帯と角を共有しない所にだけ作り、すぐ隣の角 (短い辺の先) も含めて後の帯に使わせない。
+    // 他の帯と近づく端は両方とも尖らせる。太い端に別の帯の端が重なると、角に線が絡まる
+    const own = new Set([head, ...path.map(q => node[q.id])]);
+    const wide = [head, tail].map((v, k) => {
+      const free = !state[v] && cut[k] && close[v].every(q => !state[q] || own.has(q));
+      state[v] = 1;
+      return free && rng() < B.blunt ? randRange(rng, 0.5, 0.95) : 0;
+    });
+    if(wide[0] && wide[1]) wide[rng() < 0.5 ? 0 : 1] = 0;
+    [head, tail].forEach((v, k) => { if(wide[k]) for(const q of [v, ...close[v]]) state[q] = 2; });
+    const band = {path, len, wide, half: randRange(rng, B.half[0], B.half[1])*Math.min(1, 0.55 + 0.45*len/B.len[0]),
+      ramp: [0, 1].map(() => randRange(rng, B.taper[0], B.taper[1])), side: [noise1d(rng), noise1d(rng)]};
+    black += 2*band.half*len*(1 - 0.5*(1-wide[0])*band.ramp[0] - 0.5*(1-wide[1])*band.ramp[1])*0.95;
+    placeBand(band);
+  }
+  // 帯の折れ線を、両側の面それぞれの相対座標で登録する
+  function placeBand(band){
+    // 連続した辺の周期像をそろえる。a の終点で q を選んだとき、面は a と同じか、a の隣の面になる
+    let ox = 0, oy = 0, pts = [], sides = [];
+    const put = (c, mx, my) => { if(!sides.some(s => s.c === c && s.mx === mx && s.my === my)) sides.push({c, mx, my}); };
+    band.path.forEach((e, k) => {
+      if(k){
+        const a = band.path[k-1];
+        if(e.id !== a.next){ const n = he[a.next].n; ox += n.mx; oy += n.my; }
+      }
+      const s = sites[e.c], x = s.x + ox*W, y = s.y + oy*H;
+      put(e.c, ox, oy); put(e.n.g, ox + e.n.mx, oy + e.n.my);
+      if(!k) pts.push([x + e.ax, y + e.ay]);
+      pts.push([x + e.bx, y + e.by]);
+    });
+    for(const s of sides.slice()) if(cells[s.c].mate){ const m = cells[s.c].mate; put(m.g, s.mx + m.mx, s.my + m.my); }
+    // 折れ線を 8 刻みに分け、両端を留めたままならして緩い曲がりにする。曲がりの半径が帯の半幅より小さいと、
+    // 内側の縁に段が付く
+    pts = pts.flatMap((a, i) => {
+      const b = pts[i+1], n = b ? Math.max(1, Math.round(Math.hypot(b[0]-a[0], b[1]-a[1])/8)) : 1;
+      return Array.from({length: n}, (_, k) => b ? [a[0] + (b[0]-a[0])*k/n, a[1] + (b[1]-a[1])*k/n] : a);
+    });
+    for(let p=0; p<B.smooth; p++) pts = pts.map((a, i) => {
+      const l = pts[i-1], r = pts[i+1];
+      return l && r ? [(l[0] + 2*a[0] + r[0])/4, (l[1] + 2*a[1] + r[1])/4] : a;
+    });
+    const at = [0];
+    for(let i=1; i<pts.length; i++) at.push(at[i-1] + Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]));
+    band.total = at[at.length-1];
+    const tan = pts.map((_, i) => {
+      const a = pts[Math.max(0, i-1)], b = pts[Math.min(pts.length-1, i+1)], l = Math.hypot(b[0]-a[0], b[1]-a[1]);
+      return [(b[0]-a[0])/l, (b[1]-a[1])/l];
+    });
+    for(const s of sides){
+      const x = sites[s.c].x + s.mx*W, y = sites[s.c].y + s.my*H;
+      const xs = pts.map(p => p[0]-x), ys = pts.map(p => p[1]-y);
+      cells[s.c].bands.push({band, at, tan, pts: xs.map((v, i) => [v, ys[i]]),
+        x0: Math.min(...xs) - pad, x1: Math.max(...xs) + pad, y0: Math.min(...ys) - pad, y1: Math.max(...ys) + pad,
+        inner: edgesOf(cells[s.c]).map(e => !!e.n && sides.some(o => o.c === e.n.g && o.mx === s.mx + e.n.mx && o.my === s.my + e.n.my))});
+    }
+  }
+  // 帯の半幅。lr は中心線のどちら側か
+  const width = (b, s, lr) => {
+    const { total: L, wide, ramp, side, half } = b;
+    const end = (d, k) => { const t = Math.min(1, d/(ramp[k]*L)); return wide[k] + (1 - wide[k])*Math.sin(t*Math.PI/2); };
+    return half*end(s, 0)*end(L-s, 1)*(1 + B.vary*Math.min(1, s/30, (L-s)/30)*(side[lr](s/B.wave)*2 - 1));
+  };
+  if(progress) progress(0.2);
+
+  /* --- 4. ラスタ化 --- */
+  const warps = P.warp.map(({cell, amp}, i) => ({amp, u: noise(cell, 0x1a35 + i*17, true), v: noise(cell, 0x6c71 + i*17, true)}));
+  const ux = W/w, uy = H/h, out = new Uint8Array(w*h);
+  // 歪めた後の座標を 1 行先まで持ち、隣の画素との差から伸び縮みを求める
+  let qx = new Float64Array(w+1), qy = new Float64Array(w+1), nx = new Float64Array(w+1), ny = new Float64Array(w+1);
+  const row = (y, X, Y) => {
+    for(let x=0; x<=w; x++){
+      const px = (x+0.5)*ux, py = (y+0.5)*uy;
+      let a = px, b = py;
+      for(const q of warps){ a += q.amp*q.u(px, py); b += q.amp*q.v(px, py); }
+      X[x] = a; Y[x] = b;
+    }
+  };
+  // 画素を区画に分け、区画のどこかで最寄りになりうる点だけに絞る
+  const bw = Math.max(4, Math.round(12/ux)), reach = P.warp.reduce((a, q) => a + q.amp, 0)*Math.SQRT2;
+  const nearBlock = (x0, y0) => {
+    const mx = (x0 + bw/2)*ux, my = (y0 + bw/2)*uy, all = [];
+    let d = Infinity;
+    around(mx, my, 2, (s, x, y) => { const v = Math.hypot(x-mx, y-my); all.push({x, y, c: id.get(s), d: v}); if(v < d) d = v; });
+    const lim = d + 2*(reach + Math.hypot(bw*ux, bw*uy)/2);
+    return all.filter(s => s.d <= lim);
+  };
+  let blocks = [], near = null;
+  row(0, nx, ny);
+  for(let y=0; y<h; y++){
+    [qx, nx] = [nx, qx]; [qy, ny] = [ny, qy];
+    row(y+1, nx, ny);
+    if(y % bw === 0) blocks = [];
+    for(let x=0; x<w; x++){
+      if(x % bw === 0) near = blocks[x/bw] ??= nearBlock(x, y - y%bw);
+      const X = qx[x], Y = qy[x];
+      let a = near[0], d = Infinity;
+      for(const s of near){ const ex = s.x-X, ey = s.y-Y, v = ex*ex + ey*ey; if(v < d){ d = v; a = s; } }
+      const c = cells[a.c], px = X - a.x, py = Y - a.y;
+      const jxx = (qx[x+1]-X)/ux, jxy = (nx[x]-X)/uy, jyx = (qy[x+1]-Y)/ux, jyy = (ny[x]-Y)/uy;
+      // 歪めた座標での距離 f (向き n) を、元の座標での距離に直す
+      const real = (f, ax, ay) => f / Math.max(0.2, Math.sqrt((ax*jxx + ay*jyx)**2 + (ax*jxy + ay*jyy)**2));
+      let hit = null, deep = -Infinity, second = -Infinity, rim = Infinity, own = Infinity;
+      for(const b of c.bands){
+        if(px < b.x0 || px > b.x1 || py < b.y0 || py > b.y1) continue;
+        // 線分への垂線ではなく、折れ線の各点の法線 (tan に垂直な線) で画素を線分へ割り振る。垂線では、曲がりの外側で
+        // 線分の間のくさび形が 1 点に対応し、幅が変わる所の縁に段が並ぶ
+        const n = b.pts.length - 1, over = b.band.half*1.2;
+        let v = -Infinity, l = 1, wx = 0, wy = 0;
+        let e0 = (px - b.pts[0][0])*b.tan[0][0] + (py - b.pts[0][1])*b.tan[0][1];
+        for(let i=0; i<n; i++){
+          const p = b.pts[i], q = b.pts[i+1], g = b.tan[i+1], f0 = e0, f1 = (px-q[0])*g[0] + (py-q[1])*g[1];
+          e0 = f1;
+          let t;
+          if(f0 >= 0 && f1 < 0) t = f0/(f0 - f1);
+          // 太い端は先へ延ばして、向かいの面の縁でまっすぐ断ち切らせる
+          else if(!i && f0 < 0 && f0 > -over && b.band.wide[0]) t = f0/(b.at[1] - b.at[0]);
+          else if(i === n-1 && f1 >= 0 && f1 < over && b.band.wide[1]) t = 1 + f1/(b.at[n] - b.at[n-1]);
+          else continue;
+          const ex = q[0]-p[0], ey = q[1]-p[1], dx = px - p[0] - ex*t, dy = py - p[1] - ey*t, d = Math.sqrt(dx*dx + dy*dy);
+          if(d > pad) continue;
+          const s = Math.min(b.band.total, Math.max(0, b.at[i] + t*(b.at[i+1] - b.at[i])));
+          const r = width(b.band, s, ex*dy - ey*dx > 0 ? 1 : 0) - d;
+          if(r > v){ v = r; l = d || 1; wx = dx; wy = dy; }
+        }
+        if(v === -Infinity) continue;
+        if(v > deep){ second = deep; deep = v; hit = b; } else if(v > second) second = v;
+        rim = Math.min(rim, real(Math.abs(v), wx/l, wy/l)); if(hit === b) own = real(Math.abs(v), wx/l, wy/l);
+      }
+      // 帯が 2 本重なる所は深いほうに入れ、境目に線を残す
+      const inside = deep > 0;
+      let gap = inside ? Math.min(own, second > 0 ? (deep - second)/2 : Infinity) : rim;
+      for(let k=0; k<c.m && gap >= line; k++){
+        const e = he[c.first + k], n = e.n;
+        if(!n || e.joint || (inside && hit.inner[k])) continue;
+        const f = n.l/2 - (px*n.x + py*n.y)/n.l;
+        if(f < far) gap = Math.min(gap, real(f, n.x/n.l, n.y/n.l));
+      }
+      out[y*w + x] = gap < line ? P.ground : inside ? B.color : c.color;
+    }
+    if(progress && (y & 63) === 63) progress(0.2 + 0.8*y/h);
+  }
+  // 線が 1 画素まで細る所では、斜めに触れた色どうしが隣り合うことがある。片方を地色にして必ず離す
+  for(let y=0; y<h; y++) for(let x=0; x<w; x++){
+    const i = y*w + x, c = out[i], e = out[y*w + (x+1 < w ? x+1 : 0)], f = out[(y+1 < h ? y+1 : 0)*w + x];
+    if((c !== P.ground) && ((e !== P.ground && e !== c) || (f !== P.ground && f !== c))) out[i] = P.ground;
+  }
+  // 面の角や帯の先に、線で切り離された小片が残るので地色にする (上で離したので、周りは全て地色)。地色の線は対象にしない
+  const least = Math.max(P.minFrag, 8*(line*2/P.floor)**2)/(ux*uy);
+  cleanupFragments(out, w, h, least, true, P.colors.length, out.map(v => v === P.ground ? 1 : 0));
+  if(progress) progress(1);
   return {type:'cells', w, h, index: out};
 }
 

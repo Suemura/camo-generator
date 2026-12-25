@@ -794,11 +794,11 @@ describe("m2015hu (硬い境界の重ね刷りと途切れた枝)", () => {
 });
 
 describe("mkk38 (突起のある大きな塊)", () => {
-  it("amoeba / clear / resize を使うのは mkk38 だけ", () => {
-    type M = { resize?: number[]; draw?: { ink: string; clear?: number }[] };
+  it("amoeba / clear を使うのは mkk38 だけ", () => {
+    type M = { draw?: { ink: string; clear?: number }[] };
     const uses = keys.filter((k) =>
-      (PRESETS[k].marks as M[]).some(
-        (m) => m.resize || m.draw?.some((d) => d.ink === "amoeba" || d.clear != null),
+      (PRESETS[k].marks as M[]).some((m) =>
+        m.draw?.some((d) => d.ink === "amoeba" || d.clear != null),
       ),
     );
     expect(uses).toEqual(["mkk38"]);
@@ -1303,6 +1303,13 @@ describe("wineleaf53 (切れ込みと葉脈のある葉)", () => {
     sizes.sort((a, b) => a - b);
     return { area, median: sizes[sizes.length >> 1] };
   };
+
+  it("resize を使うのは mkk38 と wineleaf53 だけ", () => {
+    const uses = keys.filter((k) =>
+      ((PRESETS[k].marks ?? []) as { resize?: number[] }[]).some((m) => m.resize),
+    );
+    expect(uses).toEqual(["mkk38", "wineleaf53"]);
+  });
 
   it("葉脈と小枝の指定を使うのは wineleaf53 だけ", () => {
     const uses = keys.filter((k) =>

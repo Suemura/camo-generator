@@ -3938,11 +3938,6 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   const at = (i, j) => wrap
     ? wrapI(j, gh)*gw + wrapI(i, gw)
     : Math.min(gh-1, Math.max(0, j))*gw + Math.min(gw-1, Math.max(0, i));
-  // snap: 場の格子数と図形の配置を、画素数へ丸めた後の寸法でなく 1/24 (2 の対数) 刻みの縦横比から決める。A4 などでは縮小プレビューと
-  // 書き出しで縦横比がわずかに違い、丸めの境目で格子数や候補の順位がずれて別の絵になる (既存の共有 URL を変えないため既定は無効)
-  // 縮小版を作る側が元の寸法 (opt.full) を渡していれば、それを使う。刻みの境目に当たる寸法でも揃う
-  const full = opt.full ?? {w, h};
-  const LW = P.snap ? 1024*scale : W, LH = P.snap ? LW*2**(Math.round(24*Math.log2(full.h/full.w))/24) : H;
   const jobs = P.patches.length + P.marks.length;
   let done = 0;
   const tick = () => { if(progress) progress(++done/jobs * .6); };
@@ -3951,7 +3946,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
     const f = new Float32Array(N);
     let amp = 1;
     for(let o=0;o<oct;o++, amp*=gain){
-      const nx = wrap ? Math.max(2, Math.round(LW*(1<<o)/lx)) : 1<<30, ny = wrap ? Math.max(2, Math.round(LH*(1<<o)/ly)) : 1<<30;
+      const nx = wrap ? Math.max(2, Math.round(W*(1<<o)/lx)) : 1<<30, ny = wrap ? Math.max(2, Math.round(H*(1<<o)/ly)) : 1<<30;
       const kx = wrap ? nx/W : (1<<o)/lx, ky = wrap ? ny/H : (1<<o)/ly;
       for(let j=0;j<gh;j++) for(let i=0;i<gw;i++){
         const k = j*gw+i;
@@ -4061,16 +4056,16 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   /* --- 図形: 版ごとに散らして描く --- */
   const ripple = noise(P.rippleSize?.[0] ?? 58, P.rippleSize?.[1] ?? 44, 0x13, 2, .45);      // 輪郭の細かい揺れ
   const dens = noise(520, 380, 0x61);              // 前景の粗密
-  const area = LW*LH/(1024*1024);
+  const area = W*H/(1024*1024);
   const inks = P.marks.map(() => new Float32Array(N).fill(-40));
   // plan (du): 配置の判定だけを、出力の画素数に依存しない間隔の格子で行う。描く格子は 1 画素より細かくできず、
   // 高スケールでは縮小プレビューと書き出しで間隔が違う。大きな図形を他の版へ寄せる図案では、
   // その差で候補の順位が入れ替わり、別の絵になる。
   // 細長い画像の高スケールでは布が広くなりすぎるので、描く格子と同じ節点数で頭打ちにする (間隔は W と H だけで決まる)
   const G = {gw, gh, sx, sy};
-  const step = P.plan && Math.max(P.plan, Math.sqrt(LW*LH)/LAYER_GRID_MAX);
-  const PG = P.plan ? {gw: Math.max(4, Math.round(LW/step)), gh: Math.max(4, Math.round(LH/step))} : G;
-  if(P.plan){ PG.sx = LW/PG.gw; PG.sy = LH/PG.gh; }
+  const step = P.plan && Math.max(P.plan, Math.sqrt(W*H)/LAYER_GRID_MAX);
+  const PG = P.plan ? {gw: Math.max(4, Math.round(W/step)), gh: Math.max(4, Math.round(H/step))} : G;
+  if(P.plan){ PG.sx = W/PG.gw; PG.sy = H/PG.gh; }
   const plans = P.plan ? P.marks.map(M => M.on == null ? new Float32Array(PG.gw*PG.gh).fill(-40) : null) : inks;
   const cellIn = (g, x, y) => wrapI(Math.round(y/g.sy), g.gh)*g.gw + wrapI(Math.round(x/g.sx), g.gw);
   const draw = (F, shape, ox, oy, {gw, gh, sx, sy} = G) => {
@@ -4088,8 +4083,8 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   };
   // 配置済みの点を最大間隔の升目で引く。間隔以上に離れた点は評価に効かないので、周囲 3x3 で足りる
   const buckets = (size) => {
-    const bw = Math.max(1, Math.floor(LW/size)), bh = Math.max(1, Math.floor(LH/size)), cells = new Map();
-    const bx = x => Math.min(bw-1, Math.floor(x/LW*bw)), by = y => Math.min(bh-1, Math.floor(y/LH*bh));
+    const bw = Math.max(1, Math.floor(W/size)), bh = Math.max(1, Math.floor(H/size)), cells = new Map();
+    const bx = x => Math.min(bw-1, Math.floor(x/W*bw)), by = y => Math.min(bh-1, Math.floor(y/H*bh));
     const span = (c, m) => m < 3 ? [...Array(m).keys()]
       : [c-1, c, c+1].map(v => wrap ? wrapI(v, m) : v).filter(v => v >= 0 && v < m);
     return {
@@ -4108,7 +4103,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
       const shape = INK[D.ink](rng, D);
       let best = null, top = D.force ? -Infinity : -3;
       for(let t=0;t<(D.tries ?? 14);t++){
-        const x = rng()*LW, y = rng()*LH;
+        const x = rng()*W, y = rng()*H;
         let hit = 0, near = Infinity, touch = 0;
         for(let q=0;q<shape.length;q+=3){
           const px = shape[q][0]+x, py = shape[q][1]+y, k = cellIn(PG, px, py);
@@ -4119,7 +4114,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
         }
         list.around(x, y, p => {
           let dx = Math.abs(p[0]-x), dy = Math.abs(p[1]-y);
-          if(wrap){ dx = Math.min(dx, LW-dx); dy = Math.min(dy, LH-dy); }
+          if(wrap){ dx = Math.min(dx, W-dx); dy = Math.min(dy, H-dy); }
           near = Math.min(near, dx*dx + dy*dy*(P.iso ? 1 : 2.89));
         });
         let score = Math.min(1, Math.sqrt(near)/D.gap) - hit/shape.length*27 + (D.clump ?? 0)*dens[cellIn(G, x, y)];
@@ -4130,7 +4125,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
       if(!best) continue;
       draw(F, shape, best[0], best[1], PG);
       if(held) held.push([shape, best[0], best[1]]);
-      else if(P.plan) draw(inks[mi], shape, best[0]*W/LW, best[1]*H/LH);
+      else if(P.plan) draw(inks[mi], shape, best[0], best[1]);
       list.add(best); own.push(best);
     }
     return own;
@@ -4171,7 +4166,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
       for(let k=0;k<T.length;k++) T[k] += d;
       for(const [shape, x, y] of held){
         for(const s of shape) s[2] = Math.max(3, s[2] + d - puff);
-        draw(F, inkFrill(rng, shape, M.frill), x*W/LW, y*H/LH);
+        draw(F, inkFrill(rng, shape, M.frill), x, y);
       }
     }
     tick();
@@ -6757,7 +6752,7 @@ export const PRESETS = {
     colors:[{name:'グレーベージュ', hex:'#b4a29a'}, {name:'カーキブラウン', hex:'#9f8260'}, {name:'ペールグリーン', hex:'#88977c'}, {name:'ブルーグリーン', hex:'#336852'}],
     // 面積比の実測 (参照 / Commons の写真): 地 0.32 / 0.34、茶 0.39 / 0.37、淡緑 0.22 / 0.20、青緑 0.07 / 0.09。茶の cover は淡緑に覆われる分を含む
     // 参照 (600px 幅) を 512px とみなした寸法。frill は大きなうねり・丸い粒・細かい粒の 3 段
-    flat:true, iso:true, snap:true, plan:8, minFrag:24,
+    flat:true, iso:true, plan:8, minFrag:24,
     patches:[],
     marks:[
       {color:1, ripple:0, round:1, cover:.46, draw:[

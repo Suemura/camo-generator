@@ -229,7 +229,7 @@ describe("soldier2000 (塊の群れと小斑)", () => {
   });
 });
 
-describe("flachentarn58 (ちぎれた縁と、寸法の丸めに強い配置)", () => {
+describe("flachentarn58 (ちぎれた縁)", () => {
   const SEEDS = [1234, 777, 211025];
   const gen = (w: number, h: number, seed: number, scale: number, opt = {}) =>
     generate("flachentarn58", w, h, seed, scale, opt).index;
@@ -254,28 +254,6 @@ describe("flachentarn58 (ちぎれた縁と、寸法の丸めに強い配置)", 
   it("progress の有無で index が変わらない", () => {
     for (const seed of SEEDS)
       expect(gen(512, 512, seed, 1, { progress: () => {} })).toEqual(gen(512, 512, seed, 1));
-  });
-
-  // 縮小プレビューは高さの丸めで縦横比がわずかに変わる。配置まで変わると 2 割以上の画素が違う絵になる
-  it.each([
-    [1024, 1024, 1],
-    [1240, 1754, 1],
-    [1240, 1754, 5],
-    [1200, 630, 4],
-    [600, 609, 4], // 縦横比が 1/24 刻みの境目。元の寸法 (full) を渡さないと揃わない
-  ])("%s×%s ×%s: 長辺 768px のプレビューと書き出しが同じ絵になる", (W, H, scale) => {
-    const k = 768 / Math.max(W, H);
-    const w = Math.round(W * k);
-    const h = Math.round(H * k);
-    const a = gen(w, h, 777, scale, { full: { w: W, h: H } });
-    const b = gen(W, H, 777, scale);
-    let diff = 0;
-    for (let y = 0; y < h; y++)
-      for (let x = 0; x < w; x++) {
-        const q = Math.floor(((y + 0.5) * H) / h) * W + Math.floor(((x + 0.5) * W) / w);
-        if (a[y * w + x] !== b[q]) diff++;
-      }
-    expect(diff / (w * h)).toBeLessThan(0.05);
   });
 
   it("frill が縁を細かくちぎり、面積は変えない", () => {
@@ -333,11 +311,11 @@ describe("flachentarn58 (ちぎれた縁と、寸法の丸めに強い配置)", 
     }
   });
 
-  it("frill / bare / snap を使うのは flachentarn58 だけ", () => {
+  it("frill / bare を使うのは flachentarn58 だけ", () => {
     for (const k of keys) {
       const P = PRESETS[k];
-      const uses = P.snap || (P.marks as { frill?: 1; bare?: 1 }[]).some((M) => M.frill || M.bare);
-      expect(!!uses, k).toBe(k === "flachentarn58");
+      const uses = (P.marks as { frill?: 1; bare?: 1 }[]).some((M) => M.frill || M.bare);
+      expect(uses, k).toBe(k === "flachentarn58");
     }
   });
 });

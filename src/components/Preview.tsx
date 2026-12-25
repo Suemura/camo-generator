@@ -5,7 +5,7 @@ import { type GenResult, PRESETS } from "@/core/camo.js";
 import { type MessageKey, useI18n } from "@/i18n";
 import { drawToCanvas } from "@/lib/export";
 import type { FabricLayer } from "@/lib/fabric";
-import { generateAsync, previewSize } from "@/lib/generate";
+import { generateScaled, previewSize } from "@/lib/generate";
 import { MODELS_3D, type Model3D, scale2x, textureRepeat, tileSizeMm } from "@/lib/preview3d-math";
 import { type AppState, effectivePalette } from "@/lib/state";
 import { outputPx } from "@/lib/units";
@@ -62,20 +62,22 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
         };
         const req = {
           preset: state.preset,
+          w: out.w,
+          h: out.h,
           seed: state.seed,
           scale: state.scale,
           tileable: state.tileable,
         };
         // 1. 粗いプレビュー (数十 ms) を先に出してフリーズ感を消す
         const cz = previewSize(out.w, out.h, COARSE_EDGE);
-        const coarseRes = await generateAsync({ ...req, w: cz.w, h: cz.h });
+        const coarseRes = await generateScaled(req, cz);
         if (!alive) return;
         setRes({ ...coarseRes, ...tag });
         setCoarse(true);
         // 2. 本プレビュー (進捗つき)
         const sz = previewSize(out.w, out.h, PREVIEW_EDGE);
         const t0 = performance.now();
-        const r = await generateAsync({ ...req, w: sz.w, h: sz.h }, (f) => alive && setProgress(f));
+        const r = await generateScaled(req, sz, (f) => alive && setProgress(f));
         if (!alive) return;
         setMs(Math.round(performance.now() - t0));
         setRes({ ...r, ...tag });

@@ -262,11 +262,12 @@ describe("flachentarn58 (ちぎれた縁と、寸法の丸めに強い配置)", 
     [1240, 1754, 1],
     [1240, 1754, 5],
     [1200, 630, 4],
+    [600, 609, 4], // 縦横比が 1/24 刻みの境目。元の寸法 (full) を渡さないと揃わない
   ])("%s×%s ×%s: 長辺 768px のプレビューと書き出しが同じ絵になる", (W, H, scale) => {
     const k = 768 / Math.max(W, H);
     const w = Math.round(W * k);
     const h = Math.round(H * k);
-    const a = gen(w, h, 777, scale);
+    const a = gen(w, h, 777, scale, { full: { w: W, h: H } });
     const b = gen(W, H, 777, scale);
     let diff = 0;
     for (let y = 0; y < h; y++)

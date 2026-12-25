@@ -815,6 +815,35 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
     },
     sources: [camopedia("Indonesia")],
   },
+  m98no: {
+    summary: {
+      ja: "ノルウェー軍が 1998 年頃に導入した標準迷彩。それまでの M/75 とよく似た図案で、配色が違う。",
+      en: "The standard camouflage of the Norwegian Armed Forces, introduced around 1998. Its shapes closely follow the older M/75 pattern, in different colors.",
+    },
+    trivia: {
+      ja: "同じ系統の砂漠用が 2003 年に登場した。2025 年からは新しい戦闘服の配備が始まり、M/98 は順次置き換えられる予定。",
+      en: "A desert version followed in 2003. A new combat uniform began to arrive in 2025 and is due to replace M/98 over time.",
+    },
+    sources: [
+      wikipedia("M98_camouflage_pattern"),
+      camopedia("Norway"),
+      {
+        label: "Joint Forces News",
+        url: "https://www.joint-forces.com/kit-camo/33505-norwegian-army-m98-pattern",
+      },
+    ],
+  },
+  leibermuster45: {
+    summary: {
+      ja: "第二次世界大戦中のドイツが最後に開発した迷彩。1945 年に、ごく限られた数だけが部隊へ支給された。赤外線による探知への対策も意図していたとされる。",
+      en: "The last camouflage Germany developed during World War II, issued to units in very limited numbers in 1945. It is said to have been intended to counter infrared detection as well.",
+    },
+    trivia: {
+      ja: "名前は、考案者とされるライバー兄弟に由来する。戦後は西ドイツとベルギーも採用を検討して一定数の制服を作ったが、どちらも全面的な採用には至らなかった。",
+      en: "It is named after the Leiber brothers, who are credited with the design. After the war both West Germany and Belgium considered it and had uniforms made, but neither adopted it across its forces.",
+    },
+    sources: [wikipedia("Leibermuster"), camopedia("Germany_(Third_Reich)")],
+  },
   flachentarn58: {
     summary: {
       ja: "東ドイツの国家人民軍と内務省が 1950 年代後半から使った迷彩。採用年は 1956 年とする資料と 1958 年とする資料がある。1965 年からシュトリヒタルンへ置き換えられ、生地の生産は 1967 年に終わった。",
@@ -893,6 +922,7 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["ucp", "abu"],
   ["abu", "ocp"],
   ["splinter", "sumpfmuster43"],
+  ["leibermuster45", "taz83"],
 ];
 
 export function relatedPresets(key: PresetKey): PresetKey[] {

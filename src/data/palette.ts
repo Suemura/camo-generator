@@ -125,9 +125,14 @@ export const USE_LABEL: Record<string, L10n> = {
     ja: "ダラー・ムンガリル (インドネシア)",
     en: "Darah Mengalir (Indonesia)",
   },
+  "camo-leibermuster45": {
+    ja: "ライバームスター 45 (ドイツ)",
+    en: "Leibermuster 45 (Germany)",
+  },
   "camo-flachentarn58": { ja: "フレッヒェンタルン (東ドイツ)", en: "Flächentarn (East Germany)" },
   "camo-cce": { ja: "CCE (フランス)", en: "CCE (France)" },
   "camo-jasdf_digital": { ja: "空自デジタル迷彩", en: "JASDF Digital" },
+  "camo-m98no": { ja: "M/98 (ノルウェー)", en: "M/98 (Norway)" },
 };
 
 const uniq = (xs: string[]) => Array.from(new Set(xs));

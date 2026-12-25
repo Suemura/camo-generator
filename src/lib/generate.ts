@@ -16,6 +16,8 @@ export interface GenerateRequest {
   seed: number;
   scale: number;
   tileable: boolean;
+  /** 縮小版のときの元の出力寸法 (generateScaled が付ける) */
+  full?: { w: number; h: number };
 }
 
 let sourcesLoading: Promise<void> | null = null;
@@ -83,6 +85,7 @@ async function generateOnMain(req: GenerateRequest, onProgress?: Progress): Prom
         generate(req.preset, req.w, req.h, req.seed, req.scale, {
           tileable: req.tileable,
           progress: onProgress,
+          full: req.full,
         }),
       );
     }, 0);
@@ -103,6 +106,18 @@ export function generateAsync(req: GenerateRequest, onProgress?: Progress): Prom
     // メインでも同じ失敗なら二度目の例外がそのまま呼び出し側へ上がる
     return generateOnMain(req, onProgress);
   });
+}
+
+/**
+ * 出力 req (w × h) の縮小版を size の寸法で作る (プレビュー・共有画像)。
+ * 元の寸法を添えて渡し、縮小時の丸めや短辺の下限で縦横比がずれても、書き出しと同じ絵にする
+ */
+export function generateScaled(
+  req: GenerateRequest,
+  size: { w: number; h: number },
+  onProgress?: Progress,
+): Promise<GenResult> {
+  return generateAsync({ ...req, ...size, full: { w: req.w, h: req.h } }, onProgress);
 }
 
 /** プレビュー用: 出力比率を保ちつつ長辺を上限に収める */

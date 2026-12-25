@@ -33,7 +33,7 @@ Every preset is *inspired by* the characteristics of a real pattern. None is a r
 
 | Family | Presets |
 | --- | --- |
-| Woodland | Woodland (M81) / ERDL (US, lowland and highland) / Vegetato (Italy) / wz. 93 Pantera (Poland) / CCE (France) / Australian DPCU (Auscam) / TAZ 83 Alpenflage (Switzerland) / JGSDF Type 2 (Japan) / Frog Skin (jungle side) / DPM (UK) / Flecktarn (Germany) / M/84 (Denmark) / Flectar-D (Russia) / M05 woodland (Finland) / Telo mimetico (Italy) / Erbsentarn M57 (Austria) / Plane tree pattern, summer side (Germany, 1937) / Erbsenmuster 44 (Germany) / Soldier 2000 (South Africa) / M/98 (Norway) / Leibermuster 45 (Germany) / JGSDF Type 1 (Japan) / Jigsaw m/56 (Belgium) / Flächentarn (East Germany) / VSR-93 (Russia) / NFP Green (Netherlands) / Flora (Russia, 1998) / TTsKO (Soviet Union, 1984) |
+| Woodland | Woodland (M81) / ERDL (US, lowland and highland) / Vegetato (Italy) / wz. 93 Pantera (Poland) / CCE (France) / Australian DPCU (Auscam) / TAZ 83 Alpenflage (Switzerland) / JGSDF Type 2 (Japan) / Frog Skin (jungle side) / DPM (UK) / Flecktarn (Germany) / M/84 (Denmark) / Flectar-D (Russia) / M05 woodland (Finland) / Telo mimetico (Italy) / Erbsentarn M57 (Austria) / Plane tree pattern, summer side (Germany, 1937) / Erbsenmuster 44 (Germany) / Soldier 2000 (South Africa) / M/98 (Norway) / Leibermuster 45 (Germany) / JGSDF Type 1 (Japan) / Jigsaw m/56 (Belgium) / Flächentarn (East Germany) / VSR-93 (Russia) / NFP Green (Netherlands) / Flora (Russia, 1998) / TTsKO (Soviet Union, 1984) / vz. 95 (Czech Republic) |
 | Desert | 3-Color Desert (DCU) / 6-Color Desert (DBDU) / Frog Skin (beach side) / Desert DPM (UK) / Wüstentarn (Germany) / Tibetarn (China) / Arid Flecktarn / M/01 and T/99 (Denmark) |
 | Digital | MARPAT (woodland and desert) / AOR1 / AOR2 / UCP / CADPAT (Canada) / Type 07 Universal, Ocean, Arid, Woodland, and Urban (China) / EMR (standard and desert, Russia) / NWU Type I (US Navy) / MM-14 (Ukraine) / Granite B (South Korea) / JASDF Digital (Japan) / M-MDU-10 (Serbia) / ABU (US Air Force) |
 | Stroke | Tigerstripe / Rhodesian Brushstroke / Lizard TAP47 (France) / Strichtarn (East Germany) / wz. 68 Moro (Poland) / Loreng Darah Mengalir (Indonesia) |
@@ -56,7 +56,7 @@ The generator uses a different method depending on what characterizes each patte
 | Worm stripes | Stretches evenly spaced noise vertically into short stripes that join and fork | wz. 68 Moro |
 | Grid with dropouts | Breaks up a uniform grid with dark blotches | Desert Night Camouflage |
 | Dripping overprint | Overlaps vertically frayed patches, then adds dripping black arches and highlighted pebbles | Leibermuster 45 |
-| Layered gradients | Places brushstroke-like shapes over a smoothly shifting ground | MultiCam, OCP, MTP, Telo mimetico, Soldier 2000, JGSDF Type 1, Flächentarn, VSR-93, Flora and TTsKO (flat colors), Jigsaw m/56 (flat colors with one-sided edging) |
+| Layered gradients | Places brushstroke-like shapes over a smoothly shifting ground | MultiCam, OCP, MTP, Telo mimetico, Soldier 2000, JGSDF Type 1, Flächentarn, VSR-93, Flora, TTsKO and vz. 95 (flat colors), Jigsaw m/56 (flat colors with one-sided edging) |
 | Vine stripes | Overlaps meandering vertical strands into stripes with branches and gaps | Loreng Darah Mengalir |
 | Speck competition | Lets every color compete for each rounded speck, so that specks alone build shapes of every size | NFP Green and Navy |
 

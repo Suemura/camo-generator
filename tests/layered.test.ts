@@ -618,12 +618,46 @@ describe("ttsko84 (枝の太い帯)", () => {
     }
   });
 
-  it("limb の armR を使うのは ttsko84 だけ", () => {
+  it("limb の armR を使うのは ttsko84 と vz95 だけ", () => {
     for (const k of keys) {
       const uses = (PRESETS[k].marks as { draw?: { armR?: 1 }[] }[]).some((M) =>
         M.draw?.some((D) => D.armR),
       );
-      expect(uses, k).toBe(k === "ttsko84");
+      expect(uses, k).toBe(k === "ttsko84" || k === "vz95");
     }
+  });
+});
+
+describe("vz95 (縦に噛み合う面と、枝分かれする図形)", () => {
+  const SEEDS = [1234, 777, 211025];
+  const gen = (seed: number, scale: number) => generate("vz95", 256, 256, seed, scale).index;
+
+  it("4 色だけを使い、面積比が参照に近い", () => {
+    for (const seed of SEEDS) {
+      const m = gen(seed, 1);
+      const area = [0, 0, 0, 0];
+      for (const v of m) area[v]++;
+      expect(area[0] + area[1] + area[2] + area[3]).toBe(m.length);
+      [0.36, 0.31, 0.11, 0.21].forEach((v, c) => {
+        expect(Math.abs(area[c] / m.length - v), `seed ${seed} color ${c}`).toBeLessThan(0.07);
+      });
+    }
+  });
+
+  it("どのスケールでも 4 色が残る", () => {
+    for (const seed of SEEDS)
+      for (const scale of [0.4, 0.7, 2, 5, 10])
+        expect(new Set(gen(seed, scale)).size, `${seed} ×${scale}`).toBe(4);
+  });
+
+  it("明緑の輪郭は、茶よりオリーブに多く接する (onBrown)", () => {
+    const touch = [0, 0, 0, 0];
+    for (const seed of SEEDS) {
+      const m = gen(seed, 1);
+      m.forEach((v, i) => {
+        if (v === 2 && i % 256 !== 255 && m[i + 1] !== 2) touch[m[i + 1]]++;
+      });
+    }
+    expect(touch[1]).toBeGreaterThan(touch[0] * 1.5);
   });
 });

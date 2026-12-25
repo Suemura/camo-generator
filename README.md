@@ -32,12 +32,12 @@
 
 | 系統 | プリセット |
 | --- | --- |
-| ウッドランド系 | ウッドランド (M81) / ERDL（米国 lowland・highland） / CCE（フランス） / オーストラリア DPCU (Auscam) / 陸自迷彩 2 型 / フロッグスキン（ジャングル面） / DPM（英国） / フレックターン（ドイツ） / M/84（デンマーク） / Flectar-D（ロシア） / M05 森林型（フィンランド） |
+| ウッドランド系 | ウッドランド (M81) / ERDL（米国 lowland・highland） / ベジェタート（イタリア） / wz.93 パンテラ（ポーランド） / CCE（フランス） / オーストラリア DPCU (Auscam) / TAZ 83 アルペンフラージュ（スイス） / 陸自迷彩 2 型 / フロッグスキン（ジャングル面） / DPM（英国） / フレックターン（ドイツ） / M/84（デンマーク） / Flectar-D（ロシア） / M05 森林型（フィンランド） / テロ・ミメティコ（イタリア） |
 | デザート系 | 3 カラーデザート (DCU) / 6 カラーデザート (DBDU) / フロッグスキン（ビーチ面） / デザート DPM（英国） / ヴュステンターン（ドイツ） / Tibetarn（中国） / Arid フレックターン / M/01・T/99（デンマーク） |
-| デジタル系 | MARPAT（ウッドランド・デザート） / AOR1 / AOR2 / UCP / CADPAT（カナダ） / 07 式 通用迷彩・海洋迷彩（中国） / EMR（ロシア） / NWU Type I（米海軍） |
+| デジタル系 | MARPAT（ウッドランド・デザート） / AOR1 / AOR2 / UCP / CADPAT（カナダ） / 07 式 通用迷彩・海洋迷彩・荒漠迷彩・林地迷彩・城市迷彩（中国） / EMR（標準・デザート、ロシア） / NWU Type I（米海軍） / MM-14（ウクライナ） / 花崗岩デジタル（韓国） |
 | ストローク系 | タイガーストライプ / ローデシアン・ブラッシュストローク / リザード TAP47（フランス） / シュトリヒタルン（東ドイツ） |
-| 幾何 / 直線系 | スプリンター（ドイツ） / デザートナイト（米国） |
-| その他 | マルチカム / OCP（スコーピオン W2、米国） / ベリョースカ KLMK（ソ連） / Schneetarn（スノー） / M/84 アーバン / M05 雪型（フィンランド） |
+| 幾何 / 直線系 | スプリンター（ドイツ） / M90（スウェーデン） / デザートナイト（米国） |
+| その他 | マルチカム / OCP（スコーピオン W2、米国） / MTP（英国） / ベリョースカ KLMK（ソ連） / Schneetarn（スノー） / M/84 アーバン / M05 雪型（フィンランド） |
 
 ## 生成の仕組み
 
@@ -49,9 +49,10 @@
 | クラスタ成長 | 格子上で、色ごとの面積比を保ちながら塊を成長させる | MARPAT、CADPAT、UCP、EMR |
 | 斑点配置 | 地色の上に、色ごとの斑点を刷り重ねる | フレックターン、フロッグスキン、M05 |
 | 幾何分割 | 平面を直線で囲まれた多角形に分割する | スプリンター |
+| 破片合成 | 歪ませた三角形メッシュを、折れた帯と大きな塊に束ねる | M90 |
 | 雨線 | 細く短い縦線を列に沿って散らす | シュトリヒタルン |
 | 格子 + 欠落 | 均一な格子の一部を暗い斑で欠落させる | デザートナイト |
-| 多層グラデーション | 色が滑らかに移る地に、筆致状の図形を重ねる | マルチカム、OCP |
+| 多層グラデーション | 色が滑らかに移る地に、筆致状の図形を重ねる | マルチカム、OCP、MTP、テロ・ミメティコ（平塗り） |
 
 手法の選び方や試行錯誤の記録は [生成手法の判断カタログ](docs/01-tech-verification.md) にまとめています。
 
@@ -105,15 +106,18 @@ MARPAT、MultiCam などの名称は、それぞれの権利者の商標です�
 
 ## クレジット
 
-生成用の図案データのうち、次の 2 つは帰属表示が必要な画像を加工した派生データです。
+生成用の図案データのうち、次の 3 つは帰属表示が必要な画像を加工した派生データです。
 
 - `src/core/jgsdf2src.js`（陸自迷彩 2 型）: [迷彩服2型の迷彩パターン.jpg](https://commons.wikimedia.org/wiki/File:%E8%BF%B7%E5%BD%A9%E6%9C%8D2%E5%9E%8B%E3%81%AE%E8%BF%B7%E5%BD%A9%E3%83%91%E3%82%BF%E3%83%BC%E3%83%B3.jpg)（Crescent moon 撮影、[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)）を色数を減らして変換
 - `src/core/dpmsrc.js`（DPM / デザート DPM）: [DPM Combat 95 Camouflage Material MOD 45149982.jpg](https://commons.wikimedia.org/wiki/File:DPM_Combat_95_Camouflage_Material_MOD_45149982.jpg)（Cpl Adrian Harlen RLC 撮影、UK MOD）を色数を減らして変換。Contains public sector information licensed under the Open Government Licence v1.0
+- `src/core/taz83src.js`（TAZ 83）: [Alpenflage pants - front (14439007577).jpg](https://commons.wikimedia.org/wiki/File:Alpenflage_pants_-_front_%2814439007577%29.jpg)（Andrew Toskin 撮影、[CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)）の布地をつなぎ合わせ、色数を減らして変換
 
 次の図案データは、パブリックドメインまたは CC0 の素材に基づきます。
 
 - `src/core/m81src.js`（ウッドランド / CCE）、`src/core/dcusrc.js`（DCU / DBDU）: 米国政府の図案（パブリックドメイン）
 - `src/core/erdlsrc.js`（ERDL）: Wikimedia Commons のスウォッチ画像（Illegitimate Barrister 作成、パブリックドメイン）
+- `src/core/vegetatosrc.js`（ベジェタート）: Wikimedia Commons の布写真「Vegetato deserto.jpg」（Menelicche 撮影、パブリックドメイン）
+- `src/core/wz93src.js`（wz.93 パンテラ）: [米陸軍の写真 6904272](https://commons.wikimedia.org/wiki/File:Battle_Group_Poland_US_National_Guard_citizen_soldiers_teach_active_threat_response_(6904272).jpg)（Adrian Patoka 撮影、U.S. Army、パブリックドメイン）に写る制服の図案
 - `src/core/auscamsrc.js`（オーストラリア DPCU）: [DPCU closeup, 2005.jpg](https://commons.wikimedia.org/wiki/File:DPCU_closeup,_2005.jpg)（Larry Edmond 撮影、U.S. Army、パブリックドメイン）
 - `src/core/lizardsrc.js`（リザード TAP47）: [French Lizard Pattern Swatch from the 1950s.png](https://commons.wikimedia.org/wiki/File:French_Lizard_Pattern_Swatch_from_the_1950s.png)（CC0）
 

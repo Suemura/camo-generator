@@ -4,6 +4,8 @@ export type PresetKey =
   | "cce"
   | "erdl"
   | "erdl_highland"
+  | "vegetato"
+  | "wz93"
   | "marpat"
   | "marpat_desert"
   | "aor1"
@@ -12,8 +14,14 @@ export type PresetKey =
   | "cadpat"
   | "pla07"
   | "pla07_ocean"
+  | "pla07_arid"
+  | "pla07_woodland"
+  | "pla07_urban"
   | "emr"
+  | "emr_desert"
   | "nwu1"
+  | "mm14"
+  | "rok_granite"
   | "dcu"
   | "dbdu"
   | "jgsdf2"
@@ -22,11 +30,13 @@ export type PresetKey =
   | "dpm"
   | "ddpm"
   | "auscam"
+  | "taz83"
   | "tigerstripe"
   | "brushstroke"
   | "lizard"
   | "berezka"
   | "splinter"
+  | "m90"
   | "strichtarn"
   | "desert_night"
   | "flecktarn"
@@ -42,11 +52,13 @@ export type PresetKey =
   | "m05"
   | "m05_snow"
   | "multicam"
-  | "ocp";
+  | "ocp"
+  | "mtp"
+  | "telo_mimetico";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "rain" | "grid" | "layered";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "rain" | "grid" | "layered";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;
@@ -64,7 +76,7 @@ export interface GenResult {
   h: number;
   /**
    * 色インデックス。形状と色を分離するための正本。0..n-1 (n = colors.length) は色そのもの。
-   * kind: "layered" だけは n 以上も使い、2 色の中間を表す (blendIndex、復号は toRGBA)
+   * kind: "layered" (flat 指定を除く) だけは n 以上も使い、2 色の中間を表す (blendIndex、復号は toRGBA)
    */
   index: Uint8Array;
   /** セルグリッド系 (クラスタ成長 / 格子) のみ: セルグリッド (SVG 出力用) */
@@ -79,6 +91,7 @@ export function registerSources(mod: {
 export function hasSources(key: PresetKey): boolean;
 export function generate(key: PresetKey, w: number, h: number, seed: number, scale: number, opt?: GenerateOptions): GenResult;
 /** 斑点配置エンジン本体。テストで P.dots など単一の knob を外した出力と比較する用途に公開している */
+export function genGrowth(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 export function genSpots(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 /** 2 色 lo < hi の中間を表す index (step 1..11、大きいほど hi 寄り)。n = 色数 (7 以下) */
 export function blendIndex(n: number, lo: number, hi: number, step: number): number;
@@ -86,3 +99,23 @@ export function toRGBA(res: GenResult, palette: string[]): Uint8ClampedArray<Arr
 export function hexToRgb(hex: string): [number, number, number];
 export function hash2(ix: number, iy: number, seed: number): number;
 export function mulberry32(seed: number): () => number;
+/** 破片図案 (genShards) のメッシュ。w×h のトーラスを nt 個の三角形で隙間なく覆う。角の番号は 3t+e */
+export interface ShardMesh {
+  nt: number;
+  /** 角 a, b, c が作る三角形の符号付き面積 */
+  triArea: (a: number, b: number, c: number) => number;
+}
+export function shardMesh(
+  w: number,
+  h: number,
+  seed: number,
+  scale: number,
+  P: Preset,
+  rng?: () => number,
+): ShardMesh;
+export function rasterShards(
+  mesh: ShardMesh,
+  w: number,
+  h: number,
+  fill: (pixel: number, triangle: number) => void,
+): void;

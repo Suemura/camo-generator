@@ -503,6 +503,138 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
     },
     sources: [wikipedia("Operational_Camouflage_Pattern"), camopedia("USA")],
   },
+  vegetato: {
+    summary: {
+      ja: "イタリア軍が 2004 年から採用した森林向けの標準迷彩。それまで使っていた複数の迷彩を置き換えた。",
+      en: "The Italian military's standard woodland camouflage, adopted from 2004. It replaced several older patterns.",
+    },
+    trivia: {
+      ja: "名前はイタリア語で「植生」に由来する。陸軍では、2025 年に発表された複数地形向けの新迷彩への切り替えが決まっている。",
+      en: "The name comes from the Italian for “vegetation”. The army has announced a switch to a new multi-terrain pattern unveiled in 2025.",
+    },
+    sources: [camopedia("Italy")],
+  },
+  wz93: {
+    summary: {
+      ja: "ポーランド軍が 1993 年から使う、中央ヨーロッパの森林向け迷彩。緑の草木、茶色の樹皮や土、黒い影を 4 色で表す。",
+      en: "In Polish service since 1993, for Central European woodland. Its four colors stand for greenery, bark and soil, and shadow.",
+    },
+    trivia: {
+      ja: "「パンテラ」はポーランド語で「豹」。もとは特殊部隊 GROM のための柄で、大統領が演習で着たのを機に全軍へ広まったとされる。",
+      en: "“Pantera” is Polish for “panther”. Made for the special forces unit GROM, it reportedly spread to the whole military after the president wore it at an exercise.",
+    },
+    sources: [wikipedia("Wz._93_Pantera"), camopedia("Poland")],
+  },
+  taz83: {
+    summary: {
+      ja: "スイス軍が 1983 年に導入した戦闘服の迷彩。1957 年から使っていた赤の目立つ柄を引き継ぎ、1990 年代初めに TAZ 90 へ置き換えられた。",
+      en: "Used on a Swiss combat uniform introduced in 1983. It carried on a strikingly red design in use since 1957 and gave way to the TAZ 90 in the early 1990s.",
+    },
+    trivia: {
+      ja: "原型は、第二次大戦末期のドイツの迷彩「ライバームスター」。スイス兵には「4 種の果物のパジャマ」と呼ばれた。",
+      en: "It descends from Leibermuster, a German pattern from the end of WWII. Swiss soldiers called it “four-fruit pajamas”.",
+    },
+    sources: [wikipedia("Alpenflage"), camopedia("Switzerland")],
+  },
+  pla07_arid: {
+    summary: {
+      ja: "中国軍の 07 式迷彩のうち、砂漠や乾いた山岳地帯の部隊に向けた茶色の版。2007 年に登場した。",
+      en: "The brown version of China's Type 07 camouflage, for troops in deserts and dry mountains. It appeared in 2007.",
+    },
+    trivia: {
+      ja: "「ゴビ砂漠」迷彩とも呼ばれる。2009 年の建国 60 周年パレードでは特殊部隊が着て行進した。",
+      en: "Often called the “Gobi desert” pattern, it was worn by special forces marching in the 60th National Day parade in 2009.",
+    },
+    sources: [camopedia("China"), wikipedia("Flecktarn")],
+  },
+  pla07_woodland: {
+    summary: {
+      ja: "中国軍の 07 式迷彩のうち、緑の濃い林地向けの版。戦略ミサイル部隊の一部が着用した。",
+      en: "The green woodland version of China's Type 07 camouflage. It was worn by some strategic rocket units.",
+    },
+    trivia: {
+      ja: "布の写真を比べると、柄の形は汎用型ではなく海洋型と重なる (このアプリの制作時の照合による)。",
+      en: "Comparing fabric photos while making this app, we found that its shapes match the ocean version, not the universal one.",
+    },
+    sources: [camopedia("China")],
+  },
+  pla07_urban: {
+    summary: {
+      ja: "中国軍の 07 式迷彩のうち、市街地向けとされる青灰色の版。主に空軍と、その空挺部隊が使った。",
+      en: "The blue-grey “urban” version of China's Type 07 camouflage, used mainly by the air force and its airborne troops.",
+    },
+    trivia: {
+      ja: "名前は「城市 (都市)」迷彩だが、使う部隊から「空軍迷彩」とも呼ばれる。",
+      en: "Though officially “urban”, it is unofficially known as “air force camouflage” after its users.",
+    },
+    sources: [camopedia("China")],
+  },
+  rok_granite: {
+    summary: {
+      ja: "韓国軍が 2010〜2011 年に導入したデジタル迷彩 (年は資料により異なる)。朝鮮半島の地形に多い花崗岩を手本にし、海兵隊を除く陸・海・空軍が使う。",
+      en: "A digital pattern introduced by South Korea in 2010 or 2011, depending on the source. Modeled on the granite common on the Korean Peninsula, it is worn by the army, navy and air force, but not the marines.",
+    },
+    trivia: {
+      ja: "試験では「花崗岩」「松」「岩」の 3 種類が比べられ、花崗岩の柄が選ばれた。海兵隊は独自の「波」模様を使う。",
+      en: "Granite, pine and rock designs were tested, and granite won. The marines wear their own “wave” pattern.",
+    },
+    sources: [wikipedia("Granite_B"), camopedia("South_Korea")],
+  },
+  emr_desert: {
+    summary: {
+      ja: "ロシア軍の標準迷彩 EMR を、砂漠向けの色に変えた版。2016 年に、シリア派遣部隊の着用が報じられた。",
+      en: "A desert colorway of EMR, Russia's standard camouflage. In 2016, Russian troops in Syria were reported to be wearing it.",
+    },
+    trivia: {
+      ja: "EMR は、色を変えるだけでさまざまな地形に対応できるように設計された。ほかに冬用や市街地用もある。",
+      en: "EMR was designed so that changing the colors adapts it to different terrain. Winter and urban versions also exist.",
+    },
+    sources: [wikipedia("EMR_camouflage"), camopedia("Russia")],
+  },
+  m90: {
+    summary: {
+      ja: "スウェーデン軍が 1990 年前後に導入した迷彩。自国の森と平野に合わせた独自の柄で、直線で切った大きな多角形が特徴。",
+      en: "Introduced by the Swedish military around 1990. A home-grown design for the country's forests and plains, it is known for its large, straight-edged polygons.",
+    },
+    trivia: {
+      ja: "もとは戦闘機や車両のための迷彩で、人の体に合わせて 66 分の 1 に縮小された。スウェーデンでは「落ち葉の山」の愛称がある。",
+      en: "It began as camouflage for aircraft and vehicles and was scaled down 1:66 to fit a person. Its Swedish nickname means “leaf pile”.",
+    },
+    sources: [wikipedia("M90_(camouflage)"), camopedia("Sweden")],
+  },
+  mm14: {
+    summary: {
+      ja: "ウクライナ軍が 2014 年に導入した標準のデジタル迷彩。それまでの「ドゥボク」迷彩に代わって全軍で採用された。",
+      en: "The Ukrainian military's standard digital pattern, introduced in 2014. It replaced the earlier “Dubok” camouflage across the armed forces.",
+    },
+    trivia: {
+      ja: "通称は「ピクセル」。2025 年にマルチカム系の後継 MM-25 が発表されたが、その後も MM-14 が使われている。",
+      en: "It is commonly called “pixel”. A MultiCam-style successor, MM-25, was announced in 2025, but MM-14 remains in use.",
+    },
+    sources: [camopedia("Ukraine"), wikipedia("MM-14"), wikipedia("Dubok_(camouflage)")],
+  },
+  mtp: {
+    summary: {
+      ja: "英国軍が 2010 年から使う現行の標準迷彩。砂漠・緑地・山・市街地が入り混じるアフガニスタンで、1 着で通用することを目指した。",
+      en: "The British military's current standard, in use since 2010. It was made to work as one uniform across Afghanistan's mix of desert, greenery, mountains and towns.",
+    },
+    trivia: {
+      ja: "試験で最も優れていたマルチカムの配色を使い、形は英国伝統の DPM に近づけてある。森林用と砂漠用の DPM は、2013 年までに置き換えられた。",
+      en: "It takes its colors from MultiCam, the best performer in trials, and its shapes from Britain's traditional DPM. By 2013 it had replaced both woodland and desert DPM.",
+    },
+    sources: [wikipedia("Multi-Terrain_Pattern"), camopedia("United_Kingdom")],
+  },
+  telo_mimetico: {
+    summary: {
+      ja: "イタリア軍が 1929 年に導入した、世界初の量産迷彩とされる柄。はじめはテントや雨具を兼ねる布に使われ、1942 年から空挺部隊の服にもなった。",
+      en: "Introduced by the Italian army in 1929 and regarded as the first mass-produced camouflage. First printed on cloth for tents and rain ponchos, it was used for paratroopers' smocks from 1942.",
+    },
+    trivia: {
+      ja: "名前はイタリア語で「迷彩の布」。1990 年代初めまで使われ、使用期間が世界で最も長い迷彩ともいわれる。",
+      en: "The name is Italian for “camouflage cloth”. In use until the early 1990s, it is said to be the longest-serving camouflage in the world.",
+    },
+    sources: [wikipedia("Telo_mimetico"), camopedia("Italy")],
+  },
 };
 
 /** 関連する迷彩の組 (原型と派生、配色違い、置き換え、強い影響)。どちらの詳細画面にも互いを出すので片方向だけ書く */
@@ -546,6 +678,19 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["m84", "schneetarn"],
   ["m84", "m84urban"],
   ["m05", "m05_snow"],
+  ["pla07", "pla07_arid"],
+  ["pla07", "pla07_woodland"],
+  ["pla07", "pla07_urban"],
+  ["pla07_ocean", "pla07_woodland"],
+  ["pla07_ocean", "pla07_urban"],
+  ["tibetarn", "pla07_arid"],
+  ["emr", "emr_desert"],
+  ["flecktarn", "emr"],
+  ["splinter", "m90"],
+  ["multicam", "mtp"],
+  ["dpm", "mtp"],
+  ["ddpm", "mtp"],
+  ["telo_mimetico", "vegetato"],
 ];
 
 export function relatedPresets(key: PresetKey): PresetKey[] {

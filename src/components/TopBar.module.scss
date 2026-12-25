@@ -1,0 +1,25 @@
+.bar { position: absolute; inset: 0 0 auto; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-1_5); padding: var(--space-3) var(--space-4); pointer-events: none;
+  > *, .group { pointer-events: auto; } }
+.brand { flex: none; display: flex; align-items: center; height: var(--touch-target); padding: 0 var(--space-2); background: var(--color-bg); color: var(--color-fg); font-size: var(--text-lg); font-weight: 900; text-decoration: none; white-space: nowrap;
+  &:hover { background: var(--color-bg-hover); } }
+.bar > .groups { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1_5); pointer-events: none; }
+// 布の上に浮く札。枠線は付けず、地の色の面だけで布から切り離す
+.group { display: flex; background: var(--color-bg); color: var(--color-fg);
+  > * {
+    display: flex; align-items: center; min-height: var(--touch-target); padding: 0 var(--space-2); border: 0; background: transparent; color: inherit;
+    font-size: var(--text-sm); font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer;
+    &:hover { background: var(--color-bg-hover); }
+    &[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-fg); }
+    &:focus-visible { box-shadow: var(--focus-ring-inset); }
+  } }
+
+@media (max-width: 699px) {
+  .bar { padding: var(--space-1_5) var(--space-2); }
+  .brand { font-size: var(--text-sm); padding: 0 var(--space-1_5); }
+  .site { display: none; }
+  .group > * { padding: 0 var(--space-1_5); }
+  // モデルの切替は 5 択で幅を使うので、2 段目に置く
+  .bar > .groups { position: static; }
+  .models { position: absolute; top: calc(var(--touch-target) + var(--space-1_5) + var(--space-1)); right: var(--space-2);
+    > * { padding: 0 var(--space-1); } }
+}

@@ -72,6 +72,8 @@ hex が既存エントリと各チャネル 6 以内に入った組。いずれ�
 - `idf-sinai-grey-82` #676865 ↔ `fs34160` #676962 (Δ3) ※
 - `wz93-black` #1e2022 ↔ `dbdu-black383` #1d1f23 (Δ1)
 - `wz93-black` #1e2022 ↔ `flecktarn-black` #211d1c (Δ6)
+- `puma89-darkgreen` #726c59 ↔ `tigerstripe-khaki` #6f6953 (Δ6)
+- `puma89-khaki` #928869 ↔ `aor1-tan` #958268 (Δ6)
 
 特記:
 

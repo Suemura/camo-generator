@@ -54,11 +54,12 @@ export type PresetKey =
   | "multicam"
   | "ocp"
   | "mtp"
-  | "telo_mimetico";
+  | "telo_mimetico"
+  | "puma89";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "rain" | "grid" | "layered";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "cells" | "rain" | "grid" | "layered";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;
@@ -113,6 +114,20 @@ export function shardMesh(
   P: Preset,
   rng?: () => number,
 ): ShardMesh;
+/** 鱗図案 (genCells) の点群と密度の場。W×H は 512px・scale 1.0 基準の単位で、画素数に依存しない */
+export function cellSites(
+  w: number,
+  h: number,
+  seed: number,
+  scale: number,
+  P: Preset,
+): {
+  W: number;
+  H: number;
+  sites: { x: number; y: number; r: number }[];
+  /** 0 (最も細かい所) .. 1 (最も大きい所) */
+  size: (x: number, y: number) => number;
+};
 export function rasterShards(
   mesh: ShardMesh,
   w: number,

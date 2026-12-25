@@ -1,0 +1,95 @@
+{
+  "uses": {
+    "camo-mmdu02": {
+      "ja": "M-MDU-02 (セルビア)",
+      "en": "M-MDU-02 (Serbia)"
+    }
+  },
+  "colors": [
+    {
+      "id": "mmdu02-tan",
+      "name": "M-MDU-02 タン",
+      "nameEn": "M-MDU-02 Tan",
+      "std": "M-MDU-02 (実測)",
+      "stdEn": "M-MDU-02 (measured)",
+      "code": "mmdu02-1",
+      "hex": "#c4ae8f",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-mmdu02", "uniform"],
+        "country": ["rs"]
+      },
+      "note": "最も明るい版。M89 の緑の 1 つから置き換わった",
+      "noteEn": "Lightest color. Replaced one of the greens of the M89",
+      "source": "app プリセット実測値 (preset.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Serbia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/5/56/Serbia4.jpg)"
+    },
+    {
+      "id": "mmdu02-sage",
+      "name": "M-MDU-02 セージグリーン",
+      "nameEn": "M-MDU-02 Sage Green",
+      "std": "M-MDU-02 (実測)",
+      "stdEn": "M-MDU-02 (measured)",
+      "code": "mmdu02-2",
+      "hex": "#9e977a",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-mmdu02", "uniform"],
+        "country": ["rs"]
+      },
+      "note": "灰みのある淡い緑",
+      "noteEn": "Greyish light green",
+      "source": "app プリセット実測値 (preset.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Serbia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/5/56/Serbia4.jpg)"
+    },
+    {
+      "id": "mmdu02-green",
+      "name": "M-MDU-02 グリーン",
+      "nameEn": "M-MDU-02 Green",
+      "std": "M-MDU-02 (実測)",
+      "stdEn": "M-MDU-02 (measured)",
+      "code": "mmdu02-3",
+      "hex": "#768066",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-mmdu02", "uniform"],
+        "country": ["rs"]
+      },
+      "note": "2 つの緑のうち濃い方",
+      "noteEn": "The darker of the two greens",
+      "source": "app プリセット実測値 (preset.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Serbia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/5/56/Serbia4.jpg)"
+    },
+    {
+      "id": "mmdu02-brown",
+      "name": "M-MDU-02 ブラウン",
+      "nameEn": "M-MDU-02 Brown",
+      "std": "M-MDU-02 (実測)",
+      "stdEn": "M-MDU-02 (measured)",
+      "code": "mmdu02-4",
+      "hex": "#8a5f4c",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-mmdu02", "uniform"],
+        "country": ["rs"]
+      },
+      "note": "赤みのある茶",
+      "noteEn": "Reddish brown",
+      "source": "app プリセット実測値 (preset.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Serbia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/5/56/Serbia4.jpg)"
+    },
+    {
+      "id": "mmdu02-black",
+      "name": "M-MDU-02 ブラック",
+      "nameEn": "M-MDU-02 Black",
+      "std": "M-MDU-02 (実測)",
+      "stdEn": "M-MDU-02 (measured)",
+      "code": "mmdu02-5",
+      "hex": "#323037",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-mmdu02", "uniform"],
+        "country": ["rs"]
+      },
+      "note": "他の色と同じ大きさの塊になる",
+      "noteEn": "Forms shapes as large as the other colors",
+      "source": "app プリセット実測値 (preset.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Serbia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/5/56/Serbia4.jpg)"
+    }
+  ]
+}

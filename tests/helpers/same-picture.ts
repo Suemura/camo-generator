@@ -1,5 +1,5 @@
 // 「同じ絵を別の画素数で描いたもの」かどうかの判定 (reference-size*.test.ts 用)
-import { expect } from "vitest";
+import { expect, it } from "vitest";
 import {
   type GenResult,
   generate,
@@ -61,4 +61,20 @@ export function expectSamePicture(key: PresetKey, scale: number, seed = 1234, ti
   expect(misplaced(a, b, PRESETS[key].colors.length), key).toBeLessThan(0.02);
   // セルグリッドは SVG の元データでもあるので完全に一致させる
   expect(b.grid?.cellColor).toEqual(a.grid?.cellColor);
+}
+
+export const testSamePicture = (key: PresetKey) => it(key, () => expectSamePicture(key, 1));
+
+/** 手法の中で新しい経路を通るプリセット用の追加検査 */
+export function testSamePictureMore(key: PresetKey) {
+  it(`${key} (模様スケール 0.7 / 2)`, () => {
+    expectSamePicture(key, 0.7, 777);
+    expectSamePicture(key, 2, 777);
+  });
+  it(`${key} (タイルにしない)`, () => expectSamePicture(key, 1, 777, false));
+  it(`${key}: 出力寸法と同じ基準寸法は、省略したのと同じ`, () => {
+    const plain = generate(key, 192, 160, 777, 1);
+    const same = generate(key, 192, 160, 777, 1, { ref: { w: 192, h: 160 } });
+    expect(same.index).toEqual(plain.index);
+  });
 }

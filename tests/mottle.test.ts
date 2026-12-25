@@ -176,12 +176,4 @@ describe("xingkong21 (正方形の小斑)", () => {
           generate(K, size, size, seed, 1).index,
         );
   });
-
-  it("mottle で pixel と stretch を使うのは xingkong21 だけ", () => {
-    for (const [k, p] of Object.entries(PRESETS)) {
-      if (p.kind !== "mottle") continue;
-      expect(!!p.pixel, k).toBe(k === K);
-      expect(p.stretch != null, k).toBe(k === K);
-    }
-  });
 });

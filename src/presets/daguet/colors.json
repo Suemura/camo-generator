@@ -1,0 +1,61 @@
+{
+  "uses": {
+    "camo-daguet": {
+      "ja": "ダゲ (フランス)",
+      "en": "Daguet (France)"
+    }
+  },
+  "colors": [
+    {
+      "id": "daguet-lbeige",
+      "name": "ダゲ ライトベージュ",
+      "nameEn": "Daguet Light Beige",
+      "std": "ダゲ (実測)",
+      "stdEn": "Daguet (measured)",
+      "code": "daguet-1",
+      "hex": "#d3b18e",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-daguet", "uniform"],
+        "country": ["fr"]
+      },
+      "note": "地色。最大面積",
+      "noteEn": "Ground color. Largest area",
+      "source": "app プリセット実測値 (preset.js)。node tools/extract-palette.mjs refs/private/daguet3.png 3 --core=2。参照は Wikimedia Commons「Bariolage Désert.png」(Youri BRIAND、CC0、https://commons.wikimedia.org/wiki/File:Bariolage_D%C3%A9sert.png) の図で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "daguet-dbeige",
+      "name": "ダゲ ダークベージュ",
+      "nameEn": "Daguet Dark Beige",
+      "std": "ダゲ (実測)",
+      "stdEn": "Daguet (measured)",
+      "code": "daguet-2",
+      "hex": "#a29275",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-daguet", "uniform"],
+        "country": ["fr"]
+      },
+      "note": "横に長い帯",
+      "noteEn": "Long horizontal bands",
+      "source": "app プリセット実測値 (preset.js)。node tools/extract-palette.mjs refs/private/daguet3.png 3 --core=2。参照は Wikimedia Commons「Bariolage Désert.png」(Youri BRIAND、CC0、https://commons.wikimedia.org/wiki/File:Bariolage_D%C3%A9sert.png) の図で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "daguet-brown",
+      "name": "ダゲ ブラウン",
+      "nameEn": "Daguet Brown",
+      "std": "ダゲ (実測)",
+      "stdEn": "Daguet (measured)",
+      "code": "daguet-3",
+      "hex": "#5b3d3a",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-daguet", "uniform"],
+        "country": ["fr"]
+      },
+      "note": "暗いベージュに寄り添う横長の帯",
+      "noteEn": "Horizontal bands running along the dark beige ones",
+      "source": "app プリセット実測値 (preset.js)。node tools/extract-palette.mjs refs/private/daguet3.png 3 --core=2。参照は Wikimedia Commons「Bariolage Désert.png」(Youri BRIAND、CC0、https://commons.wikimedia.org/wiki/File:Bariolage_D%C3%A9sert.png) の図で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

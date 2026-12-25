@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-lizard": {
+      "ja": "リザード (TAP47)",
+      "en": "Lizard (TAP47)"
+    }
+  },
+  "colors": [
+    {
+      "id": "lizard-lightkhaki",
+      "name": "リザード ライトカーキ",
+      "nameEn": "Lizard Light Khaki",
+      "std": "リザード TAP47 (実測)",
+      "stdEn": "Lizard TAP47 (measured)",
+      "code": "lizard-1",
+      "hex": "#b9b18c",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-lizard", "uniform"],
+        "country": ["fr"]
+      },
+      "note": "地色 (実測 28%)。ブラッシュストロークより占める面積が小さい",
+      "noteEn": "Ground color (measured 28%). Occupies less area than in Rhodesian Brushstroke",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/lizard.png 4 --max-edge=1200 --core=2。参照画像は Wikimedia Commons 「French Lizard Pattern Swatch from the 1950s.png」CC0 1.0)"
+    },
+    {
+      "id": "lizard-brown",
+      "name": "リザード ブラウン",
+      "nameEn": "Lizard Brown",
+      "std": "リザード TAP47 (実測)",
+      "stdEn": "Lizard TAP47 (measured)",
+      "code": "lizard-2",
+      "hex": "#90664c",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-lizard", "uniform"],
+        "country": ["fr"]
+      },
+      "note": "カーキ地に刷ったブラウンの筆跡 (実測 26%)",
+      "noteEn": "Brown brushstrokes printed on the khaki ground (measured 26%)",
+      "source": "同上"
+    },
+    {
+      "id": "lizard-green",
+      "name": "リザード グリーン",
+      "nameEn": "Lizard Green",
+      "std": "リザード TAP47 (実測)",
+      "stdEn": "Lizard TAP47 (measured)",
+      "code": "lizard-3",
+      "hex": "#6d7348",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-lizard", "uniform"],
+        "country": ["fr"]
+      },
+      "note": "水平寄りに長く伸びるグリーンの筆跡 (実測 23%)",
+      "noteEn": "Green brushstrokes stretched long and nearly horizontal (measured 23%)",
+      "source": "同上"
+    },
+    {
+      "id": "lizard-darkbrown",
+      "name": "リザード ダークブラウン",
+      "nameEn": "Lizard Dark Brown",
+      "std": "リザード TAP47 (実測)",
+      "stdEn": "Lizard TAP47 (measured)",
+      "code": "lizard-4",
+      "hex": "#76523c",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-lizard", "uniform"],
+        "country": ["fr"]
+      },
+      "note": "グリーンの上にブラウンを重ね刷りした部分 (実測 23%)。ブラウンと 2 色に分かれるのが実物の特徴",
+      "noteEn": "Where brown is overprinted on green (measured 23%). Splitting into two colors alongside the brown is a feature of the real pattern",
+      "source": "同上"
+    }
+  ]
+}

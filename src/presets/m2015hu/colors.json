@@ -1,0 +1,129 @@
+{
+  "uses": {
+    "camo-m2015hu": {
+      "ja": "2015M (ハンガリー)",
+      "en": "2015M (Hungary)"
+    }
+  },
+  "colors": [
+    {
+      "id": "m2015hu-sand",
+      "name": "2015M サンド",
+      "nameEn": "2015M Sand",
+      "std": "2015M (実測)",
+      "stdEn": "2015M (measured)",
+      "code": "m2015hu-1",
+      "hex": "#b3a47d",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-m2015hu", "uniform"],
+        "country": ["hu"]
+      },
+      "note": "最大面積の地色",
+      "noteEn": "Ground color. Largest area",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/m2015hu.jpg 8 --core --max-edge=500)。参照は Wikimedia Commons「HunCam-2015.jpg」(https://commons.wikimedia.org/wiki/File:HunCam-2015.jpg、CC BY-SA 4.0、Duke83。図案の画像) の 500px 版で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "m2015hu-darktan",
+      "name": "2015M ダークタン",
+      "nameEn": "2015M Dark Tan",
+      "std": "2015M (実測)",
+      "stdEn": "2015M (measured)",
+      "code": "m2015hu-2",
+      "hex": "#9f885c",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-m2015hu", "uniform"],
+        "country": ["hu"]
+      },
+      "note": "地色と重なる暗い側のタン",
+      "noteEn": "Darker tan overlapping the ground color",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/m2015hu.jpg 8 --core --max-edge=500)。参照は Wikimedia Commons「HunCam-2015.jpg」(https://commons.wikimedia.org/wiki/File:HunCam-2015.jpg、CC BY-SA 4.0、Duke83。図案の画像) の 500px 版で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "m2015hu-copper",
+      "name": "2015M カッパーブラウン",
+      "nameEn": "2015M Copper Brown",
+      "std": "2015M (実測)",
+      "stdEn": "2015M (measured)",
+      "code": "m2015hu-3",
+      "hex": "#8a6433",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-m2015hu", "uniform"],
+        "country": ["hu"]
+      },
+      "note": "角張った塊。内側にタンの小さい抜きがある",
+      "noteEn": "Angular patches with small tan openings",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/m2015hu.jpg 8 --core --max-edge=500)。参照は Wikimedia Commons「HunCam-2015.jpg」(https://commons.wikimedia.org/wiki/File:HunCam-2015.jpg、CC BY-SA 4.0、Duke83。図案の画像) の 500px 版で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "m2015hu-olive",
+      "name": "2015M オリーブ",
+      "nameEn": "2015M Olive",
+      "std": "2015M (実測)",
+      "stdEn": "2015M (measured)",
+      "code": "m2015hu-4",
+      "hex": "#877b4b",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-m2015hu", "uniform"],
+        "country": ["hu"]
+      },
+      "note": "タンの面に重なる中間色",
+      "noteEn": "Mid tone overlapping the tan areas",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/m2015hu.jpg 8 --core --max-edge=500)。参照は Wikimedia Commons「HunCam-2015.jpg」(https://commons.wikimedia.org/wiki/File:HunCam-2015.jpg、CC BY-SA 4.0、Duke83。図案の画像) の 500px 版で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "m2015hu-green",
+      "name": "2015M グリーン",
+      "nameEn": "2015M Green",
+      "std": "2015M (実測)",
+      "stdEn": "2015M (measured)",
+      "code": "m2015hu-5",
+      "hex": "#586031",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-m2015hu", "uniform"],
+        "country": ["hu"]
+      },
+      "note": "角の尖った大きな塊",
+      "noteEn": "Large patches with pointed corners",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/m2015hu.jpg 8 --core --max-edge=500)。参照は Wikimedia Commons「HunCam-2015.jpg」(https://commons.wikimedia.org/wiki/File:HunCam-2015.jpg、CC BY-SA 4.0、Duke83。図案の画像) の 500px 版で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "m2015hu-darkbrown",
+      "name": "2015M ダークブラウン",
+      "nameEn": "2015M Dark Brown",
+      "std": "2015M (実測)",
+      "stdEn": "2015M (measured)",
+      "code": "m2015hu-6",
+      "hex": "#5a3a2e",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-m2015hu", "uniform"],
+        "country": ["hu"]
+      },
+      "note": "鋭く曲がり、端が途切れる枝",
+      "noteEn": "Sharply bent branches that break up at the ends",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/m2015hu.jpg 8 --core --max-edge=500)。参照は Wikimedia Commons「HunCam-2015.jpg」(https://commons.wikimedia.org/wiki/File:HunCam-2015.jpg、CC BY-SA 4.0、Duke83。図案の画像) の 500px 版で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "m2015hu-cream",
+      "name": "2015M クリーム",
+      "nameEn": "2015M Cream",
+      "std": "2015M (実測)",
+      "stdEn": "2015M (measured)",
+      "code": "m2015hu-7",
+      "hex": "#dbd2ab",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-m2015hu", "uniform"],
+        "country": ["hu"]
+      },
+      "note": "最も明るい細片と小石状の群れ",
+      "noteEn": "Lightest color. Slivers and pebble-like clusters",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/m2015hu.jpg 8 --core --max-edge=500)。参照は Wikimedia Commons「HunCam-2015.jpg」(https://commons.wikimedia.org/wiki/File:HunCam-2015.jpg、CC BY-SA 4.0、Duke83。図案の画像) の 500px 版で、測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

@@ -2,14 +2,17 @@
 // 出力の画素数は描く細かさだけに効く。アプリは 3 つとも同じ基準寸法を渡す。
 // 重いクイルト系は reference-size-quilt.test.ts に分けて並列に走らせる。
 import { describe, expect, it } from "vitest";
-import { generate, PRESETS, type PresetKey } from "../src/core/camo.js";
+import { PRESETS, type PresetKey } from "../src/core/camo.js";
 import { previewSize, referenceSize, shareSize } from "../src/lib/generate";
 import { generateRequest } from "../src/lib/request";
 import { DEFAULT_STATE, LIMITS } from "../src/lib/state";
-import { expectSamePicture, KEYS } from "./helpers/same-picture";
+import { KEYS, testSamePicture, testSamePictureMore } from "./helpers/same-picture";
 
 const FAST = KEYS.filter((k) => PRESETS[k].kind !== "quilt");
-/** 手法ごとに 1 つと、手法の中で別の経路を通るもの */
+/**
+ * 手法ごとに 1 つと、手法の中で別の経路を通るもの。
+ * 新しく足す分は tests/presets/<key>.test.ts で testSamePictureMore を呼ぶ (ここへの追記は PR どうしの衝突になる)
+ */
 const SAMPLES = [
   ...new Map(FAST.map((k) => [PRESETS[k].kind, k])).values(),
   ...([
@@ -39,17 +42,8 @@ const SAMPLES = [
 ] as PresetKey[];
 
 describe("基準寸法: 出力の画素数を変えても同じ絵", () => {
-  it.each(FAST)("%s", (key) => expectSamePicture(key, 1));
-  it.each(SAMPLES)("%s (模様スケール 0.7 / 2)", (key) => {
-    expectSamePicture(key, 0.7, 777);
-    expectSamePicture(key, 2, 777);
-  });
-  it.each(SAMPLES)("%s (タイルにしない)", (key) => expectSamePicture(key, 1, 777, false));
-  it.each(SAMPLES)("%s: 出力寸法と同じ基準寸法は、省略したのと同じ", (key) => {
-    const plain = generate(key, 192, 160, 777, 1);
-    const same = generate(key, 192, 160, 777, 1, { ref: { w: 192, h: 160 } });
-    expect(same.index).toEqual(plain.index);
-  });
+  for (const key of FAST) testSamePicture(key);
+  for (const key of SAMPLES) testSamePictureMore(key);
 });
 
 describe("生成要求の寸法", () => {

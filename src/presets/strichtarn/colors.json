@@ -1,0 +1,44 @@
+{
+  "uses": {
+    "camo-strichtarn": {
+      "ja": "シュトリヒタルン (Strichtarn)",
+      "en": "Strichtarn"
+    }
+  },
+  "colors": [
+    {
+      "id": "strichtarn-greybeige",
+      "name": "シュトリヒタルン グレーベージュ",
+      "nameEn": "Strichtarn Grey Beige",
+      "std": "シュトリヒタルン (実測)",
+      "stdEn": "Strichtarn (measured)",
+      "code": "strichtarn-1",
+      "hex": "#a69986",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-strichtarn", "uniform"],
+        "country": ["dd"]
+      },
+      "note": "地色 (約 81%)。退色で緑味が抜けた個体ではベージュ寄りになる",
+      "noteEn": "Ground color (about 81%). On faded examples the green tint is lost and it leans toward beige",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs refs/private/strichtarn_crop2.jpg 2 --max-edge=1024 --core=2`。参照画像は Wikimedia Commons「Strichtarn.JPG」CC BY-SA 3.0 (Joan Rocaguinard) の制服写真から皺・影・ポケットを除いた切り出し。同「Rain pattern.jpg」CC BY-SA 3.0 の k=2 実測 #a69887 / #735e4c とほぼ一致。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "strichtarn-redbrown",
+      "name": "シュトリヒタルン レッドブラウン",
+      "nameEn": "Strichtarn Red Brown",
+      "std": "シュトリヒタルン (実測)",
+      "stdEn": "Strichtarn (measured)",
+      "code": "strichtarn-2",
+      "hex": "#755a45",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-strichtarn", "uniform"],
+        "country": ["dd"]
+      },
+      "note": "縦ダッシュ (約 19%)",
+      "noteEn": "Vertical dashes (about 19%)",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs refs/private/strichtarn_crop2.jpg 2 --max-edge=1024 --core=2`。参照画像は Wikimedia Commons「Strichtarn.JPG」CC BY-SA 3.0 (Joan Rocaguinard) の制服写真から皺・影・ポケットを除いた切り出し。同「Rain pattern.jpg」CC BY-SA 3.0 の k=2 実測 #a69887 / #735e4c とほぼ一致。画像はリポジトリに含めない)"
+    }
+  ]
+}

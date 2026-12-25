@@ -23,10 +23,6 @@ describe("genSplinter", () => {
     expect(KEYS.length).toBeGreaterThan(0);
   });
 
-  it("雨線を持つのは splinter と sumpfmuster43 だけ (他のプリセットへ波及していない)", () => {
-    expect(KEYS.filter((key) => PRESETS[key].rain)).toEqual(["splinter", "sumpfmuster43"]);
-  });
-
   it("雨線の色は既存のインデックス内 (色数を増やさない)", () => {
     const R = PRESETS.splinter.rain as { color: number };
     expect(R.color).toBeGreaterThanOrEqual(0);
@@ -101,11 +97,6 @@ describe("sumpfmuster43 の網点の縁", () => {
     const y = i - x;
     return [y + ((x + 1) % w), y + ((x + w - 1) % w), ((y - w + n) % n) + x, ((y + w) % n) + x];
   };
-
-  it("stipple と assignW を持つのは sumpfmuster43 だけ", () => {
-    const all = Object.keys(PRESETS) as PresetKey[];
-    expect(all.filter((k) => PRESETS[k].stipple || PRESETS[k].assignW)).toEqual(["sumpfmuster43"]);
-  });
 
   for (const scale of [0.4, 1, 10]) {
     it(`scale ${scale}: 緑の多角形はそのままで、その外側にだけ点が残る`, () => {

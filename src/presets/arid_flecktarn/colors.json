@@ -1,0 +1,89 @@
+{
+  "colors": [
+    {
+      "id": "arid-flecktarn-sand",
+      "name": "Arid フレックターン ペールサンド",
+      "nameEn": "Arid Flecktarn Pale Sand",
+      "std": "Arid フレックターン (実測)",
+      "stdEn": "Arid Flecktarn (measured)",
+      "code": "arid-flecktarn-1",
+      "hex": "#d8d1c0",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-flecktarn", "uniform"],
+        "country": ["de"]
+      },
+      "note": "独図案の地色スロット (約 22%)",
+      "noteEn": "Ground color slot of the German pattern (about 22%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/arid_flecktarn.png 5 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "arid-flecktarn-khaki",
+      "name": "Arid フレックターン カーキ",
+      "nameEn": "Arid Flecktarn Khaki",
+      "std": "Arid フレックターン (実測)",
+      "stdEn": "Arid Flecktarn (measured)",
+      "code": "arid-flecktarn-2",
+      "hex": "#ae9c70",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-flecktarn", "uniform"],
+        "country": ["de"]
+      },
+      "note": "グリーン版に相当するスロット (約 24%)",
+      "noteEn": "Slot corresponding to the green plate (about 24%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/arid_flecktarn.png 5 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "arid-flecktarn-brown",
+      "name": "Arid フレックターン ブラウン",
+      "nameEn": "Arid Flecktarn Brown",
+      "std": "Arid フレックターン (実測)",
+      "stdEn": "Arid Flecktarn (measured)",
+      "code": "arid-flecktarn-3",
+      "hex": "#6b4935",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-flecktarn", "uniform"],
+        "country": ["de"]
+      },
+      "note": "レッドブラウン版に相当し最大面積 (約 30%)",
+      "noteEn": "Corresponds to the red-brown plate; largest area (about 30%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/arid_flecktarn.png 5 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "arid-flecktarn-green",
+      "name": "Arid フレックターン ミッドグリーン",
+      "nameEn": "Arid Flecktarn Mid Green",
+      "std": "Arid フレックターン (実測)",
+      "stdEn": "Arid Flecktarn (measured)",
+      "code": "arid-flecktarn-4",
+      "hex": "#486838",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-flecktarn", "uniform"],
+        "country": ["de"]
+      },
+      "note": "ダークグリーン版に相当 (約 18%)",
+      "noteEn": "Corresponds to the dark green plate (about 18%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/arid_flecktarn.png 5 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "arid-flecktarn-dbrown",
+      "name": "Arid フレックターン ダークブラウン",
+      "nameEn": "Arid Flecktarn Dark Brown",
+      "std": "Arid フレックターン (実測)",
+      "stdEn": "Arid Flecktarn (measured)",
+      "code": "arid-flecktarn-5",
+      "hex": "#3a2112",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-flecktarn", "uniform"],
+        "country": ["de"]
+      },
+      "note": "ブラック版に相当 (約 6%)",
+      "noteEn": "Corresponds to the black plate (about 6%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/arid_flecktarn.png 5 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    }
+  ]
+}

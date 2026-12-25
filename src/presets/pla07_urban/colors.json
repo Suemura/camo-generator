@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-pla07-urban": {
+      "ja": "07 式 城市",
+      "en": "Type 07 Urban"
+    }
+  },
+  "colors": [
+    {
+      "id": "pla07-urban-slate",
+      "name": "07 式 城市迷彩 スレートグレー",
+      "nameEn": "Type 07 Urban Slate Grey",
+      "std": "07 式 (実測)",
+      "stdEn": "Type 07 (measured)",
+      "code": "type07u-1",
+      "hex": "#789099",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-pla07-urban", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "地色。海洋型のブルーに対応する",
+      "noteEn": "Ground color. Corresponds to the blue of the ocean pattern",
+      "source": "app プリセット実測値 (preset.js)。林地・城市を含む 6 配色のズボンを並べた布写真の平坦部の中央値に、同じ写真に写る通用・荒漠のズボンを基準にしたチャンネル別の補正を掛けた近似値。参照画像は Wikimedia Commons 「Variants of Chinese Type 07 camouflage patterns..jpg」CC BY-SA 4.0 (Ultrasunyuan)。画像はリポジトリに含めない"
+    },
+    {
+      "id": "pla07-urban-navy",
+      "name": "07 式 城市迷彩 ネイビーブルー",
+      "nameEn": "Type 07 Urban Navy Blue",
+      "std": "07 式 (実測)",
+      "stdEn": "Type 07 (measured)",
+      "code": "type07u-2",
+      "hex": "#0f3c65",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-pla07-urban", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "大きな塊。海洋型の白に対応し、明度が反転する",
+      "noteEn": "Large clusters. Corresponds to the white of the ocean pattern, with lightness inverted",
+      "source": "app プリセット実測値 (preset.js)。林地・城市を含む 6 配色のズボンを並べた布写真の平坦部の中央値に、同じ写真に写る通用・荒漠のズボンを基準にしたチャンネル別の補正を掛けた近似値。参照画像は Wikimedia Commons 「Variants of Chinese Type 07 camouflage patterns..jpg」CC BY-SA 4.0 (Ultrasunyuan)。画像はリポジトリに含めない"
+    },
+    {
+      "id": "pla07-urban-darkgreen",
+      "name": "07 式 城市迷彩 ダークグリーン",
+      "nameEn": "Type 07 Urban Dark Green",
+      "std": "07 式 (実測)",
+      "stdEn": "Type 07 (measured)",
+      "code": "type07u-3",
+      "hex": "#183138",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-pla07-urban", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "地に散る小片。黒に近い青緑",
+      "noteEn": "Small pieces scattered on the ground. A near-black blue green",
+      "source": "app プリセット実測値 (preset.js)。林地・城市を含む 6 配色のズボンを並べた布写真の平坦部の中央値に、同じ写真に写る通用・荒漠のズボンを基準にしたチャンネル別の補正を掛けた近似値。参照画像は Wikimedia Commons 「Variants of Chinese Type 07 camouflage patterns..jpg」CC BY-SA 4.0 (Ultrasunyuan)。画像はリポジトリに含めない"
+    },
+    {
+      "id": "pla07-urban-pale",
+      "name": "07 式 城市迷彩 ペールブルーグレー",
+      "nameEn": "Type 07 Urban Pale Blue Grey",
+      "std": "07 式 (実測)",
+      "stdEn": "Type 07 (measured)",
+      "code": "type07u-4",
+      "hex": "#c7d7d4",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-pla07-urban", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "面積最小の最明色。海洋型のタンに対応する",
+      "noteEn": "Smallest area and lightest color. Corresponds to the tan of the ocean pattern",
+      "source": "app プリセット実測値 (preset.js)。林地・城市を含む 6 配色のズボンを並べた布写真の平坦部の中央値に、同じ写真に写る通用・荒漠のズボンを基準にしたチャンネル別の補正を掛けた近似値。参照画像は Wikimedia Commons 「Variants of Chinese Type 07 camouflage patterns..jpg」CC BY-SA 4.0 (Ultrasunyuan)。画像はリポジトリに含めない"
+    }
+  ]
+}

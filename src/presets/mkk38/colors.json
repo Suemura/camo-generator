@@ -1,0 +1,44 @@
+{
+  "uses": {
+    "camo-mkk38": {
+      "ja": "MKK アメーバ (ソ連 1938)",
+      "en": "MKK “Amoeba” (USSR 1938)"
+    }
+  },
+  "colors": [
+    {
+      "id": "mkk38-khaki",
+      "name": "MKK アメーバ カーキ",
+      "nameEn": "MKK Amoeba Khaki",
+      "std": "MKK アメーバ (実測)",
+      "stdEn": "MKK Amoeba (measured)",
+      "code": "mkk38-1",
+      "hex": "#bea164",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-mkk38", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "地色。広い無地の面",
+      "noteEn": "Ground color. Broad plain areas",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <透かしの帯 y 280〜325 を除いた refs/private/mkk38.jpg> 2 --core=3 --median=7 --chroma=3 --max-edge=600)。参照は Camopedia「Ussr1.jpg」(https://www.camopedia.org/images/d/d5/Ussr1.jpg、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "mkk38-redbrown",
+      "name": "MKK アメーバ レッドブラウン",
+      "nameEn": "MKK Amoeba Red Brown",
+      "std": "MKK アメーバ (実測)",
+      "stdEn": "MKK Amoeba (measured)",
+      "code": "mkk38-2",
+      "hex": "#8f6f5d",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-mkk38", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "突起を伸ばした大きな塊",
+      "noteEn": "Large lobed blobs",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <透かしの帯 y 280〜325 を除いた refs/private/mkk38.jpg> 2 --core=3 --median=7 --chroma=3 --max-edge=600)。参照は Camopedia「Ussr1.jpg」(https://www.camopedia.org/images/d/d5/Ussr1.jpg、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

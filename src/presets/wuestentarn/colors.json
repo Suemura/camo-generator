@@ -1,0 +1,61 @@
+{
+  "uses": {
+    "camo-wuestentarn": {
+      "ja": "ヴュステンターン (3 色デザート)",
+      "en": "Wüstentarn (3-color desert)"
+    }
+  },
+  "colors": [
+    {
+      "id": "wuestentarn-tan",
+      "name": "ヴュステンターン タン",
+      "nameEn": "Wüstentarn Tan",
+      "std": "ヴュステンターン (実測)",
+      "stdEn": "Wüstentarn (measured)",
+      "code": "wuestentarn-1",
+      "hex": "#baaf9d",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-wuestentarn", "uniform"],
+        "country": ["de"]
+      },
+      "note": "地布の色 (可視面積 約 50%)。フレックターンの倍近く地が残る",
+      "noteEn": "Color of the base fabric (visible area about 50%). Nearly twice as much ground remains as in Flecktarn",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/wuestentarn_swatch.png 5 --core=2。k=3 だと輪郭の混色クラスタに 1 枠取られてグリーンが落ちるため k=5 まで上げ、内部画素を持つ 3 クラスタを採る。参照画像は Wikimedia Commons 「Tropentarn.png」CC BY-SA 4.0)"
+    },
+    {
+      "id": "wuestentarn-darkgreen",
+      "name": "ヴュステンターン ダークグリーン",
+      "nameEn": "Wüstentarn Dark Green",
+      "std": "ヴュステンターン (実測)",
+      "stdEn": "Wüstentarn (measured)",
+      "code": "wuestentarn-2",
+      "hex": "#405a35",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-wuestentarn", "uniform"],
+        "country": ["de"]
+      },
+      "note": "1 版目 (約 21%)。ひとつの大きな塊としてだけ現れ、他の領域には出ない",
+      "noteEn": "First plate (about 21%). Appears only as a single large cluster and nowhere else",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/wuestentarn_swatch.png 5 --core=2。k=3 だと輪郭の混色クラスタに 1 枠取られてグリーンが落ちるため k=5 まで上げ、内部画素を持つ 3 クラスタを採る。参照画像は Wikimedia Commons 「Tropentarn.png」CC BY-SA 4.0)"
+    },
+    {
+      "id": "wuestentarn-redbrown",
+      "name": "ヴュステンターン レッドブラウン",
+      "nameEn": "Wüstentarn Red Brown",
+      "std": "ヴュステンターン (実測)",
+      "stdEn": "Wüstentarn (measured)",
+      "code": "wuestentarn-3",
+      "hex": "#68391e",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-wuestentarn", "uniform"],
+        "country": ["de"]
+      },
+      "note": "2 版目 (約 26%)。全面に散り、疎密はあるが塊にはならない",
+      "noteEn": "Second plate (about 26%). Scattered across the whole surface, varying in density but never forming clusters",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/wuestentarn_swatch.png 5 --core=2。k=3 だと輪郭の混色クラスタに 1 枠取られてグリーンが落ちるため k=5 まで上げ、内部画素を持つ 3 クラスタを採る。参照画像は Wikimedia Commons 「Tropentarn.png」CC BY-SA 4.0)"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 // 決定性テスト: 同一シード → 同一 index マップ。生成結果が変わればここが落ちる。
 // 意図した変更なら目視確認のうえスナップショットを更新する (vitest -u)。新しい知見は docs/01-tech-verification.md へ。
 import { createHash } from "node:crypto";
+import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { generate, PRESETS, type PresetKey, registerSources } from "../src/core/camo.js";
 import * as digsrc from "../src/core/digsrc.js";
@@ -44,11 +45,15 @@ describe("generate() は決定的", () => {
     // 異方サンプリングが無効化されると両者が一致してしまうため、その回帰を検知する
     expect(sha(base("cce"))).not.toBe(sha(base("woodland")));
   });
-  it("index マップのハッシュ (回帰スナップショット)", () => {
+  // 1 プリセット 1 ファイル。1 つにまとめると、プリセットを足す PR どうしが必ず衝突する
+  it.each(keys)("%s: index マップのハッシュ (回帰スナップショット)", async (key) => {
     // 使い回さず作り直す。先に走った別プリセットの生成が共有状態を壊す回帰も、ここで検知する
-    const snap = Object.fromEntries(
-      keys.map((k) => [k, sha(generate(k, 256, 256, 1234, 1.0).index)]),
-    );
-    expect(snap).toMatchSnapshot();
+    const hash = sha(generate(key, 256, 256, 1234, 1.0).index);
+    await expect(`${hash}\n`).toMatchFileSnapshot(`./__snapshots__/presets/${key}.sha1`);
+  });
+  it("消したプリセットのハッシュが残っていない (回帰スナップショット)", () => {
+    const files = readdirSync(new URL("./__snapshots__/presets", import.meta.url));
+    const known = new Set(keys.map((k) => `${k}.sha1`));
+    expect(files.filter((f) => !known.has(f))).toEqual([]);
   });
 });

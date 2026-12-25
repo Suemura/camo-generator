@@ -1,0 +1,95 @@
+{
+  "uses": {
+    "camo-jigsaw56": {
+      "ja": "ジグソー m/56 (ベルギー)",
+      "en": "Jigsaw m/56 (Belgium)"
+    }
+  },
+  "colors": [
+    {
+      "id": "jigsaw56-green",
+      "name": "ジグソー m/56 グリーン",
+      "nameEn": "Jigsaw m/56 Green",
+      "std": "ジグソー m/56 (実測)",
+      "stdEn": "Jigsaw m/56 (measured)",
+      "code": "jigsaw56-1",
+      "hex": "#47766a",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-jigsaw56", "uniform"],
+        "country": ["be"]
+      },
+      "note": "青みの緑。赤褐色とほぼ同じ面積",
+      "noteEn": "Bluish green. About the same area as the red brown",
+      "source": "app プリセット実測値 (preset.js、参照中央の透かしの帯 (y 280〜324) を除いた画像に node tools/extract-palette.mjs <画像> 6 --core=1 --max-edge=600 --median=3 --chroma=3)。参照は Camopedia「Belgium4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/3/3a/Belgium4.jpg)"
+    },
+    {
+      "id": "jigsaw56-redbrown",
+      "name": "ジグソー m/56 レッドブラウン",
+      "nameEn": "Jigsaw m/56 Red Brown",
+      "std": "ジグソー m/56 (実測)",
+      "stdEn": "Jigsaw m/56 (measured)",
+      "code": "jigsaw56-2",
+      "hex": "#8d6361",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-jigsaw56", "uniform"],
+        "country": ["be"]
+      },
+      "note": "緑・カーキと噛み合う大きな塊",
+      "noteEn": "Large shapes that interlock with the green and khaki",
+      "source": "app プリセット実測値 (preset.js、参照中央の透かしの帯 (y 280〜324) を除いた画像に node tools/extract-palette.mjs <画像> 6 --core=1 --max-edge=600 --median=3 --chroma=3)。参照は Camopedia「Belgium4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/3/3a/Belgium4.jpg)"
+    },
+    {
+      "id": "jigsaw56-khaki",
+      "name": "ジグソー m/56 カーキグリーン",
+      "nameEn": "Jigsaw m/56 Khaki Green",
+      "std": "ジグソー m/56 (実測)",
+      "stdEn": "Jigsaw m/56 (measured)",
+      "code": "jigsaw56-3",
+      "hex": "#b5ad6d",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-jigsaw56", "uniform"],
+        "country": ["be"]
+      },
+      "note": "黄みの強い明るい塊。白い縁は上と左の辺で目立つ",
+      "noteEn": "Bright yellowish shapes. The white edging is most visible on their upper and left sides",
+      "source": "app プリセット実測値 (preset.js、参照中央の透かしの帯 (y 280〜324) を除いた画像に node tools/extract-palette.mjs <画像> 6 --core=1 --max-edge=600 --median=3 --chroma=3)。参照は Camopedia「Belgium4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/3/3a/Belgium4.jpg)"
+    },
+    {
+      "id": "jigsaw56-black",
+      "name": "ジグソー m/56 ブラック",
+      "nameEn": "Jigsaw m/56 Black",
+      "std": "ジグソー m/56 (実測)",
+      "stdEn": "Jigsaw m/56 (measured)",
+      "code": "jigsaw56-4",
+      "hex": "#59575e",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-jigsaw56", "uniform"],
+        "country": ["be"]
+      },
+      "note": "境目に沿う帯状の影。写真では光沢と褪色で灰色寄りに写る",
+      "noteEn": "Shadow-like bands along the borders. Looks greyish in the photo because of sheen and fading",
+      "source": "app プリセット実測値 (preset.js、参照中央の透かしの帯 (y 280〜324) を除いた画像に node tools/extract-palette.mjs <画像> 6 --core=1 --max-edge=600 --median=3 --chroma=3)。参照は Camopedia「Belgium4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/3/3a/Belgium4.jpg)"
+    },
+    {
+      "id": "jigsaw56-white",
+      "name": "ジグソー m/56 ホワイト",
+      "nameEn": "Jigsaw m/56 White",
+      "std": "ジグソー m/56 (実測)",
+      "stdEn": "Jigsaw m/56 (measured)",
+      "code": "jigsaw56-5",
+      "hex": "#faf8ea",
+      "tags": {
+        "hue": "other",
+        "use": ["camo-jigsaw56", "uniform"],
+        "country": ["be"]
+      },
+      "note": "境目の細い線。最も明るい部分の実測で、色が飛んでいる可能性がある",
+      "noteEn": "Thin lines along the borders. Measured on the brightest part of the photo, so it may be overexposed",
+      "source": "app プリセット実測値 (preset.js、参照中央の透かしの帯 (y 280〜324) を除いた画像に node tools/extract-palette.mjs <画像> 6 --core=1 --max-edge=600 --median=3 --chroma=3)。参照は Camopedia「Belgium4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/3/3a/Belgium4.jpg)"
+    }
+  ]
+}

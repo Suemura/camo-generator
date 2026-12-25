@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-pla99_navy": {
+      "ja": "99 式 海洋迷彩 (中国)",
+      "en": "Type 99 Navy (China)"
+    }
+  },
+  "colors": [
+    {
+      "id": "pla99-navy-pale-lavender",
+      "name": "99 式 海洋 ペールラベンダー",
+      "nameEn": "Type 99 Navy Pale Lavender",
+      "std": "99 式 海洋 (実測)",
+      "stdEn": "Type 99 Navy (measured)",
+      "code": "pla99_navy-1",
+      "hex": "#d3dbec",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-pla99_navy", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "最も明るい版。M81 のサンドに当たる",
+      "noteEn": "Lightest layer, in place of sand in M81",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=3 --max-edge=600 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China33.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "pla99-navy-slate-blue",
+      "name": "99 式 海洋 スレートブルー",
+      "nameEn": "Type 99 Navy Slate Blue",
+      "std": "99 式 海洋 (実測)",
+      "stdEn": "Type 99 Navy (measured)",
+      "code": "pla99_navy-2",
+      "hex": "#59586d",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-pla99_navy", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "M81 のグリーンに当たる",
+      "noteEn": "In place of green in M81",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=3 --max-edge=600 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China33.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "pla99-navy-blue-grey",
+      "name": "99 式 海洋 ブルーグレー",
+      "nameEn": "Type 99 Navy Blue Grey",
+      "std": "99 式 海洋 (実測)",
+      "stdEn": "Type 99 Navy (measured)",
+      "code": "pla99_navy-3",
+      "hex": "#939cb5",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-pla99_navy", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "M81 のブラウンに当たる。面積が最も広い",
+      "noteEn": "In place of brown in M81. Largest area",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=3 --max-edge=600 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China33.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "pla99-navy-black",
+      "name": "99 式 海洋 ブラック",
+      "nameEn": "Type 99 Navy Black",
+      "std": "99 式 海洋 (実測)",
+      "stdEn": "Type 99 Navy (measured)",
+      "code": "pla99_navy-4",
+      "hex": "#494640",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-pla99_navy", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "最上層の枝。実測では真っ黒ではなく暗い灰",
+      "noteEn": "Branches on top. Measured as dark grey rather than pure black",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=3 --max-edge=600 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China33.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

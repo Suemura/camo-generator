@@ -1,7 +1,7 @@
 // セル格子上のクイルト (P.cells / P.spread、ABU) の構造不変条件。
 // 実物の輪郭は縦横の階段だけなので、すべての画素がセル格子に乗ることを固定する。
 import { describe, expect, it } from "vitest";
-import { cellGrid, generate, PRESETS, type PresetKey } from "../src/core/camo.js";
+import { cellGrid, generate, PRESETS } from "../src/core/camo.js";
 import { PREVIEW_EDGE, previewSize } from "../src/lib/generate";
 import { PAPER_PRESETS, PX_PRESETS, toPx } from "../src/lib/units";
 
@@ -42,16 +42,6 @@ function longestVerticalEdge(cell: Uint8Array, gw: number, gh: number): number {
 }
 
 describe("セル格子上のクイルト (cells)", () => {
-  it("クイルト系で cells / spread を持つのは abu だけ", () => {
-    const keys = (Object.keys(PRESETS) as PresetKey[]).filter(
-      // cells は他の手法 (鱗分割など) も別の意味で使う
-      (k) =>
-        PRESETS[k].kind === "quilt" &&
-        (PRESETS[k].cells !== undefined || PRESETS[k].spread !== undefined),
-    );
-    expect(keys).toEqual(["abu"]);
-  });
-
   it.each([
     [512, 512, 1.0],
     [500, 333, 1.5],

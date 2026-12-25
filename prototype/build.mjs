@@ -1,13 +1,14 @@
 // camo.js を app-template.html にインライン展開して index.html を生成
-// buildIndexHtml() は副作用なしで HTML を返す。tests/prototype-sync.test.ts が
-// これと index.html を比較し、生成コアを変えて再ビルドを忘れたら落ちるようにしている
-// （プロトタイプは camo.js のスナップショットなので、再ビルドしないと古い実装が焼き付いたまま残る）
+// buildIndexHtml() は副作用なしで HTML を返す。tests/prototype-sync.test.ts が、その中の生成コアだけで
+// 全プリセットを生成できることを確かめる
 //
 // 出力は 2 つ:
-//   index.html        git 管理。参照画像を持たない配布物（Artifact の実体）
+//   index.html        gitignore。参照画像を持たない配布物（Artifact の実体）。
+//                     コミットすると、プリセットを足す PR どうしが必ず衝突する
 //   index.local.html  gitignore。refs/private/ の画像を data URI で埋め込んだ手元用
 // 実物と左右比較したいときは index.local.html を開く。refs/private/ が空なら作られない。
 import fs from 'node:fs';
+import { presetKeys, presetsDir, writeIndexes } from '../tools/gen-presets.mjs';
 import { findRef } from '../tools/image.mjs';
 const dir = new URL('.', import.meta.url).pathname;
 const core = new URL('../src/core/', import.meta.url).pathname;
@@ -19,12 +20,22 @@ const srcFiles = [
   ...fs.readFileSync(core+'camo.js', 'utf8').matchAll(/^import .* from '\.\/(\w+\.js)';$/gm),
 ].map(m => m[1]).concat('digsrc.js');
 
+// プリセットは 1 件ずつブロックに入れて展開する。別ファイルの同名の定数がぶつからない
+function inlinePresets(){
+  const strip = f => fs.readFileSync(f, 'utf8').replace(/^import .*$/gm, '').replace(/^export (?!default)/gm, '');
+  const shared = fs.readdirSync(presetsDir+'/_shared').filter(f => f.endsWith('.js')).map(f => strip(`${presetsDir}/_shared/${f}`));
+  const each = presetKeys().presets.map(k =>
+    `{\n${strip(`${presetsDir}/${k}/preset.js`).replace(/^export default /m, `PRESETS.${k} = `)}}`);
+  return [...shared, 'const PRESETS = {};', ...each].join('\n');
+}
+
 export function buildIndexHtml(refsJs){
   const srcInline = srcFiles
     .map(f => fs.readFileSync(core+f, 'utf8').replace(/^export /gm, ''))
     .join('\n');
-  const camo = srcInline + '\n' + fs.readFileSync(core+'camo.js', 'utf8')
+  const camo = srcInline + '\n' + inlinePresets() + '\n' + fs.readFileSync(core+'camo.js', 'utf8')
     .replace(/^import .*$/gm, '')  // ESM import はインライン化済み
+    .replace(/^export \{.*$/gm, '') // PRESETS の再 export
     .replace(/^export /gm, '')     // ブラウザ用に export を除去
     + '\nregisterSources({AOR1_SRC_W, AOR1_SRC_H, AOR1_SRC_RLE, AOR2_SRC_W, AOR2_SRC_H, AOR2_SRC_RLE});';
   const refs = refsJs ?? fs.readFileSync(dir+'refs.js', 'utf8');
@@ -57,6 +68,7 @@ export const localIndexPath = dir + 'index.local.html';
 
 // 直接実行時のみ書き出す (import 時は副作用なし)
 if(process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(new URL(import.meta.url).pathname)){
+  writeIndexes(); // 下の buildLocalRefsJs が camo.js を読み込む
   fs.writeFileSync(indexPath, buildIndexHtml());
   console.log('built index.html');
   const localRefs = await buildLocalRefsJs();

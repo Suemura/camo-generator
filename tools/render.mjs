@@ -5,8 +5,8 @@
 
 import fs from "node:fs";
 import zlib from "node:zlib";
-import { generate, PRESETS, registerSources, toRGBA } from "../src/core/camo.js";
 import * as digsrc from "../src/core/digsrc.js";
+import { generate, PRESETS, registerSources, toRGBA } from "./core.mjs";
 import { findRef, loadRgba } from "./image.mjs";
 
 registerSources(digsrc);

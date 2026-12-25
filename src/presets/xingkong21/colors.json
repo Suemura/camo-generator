@@ -1,0 +1,95 @@
+{
+  "uses": {
+    "camo-xingkong21": {
+      "ja": "21 式 星空迷彩 (中国)",
+      "en": "Type 21 Starry Sky (China)"
+    }
+  },
+  "colors": [
+    {
+      "id": "xingkong21-green",
+      "name": "21 式 星空迷彩 グリーン",
+      "nameEn": "Type 21 Starry Sky Green",
+      "std": "21 式 星空迷彩 (実測)",
+      "stdEn": "Type 21 Starry Sky (measured)",
+      "code": "xingkong21-1",
+      "hex": "#4c5c4d",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-xingkong21", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "最大の面。輪郭の締まった大きな塊になる",
+      "noteEn": "Largest area, in big clean-edged patches",
+      "source": "app プリセット実測値 (preset.js、参照から中央の透かしの帯 y 284〜333 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=3 --chroma=2)。参照は Camopedia「China76.png」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f5/China76.png)"
+    },
+    {
+      "id": "xingkong21-lightgreen",
+      "name": "21 式 星空迷彩 ライトグリーン",
+      "nameEn": "Type 21 Starry Sky Light Green",
+      "std": "21 式 星空迷彩 (実測)",
+      "stdEn": "Type 21 Starry Sky (measured)",
+      "code": "xingkong21-2",
+      "hex": "#8f9688",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-xingkong21", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "緑と並ぶ大きな塊。布の写真の実測で、灰色に寄って出ている",
+      "noteEn": "Large patches beside the green. Measured from a photo, so it reads grayer than its name",
+      "source": "app プリセット実測値 (preset.js、参照から中央の透かしの帯 y 284〜333 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=3 --chroma=2)。参照は Camopedia「China76.png」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f5/China76.png)"
+    },
+    {
+      "id": "xingkong21-redbrown",
+      "name": "21 式 星空迷彩 レッドブラウン",
+      "nameEn": "Type 21 Starry Sky Red Brown",
+      "std": "21 式 星空迷彩 (実測)",
+      "stdEn": "Type 21 Starry Sky (measured)",
+      "code": "xingkong21-3",
+      "hex": "#8c6b63",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-xingkong21", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "中くらいの塊。内側にはベージュの点がまばらに散る",
+      "noteEn": "Medium patches with sparse beige dots inside",
+      "source": "app プリセット実測値 (preset.js、参照から中央の透かしの帯 y 284〜333 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=3 --chroma=2)。参照は Camopedia「China76.png」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f5/China76.png)"
+    },
+    {
+      "id": "xingkong21-darkpurple",
+      "name": "21 式 星空迷彩 ダークパープル",
+      "nameEn": "Type 21 Starry Sky Dark Purple",
+      "std": "21 式 星空迷彩 (実測)",
+      "stdEn": "Type 21 Starry Sky (measured)",
+      "code": "xingkong21-4",
+      "hex": "#5c5466",
+      "tags": {
+        "hue": "other",
+        "use": ["camo-xingkong21", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "最も暗い色。面積は最小で、横長の塊になる",
+      "noteEn": "Darkest color and smallest area, in wide patches",
+      "source": "app プリセット実測値 (preset.js、参照から中央の透かしの帯 y 284〜333 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=3 --chroma=2)。参照は Camopedia「China76.png」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f5/China76.png)"
+    },
+    {
+      "id": "xingkong21-beige",
+      "name": "21 式 星空迷彩 ベージュ",
+      "nameEn": "Type 21 Starry Sky Beige",
+      "std": "21 式 星空迷彩 (実測)",
+      "stdEn": "Type 21 Starry Sky (measured)",
+      "code": "xingkong21-5",
+      "hex": "#cecac7",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-xingkong21", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "最も明るい色。細かい正方形の飛沫になり、濃い所では面になる",
+      "noteEn": "Lightest color. Fine square spatter that merges into solid areas where dense",
+      "source": "app プリセット実測値 (preset.js、参照から中央の透かしの帯 y 284〜333 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=3 --chroma=2)。参照は Camopedia「China76.png」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f5/China76.png)"
+    }
+  ]
+}

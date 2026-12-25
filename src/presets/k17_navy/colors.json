@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-k17_navy": {
+      "ja": "K17 海軍型 (ベトナム)",
+      "en": "K17 Navy (Vietnam)"
+    }
+  },
+  "colors": [
+    {
+      "id": "k17-navy-orange-brown",
+      "name": "K17 海軍型 オレンジブラウン",
+      "nameEn": "K17 Navy Orange Brown",
+      "std": "K17 海軍型 (実測)",
+      "stdEn": "K17 Navy (measured)",
+      "code": "k17_navy-1",
+      "hex": "#ae6937",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-k17_navy", "uniform"],
+        "country": ["vn"]
+      },
+      "note": "縦に流れる広い塊",
+      "noteEn": "Broad upright shapes",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam29.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "k17-navy-navy-blue",
+      "name": "K17 海軍型 ネイビーブルー",
+      "nameEn": "K17 Navy Navy Blue",
+      "std": "K17 海軍型 (実測)",
+      "stdEn": "K17 Navy (measured)",
+      "code": "k17_navy-2",
+      "hex": "#353969",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-k17_navy", "uniform"],
+        "country": ["vn"]
+      },
+      "note": "橙褐色と噛み合う縦の塊。写真では紫に寄る",
+      "noteEn": "Upright shapes interlocking with orange brown. Leans purple in the photo",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam29.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "k17-navy-brown-black",
+      "name": "K17 海軍型 ブラウンブラック",
+      "nameEn": "K17 Navy Brown Black",
+      "std": "K17 海軍型 (実測)",
+      "stdEn": "K17 Navy (measured)",
+      "code": "k17_navy-3",
+      "hex": "#322326",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-k17_navy", "uniform"],
+        "country": ["vn"]
+      },
+      "note": "縦に長い暗い塊。面積は最小",
+      "noteEn": "Long dark upright shapes. Smallest area",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam29.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "k17-navy-pale-blue",
+      "name": "K17 海軍型 ペールブルー",
+      "nameEn": "K17 Navy Pale Blue",
+      "std": "K17 海軍型 (実測)",
+      "stdEn": "K17 Navy (measured)",
+      "code": "k17_navy-4",
+      "hex": "#b9ccd6",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-k17_navy", "uniform"],
+        "country": ["vn"]
+      },
+      "note": "先の尖った縦の筋と丸い島",
+      "noteEn": "Pointed upright streaks and round islands",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam29.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

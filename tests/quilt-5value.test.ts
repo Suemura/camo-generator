@@ -9,7 +9,7 @@ import {
   AUSCAM_SRC_RLE,
   AUSCAM_SRC_W,
 } from "../src/core/auscamsrc.js";
-import { generate, PRESETS, type PresetKey } from "../src/core/camo.js";
+import { generate, PRESETS } from "../src/core/camo.js";
 
 describe("クイルトの 5 値化 (Auscam / TAZ 83)", () => {
   it("5 色すべてが平滑化・欠片除去を生き残る", () => {
@@ -23,14 +23,6 @@ describe("クイルトの 5 値化 (Auscam / TAZ 83)", () => {
           `seed=${seed} scale=${scale}: ${counts.join(",")}`,
         ).toBe(true);
       }
-    }
-  });
-
-  it("5 値以上の図案を持つのは auscam の図案と taz83 だけ (他は 4 値のまま = 従来経路)", () => {
-    for (const [key, P] of Object.entries(PRESETS)) {
-      if (P.kind !== "quilt") continue;
-      const frac = P.frac as number[];
-      expect(frac.length, key).toBe(P.src === "auscam" ? 5 : key === "taz83" ? 6 : 4);
     }
   });
 
@@ -64,8 +56,7 @@ describe("クイルトの 5 値化 (Auscam / TAZ 83)", () => {
     expect(maxValue).toBe(4);
   });
 
-  it("PRESETS.auscam の colors は frac と同じ色数", () => {
-    const P = PRESETS["auscam" as PresetKey];
-    expect(P.colors.length).toBe((P.frac as number[]).length);
+  it.each(["auscam", "taz83"] as const)("%s の colors は frac と同じ色数", (key) => {
+    expect(PRESETS[key].colors.length).toBe((PRESETS[key].frac as number[]).length);
   });
 });

@@ -1,9 +1,12 @@
-// src/core/camo.js の PRESETS[*].colors[*].name (日本語の色役割名) → 英語名。
+// PRESETS[*].colors[*].name (日本語の色役割名) → 英語名。
+// 新しい名前は、使ったプリセットの meta.ts の colorNames に書く (ここへの追記は PR どうしの衝突になる)。
 // camo.js は browser / Node 共用の依存ゼロモジュールなので、翻訳表はこちら側に置く。
 // 網羅性は tests/i18n-data.test.ts が PRESETS を走査して検査する (孤児エントリも検出)。
+import { PRESET_META } from "@/data/presets-meta";
 import type { Lang } from "@/i18n/types";
 
 export const COLOR_ROLE_EN: Record<string, string> = {
+  ...Object.assign({}, ...Object.values(PRESET_META).map((m) => m.colorNames)),
   サンド: "Sand",
   グリーン: "Green",
   ブラウン: "Brown",

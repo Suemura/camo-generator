@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-tigerstripe": {
+      "ja": "タイガーストライプ",
+      "en": "Tigerstripe"
+    }
+  },
+  "colors": [
+    {
+      "id": "tigerstripe-lightkhaki",
+      "name": "タイガーストライプ ライトカーキ",
+      "nameEn": "Tigerstripe Light Khaki",
+      "std": "タイガーストライプ (実測)",
+      "stdEn": "Tigerstripe (measured)",
+      "code": "tiger-1",
+      "hex": "#9d977d",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-tigerstripe", "uniform"],
+        "country": ["us", "vn"]
+      },
+      "note": "グリーン面の内部を櫛状に走る細線 (実測 6%)。4 色中最小だがこの線が図案の識別点",
+      "noteEn": "Thin comb-like lines running inside the green areas (measured 6%). Smallest of the four colors, but these lines are the identifying feature of the pattern",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/tigerstripe.webp 4 --max-edge=771 --core=2。既定の --max-edge=256 では細縞が潰れて 4 色とも暗側に寄るため原寸で測る)"
+    },
+    {
+      "id": "tigerstripe-khaki",
+      "name": "タイガーストライプ カーキ",
+      "nameEn": "Tigerstripe Khaki",
+      "std": "タイガーストライプ (実測)",
+      "stdEn": "Tigerstripe (measured)",
+      "code": "tiger-2",
+      "hex": "#6f6953",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-tigerstripe", "uniform"],
+        "country": ["us", "vn"]
+      },
+      "note": "黒縞の間を埋める地色の一方 (実測 21%)",
+      "noteEn": "One of the two ground colors filling the gaps between the black stripes (measured 21%)",
+      "source": "同上"
+    },
+    {
+      "id": "tigerstripe-green",
+      "name": "タイガーストライプ グリーン",
+      "nameEn": "Tigerstripe Green",
+      "std": "タイガーストライプ (実測)",
+      "stdEn": "Tigerstripe (measured)",
+      "code": "tiger-3",
+      "hex": "#515d49",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-tigerstripe", "uniform"],
+        "country": ["us", "vn"]
+      },
+      "note": "地色のもう一方 (実測 28%)。カーキと横方向の帯で入れ替わる",
+      "noteEn": "The other ground color (measured 28%). Alternates with khaki in horizontal bands",
+      "source": "同上"
+    },
+    {
+      "id": "tigerstripe-black",
+      "name": "タイガーストライプ ブラック",
+      "nameEn": "Tigerstripe Black",
+      "std": "タイガーストライプ (実測)",
+      "stdEn": "Tigerstripe (measured)",
+      "code": "tiger-4",
+      "hex": "#2e3131",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-tigerstripe", "uniform"],
+        "country": ["us", "vn"]
+      },
+      "note": "主役の縞 (実測 46%)。横に流れ、先端が鋭く尖り爪状のフリンジが生える",
+      "noteEn": "The main stripes (measured 46%). Flow horizontally, with sharply pointed tips sprouting claw-like fringes",
+      "source": "同上"
+    }
+  ]
+}

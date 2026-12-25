@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-doreng_layar": {
+      "ja": "ドレン・ラヤル (インドネシア)",
+      "en": "Doreng Layar (Indonesia)"
+    }
+  },
+  "colors": [
+    {
+      "id": "doreng-layar-grey",
+      "name": "ドレン・ラヤル グレー",
+      "nameEn": "Doreng Layar Grey",
+      "std": "ドレン・ラヤル (実測)",
+      "stdEn": "Doreng Layar (measured)",
+      "code": "doreng_layar-1",
+      "hex": "#434247",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-doreng_layar", "uniform"],
+        "country": ["id"]
+      },
+      "note": "暗い灰の地",
+      "noteEn": "Dark grey ground",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Indonesia」(https://camopedia.org/index.php/Indonesia) の布地写真 Indo57.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "doreng-layar-navy-blue",
+      "name": "ドレン・ラヤル ネイビーブルー",
+      "nameEn": "Doreng Layar Navy Blue",
+      "std": "ドレン・ラヤル (実測)",
+      "stdEn": "Doreng Layar (measured)",
+      "code": "doreng_layar-2",
+      "hex": "#2b3446",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-doreng_layar", "uniform"],
+        "country": ["id"]
+      },
+      "note": "水平な広い帯",
+      "noteEn": "Broad level bands",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Indonesia」(https://camopedia.org/index.php/Indonesia) の布地写真 Indo57.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "doreng-layar-black",
+      "name": "ドレン・ラヤル ブラック",
+      "nameEn": "Doreng Layar Black",
+      "std": "ドレン・ラヤル (実測)",
+      "stdEn": "Doreng Layar (measured)",
+      "code": "doreng_layar-3",
+      "hex": "#28282d",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-doreng_layar", "uniform"],
+        "country": ["id"]
+      },
+      "note": "灰と紺に重なる帯",
+      "noteEn": "Bands over the grey and navy",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Indonesia」(https://camopedia.org/index.php/Indonesia) の布地写真 Indo57.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "doreng-layar-light-grey",
+      "name": "ドレン・ラヤル ライトグレー",
+      "nameEn": "Doreng Layar Light Grey",
+      "std": "ドレン・ラヤル (実測)",
+      "stdEn": "Doreng Layar (measured)",
+      "code": "doreng_layar-4",
+      "hex": "#c1bfbd",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-doreng_layar", "uniform"],
+        "country": ["id"]
+      },
+      "note": "最上層に散る短い帯",
+      "noteEn": "Short bands scattered on top",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Indonesia」(https://camopedia.org/index.php/Indonesia) の布地写真 Indo57.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

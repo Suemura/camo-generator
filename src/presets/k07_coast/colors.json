@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-k07_coast": {
+      "ja": "K07 沿岸警備隊型 (ベトナム)",
+      "en": "K07 Coast Guard (Vietnam)"
+    }
+  },
+  "colors": [
+    {
+      "id": "k07-coast-light-blue",
+      "name": "K07 沿岸警備隊型 ライトブルー",
+      "nameEn": "K07 Coast Guard Light Blue",
+      "std": "K07 沿岸警備隊型 (実測)",
+      "stdEn": "K07 Coast Guard (measured)",
+      "code": "k07_coast-1",
+      "hex": "#a8f2ff",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-k07_coast", "uniform"],
+        "country": ["vn"]
+      },
+      "note": "細長い少数の塊。面積は最小",
+      "noteEn": "A few narrow shapes. Smallest area",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam25.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "k07-coast-blue",
+      "name": "K07 沿岸警備隊型 ブルー",
+      "nameEn": "K07 Coast Guard Blue",
+      "std": "K07 沿岸警備隊型 (実測)",
+      "stdEn": "K07 Coast Guard (measured)",
+      "code": "k07_coast-2",
+      "hex": "#3e5ec6",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-k07_coast", "uniform"],
+        "country": ["vn"]
+      },
+      "note": "鮮やかな青の広い面",
+      "noteEn": "Broad areas of vivid blue",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam25.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "k07-coast-khaki-brown",
+      "name": "K07 沿岸警備隊型 カーキブラウン",
+      "nameEn": "K07 Coast Guard Khaki Brown",
+      "std": "K07 沿岸警備隊型 (実測)",
+      "stdEn": "K07 Coast Guard (measured)",
+      "code": "k07_coast-3",
+      "hex": "#a39677",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-k07_coast", "uniform"],
+        "country": ["vn"]
+      },
+      "note": "横長の塊",
+      "noteEn": "Wide shapes",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam25.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "k07-coast-navy-blue",
+      "name": "K07 沿岸警備隊型 ネイビーブルー",
+      "nameEn": "K07 Coast Guard Navy Blue",
+      "std": "K07 沿岸警備隊型 (実測)",
+      "stdEn": "K07 Coast Guard (measured)",
+      "code": "k07_coast-4",
+      "hex": "#3d4471",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-k07_coast", "uniform"],
+        "country": ["vn"]
+      },
+      "note": "最上層の枝状の塊",
+      "noteEn": "Branching shapes on top",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam25.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

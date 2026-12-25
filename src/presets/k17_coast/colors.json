@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-k17_coast": {
+      "ja": "K17 沿岸警備隊型 (ベトナム)",
+      "en": "K17 Coast Guard (Vietnam)"
+    }
+  },
+  "colors": [
+    {
+      "id": "k17-coast-blue-grey",
+      "name": "K17 沿岸警備隊型 ブルーグレー",
+      "nameEn": "K17 Coast Guard Blue Grey",
+      "std": "K17 沿岸警備隊型 (実測)",
+      "stdEn": "K17 Coast Guard (measured)",
+      "code": "k17_coast-1",
+      "hex": "#5d8194",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-k17_coast", "uniform"],
+        "country": ["vn"]
+      },
+      "note": "最も広い縦の塊",
+      "noteEn": "Largest upright shapes",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam28.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "k17-coast-blue",
+      "name": "K17 沿岸警備隊型 ブルー",
+      "nameEn": "K17 Coast Guard Blue",
+      "std": "K17 沿岸警備隊型 (実測)",
+      "stdEn": "K17 Coast Guard (measured)",
+      "code": "k17_coast-2",
+      "hex": "#053d70",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-k17_coast", "uniform"],
+        "country": ["vn"]
+      },
+      "note": "青灰と噛み合う縦の塊",
+      "noteEn": "Upright shapes interlocking with blue-grey",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam28.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "k17-coast-black",
+      "name": "K17 沿岸警備隊型 ブラック",
+      "nameEn": "K17 Coast Guard Black",
+      "std": "K17 沿岸警備隊型 (実測)",
+      "stdEn": "K17 Coast Guard (measured)",
+      "code": "k17_coast-3",
+      "hex": "#192130",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-k17_coast", "uniform"],
+        "country": ["vn"]
+      },
+      "note": "青みのある暗い塊",
+      "noteEn": "Dark shapes with a blue cast",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam28.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "k17-coast-pale-blue",
+      "name": "K17 沿岸警備隊型 ペールブルー",
+      "nameEn": "K17 Coast Guard Pale Blue",
+      "std": "K17 沿岸警備隊型 (実測)",
+      "stdEn": "K17 Coast Guard (measured)",
+      "code": "k17_coast-4",
+      "hex": "#95b4b9",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-k17_coast", "uniform"],
+        "country": ["vn"]
+      },
+      "note": "先の尖った縦の筋と丸い島",
+      "noteEn": "Pointed upright streaks and round islands",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam28.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-pcg_blue": {
+      "ja": "フィリピン沿岸警備隊デジタル",
+      "en": "Philippine Coast Guard Digital"
+    }
+  },
+  "colors": [
+    {
+      "id": "pcg-blue-grey-green",
+      "name": "フィリピン沿岸警備隊 グレーグリーン",
+      "nameEn": "PCG Grey Green",
+      "std": "フィリピン沿岸警備隊 (実測)",
+      "stdEn": "PCG (measured)",
+      "code": "pcg_blue-1",
+      "hex": "#647174",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-pcg_blue", "uniform"],
+        "country": ["ph"]
+      },
+      "note": "紺と組み合う地の色",
+      "noteEn": "Ground color interlocking with navy",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2 --crop=0,0,600,255。参照は Camopedia「Philippines」(https://camopedia.org/index.php/Philippines) の布地写真 Philippines13.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "pcg-blue-navy-blue",
+      "name": "フィリピン沿岸警備隊 ネイビーブルー",
+      "nameEn": "PCG Navy Blue",
+      "std": "フィリピン沿岸警備隊 (実測)",
+      "stdEn": "PCG (measured)",
+      "code": "pcg_blue-2",
+      "hex": "#304156",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-pcg_blue", "uniform"],
+        "country": ["ph"]
+      },
+      "note": "大きな塊",
+      "noteEn": "Large clusters",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2 --crop=0,0,600,255。参照は Camopedia「Philippines」(https://camopedia.org/index.php/Philippines) の布地写真 Philippines13.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "pcg-blue-light-grey",
+      "name": "フィリピン沿岸警備隊 ライトグレー",
+      "nameEn": "PCG Light Grey",
+      "std": "フィリピン沿岸警備隊 (実測)",
+      "stdEn": "PCG (measured)",
+      "code": "pcg_blue-3",
+      "hex": "#b3b2b2",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-pcg_blue", "uniform"],
+        "country": ["ph"]
+      },
+      "note": "横に流れる塊と小片",
+      "noteEn": "Sideways clusters and small pieces",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2 --crop=0,0,600,255。参照は Camopedia「Philippines」(https://camopedia.org/index.php/Philippines) の布地写真 Philippines13.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "pcg-blue-black",
+      "name": "フィリピン沿岸警備隊 ブラック",
+      "nameEn": "PCG Black",
+      "std": "フィリピン沿岸警備隊 (実測)",
+      "stdEn": "PCG (measured)",
+      "code": "pcg_blue-4",
+      "hex": "#262624",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-pcg_blue", "uniform"],
+        "country": ["ph"]
+      },
+      "note": "横に流れるまとまった塊",
+      "noteEn": "Compact sideways clusters",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2 --crop=0,0,600,255。参照は Camopedia「Philippines」(https://camopedia.org/index.php/Philippines) の布地写真 Philippines13.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

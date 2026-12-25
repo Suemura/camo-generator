@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-cadpat": {
+      "ja": "CADPAT",
+      "en": "CADPAT"
+    }
+  },
+  "colors": [
+    {
+      "id": "cadpat-lgreen",
+      "name": "CADPAT TW ライトグリーン",
+      "nameEn": "CADPAT TW Light Green",
+      "std": "CADPAT (実測)",
+      "stdEn": "CADPAT (measured)",
+      "code": "cadpat-1",
+      "hex": "#81925c",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-cadpat", "uniform"],
+        "country": ["ca"]
+      },
+      "note": "CADPAT 温帯林の明色。実測面積比は約 17% で、ミッドグリーンの地に散る明るい斑",
+      "noteEn": "Light color of CADPAT Temperate Woodland. Measured area ratio about 17%; light spots scattered over the mid-green ground",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/cadpat.png 4 --max-edge=1024 --core=2。参照画像は Wikimedia Commons 「Temperate CADPAT camouflage pattern swatch.png」パブリックドメイン)"
+    },
+    {
+      "id": "cadpat-mgreen",
+      "name": "CADPAT TW ミッドグリーン",
+      "nameEn": "CADPAT TW Mid Green",
+      "std": "CADPAT (実測)",
+      "stdEn": "CADPAT (measured)",
+      "code": "cadpat-2",
+      "hex": "#525d3c",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-cadpat", "uniform"],
+        "country": ["ca"]
+      },
+      "note": "CADPAT 温帯林の主色。実測面積比は約 44% で 4 色中最大。MARPAT がタン地なのに対し CADPAT は緑地",
+      "noteEn": "Main color of CADPAT Temperate Woodland. Measured area ratio about 44%, the largest of the four. Where MARPAT has a tan ground, CADPAT has a green ground",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/cadpat.png 4 --max-edge=1024 --core=2。参照画像は Wikimedia Commons 「Temperate CADPAT camouflage pattern swatch.png」パブリックドメイン)"
+    },
+    {
+      "id": "cadpat-dgreen",
+      "name": "CADPAT TW ダークグリーン",
+      "nameEn": "CADPAT TW Dark Green",
+      "std": "CADPAT (実測)",
+      "stdEn": "CADPAT (measured)",
+      "code": "cadpat-3",
+      "hex": "#35392d",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-cadpat", "uniform"],
+        "country": ["ca"]
+      },
+      "note": "CADPAT 温帯林の最暗色 (約 29%)。純黒ではなく暗い緑で、MARPAT のブラウンブラックより面積が広い",
+      "noteEn": "Darkest color of CADPAT Temperate Woodland (about 29%). Not pure black but a dark green, covering more area than MARPAT brown-black",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/cadpat.png 4 --max-edge=1024 --core=2。参照画像は Wikimedia Commons 「Temperate CADPAT camouflage pattern swatch.png」パブリックドメイン)"
+    },
+    {
+      "id": "cadpat-tan",
+      "name": "CADPAT TW タン",
+      "nameEn": "CADPAT TW Tan",
+      "std": "CADPAT (実測)",
+      "stdEn": "CADPAT (measured)",
+      "code": "cadpat-4",
+      "hex": "#847b5d",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-cadpat", "uniform"],
+        "country": ["ca"]
+      },
+      "note": "CADPAT 温帯林の最小色 (約 10%)。緑の塊の縁に点在する",
+      "noteEn": "Smallest color of CADPAT Temperate Woodland (about 10%). Dotted along the edges of the green clusters",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/cadpat.png 4 --max-edge=1024 --core=2。参照画像は Wikimedia Commons 「Temperate CADPAT camouflage pattern swatch.png」パブリックドメイン)"
+    }
+  ]
+}

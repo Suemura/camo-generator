@@ -1,0 +1,89 @@
+{
+  "colors": [
+    {
+      "id": "flecktarn-lightgreen",
+      "name": "フレックターン ライトグリーン",
+      "nameEn": "Flecktarn Light Green",
+      "std": "フレックターン (実測)",
+      "stdEn": "Flecktarn (measured)",
+      "code": "flecktarn-1",
+      "hex": "#716744",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-flecktarn", "uniform"],
+        "country": ["de"]
+      },
+      "note": "地布の色 (可視面積 約 23%)。4 版はこの上に刷られる",
+      "noteEn": "Color of the base fabric (visible area about 23%). The four plates are printed over it",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/flecktarn.jpg 5 --core=2。平坦なデジタルスウォッチのため --blur / --flatten は不要。参照画像は Wikimedia Commons 「Flecktarn pattern.jpg」CC BY-SA 3.0)"
+    },
+    {
+      "id": "flecktarn-green",
+      "name": "フレックターン グリーン",
+      "nameEn": "Flecktarn Green",
+      "std": "フレックターン (実測)",
+      "stdEn": "Flecktarn (measured)",
+      "code": "flecktarn-2",
+      "hex": "#4e4832",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-flecktarn", "uniform"],
+        "country": ["de"]
+      },
+      "note": "1 版目 (約 22%)。地色との明度差が小さく、遠目には地の濃淡として働く",
+      "noteEn": "First plate (about 22%). Small lightness gap from the ground, so at a distance it acts as shading of the ground",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/flecktarn.jpg 5 --core=2。平坦なデジタルスウォッチのため --blur / --flatten は不要。参照画像は Wikimedia Commons 「Flecktarn pattern.jpg」CC BY-SA 3.0)"
+    },
+    {
+      "id": "flecktarn-redbrown",
+      "name": "フレックターン レッドブラウン",
+      "nameEn": "Flecktarn Red Brown",
+      "std": "フレックターン (実測)",
+      "stdEn": "Flecktarn (measured)",
+      "code": "flecktarn-3",
+      "hex": "#5a3f2e",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-flecktarn", "uniform"],
+        "country": ["de"]
+      },
+      "note": "2 版目 (約 31%)。5 色中で最大面積を占め、地色より広い",
+      "noteEn": "Second plate (about 31%). Largest area of the five colors, wider than the ground",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/flecktarn.jpg 5 --core=2。平坦なデジタルスウォッチのため --blur / --flatten は不要。参照画像は Wikimedia Commons 「Flecktarn pattern.jpg」CC BY-SA 3.0)"
+    },
+    {
+      "id": "flecktarn-darkgreen",
+      "name": "フレックターン ダークグリーン",
+      "nameEn": "Flecktarn Dark Green",
+      "std": "フレックターン (実測)",
+      "stdEn": "Flecktarn (measured)",
+      "code": "flecktarn-4",
+      "hex": "#312c28",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-flecktarn", "uniform"],
+        "country": ["de"]
+      },
+      "note": "3 版目 (約 18%)。ブラックと同じ低周波の塊に偏在する",
+      "noteEn": "Third plate (about 18%). Concentrated in the same low-frequency clusters as the black",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/flecktarn.jpg 5 --core=2。平坦なデジタルスウォッチのため --blur / --flatten は不要。参照画像は Wikimedia Commons 「Flecktarn pattern.jpg」CC BY-SA 3.0)"
+    },
+    {
+      "id": "flecktarn-black",
+      "name": "フレックターン ブラック",
+      "nameEn": "Flecktarn Black",
+      "std": "フレックターン (実測)",
+      "stdEn": "Flecktarn (measured)",
+      "code": "flecktarn-5",
+      "hex": "#211d1c",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-flecktarn", "uniform"],
+        "country": ["de"]
+      },
+      "note": "4 版目 (約 7%)。最小面積で、ダークグリーンの塊の内側に重なる",
+      "noteEn": "Fourth plate (about 7%). Smallest area, overlapping inside the dark green clusters",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/flecktarn.jpg 5 --core=2。平坦なデジタルスウォッチのため --blur / --flatten は不要。参照画像は Wikimedia Commons 「Flecktarn pattern.jpg」CC BY-SA 3.0)"
+    }
+  ]
+}

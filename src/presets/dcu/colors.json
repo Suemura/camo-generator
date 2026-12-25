@@ -1,0 +1,55 @@
+{
+  "colors": [
+    {
+      "id": "dcu-tan492",
+      "name": "DCU タン (Tan 492)",
+      "nameEn": "DCU Tan (Tan 492)",
+      "std": "DCU (実測)",
+      "stdEn": "DCU (measured)",
+      "code": "492",
+      "hex": "#e9d1ae",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-3color-desert"],
+        "country": ["us"]
+      },
+      "note": "3 色デザート (DCU) の地色。最大面積",
+      "noteEn": "Ground color of 3-Color Desert (DCU). Largest area",
+      "source": "app プリセット実測値 (preset.js、Wikimedia Commons 参照画像から k-means 抽出)。色番号は 3 色デザートの陸軍色呼称 (https://ciehub.info/glossary/ThreeColorDesertCamouflagePattern.html)"
+    },
+    {
+      "id": "dcu-khaki494",
+      "name": "DCU カーキ (Khaki 494)",
+      "nameEn": "DCU Khaki (Khaki 494)",
+      "std": "DCU (実測)",
+      "stdEn": "DCU (measured)",
+      "code": "494",
+      "hex": "#bbb18d",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-3color-desert"],
+        "country": ["us"]
+      },
+      "note": "3 色デザート (DCU) のペールグリーン寄りのカーキ。1989/90 年図案ではミント色に見えると言われる",
+      "noteEn": "Pale-green-leaning khaki of 3-Color Desert (DCU). Said to look mint-colored on the 1989/90 pattern",
+      "source": "app プリセット実測値 (preset.js、Wikimedia Commons 参照画像から k-means 抽出)。色番号は 3 色デザートの陸軍色呼称 (https://ciehub.info/glossary/ThreeColorDesertCamouflagePattern.html)"
+    },
+    {
+      "id": "dcu-brown493",
+      "name": "DCU ブラウン (Brown 493)",
+      "nameEn": "DCU Brown (Brown 493)",
+      "std": "DCU (実測)",
+      "stdEn": "DCU (measured)",
+      "code": "493",
+      "hex": "#8f590b",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-3color-desert"],
+        "country": ["us"]
+      },
+      "note": "3 色デザート (DCU) のブラウン。細いリボン状に走る最小面積の色",
+      "noteEn": "Brown of 3-Color Desert (DCU). The smallest-area color, running in thin ribbons",
+      "source": "app プリセット実測値 (preset.js、Wikimedia Commons 参照画像から k-means 抽出)。色番号は 3 色デザートの陸軍色呼称 (https://ciehub.info/glossary/ThreeColorDesertCamouflagePattern.html)"
+    }
+  ]
+}

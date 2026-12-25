@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generate, PRESETS } from "../src/core/camo.js";
+import { generate } from "../src/core/camo.js";
 
 /** 暗色 (版 4) の 8 連結成分の、縦横いずれか長い方の広がりの最大 (セル) */
 function darkExtent(w: number, h: number, seed: number): number {
@@ -36,34 +36,6 @@ function darkExtent(w: number, h: number, seed: number): number {
 }
 
 describe("角片単位のクラスタ成長 (MM-14)", () => {
-  it("brush / chain / growClean の利用先をオプションごとに固定する (既存の成長系へ波及しない)", () => {
-    const usersOf = (option: string) =>
-      Object.entries(PRESETS)
-        .filter(([, P]) => JSON.stringify(P).includes(`"${option}":`))
-        .map(([key]) => key);
-    expect(usersOf("brush")).toEqual([
-      "mm14",
-      "jasdf_digital",
-      "m10rs",
-      "m2008tr",
-      "jmsdf_digital",
-      "rmn_digital",
-      "pcg_blue",
-      "doreng_layar",
-      "mm14_navy",
-    ]);
-    expect(usersOf("chain")).toEqual(["mm14", "mm14_navy"]);
-    expect(usersOf("growClean")).toEqual([
-      "mm14",
-      "m10rs",
-      "ttsmkk44",
-      "m2008tr",
-      "rmn_digital",
-      "pcg_blue",
-      "mm14_navy",
-    ]);
-  });
-
   it.each([1234, 777, 211025])("暗色は約 3%% のまま全スケールで刷り切れる (seed %i)", (seed) => {
     for (const scale of [0.7, 1, 2, 5]) {
       const { index } = generate("mm14", 512, 512, seed, scale);

@@ -7,72 +7,55 @@
   },
   "colors": [
     {
-      "id": "fsb_arctic-lightgrey",
-      "name": "国境警備局 北極圏 ライトグレー",
-      "nameEn": "Border Service Arctic Light Grey",
+      "id": "fsb_arctic-white",
+      "name": "国境警備局 北極圏 ホワイト",
+      "nameEn": "Border Service Arctic White",
       "std": "国境警備局 北極圏デジタル (実測)",
       "stdEn": "Border Service Arctic Digital (measured)",
       "code": "fsb_arctic-1",
-      "hex": "#a0a8a7",
+      "hex": "#eef0ee",
       "tags": {
         "hue": "grey",
         "use": ["camo-fsb-arctic", "uniform"],
         "country": ["ru"]
       },
-      "note": "地色 (約 39%)",
-      "noteEn": "Ground color (about 39%)",
-      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/fsb_arctic.png 4 --max-edge=600 --median=5 --core=2 --crop=130,40,430,235)。参照画像は Camopedia 「Russia119.png」 (https://www.camopedia.org/images/2/2b/Russia119.png、権利表記不明)。画像はリポジトリに含めない"
+      "note": "地色 (約 60%)。明るさは判断値",
+      "noteEn": "Ground color (about 60%). Its brightness is a judgment call",
+      "source": "app プリセット値 (preset.js)。白い布としての判断値。参照は Camopedia「Russia117.png」「Russia-bgsnow.png」、forma-odezhda.com と news2.ru の「ラトニク・アルクチカ」の着用・製品写真 (いずれも権利表記不明。目視と色の実測だけに使用)。公的な測色値ではない。画像はリポジトリに含めない"
     },
     {
-      "id": "fsb_arctic-greygreen",
-      "name": "国境警備局 北極圏 グレーグリーン",
-      "nameEn": "Border Service Arctic Grey Green",
+      "id": "fsb_arctic-iceblue",
+      "name": "国境警備局 北極圏 アイスブルー",
+      "nameEn": "Border Service Arctic Ice Blue",
       "std": "国境警備局 北極圏デジタル (実測)",
       "stdEn": "Border Service Arctic Digital (measured)",
       "code": "fsb_arctic-2",
-      "hex": "#929b9a",
+      "hex": "#b0d4e4",
       "tags": {
-        "hue": "grey",
+        "hue": "blue",
         "use": ["camo-fsb-arctic", "uniform"],
         "country": ["ru"]
       },
-      "note": "地に近い緑みの灰 (約 25%)。角張った塊で地に広がる",
-      "noteEn": "Greenish grey close to the ground (about 25%). Spreads over it in blocky clumps",
-      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/fsb_arctic.png 4 --max-edge=600 --median=5 --core=2 --crop=130,40,430,235)。参照画像は Camopedia 「Russia119.png」 (https://www.camopedia.org/images/2/2b/Russia119.png、権利表記不明)。画像はリポジトリに含めない"
+      "note": "横に広がる塊 (約 25%)",
+      "noteEn": "Clumps that spread sideways (about 25%)",
+      "source": "app プリセット値 (preset.js)。写真ごとの色かぶりを、白地をそろえて除いた値。参照は Camopedia「Russia117.png」「Russia-bgsnow.png」、forma-odezhda.com と news2.ru の「ラトニク・アルクチカ」の着用・製品写真 (いずれも権利表記不明。目視と色の実測だけに使用)。公的な測色値ではない。画像はリポジトリに含めない"
     },
     {
-      "id": "fsb_arctic-bluegrey",
-      "name": "国境警備局 北極圏 ブルーグレー",
-      "nameEn": "Border Service Arctic Blue Grey",
+      "id": "fsb_arctic-grey",
+      "name": "国境警備局 北極圏 グレー",
+      "nameEn": "Border Service Arctic Grey",
       "std": "国境警備局 北極圏デジタル (実測)",
       "stdEn": "Border Service Arctic Digital (measured)",
       "code": "fsb_arctic-3",
-      "hex": "#7b8789",
+      "hex": "#a8abab",
       "tags": {
         "hue": "grey",
         "use": ["camo-fsb-arctic", "uniform"],
         "country": ["ru"]
       },
-      "note": "横に広がる塊 (約 24%)",
-      "noteEn": "Clumps that spread sideways (about 24%)",
-      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/fsb_arctic.png 4 --max-edge=600 --median=5 --core=2 --crop=130,40,430,235)。参照画像は Camopedia 「Russia119.png」 (https://www.camopedia.org/images/2/2b/Russia119.png、権利表記不明)。画像はリポジトリに含めない"
-    },
-    {
-      "id": "fsb_arctic-darkgrey",
-      "name": "国境警備局 北極圏 ダークグレー",
-      "nameEn": "Border Service Arctic Dark Grey",
-      "std": "国境警備局 北極圏デジタル (実測)",
-      "stdEn": "Border Service Arctic Digital (measured)",
-      "code": "fsb_arctic-4",
-      "hex": "#5a5e62",
-      "tags": {
-        "hue": "grey",
-        "use": ["camo-fsb-arctic", "uniform"],
-        "country": ["ru"]
-      },
-      "note": "互いに離れて散る小さな塊 (約 12%)",
-      "noteEn": "Small clumps scattered apart from each other (about 12%)",
-      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/fsb_arctic.png 4 --max-edge=600 --median=5 --core=2 --crop=130,40,430,235)。参照画像は Camopedia 「Russia119.png」 (https://www.camopedia.org/images/2/2b/Russia119.png、権利表記不明)。画像はリポジトリに含めない"
+      "note": "水色の塊に寄り添う小さめの塊 (約 15%)",
+      "noteEn": "Smaller clumps beside the blue ones (about 15%)",
+      "source": "app プリセット値 (preset.js)。写真ごとの色かぶりを、白地をそろえて除いた値。参照は Camopedia「Russia117.png」「Russia-bgsnow.png」、forma-odezhda.com と news2.ru の「ラトニク・アルクチカ」の着用・製品写真 (いずれも権利表記不明。目視と色の実測だけに使用)。公的な測色値ではない。画像はリポジトリに含めない"
     }
   ]
 }

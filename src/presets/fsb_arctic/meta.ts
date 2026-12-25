@@ -6,12 +6,13 @@ export default {
     en: "Border Service Arctic Digital-inspired (Russia)",
   },
   note: {
-    ja: "2012 年頃〜 4 色。淡灰の地に暗灰の小さな塊が散る",
-    en: "c. 2012– 4 colors. Small dark grey clumps scattered on pale grey",
+    ja: "2012 年頃〜 3 色。白地に水色の塊が広がり、灰の塊が寄り添う",
+    en: "c. 2012– 3 colors. Ice blue clumps spread over white, with grey ones beside them",
   },
   country: "ru",
   group: "digital",
   env: ["snow"],
   era: "2010s",
   svg: true,
+  colorNames: { アイスブルー: "Ice Blue" },
 } satisfies PresetMeta;

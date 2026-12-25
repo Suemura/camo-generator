@@ -4532,6 +4532,7 @@ function inkFrill(r, shape, F){
   };
   for(const L of F){
     const rim = [], placed = new Map(), mid = (L.r[0]+L.r[1])/2, reach = L.r[1]*L.step;
+    const wave = L.len && lobeWave(r, L), teeth = [];
     for(const [x, y, R] of body){
       const m = Math.max(5, Math.round(2*Math.PI*R/(mid*.8))), a0 = r()*Math.PI*2;
       for(let k=0;k<m;k++){
@@ -4544,14 +4545,41 @@ function inkFrill(r, shape, F){
       const R = randRange(r, L.r[0], L.r[1]), far = R*L.step;
       if(find(placed, px, py).some(q => Math.hypot(px-q[0], py-q[1]) < (far + q[2])/2)) continue;
       into(placed, px, py, reach, [px, py, far]);
+      if(wave){ teeth.push(...inkLobe(r, L, wave, px, py, cx, cy, R)); continue; }
       const off = r() < (L.drop ?? 0), d = R*(off ? randRange(r, 1.2, 1.9) : randRange(r, L.out[0], L.out[1]));
       const s = [px + cx*d, py + cy*d, off ? R*.7 : R, 1];
       if(off){ loose.push(s); continue; }
       body.push(s);
       into(cover, s[0], s[1], R, s);
     }
+    body.push(...teeth);
   }
   return body.concat(loose);
+}
+// 葉のような切れ込みの縁 (frill の段に len を書く、ハンガリー リーフ II 系)。輪郭から、先の丸い短い歯を外へ伸ばす。
+// 歯をノイズや等間隔の波で作ると海岸線か歯車に見える。実物は、深く裂けた所と歯の浅い所が縁に沿って入れ替わり、
+// 隣り合う歯はだいたい同じ方へ傾く。長さと傾きの大勢を滑らかな波 (lobeWave) で決め、1 本ごとの差をその上に足す。
+// {r: 付け根の半幅, step: 歯の間隔 (r 比), len: 長さ (du), tip: 先の半径 (r 比), lean: 傾きの最大 (rad), calm: 浅い所で残る長さの比, wave: 波の周期 (du)}
+function lobeWave(r, L){
+  const k = 2*Math.PI/(L.wave ?? 260), w = [0, 1, 2, 3].map(() => {
+    const a = r()*Math.PI*2, f = k*randRange(r, .75, 1.35);
+    return [Math.cos(a)*f, Math.sin(a)*f, r()*Math.PI*2];
+  });
+  const at = (i, x, y) => Math.sin(x*w[i][0] + y*w[i][1] + w[i][2]);
+  return (x, y) => [.5 + .25*(at(0, x, y) + at(1, x, y)), .5*(at(2, x, y) + at(3, x, y))];   // [深さ 0..1, 傾き -1..1]
+}
+function inkLobe(r, L, wave, px, py, cx, cy, R){
+  const [deep, lean] = wave(px, py), calm = L.calm ?? .3;
+  const l = randRange(r, L.len[0], L.len[1])*(calm + (1-calm)*sstep(.15, .8, deep)), a = Math.atan2(cy, cx) + (lean + randRange(r, -.45, .45))*L.lean;
+  const tip = Math.min(R, R*randRange(r, L.tip[0], L.tip[1])), bow = randRange(r, -.35, .35), m = Math.max(2, Math.ceil((l + R*.6)/Math.max(4, R*.6))), out = [];
+  // 付け根を輪郭の内側へ引っ込めて置き、胴とのつなぎ目を細らせない
+  let x = px - cx*R*.6, y = py - cy*R*.6;
+  for(let i=0;i<=m;i++){
+    const t = i/m, b = a + bow*t, d = (l + R*.6 - tip)/m;
+    out.push([x, y, R + (tip-R)*Math.pow(t, .8), 1]);
+    x += Math.cos(b)*d; y += Math.sin(b)*d;
+  }
+  return out;
 }
 // 長さの単位 du: 512px・scale 1.0 で 1024 du 四方 (1 du = 0.5px)。P の寸法はすべて du。
 // 図形と地は間引いた格子の「符号付き距離」として作り、出力画素では B-spline 補間して重ねる。
@@ -4813,7 +4841,12 @@ export function genLayered(w, h, seed, scale, P, opt={}){
           else for(let a=0;a<8;a++){   // clear: 円の中心ではなく縁で見て、先に置いた図形との間が 18 + clear du 以上空く位置を優先する (空きが無ければ近づく)
             if(F[cellIn(PG, px + Math.cos(a*Math.PI/4)*(shape[q][2]+D.clear), py + Math.sin(a*Math.PI/4)*(shape[q][2]+D.clear))] > -18){ hit++; break; }
           }
-          if(avoid) for(const A of avoid) if(A[k] > -4) hit += .6;
+          if(avoid) for(const A of avoid){
+            if(D.apart == null){ if(A[k] > -4) hit += .6; }
+            else for(let a=0;a<8;a++){   // apart: 避ける版との間も、円の縁で見て apart du 以上空く位置を優先する
+              if(A[cellIn(PG, px + Math.cos(a*Math.PI/4)*(shape[q][2]+D.apart), py + Math.sin(a*Math.PI/4)*(shape[q][2]+D.apart))] > 0){ hit += .6; break; }
+            }
+          }
           if(D.onBrown && onBrown[cellIn(G, px, py)] < 0) hit += .4;
           if(beside && beside[k] > 0) touch++;
         }
@@ -4856,7 +4889,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
     if(M.cover) for(let k=0;k<6 && quantile(plans[mi], 1-M.cover) < -12;k++) place(rng, mi, {...M.draw[0], n:0, force:true}, list, avoid, held);
     // frill: 面積は縁の粒を植える前の胴体で合わせる。粒を植えてから cover で太らせると、粒の間の切れ込みが埋まって滑らかな縁に戻る
     if(M.frill){
-      const T = plans[mi], puff = M.frill.reduce((a, L) => a + (L.r[0]+L.r[1])*(L.out[0]+L.out[1]+1.45)*.25, 0);   // 粒が輪郭を押し出す量の目安。先に引いておく
+      const T = plans[mi], puff = M.frill.reduce((a, L) => a + (L.len ? (L.len[0]+L.len[1])*(1+(L.calm ?? .3))*.1 : (L.r[0]+L.r[1])*(L.out[0]+L.out[1]+1.45)*.25), 0);   // 粒が輪郭を押し出す量の目安。先に引いておく
       let d = M.cover ? -quantile(T, 1-M.cover) : puff;
       // 低スケールでは塊 1 つで目標の面積を超える。細らせて合わせると胴体が無くなり、粒だけの数珠になるので、塊ごと縮める
       for(let k=0;k<6 && d < puff*.25;k++){

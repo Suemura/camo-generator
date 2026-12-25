@@ -55,11 +55,22 @@ export type PresetKey =
   | "ocp"
   | "mtp"
   | "telo_mimetico"
+  | "jasdf_digital"
+  | "erbsentarn57"
+  | "m10rs"
+  | "ttsmkk44"
+  | "platanenmuster"
+  | "erbsenmuster44"
+  | "puma89"
+  | "moro68"
+  | "abu"
+  | "soldier2000"
+  | "sumpfmuster43"
   | "darah64";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "rain" | "grid" | "layered" | "vine";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "cells" | "rain" | "grid" | "worm" | "layered" | "vine";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;
@@ -91,8 +102,20 @@ export function registerSources(mod: {
 }): void;
 export function hasSources(key: PresetKey): boolean;
 export function generate(key: PresetKey, w: number, h: number, seed: number, scale: number, opt?: GenerateOptions): GenResult;
+/** セル格子上のクイルト (P.cells) の横 gw / 縦 gh のセル数。テストでプレビューと書き出しの一致を確かめる */
+export function cellGrid(w: number, h: number, scale: number, P: Preset): { gw: number; gh: number };
 /** 斑点配置エンジン本体。テストで P.dots など単一の knob を外した出力と比較する用途に公開している */
 export function genGrowth(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
+/** 成長系の層 flow が使う流れの角度の場 (セル座標 → ラジアン、右上がりが正)。gw×gh のトーラス上で連続 */
+export function flowField(
+  F: { angle?: number; sway?: number; waves?: number } | undefined,
+  gw: number,
+  gh: number,
+  seed: number,
+  scale: number,
+): (x: number, y: number) => number;
+/** 幾何分割の本体。stipple などの単一の knob を外した出力と比較するテスト用 */
+export function genSplinter(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 export function genSpots(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 /** 2 色 lo < hi の中間を表す index (step 1..11、大きいほど hi 寄り)。n = 色数 (7 以下) */
 export function blendIndex(n: number, lo: number, hi: number, step: number): number;
@@ -100,6 +123,8 @@ export function toRGBA(res: GenResult, palette: string[]): Uint8ClampedArray<Arr
 export function hexToRgb(hex: string): [number, number, number];
 export function hash2(ix: number, iy: number, seed: number): number;
 export function mulberry32(seed: number): () => number;
+/** 虫食い縞 (genWorm) の縞の本数。プレビューと書き出しで一致することをテストするために公開している */
+export function wormGrid(w: number, h: number, scale: number, P: Preset): { nx: number; ny: number };
 /** 破片図案 (genShards) のメッシュ。w×h のトーラスを nt 個の三角形で隙間なく覆う。角の番号は 3t+e */
 export interface ShardMesh {
   nt: number;
@@ -114,6 +139,20 @@ export function shardMesh(
   P: Preset,
   rng?: () => number,
 ): ShardMesh;
+/** 鱗図案 (genCells) の点群と密度の場。W×H は 512px・scale 1.0 基準の単位で、画素数に依存しない */
+export function cellSites(
+  w: number,
+  h: number,
+  seed: number,
+  scale: number,
+  P: Preset,
+): {
+  W: number;
+  H: number;
+  sites: { x: number; y: number; r: number }[];
+  /** 0 (最も細かい所) .. 1 (最も大きい所) */
+  size: (x: number, y: number) => number;
+};
 export function rasterShards(
   mesh: ShardMesh,
   w: number,

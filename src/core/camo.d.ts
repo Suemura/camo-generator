@@ -96,7 +96,12 @@ export type PresetKey =
   | "dpdu"
   | "cadpat_ar"
   | "daguet"
-  | "wineleaf53";
+  | "wineleaf53"
+  | "jmsdf_digital"
+  | "rmn_digital"
+  | "pcg_blue"
+  | "dpnu"
+  | "pla99_navy";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;

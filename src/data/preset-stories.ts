@@ -1326,6 +1326,84 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       },
     ],
   },
+  jmsdf_digital: {
+    summary: {
+      ja: "海上自衛隊が 2010 年代に導入した、作業服用の青系デジタル迷彩。Camopedia は青と紫の配色と説明している。",
+      en: "A blue digital pattern for working uniforms, introduced by the Japan Maritime Self-Defense Force in the 2010s. Camopedia describes its colors as blue and purple.",
+    },
+    trivia: {
+      ja: "海で姿を隠す効果はあまり期待されず、海上自衛官だと見分けやすくする意味が大きいと見られている。",
+      en: "It is thought to do little to hide anyone at sea; making naval personnel easy to recognize is seen as its main role.",
+    },
+    sources: [
+      camopedia("Japan"),
+      {
+        label: "WHITEORDER: 自衛隊の迷彩ガイド",
+        url: "https://whiteorder.net/jsdf-camouflage-patterns-guide/",
+      },
+    ],
+  },
+  rmn_digital: {
+    summary: {
+      ja: "マレーシア海軍が 2016 年 8 月に披露したデジタル迷彩。灰茶とオフホワイトに青を散らした配色を使う。",
+      en: "A digital pattern shown by the Royal Malaysian Navy in August 2016. It scatters blue over grey-brown and off-white.",
+    },
+    trivia: {
+      ja: "2024 年 5 月には、暗い灰色を基調にした後継の迷彩が発表された。",
+      en: "A successor based on darker greys was announced in May 2024.",
+    },
+    sources: [
+      camopedia("Malaysia"),
+      {
+        label: "Royal Malaysian Navy (X, 2016-08-26)",
+        url: "https://x.com/tldm_rasmi/status/769114030170439680",
+      },
+      {
+        label: "Malaysian Defence",
+        url: "https://www.malaysiandefence.com/new-operational-camo-for-rmn/",
+      },
+    ],
+  },
+  pcg_blue: {
+    summary: {
+      ja: "フィリピン沿岸警備隊が 2018 年に導入した青系のデジタル迷彩。2007 年から使っていた灰色の 6 色迷彩に代わった。",
+      en: "A blue digital pattern introduced by the Philippine Coast Guard in 2018. It replaced a grey six-color pattern in use since 2007.",
+    },
+    trivia: {
+      ja: "置き換えられた前の迷彩は、米軍の「チョコチップ」の柄を灰色にしたものだった。2020 年代初めには、より灰色に寄せた新型も現れた。",
+      en: "The pattern it replaced was a grey take on the US “chocolate chip” design. A greyer version appeared in the early 2020s.",
+    },
+    sources: [camopedia("Philippines")],
+  },
+  dpnu: {
+    summary: {
+      ja: "オーストラリア海軍が 2008 年に採用した作業服の迷彩。陸軍の DPCU を灰色系にした配色で、北部の哨戒艇の乗員から支給が始まった。",
+      en: "A working-uniform camouflage adopted by the Royal Australian Navy in 2008. It recolors the army’s DPCU in greys, and patrol boat crews in the north received it first.",
+    },
+    trivia: {
+      ja: "上腕には反射テープが付く。海に落ちた乗員を見つけやすくするためのもの。2021 年秋からは、マルチカム系の後継迷彩 MMPU への置き換えが始まった。",
+      en: "Reflective tape on the upper arms helps rescuers find a sailor who falls overboard. A MultiCam-style successor, MMPU, began replacing it in the fall of 2021.",
+    },
+    sources: [
+      camopedia("Australia"),
+      {
+        label: "Australian National Maritime Museum",
+        url: "https://collections.sea.museum/objects/160622/trousers-for-a-dpnu-disruptive-pattern-navy-uniform",
+      },
+      wikipedia("Disruptive_Pattern_Camouflage_Uniform"),
+    ],
+  },
+  pla99_navy: {
+    summary: {
+      ja: "中国海軍が 1999 年頃に導入した青い迷彩。米軍の M81 ウッドランドの図案を基に、淡いラベンダーの地へ黒・濃い青・青灰を重ねる。",
+      en: "A blue camouflage introduced by the Chinese navy around 1999. Based on the US M81 Woodland design, it puts black, dark blue and blue-grey on pale lavender.",
+    },
+    trivia: {
+      ja: "2007 年に、ピクセル状の 07 式 海洋迷彩へ切り替わった。",
+      en: "In 2007 it gave way to the pixelated Type 07 Ocean pattern.",
+    },
+    sources: [camopedia("China")],
+  },
 };
 
 /** 関連する迷彩の組 (原型と派生、配色違い、置き換え、強い影響)。どちらの詳細画面にも互いを出すので片方向だけ書く */
@@ -1412,6 +1490,10 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["cadpat", "cadpat_ar"],
   ["cce", "daguet"],
   ["mitchell53", "wineleaf53"],
+  ["auscam", "dpnu"],
+  ["woodland", "pla99_navy"],
+  ["pla99_navy", "pla07_ocean"],
+  ["jasdf_digital", "jmsdf_digital"],
 ];
 
 export function relatedPresets(key: PresetKey): PresetKey[] {

@@ -35,6 +35,8 @@ export const COUNTRY_LABEL: Record<string, L10n> = {
   hu: { ja: "ハンガリー", en: "Hungary" },
   cz: { ja: "チェコ", en: "Czech Republic" },
   pt: { ja: "ポルトガル", en: "Portugal" },
+  my: { ja: "マレーシア", en: "Malaysia" },
+  ph: { ja: "フィリピン", en: "Philippines" },
   // ISO 3166-1 から削除されたコード。迷彩を制定した当時の国名で示す (yu: 旧ユーゴスラビア、rh: 現ジンバブエ、dd: 東ドイツ、cs: 現チェコとスロバキア)
   yu: { ja: "ユーゴスラビア", en: "Yugoslavia" },
   rh: { ja: "ローデシア", en: "Rhodesia" },

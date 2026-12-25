@@ -90,6 +90,9 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   カッパーブラウン: "Copper Brown",
   サンドイエロー: "Sand Yellow",
   モーヴグレー: "Mauve Grey",
+  パープルブルー: "Violet Blue",
+  ペールブルー: "Pale Blue",
+  ペールラベンダー: "Pale Lavender",
 };
 
 /** 色役割名の表示。en で未定義なら ja 名をそのまま返す (URL 由来のカスタム名など) */

@@ -123,6 +123,9 @@ describe("genGrowth の sizeByWidth", () => {
       "m2008tr",
       "wavepat",
       "cadpat_ar",
+      "jmsdf_digital",
+      "rmn_digital",
+      "pcg_blue",
     ]);
   });
   it("正方形では有効・無効の出力が同じ", () => {
@@ -175,12 +178,19 @@ describe("genGrowth の fray", () => {
     ),
   };
 
-  it("fray / rough を持つのは m10rs と m2008tr と cadpat_ar だけ", () => {
+  it("fray / rough を持つのは m10rs・m2008tr・cadpat_ar と海洋デジタル 3 種だけ", () => {
     const on = (Object.keys(PRESETS) as PresetKey[]).filter(
       (k) =>
         PRESETS[k].kind === "growth" && /"(fray|rough)":/.test(JSON.stringify(PRESETS[k].layers)),
     );
-    expect(on).toEqual(["m10rs", "m2008tr", "cadpat_ar"]);
+    expect(on).toEqual([
+      "m10rs",
+      "m2008tr",
+      "cadpat_ar",
+      "jmsdf_digital",
+      "rmn_digital",
+      "pcg_blue",
+    ]);
   });
   it("崩れが途切れる長い縁が無く、面積は大きく変わらない", () => {
     for (const seed of SEEDS) {

@@ -26,7 +26,11 @@ describe.each(pairs)("%s は %s の配色替え", (key, base, remap) => {
 });
 
 // quilt は grid を持たず、SVG も出さないので、index だけを比べる
-it.each<[PresetKey, PresetKey]>([["dpdu", "auscam"]])("%s は %s の配色替え", (key, base) => {
+it.each<[PresetKey, PresetKey]>([
+  ["dpdu", "auscam"],
+  ["dpnu", "auscam"],
+  ["pla99_navy", "woodland"],
+])("%s は %s の配色替え", (key, base) => {
   for (const opt of [{ tileable: false }, { tileable: true }]) {
     const a = generate(key, 192, 160, 1234, 1, opt);
     expect(a.index).toEqual(generate(base, 192, 160, 1234, 1, opt).index);

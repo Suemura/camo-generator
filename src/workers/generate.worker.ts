@@ -9,14 +9,16 @@ import {
 } from "@/core/camo.js";
 import type { GenerateRequest } from "@/lib/generate";
 
-export interface WorkerRequest {
-  id: number;
-  req: GenerateRequest;
-}
+/** prepare: 生成せず、そのプリセットに要るデータだけ読み込んで ready を返す */
+export type WorkerRequest =
+  | { id: number; req: GenerateRequest }
+  | { id: number; prepare: PresetKey };
 export type WorkerResponse =
   | { id: number; res: GenResult }
   | { id: number; progress: number }
-  | { id: number; error: string };
+  | { id: number; ready: true }
+  /** load: 生成ではなくデータの読み込みに失敗した */
+  | { id: number; error: string; load: boolean };
 
 let sources: Promise<void> | null = null;
 function ensure(preset: PresetKey) {
@@ -31,9 +33,17 @@ function ensure(preset: PresetKey) {
 }
 
 self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
-  const { id, req } = e.data;
+  const { id } = e.data;
+  let loaded = false;
   try {
-    await ensure(req.preset);
+    await ensure("prepare" in e.data ? e.data.prepare : e.data.req.preset);
+    loaded = true;
+    if ("prepare" in e.data) {
+      const msg: WorkerResponse = { id, ready: true };
+      (self as unknown as Worker).postMessage(msg);
+      return;
+    }
+    const { req } = e.data;
     let lastSent = -1;
     const res = generate(req.preset, req.w, req.h, req.seed, req.scale, {
       tileable: req.tileable,
@@ -51,7 +61,8 @@ self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
     const msg: WorkerResponse = { id, res };
     (self as unknown as Worker).postMessage(msg, transfer);
   } catch (err) {
-    const msg: WorkerResponse = { id, error: err instanceof Error ? err.message : String(err) };
+    const error = err instanceof Error ? err.message : String(err);
+    const msg: WorkerResponse = { id, error, load: !loaded };
     (self as unknown as Worker).postMessage(msg);
   }
 };

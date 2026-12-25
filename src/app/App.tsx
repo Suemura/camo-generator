@@ -74,7 +74,12 @@ function Screens() {
     q: "",
   });
   const change = useCallback((p: Partial<ShelfState>) => setShelf((s) => ({ ...s, ...p })), []);
-  const onPreset = useCallback((preset: PresetKey) => change({ preset }), [change]);
+  // 編集画面で別の柄に替えたら、棚ではその柄が見えるよう絞り込みを外す
+  const onPreset = useCallback(
+    (preset: PresetKey) =>
+      setShelf((s) => (s.preset === preset ? s : { preset, env: null, q: "" })),
+    [],
+  );
 
   useEffect(() => {
     // 「戻る」での位置は下のフォーカス移動が決める。ブラウザの復元が後から上書きしないようにする
@@ -95,7 +100,8 @@ function Screens() {
     if (shown.current === editing) return;
     shown.current = editing;
     if (editing) window.scrollTo(0, 0);
-    document.querySelector<HTMLElement>(editing ? "h1" : '[role="radio"][tabindex="0"]')?.focus();
+    const bolt = document.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]:enabled');
+    (bolt ?? document.querySelector("h1"))?.focus();
   }, [editing]);
 
   return editing ? (

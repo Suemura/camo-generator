@@ -97,18 +97,32 @@ function neighbor(from: HTMLElement, all: HTMLElement[], [dx, dy]: [number, numb
     return [r.left + r.width / 2, r.top + r.height / 2];
   };
   const [x, y] = center(from);
+  // 1 列の一覧では左右を前後に読み替える
+  if (dx && all.every((el) => Math.abs(center(el)[0] - x) < 1)) return neighbor(from, all, [0, dx]);
   let best: HTMLElement | null = null;
   let min = Number.POSITIVE_INFINITY;
   for (const el of all) {
     const [ex, ey] = center(el);
     const ahead = (ex - x) * dx + (ey - y) * dy;
     const aside = Math.abs((ex - x) * dy) + Math.abs((ey - y) * dx);
+    // 上下は同じ列の中だけ。列の端で別の年代へ飛ばない
+    if (dy && aside > 1) continue;
     if (ahead > 1 && ahead + aside * 4 < min) {
       min = ahead + aside * 4;
       best = el;
     }
   }
   return best;
+}
+
+const ALL = SHELF.flatMap((d) => d.items);
+function find(env: PresetEnv | null, q: string) {
+  const needle = q.trim().toLowerCase();
+  return ALL.filter(
+    (k) =>
+      (!env || PRESET_META[k].env.includes(env)) &&
+      (!needle || searchText(PRESET_META[k]).includes(needle)),
+  );
 }
 
 export function Shelf({ value, onChange, onOpen, theme, onToggleTheme }: Props) {
@@ -119,13 +133,13 @@ export function Shelf({ value, onChange, onOpen, theme, onToggleTheme }: Props) 
   const group = useRef<HTMLDivElement>(null);
   const more = useRef<HTMLButtonElement>(null);
 
-  const needle = q.trim().toLowerCase();
-  const hit = (k: PresetKey) =>
-    (!env || PRESET_META[k].env.includes(env)) &&
-    (!needle || searchText(PRESET_META[k]).includes(needle));
-  const hits = SHELF.flatMap((d) => d.items).filter(hit);
-  // Tab で入る先。選んだ反物が絞り込みで外れているときは先頭
-  const entry = hits.includes(preset) ? preset : hits[0];
+  const hits = find(env, q);
+  // 選んだ柄が外れたら、残った先頭を選ぶ。選んだまま押せない反物を作らないため (0 件のときだけはそのまま)
+  const filter = (patch: Partial<Pick<ShelfState, "env" | "q">>) => {
+    const next = { env, q, ...patch };
+    const left = find(next.env, next.q);
+    onChange({ ...patch, preset: left.includes(preset) ? preset : (left[0] ?? preset) });
+  };
 
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     const dir = ARROWS[e.key];
@@ -152,7 +166,9 @@ export function Shelf({ value, onChange, onOpen, theme, onToggleTheme }: Props) 
 
   return (
     <div className={styles.page} style={LAYOUT}>
-      <h1 className={styles.title}>{t("shelf.title")}</h1>
+      <h1 tabIndex={-1} className={styles.title}>
+        {t("shelf.title")}
+      </h1>
       <div className={styles.tools}>
         <input
           className={`input ${styles.search}`}
@@ -160,7 +176,7 @@ export function Shelf({ value, onChange, onOpen, theme, onToggleTheme }: Props) 
           aria-label={t("shelf.searchLabel")}
           placeholder={t("shelf.search")}
           value={q}
-          onChange={(e) => onChange({ q: e.target.value })}
+          onChange={(e) => filter({ q: e.target.value })}
         />
         <nav className={styles.site} aria-label={t("header.actions")}>
           <SiteLinks theme={theme} onToggleTheme={onToggleTheme} />
@@ -172,7 +188,7 @@ export function Shelf({ value, onChange, onOpen, theme, onToggleTheme }: Props) 
               type="button"
               className="link"
               aria-pressed={env === e.key}
-              onClick={() => onChange({ env: e.key })}
+              onClick={() => filter({ env: e.key })}
             >
               {e.label}
             </button>
@@ -195,9 +211,9 @@ export function Shelf({ value, onChange, onOpen, theme, onToggleTheme }: Props) 
                   className={styles.item}
                   data-preset={k}
                   aria-checked={k === preset}
-                  tabIndex={k === entry ? 0 : -1}
+                  tabIndex={k === preset ? 0 : -1}
                   title={name}
-                  disabled={!hit(k)}
+                  disabled={!hits.includes(k)}
                   onClick={() => onChange({ preset: k })}
                   onKeyDown={onKeyDown}
                 >

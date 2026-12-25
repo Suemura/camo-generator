@@ -1302,6 +1302,32 @@ describe("daguet (太い横縞)", () => {
       expect(measure(loose, 384, 384, seed, 1.5).level, `seed ${seed}`).toBeLessThan(1.4);
     }
   });
+  it("茶の帯が暗いベージュに寄り添う (beside を外すと離れる)", () => {
+    const apart = {
+      ...D,
+      marks: marks.map((m) => ({ ...m, draw: m.draw.map((d) => ({ ...d, beside: undefined })) })),
+    };
+    // 茶の画素から上下左右 2px 先が別の色になる所のうち、暗いベージュの割合
+    const touching = (preset: typeof D) => {
+      let [beige, all] = [0, 0];
+      for (const seed of SEEDS) {
+        const { index } = measure(preset, 512, 512, seed, 1);
+        for (let y = 2; y < 510; y++)
+          for (let x = 2; x < 510; x++) {
+            const i = y * 512 + x;
+            if (index[i] !== 2) continue;
+            for (const j of [i - 2, i + 2, i - 1024, i + 1024]) {
+              if (index[j] === 2) continue;
+              all++;
+              if (index[j] === 1) beige++;
+            }
+          }
+      }
+      return beige / all;
+    };
+    expect(touching(D)).toBeGreaterThan(0.22);
+    expect(touching(apart)).toBeLessThan(0.18);
+  });
   it("帯の縁に、地色の短い抜きが食い込む", () => {
     // 抜きの版だけを、面積 0 まで細らせて消す (版の数を変えると乱数の種がずれる)
     const solid = { ...D, marks: marks.map((m) => (m.color ? m : { ...m, cover: 0.0001 })) };

@@ -1282,8 +1282,8 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       en: "The version of Canada's CADPAT digital camouflage for desert and savannah. The deployment to Afghanistan sped up its issue, and it was introduced in 2002.",
     },
     trivia: {
-      ja: "温帯林型の色違いに見えるが、布の写真を比べると模様の形も違う。2020 年代半ばから、温帯林型とともに多地形型 (MT) へ置き換えられている。",
-      en: "It looks like a recolor of the temperate woodland version, but photos of the fabric show different shapes too. Since the mid-2020s both have been giving way to the multi-terrain (MT) version.",
+      ja: "温帯林型の色違いに見えるが、布の写真を比べると模様の形も違う（このアプリの制作時の照合による）。2020 年代半ばから、温帯林型とともに多地形型 (MT) へ置き換えられている。",
+      en: "It looks like a recolor of the temperate woodland version, but photos of the fabric show different shapes too (according to a comparison made for this app). Since the mid-2020s both have been giving way to the multi-terrain (MT) version.",
     },
     sources: [wikipedia("CADPAT"), camopedia("Canada")],
   },

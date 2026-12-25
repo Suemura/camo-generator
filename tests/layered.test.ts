@@ -63,13 +63,13 @@ for (const key of keys) {
   describe(key, () => {
     const P = PRESETS[key];
     const n = P.colors.length;
-    it("3 シードで全色と中間色が現れ、index は範囲内", () => {
+    it("3 シードで全色が現れ、中間色は flat でないときだけ出る。index は範囲内", () => {
       expect(n).toBeLessThanOrEqual(7);
       for (const seed of [1234, 777, 211025]) {
         const r = generate(key, 512, 512, seed, 1);
         const seen = new Set(r.index);
         for (let c = 0; c < n; c++) expect(seen.has(c), `色 ${c}`).toBe(true);
-        expect([...seen].some((v) => v >= n)).toBe(true);
+        expect([...seen].some((v) => v >= n)).toBe(!P.flat);
         expect(Math.max(...seen)).toBeLessThan(n + ((n * (n - 1)) / 2) * 11);
         expect(r.grid).toBeUndefined();
       }
@@ -111,3 +111,35 @@ for (const key of keys) {
     });
   });
 }
+
+// 大きな図形が数個しか入らない図案なので、被覆率の補正 (cover) が外れると面積比が崩れる。
+// 代表シードでの回帰検知であり、全シードの保証ではない (低スケールほど 1 つの図形が占める割合が大きく、振れも大きい)
+describe("telo_mimetico の面積比 (代表シード)", () => {
+  const ratios = (w: number, h: number, seed: number, scale: number) => {
+    const { index } = generate("telo_mimetico", w, h, seed, scale);
+    const n = [0, 0, 0];
+    for (const v of index) n[v]++;
+    return n.map((c) => c / index.length);
+  };
+  // 参照の実測: 茶 / 緑 / サンド
+  const maxDiff = (r: number[]) =>
+    Math.max(...[0.37, 0.5, 0.13].map((want, c) => Math.abs(r[c] - want)));
+
+  it.each([
+    [0.7, 0.05],
+    [1, 0.05],
+    [2, 0.05],
+    [0.4, 0.12],
+  ])("×%s で参照の実測との差が %s 未満", (scale, tol) => {
+    for (const seed of [1234, 777, 211025, 55436])
+      expect(maxDiff(ratios(512, 512, seed, scale)), `seed ${seed}`).toBeLessThan(tol);
+  });
+  // 筆 1 本が布より大きくなる条件。サンドが置かれない・1 色で埋まる不具合が出たシード
+  it.each([
+    [512, 512, 63355],
+    [1024, 256, 7922],
+    [1024, 256, 3],
+  ])("UI 下限の ×0.4 でも 3 色が残る (%s×%s, seed %s)", (w, h, seed) => {
+    expect(Math.min(...ratios(w, h, seed, 0.4))).toBeGreaterThan(0.02);
+  });
+});

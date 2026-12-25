@@ -1064,6 +1064,30 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "2000s",
     svg: false,
   },
+  vz95: {
+    label: { ja: "vz.95 風 (チェコ)", en: "vz. 95-inspired (Czech Republic)" },
+    note: {
+      ja: "1995 年〜 4 色。縦に噛み合うオリーブと茶の面に、枝分かれする明緑と黒が載る",
+      en: "1995– 4 colors. Branching light green and black shapes over vertically interlocking olive and brown areas",
+    },
+    country: "cz",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1990s",
+    svg: false,
+  },
+  vz60: {
+    label: { ja: "vz.60 Mlok 風 (チェコスロバキア)", en: "vz. 60 Mlok-inspired (Czechoslovakia)" },
+    note: {
+      ja: "1960 年〜 5 色。黒い面の上に、緑の大きな塊と 2 色の黄の帯が並び、砂色の帯の中にはタンの島が載る",
+      en: "1960– 5 colors. Large green patches and bands of two yellows over black, with tan islands inside the sand-yellow bands",
+    },
+    country: "cs",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1960s",
+    svg: false,
+  },
 };
 
 export const PRESET_KEYS = Object.keys(PRESET_META) as PresetKey[];

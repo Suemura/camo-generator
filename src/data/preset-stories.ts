@@ -1068,6 +1068,56 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       },
     ],
   },
+  vz95: {
+    summary: {
+      ja: "チェコ軍が 1995 年から導入した野戦・勤務服「vz.95」の森林用の柄。Camopedia は、チェコスロバキア時代の 1985 年に設計された「リーフ」柄の配色違いとし、元の柄は米国の ERDL の影響を受けたとみている。チェコの軍事サイト Armádní noviny は、色だけでなく斑の形にも手が入ったとしている。",
+      en: "The woodland pattern of the vz. 95 field and service uniform, which the Czech army began introducing in 1995. Camopedia describes it as a color variant of the “leaf” pattern designed in Czechoslovakia in 1985, itself influenced by the US ERDL. The Czech military site Armádní noviny says the shapes were revised as well as the colors.",
+    },
+    trivia: {
+      ja: "茶とベージュの 2 色の砂漠版もある。Camopedia は茶の部分が元のリーフ柄の茶の形と一致するとし、Armádní noviny は英軍の砂漠迷彩を基にしたとしていて、由来は資料で割れる。森林版の色は 2007 年と 2013 年の規格で変わり、2013 年には濃緑が茶色寄りになった。このプリセットは初期（1995〜2007 年）の配色に合わせている。",
+      en: "There is also a two-color desert version, and sources differ on its origin: Camopedia says its brown areas match those of the earlier leaf pattern, while Armádní noviny says it was based on the British desert camouflage. Standards issued in 2007 and 2013 changed the woodland colors, and the 2013 one shifted the dark green toward brown. This preset follows the early colors, used from 1995 to 2007.",
+    },
+    sources: [
+      camopedia("Czech_Republic"),
+      {
+        label: "Armádní noviny: Maskovací vzor 95",
+        url: "https://www.armadninoviny.cz/maskovaci-vzor-95.html",
+      },
+      {
+        label: "Armádní noviny: Maskovací vzor 95 – vlastnosti",
+        url: "https://www.armadninoviny.cz/maskovaci-vzor-95-vlastnosti-cast-2-.html",
+      },
+      {
+        label: "Wikipedia (cs): Stejnokroj vzor 95",
+        url: "https://cs.wikipedia.org/wiki/Stejnokroj_vzor_95",
+      },
+    ],
+  },
+  vz60: {
+    summary: {
+      ja: "チェコスロバキア軍が 1960 年に採用した柄。Camopedia は第 22 空挺旅団向けとし、チェコ軍の公式サイトも空挺兵の上着（1960〜1966 年）として紹介している。ほかの部隊でも使われたとする資料もある。",
+      en: "A pattern adopted by the Czechoslovak army in 1960. Camopedia says it was issued to the 22nd Airborne Brigade, and the Czech army's website shows it on a paratrooper blouse dated 1960–1966. Other sources say more units wore it too.",
+    },
+    trivia: {
+      ja: "mlok はサラマンダーのこと。鮮やかな配色から、収集家には「ピエロ柄（clown pattern）」とも呼ばれる。同じ「vz.60」の名には「針」（jehličí）と呼ばれる別の柄もあり、そちらが長く使われた。資料は 4 色とするが、布の写真では黄が 2 色に分かれるため、このプリセットは 5 色にしている。",
+      en: "Mlok means salamander, and collectors also call it the “clown pattern” for its bright colors. The vz. 60 name covers another pattern too, known as jehličí (needles), which stayed in use far longer. Sources describe four colors, but photos of the fabric show two distinct yellows, so this preset uses five.",
+    },
+    sources: [
+      camopedia("Czechoslovakia"),
+      {
+        label: "ČT24: Jehličí začalo maskovat armádu před 60 lety",
+        url: "https://ct24.ceskatelevize.cz/clanek/domaci/jehlici-zacalo-maskovat-armadu-pred-60-lety-vydrzelo-i-po-revoluci-356663",
+      },
+      {
+        label: "Armáda České republiky: Maskáče",
+        url: "https://acr.mo.gov.cz/scripts/detail.php?id=44804&tmplid=512",
+      },
+      {
+        label: "UniformEnjoyer: Czechoslovakian Vz 60 mlok",
+        url: "https://www.deviantart.com/uniformenjoyer/art/Czechoslovakian-Vz-60-mlok-1077572924",
+      },
+    ],
+  },
 };
 
 /** 関連する迷彩の組 (原型と派生、配色違い、置き換え、強い影響)。どちらの詳細画面にも互いを出すので片方向だけ書く */
@@ -1143,6 +1193,7 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["mkk38", "ttsmkk44"],
   ["m89yu", "mmdu02"],
   ["mmdu02", "m10rs"],
+  ["erdl", "vz95"],
 ];
 
 export function relatedPresets(key: PresetKey): PresetKey[] {

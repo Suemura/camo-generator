@@ -62,7 +62,8 @@ export type PresetKey =
   | "platanenmuster"
   | "erbsenmuster44"
   | "puma89"
-  | "moro68";
+  | "moro68"
+  | "abu";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
@@ -98,6 +99,8 @@ export function registerSources(mod: {
 }): void;
 export function hasSources(key: PresetKey): boolean;
 export function generate(key: PresetKey, w: number, h: number, seed: number, scale: number, opt?: GenerateOptions): GenResult;
+/** セル格子上のクイルト (P.cells) の横 gw / 縦 gh のセル数。テストでプレビューと書き出しの一致を確かめる */
+export function cellGrid(w: number, h: number, scale: number, P: Preset): { gw: number; gh: number };
 /** 斑点配置エンジン本体。テストで P.dots など単一の knob を外した出力と比較する用途に公開している */
 export function genGrowth(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 /** 成長系の層 flow が使う流れの角度の場 (セル座標 → ラジアン、右上がりが正)。gw×gh のトーラス上で連続 */

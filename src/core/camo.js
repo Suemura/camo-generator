@@ -6,6 +6,7 @@ import { DCU_SRC_W, DCU_SRC_H, DCU_SRC_RLE } from './dcusrc.js';
 import { JGSDF2_SRC_W, JGSDF2_SRC_H, JGSDF2_SRC_RLE } from './jgsdf2src.js';
 import { DPM_SRC_W, DPM_SRC_H, DPM_SRC_RLE } from './dpmsrc.js';
 import { AUSCAM_SRC_W, AUSCAM_SRC_H, AUSCAM_SRC_BITS, AUSCAM_SRC_RLE } from './auscamsrc.js';
+import { ABU_SRC_W, ABU_SRC_H, ABU_SRC_RLE } from './abusrc.js';
 import { TIGERSTRIPE_SRC_W, TIGERSTRIPE_SRC_H, TIGERSTRIPE_SRC_RLE } from './tigerstripesrc.js';
 import { BRUSHSTROKE_SRC_W, BRUSHSTROKE_SRC_H, BRUSHSTROKE_SRC_RLE } from './brushstrokesrc.js';
 import { LIZARD_SRC_W, LIZARD_SRC_H, LIZARD_SRC_RLE } from './lizardsrc.js';
@@ -951,6 +952,7 @@ const SRCS = {
   vegetato: () => decodeSrc('vegetato', VEGETATO_SRC_RLE, VEGETATO_SRC_W, VEGETATO_SRC_H), // 45KB
   wz93: () => decodeSrc('wz93', WZ93_SRC_RLE, WZ93_SRC_W, WZ93_SRC_H), // 21KB
   taz83: () => decodeSrc('taz83', TAZ83_SRC_RLE, TAZ83_SRC_W, TAZ83_SRC_H, TAZ83_SRC_BITS), // 6 値なので 3bit RLE。58KB
+  abu: () => decodeSrc('abu', ABU_SRC_RLE, ABU_SRC_W, ABU_SRC_H), // 1 値 = 図案の 1 セル。4KB
 };
 // 外部ソースマップの登録: registerSources(await import('./digsrc.js'))
 export function registerSources(mod){
@@ -1322,7 +1324,47 @@ function applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, top, targetFrac, see
     stampAt(e, bx, by, bmx, bmy, bsw, true, 1);
   }
 }
+// セル格子上のクイルト (P.cells): ソースの 1 値を図案の 1 セルとし、合成もセル格子の上で行ってから
+// 最近傍で実寸に広げる。意図: ABU のようなピクセル迷彩は輪郭がすべて縦横の階段で、実寸で合成すると
+// 端数の参照位置とパッチの輪郭がセルの途中を通り、階段の幅が不揃いになって欠けたセルが残る。
+// 格子の上なら継ぎ目もセルの境目にしか通らない。grid を返すので SVG も同じ図形になる。
+// P.cells = scale 1 で横幅に入るセル数。
+const CELLS_MAX = 512;    // 横のセル数の上限。これを超える scale ではソースを間引いて参照する
+const CELLS_EDGE = 768;   // 格子を決める基準の長辺。src/components/Preview.tsx の PREVIEW_EDGE と同じ値にする
+// 横 gw / 縦 gh のセル数。書き出しの画素数から直接決めると、プレビュー寸法の丸めだけで gh が 1 行ずれ、
+// パッチの配置がすべて変わる。そこで src/lib/generate.ts の previewSize と同じ式で長辺を CELLS_EDGE に縮め、
+// その寸法から決める。1 セル 1px の下限もこの寸法で見るので、縦長で gw が抑えられる scale でも一致する。
+// 絵が一致しないことがある条件:
+//   - 長辺が CELLS_EDGE 未満の画像どうし、またはそれと大きい画像 (192px の粗いプレビューなど)
+//   - 縦横比が 12:1 を超える (previewSize が短辺を 64px に引き上げ、プレビューの縦横比自体が変わる)
+//   - 書き出しを長辺 2048px に縮めた共有画像。2 回丸めるので、CELLS_EDGE に縮めた短辺が 1px ずれることがある。
+//     UI の用紙・生地では Letter (短辺 593.45) だけが当たり、多くの scale で 1 セルずれる
+export function cellGrid(w, h, scale, P){
+  const s = Math.min(1, CELLS_EDGE / Math.max(w, h));
+  const cw = Math.max(1, Math.round(w*s)), ch = Math.max(1, Math.round(h*s));
+  const gw = Math.min(cw, CELLS_MAX, Math.max(8, Math.round(P.cells * scale)));
+  return {gw, gh: Math.min(ch, Math.max(4, Math.round(gw*ch/cw)))};
+}
+function quiltOnCells(w, h, seed, scale, P, opt){
+  const {gw, gh} = cellGrid(w, h, scale, P);
+  const k = Math.max(1, P.cells * scale / gw);   // 1 セルが参照するソースのセル数
+  const {index: cell} = genQuilt(gw, gh, seed, 1, {
+    ...P, cells: 0, organic: false, cellSrc: 0,
+    kBase: k > 1.02 ? k * gw / 512 : gw / 512,   // 丸めの端数は捨て、1 セル = 1 値で参照する
+    fragFloor: (P.fragCells ?? 1) * (512/gw)**2,
+    dense: true,
+  }, {...opt, baseMax: Infinity});
+  const index = new Uint8Array(w*h);
+  for(let y=0;y<h;y++){
+    const gy = Math.floor(y * gh / h) * gw;
+    for(let x=0;x<w;x++) index[y*w + x] = cell[gy + Math.floor(x * gw / w)];
+  }
+  return {type:'digital', w, h, index, grid:{gw, gh, cellPx: w/gw, cellColor: cell}};
+}
 export function genQuilt(w, h, seed, scale, P, opt={}){
+  if(P.cells) return quiltOnCells(w, h, seed, scale, P, opt);
+  // 走査の間引き。セル格子は 128×128 程度しかないので、実寸向けの間隔では色比も継ぎ目も測れない
+  const statStep = P.dense ? Math.max(7, ((w*h) >> 12) | 1) : 997, scanMin = P.dense ? 1 : 2, scanDiv = P.dense ? 16 : 32;
   const wrap = opt.tileable !== false;   // キャンバスをトーラスとして扱う (シームレスタイル)
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
   // 多段解像度 (v17): ソース図案は 800px 程度なので、長辺 baseMax を超える出力は
@@ -1435,17 +1477,30 @@ export function genQuilt(w, h, seed, scale, P, opt={}){
   // パッチが自分自身と重なり、同じピクセルへ 2 方向から別内容の前線が到達する。両前線の出会う線は
   // パッチ中心の対蹠点を通る直線の切断面になる (旧実装から存在、撤回で旧内容が残るようになり露出が増えた)
   // 異方サンプリング時はパッチも x 方向に sA 倍の楕円になるので、上限は x 側で決まる
-  const bRcap = 0.42 * Math.min(w / sA, h);
+  // セル格子 (dense) ではソースの短辺でも抑える。半径がソースの半分に近いと中心を選べる範囲が無くなり、
+  // 大きいパッチがどれもソースの真ん中 (ABU では淡色の扇) を写す
+  const bRcap = Math.min(0.42 * Math.min(w / sA, h), P.dense ? 0.32 * Math.min(SWm, SHm) / km : Infinity);
   const Rn = Math.min(R, bRcap);               // 被覆枚数の見積りに使う代表半径 (y 半径)
   // パッチ枚数は「面積被覆 2.2 倍」ではなく「枚数」を等方時と揃える: 楕円化で 1 枚の面積が sA 倍に
   // なるため面積基準だと枚数が 1/sA に減り、色比フィードバック (deficit) の反復回数が足りずシード間の
   // 面積比の振れが大きくなる (512px で 9 枚 → 6 枚)
   const nPatch = Math.ceil(2.2 * (w*h) / (Math.PI*Rn*Rn));
+  // P.spread (既定 0): ソースの同じ場所ばかり使う候補を減点する重み。
+  // 意図: ABU のソースは 1 リピートに満たず、目立つ図形 (縦の幹と扇) が数個しか無い。境界の合いやすさだけで
+  // 選ぶと同じ幹が 1 画面に何度も並ぶ。使った中心からの近さの合計を、一様に使ったときの値で割って比べる。
+  // 高 scale ではパッチが 1 万枚を超えるので、直近 64 枚だけを数える
+  const spread = P.spread ?? 0, used = [], usedR = Rn * km;
+  const usedDens = (sx, sy) => {
+    let s = 0;
+    const from = Math.max(0, used.length - 128);
+    for(let i=from;i<used.length;i+=2) s += Math.max(0, 1 - Math.hypot(sx-used[i], sy-used[i+1])/usedR);
+    return s / (1 + (used.length - from)/2 * (Math.PI/3) * usedR*usedR / (SWm*SHm));
+  };
   for(let pi=0; pi<nPatch; pi++){
     if(progress) progress(0.75 * pi / nPatch);
     // キャンバス現況の色比 → 不足色をパッチ選択で補う (未塗布は除外)
     const cur = new Int32Array(NC); let cn = 0;
-    for(let i=0;i<w*h;i+=997){ if(out[i]<NC){ cur[out[i]]++; cn++; } }
+    for(let i=0;i<w*h;i+=statStep){ if(out[i]<NC){ cur[out[i]]++; cn++; } }
     const deficit = cn ? TARGET_FRAC.map((t,ci)=> t - cur[ci]/cn) : TARGET_FRAC.map(()=>0);
     const bSeed = (seed ^ 0x3d1) + pi*37;
     // 25% は「マクロパッチ」: 大径 + 多様性緩和 → 実物にある大判の平坦掃引領域
@@ -1478,9 +1533,20 @@ export function genQuilt(w, h, seed, scale, P, opt={}){
     const bbX = sA === 1 ? bbY : Math.ceil(bbInX * OUT_HI);
     // 候補: 境界リング上の不一致(重み大) + 内部の色多様性。
     // リング誤差が高止まりなら中心を再抽選 (境界線の露出防止)
+    // 走査点 [dx, dy, 境界リングか] は候補によらないので、パッチごとに 1 度だけ求める (rad が重い)
+    const scan = [];
+    const es = Math.max(scanMin, (bbInY/scanDiv)|0);   // 走査は内側半径の箱 (bb は完走帯込みで大きい)
+    const esX = sA === 1 ? es : Math.max(scanMin, (bbInX/scanDiv)|0);
+    for(let dy=-bbInY;dy<=bbInY;dy+=es){
+      for(let dx=-bbInX;dx<=bbInX;dx+=esX){
+        const rr = Math.hypot(dx,dy), rb = rad(dx,dy);
+        if(rr < rb) scan.push(dx, dy, rr > rb*0.72 ? 1 : 0);
+      }
+    }
+    const scanN = scan.length;
     let best = null, bestScore = Infinity, bestRing = Infinity;
-    const nAttempt = P.organic !== false ? 3 : 2;
-    const nCand = P.organic !== false ? 60 : 36;
+    const nAttempt = P.organic !== false || P.dense ? 3 : 2;
+    const nCand = P.dense ? 90 : P.organic !== false ? 60 : 36;
     for(let attempt=0; attempt<nAttempt; attempt++){
       const tx = randRange(rng, 0, w), ty = randRange(rng, 0, h);
       let aBest = null, aScore = Infinity, aRing = Infinity;
@@ -1489,19 +1555,13 @@ export function genQuilt(w, h, seed, scale, P, opt={}){
         p.cx = tx; p.cy = ty;
         let err = 0, cnt = 0;
         const hist = new Int32Array(NC); let hn = 0;
-        const es = Math.max(2, (bbInY/32)|0);   // 走査は内側半径の箱 (bb は完走帯込みで大きい)
-        const esX = sA === 1 ? es : Math.max(2, (bbInX/32)|0);
-        for(let dy=-bbInY;dy<=bbInY;dy+=es){
-          for(let dx=-bbInX;dx<=bbInX;dx+=esX){
-            const x = fl(tx+dx), y = fl(ty+dy);
-            const xi = wrap ? wrapI(x, w) : x, yi = wrap ? wrapI(y, h) : y;
-            if(xi<0||xi>=w||yi<0||yi>=h) continue;
-            const rr = Math.hypot(dx,dy), rb = rad(dx,dy);
-            if(rr >= rb) continue;
-            const v = srcGet(p, x, y);
-            if(rr > rb*0.72 && out[yi*w+xi] < NC){ if(out[yi*w+xi] !== v) err++; cnt++; }  // 境界リング(塗布済のみ)
-            hist[v]++; hn++;
-          }
+        for(let i=0;i<scanN;i+=3){
+          const x = fl(tx+scan[i]), y = fl(ty+scan[i+1]);
+          const xi = wrap ? wrapI(x, w) : x, yi = wrap ? wrapI(y, h) : y;
+          if(xi<0||xi>=w||yi<0||yi>=h) continue;
+          const v = srcGet(p, x, y);
+          if(scan[i+2] && out[yi*w+xi] < NC){ if(out[yi*w+xi] !== v) err++; cnt++; }  // 境界リング(塗布済のみ)
+          hist[v]++; hn++;
         }
         const ring = cnt ? err/cnt : 0;
         let div = 0;
@@ -1509,12 +1569,14 @@ export function genQuilt(w, h, seed, scale, P, opt={}){
           const want = Math.max(0, TARGET_FRAC[ci]*0.55 + deficit[ci]*1.5);
           div += DIVW[ci] * Math.max(0, want - hist[ci]/Math.max(1,hn));
         }
-        const score = ring * 2.6 + div * divWeight;
+        let score = ring * 2.6 + div * divWeight;
+        if(spread) score += spread * usedDens(p.sx, p.sy);
         if(score < aScore){ aScore = score; aBest = p; aRing = ring; }
       }
       if(aScore < bestScore){ bestScore = aScore; best = aBest; bestRing = aRing; cx = best.cx; cy = best.cy; }
       if(bestRing < 0.30) break;
     }
+    if(spread) used.push(best.sx, best.sy);
     // 貼り付け: 領域成長型シーム。コア(0.55R)は無条件、
     // 外側は「旧と一致」or「新シェイプ自身の連続」だけ塗り広げる →
     // 遷移が必ず実シェイプの輪郭上に乗り、切断面が出ない
@@ -1526,7 +1588,8 @@ export function genQuilt(w, h, seed, scale, P, opt={}){
   // (aor1 の scale 10・512px で約 1000 回必要。不足すると 255 が残り toRGBA が落ちる)。
   // 毎回中心セルは必ず埋まる (下の無条件充填) ので画素数で必ず止まる。上限は画素数 / 64。
   let guard = 0;
-  const guardMax = Math.max(300, (w*h) >> 6);
+  // セル格子 (dense) は画素が少なくパッチも数セルしか無いので、画素数そのものを上限にする
+  const guardMax = P.dense ? w*h : Math.max(300, (w*h) >> 6);
   while(guard++ < guardMax){
     let hole = -1;
     for(let i=0;i<w*h;i+=331){ if(out[i]===255){ hole = i; break; } }
@@ -1548,7 +1611,7 @@ export function genQuilt(w, h, seed, scale, P, opt={}){
           return bR * (0.7 + 0.5 * fbm(Math.cos(th)*1.4+7, Math.sin(th)*1.4+7, bSeed, 2, 2, .5)) / un;
         };
     const cur2 = new Int32Array(NC); let cn2 = 0;
-    for(let i=0;i<w*h;i+=997){ if(out[i]<NC){ cur2[out[i]]++; cn2++; } }
+    for(let i=0;i<w*h;i+=statStep){ if(out[i]<NC){ cur2[out[i]]++; cn2++; } }
     const allow2 = mkAllowExtend(cn2 ? TARGET_FRAC.map((t,ci)=> t - cur2[ci]/cn2) : TARGET_FRAC.map(()=>0));
     const bbInY = Math.ceil(bR * 1.3);
     const bbInX = sA === 1 ? bbInY : Math.ceil(bR * 1.3 * sA);
@@ -1556,21 +1619,21 @@ export function genQuilt(w, h, seed, scale, P, opt={}){
     const bbX = sA === 1 ? bbY : Math.ceil(bbInX * OUT_HI);
     // 通常パッチ同様: 境界リング一致で候補選択 → 領域成長型で貼付
     let hp = null, hs = Infinity;
+    const scan2 = [];   // 走査点 [dx, dy]。通常パッチと同じく候補によらないので先に求める
+    const es = Math.max(scanMin, (bbInY/24)|0);
+    const esX = sA === 1 ? es : Math.max(scanMin, (bbInX/24)|0);
+    for(let dy=-bbInY;dy<=bbInY;dy+=es)
+      for(let dx=-bbInX;dx<=bbInX;dx+=esX) if(Math.hypot(dx,dy) < rad2(dx,dy)) scan2.push(dx, dy);
     for(let c=0;c<30;c++){
       const p = pick(rng, bbInX*kmX, bbInY*kmY);
       p.cx = hx; p.cy = hy;
       let err = 0, cnt = 0;
-      const es = Math.max(2, (bbInY/24)|0);
-      const esX = sA === 1 ? es : Math.max(2, (bbInX/24)|0);
-      for(let dy=-bbInY;dy<=bbInY;dy+=es){
-        for(let dx=-bbInX;dx<=bbInX;dx+=esX){
-          const x = fl(hx+dx), y = fl(hy+dy);
-          const xi = wrap ? wrapI(x, w) : x, yi = wrap ? wrapI(y, h) : y;
-          if(xi<0||xi>=w||yi<0||yi>=h) continue;
-          if(Math.hypot(dx,dy) >= rad2(dx,dy)) continue;
-          const ov = out[yi*w+xi];
-          if(ov < NC){ if(ov !== srcGet(p, x, y)) err++; cnt++; }
-        }
+      for(let i=0;i<scan2.length;i+=2){
+        const x = fl(hx+scan2[i]), y = fl(hy+scan2[i+1]);
+        const xi = wrap ? wrapI(x, w) : x, yi = wrap ? wrapI(y, h) : y;
+        if(xi<0||xi>=w||yi<0||yi>=h) continue;
+        const ov = out[yi*w+xi];
+        if(ov < NC){ if(ov !== srcGet(p, x, y)) err++; cnt++; }
       }
       const sc = cnt ? err/cnt : rng()*0.01;
       if(sc < hs){ hs = sc; hp = p; }
@@ -5600,6 +5663,34 @@ export const PRESETS = {
     // 接写は全体が青く転び、同じ撮影者の空軍・海軍版でも黒が灰色に浮くので、色の根拠にしない
     colors:[{name:'グレーグリーン', hex:'#c3c2b7'}, {name:'ダークグレー', hex:'#626359'}],
     pitch:10, dark:.42, line:.43, wide:1.3, len:.95, lump:.3, rough:.64, minCells:5, sway:2.6, wave:5,
+  },
+  abu: {
+    // ABU (米空軍 Airman Battle Uniform、USAF Digital Tiger Stripe)。実物の特徴:
+    //   - ベトナム戦争期のタイガーストライプの構造を、縦横の階段だけで描く。斜めの線も丸みも無い
+    //   - 横に流れる太い緑の帯の間を、タンとグレーの細いほつれが埋める。帯の端は 1〜2 セルの幅まで細る
+    //   - スレートブルーは細い幹と楔だけで、緑との差はごく小さい。タンの細い縁取りを伴う
+    // ソース図案: Wikimedia Commons「ABU camouflage.jpg」(TravisAF、パブリックドメイン) の原寸 2592x1944。
+    //   傾き (約 11.7 度) を戻し、暗い隅と右端の皺を外して、1 値 = 1 セルにまとめる:
+    //   node tools/gen-src.mjs refs/private/abu.jpg src/core/abusrc.js 4 ABU --turn=-11.7
+    //     --crop=315,482,2080,1521 --median=9 --blur=2 --flatten=400 --chroma=5
+    //     --palette=#ada799,#737d77,#525c56,#4b5858 --dark=24 --frag=500 --cell=13
+    // cells 128: 512px で 1 セル 4px。参照の短辺に入るセル数 (約 140) に近く、実物比較で縮尺が揃う
+    // patchR 25: 単位はセル。緑の帯の太さ (約 20 セル) より大きく、512px に 18 枚入る
+    // slopeLock: ほつれは右上がり。反転で傾きが逆になると流れが折れる
+    // spread: ソースは 160x117 セルで 1 リピートに満たない。同じ幹と扇の反復を減らす。
+    //   0.5 より 0.7 のほうが、シードごとの緑の面積比の振れも小さい
+    // frac はソース図案の実測面積比
+    name: 'ABU デジタルタイガーストライプ風 (米空軍)', kind: 'quilt', src: 'abu', ref: 'abu',
+    cells: 128, patchR: 25, slopeLock: true, spread: 0.7, fragCells: 2,
+    frac: [0.225, 0.310, 0.402, 0.063], divw: [1, 1, 1, 1],
+    // 実測: node tools/extract-palette.mjs refs/private/abu.jpg 4 --crop=1000,700,800,800 --max-edge=800 --core=3 --median=9 --blur=3 --chroma=5
+    //   写真全体で測ると緑とスレートブルーが明るさのムラに埋もれるので、明るさの揃った中央だけで測る
+    colors: [
+      {name:'タン',               hex:'#b9b8a7'},
+      {name:'グレー',             hex:'#868d87'},
+      {name:'フォリッジグリーン', hex:'#646f69'},
+      {name:'スレートブルー',     hex:'#5d6868'},
+    ],
   },
 };
 

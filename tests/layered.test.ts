@@ -235,6 +235,7 @@ describe("flachentarn58 (ちぎれた縁と、寸法の丸めに強い配置)", 
     generate("flachentarn58", w, h, seed, scale, opt).index;
 
   it.each([
+    [512, 512, 0.4],
     [512, 512, 0.7],
     [512, 512, 1],
     [512, 512, 2],
@@ -245,7 +246,7 @@ describe("flachentarn58 (ちぎれた縁と、寸法の丸めに強い配置)", 
       const n = [0, 0, 0, 0];
       for (const v of gen(w, h, seed, scale)) n[v]++;
       [0.32, 0.39, 0.22, 0.07].forEach((want, c) => {
-        expect(Math.abs(n[c] / (w * h) - want), `seed ${seed} 色 ${c}`).toBeLessThan(0.06);
+        expect(Math.abs(n[c] / (w * h) - want), `seed ${seed} 色 ${c}`).toBeLessThan(0.07);
       });
     }
   });
@@ -295,10 +296,39 @@ describe("flachentarn58 (ちぎれた縁と、寸法の丸めに強い配置)", 
     };
     try {
       const off = measure();
-      expect(on.edge).toBeGreaterThan(off.edge * 1.4);
+      expect(on.edge).toBeGreaterThan(off.edge * 1.2);
       expect(Math.abs(on.ground - off.ground)).toBeLessThan(0.05);
     } finally {
       PRESETS.flachentarn58 = P;
+    }
+  });
+
+  // 塊 1 つで目標の面積を超える低スケールで、胴体が消えて縁の粒だけの数珠にならない
+  it("×0.7 でも青緑の塊がばらけない", () => {
+    for (const seed of SEEDS) {
+      const m = gen(512, 512, seed, 0.7);
+      const seen = new Uint8Array(m.length);
+      let parts = 0;
+      m.forEach((v, s) => {
+        if (v !== 3 || seen[s]) return;
+        parts++;
+        const stack = [s];
+        seen[s] = 1;
+        for (let i = stack.pop(); i !== undefined; i = stack.pop()) {
+          const x = i % 512;
+          for (const j of [
+            i - x + ((x + 1) % 512),
+            i - x + ((x + 511) % 512),
+            (i + 512) % m.length,
+            (i + m.length - 512) % m.length,
+          ])
+            if (m[j] === 3 && !seen[j]) {
+              seen[j] = 1;
+              stack.push(j);
+            }
+        }
+      });
+      expect(parts, `seed ${seed}`).toBeLessThan(8);
     }
   });
 

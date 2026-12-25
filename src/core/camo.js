@@ -3990,7 +3990,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
       }
       if(!best) continue;
       draw(F, shape, best[0], best[1], PG);
-      if(held) held.push([shape, best[0]*W/LW, best[1]*H/LH]);
+      if(held) held.push([shape, best[0], best[1]]);
       else if(P.plan) draw(inks[mi], shape, best[0]*W/LW, best[1]*H/LH);
       list.add(best); own.push(best);
     }
@@ -4017,12 +4017,22 @@ export function genLayered(w, h, seed, scale, P, opt={}){
     if(M.cover) for(let k=0;k<6 && quantile(plans[mi], 1-M.cover) < -12;k++) place(rng, mi, {...M.draw[0], n:0, force:true}, list, avoid, held);
     // frill: 面積は縁の粒を植える前の胴体で合わせる。粒を植えてから cover で太らせると、粒の間の切れ込みが埋まって滑らかな縁に戻る
     if(held){
-      const T = plans[mi], d = M.cover ? Math.max(-24, Math.min(30, -quantile(T, 1-M.cover))) : 0;
-      const puff = M.frill.reduce((a, L) => a + (L.r[0]+L.r[1])*(L.out[0]+L.out[1]+1.45)*.25, 0);   // 粒が輪郭を押し出す量の目安。先に引いておく
+      const T = plans[mi], puff = M.frill.reduce((a, L) => a + (L.r[0]+L.r[1])*(L.out[0]+L.out[1]+1.45)*.25, 0);   // 粒が輪郭を押し出す量の目安。先に引いておく
+      let d = M.cover ? -quantile(T, 1-M.cover) : puff;
+      // 低スケールでは塊 1 つで目標の面積を超える。細らせて合わせると胴体が無くなり、粒だけの数珠になるので、塊ごと縮める
+      for(let k=0;k<6 && d < puff*.25;k++){
+        T.fill(-40);
+        for(const [shape, x, y] of held){
+          for(const s of shape){ s[0] *= .88; s[1] *= .88; s[2] *= .94; }
+          draw(T, shape, x, y, PG);
+        }
+        d = -quantile(T, 1-M.cover);
+      }
+      d = Math.min(30, d);
       for(let k=0;k<T.length;k++) T[k] += d;
       for(const [shape, x, y] of held){
         for(const s of shape) s[2] = Math.max(3, s[2] + d - puff);
-        draw(F, inkFrill(rng, shape, M.frill), x, y);
+        draw(F, inkFrill(rng, shape, M.frill), x*W/LW, y*H/LH);
       }
     }
     tick();

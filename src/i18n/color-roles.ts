@@ -75,6 +75,8 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   オーカー: "Ochre",
   エメラルドグリーン: "Emerald Green",
   ペールグレーグリーン: "Pale Grey Green",
+  カーキブラウン: "Khaki Brown",
+  ブルーグリーン: "Blue Green",
 };
 
 /** 色役割名の表示。en で未定義なら ja 名をそのまま返す (URL 由来のカスタム名など) */

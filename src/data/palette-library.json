@@ -6299,5 +6299,73 @@
     "note": "境目の細い線。最も明るい部分の実測で、色が飛んでいる可能性がある",
     "noteEn": "Thin lines along the borders. Measured on the brightest part of the photo, so it may be overexposed",
     "source": "app プリセット実測値 (src/core/camo.js、参照中央の透かしの帯 (y 280〜324) を除いた画像に node tools/extract-palette.mjs <画像> 6 --core=1 --max-edge=600 --median=3 --chroma=3)。参照は Camopedia「Belgium4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/3/3a/Belgium4.jpg)"
+  },
+  {
+    "id": "flachentarn58-greybeige",
+    "name": "フレッヒェンタルン グレーベージュ",
+    "nameEn": "Flächentarn Grey Beige",
+    "std": "フレッヒェンタルン (実測)",
+    "stdEn": "Flächentarn (measured)",
+    "code": "flachentarn58-1",
+    "hex": "#b4a29a",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-flachentarn58", "uniform"],
+      "country": ["dd"]
+    },
+    "note": "地色。別の布の写真では灰色に見える",
+    "noteEn": "Ground color. Looks neutral grey in a photo of another garment",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/flachentarn58.jpg 5 --max-edge=800 --core=3 --median=7 --chroma=3。5 色のうち 1 色は画像の透かしなので除く)。参照は Camopedia「DDR3.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f1/DDR3.jpg)"
+  },
+  {
+    "id": "flachentarn58-khakibrown",
+    "name": "フレッヒェンタルン カーキブラウン",
+    "nameEn": "Flächentarn Khaki Brown",
+    "std": "フレッヒェンタルン (実測)",
+    "stdEn": "Flächentarn (measured)",
+    "code": "flachentarn58-2",
+    "hex": "#9f8260",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-flachentarn58", "uniform"],
+      "country": ["dd"]
+    },
+    "note": "腕を伸ばしてつながる大きな塊。最大面積",
+    "noteEn": "Large branching patches that run together. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/flachentarn58.jpg 5 --max-edge=800 --core=3 --median=7 --chroma=3。5 色のうち 1 色は画像の透かしなので除く)。参照は Camopedia「DDR3.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f1/DDR3.jpg)"
+  },
+  {
+    "id": "flachentarn58-palegreen",
+    "name": "フレッヒェンタルン ペールグリーン",
+    "nameEn": "Flächentarn Pale Green",
+    "std": "フレッヒェンタルン (実測)",
+    "stdEn": "Flächentarn (measured)",
+    "code": "flachentarn58-3",
+    "hex": "#88977c",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-flachentarn58", "uniform"],
+      "country": ["dd"]
+    },
+    "note": "太くまとまった塊。茶と縁を接して並ぶ",
+    "noteEn": "Compact patches that sit edge to edge with the brown",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/flachentarn58.jpg 5 --max-edge=800 --core=3 --median=7 --chroma=3。5 色のうち 1 色は画像の透かしなので除く)。参照は Camopedia「DDR3.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f1/DDR3.jpg)"
+  },
+  {
+    "id": "flachentarn58-bluegreen",
+    "name": "フレッヒェンタルン ブルーグリーン",
+    "nameEn": "Flächentarn Blue Green",
+    "std": "フレッヒェンタルン (実測)",
+    "stdEn": "Flächentarn (measured)",
+    "code": "flachentarn58-4",
+    "hex": "#336852",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-flachentarn58", "uniform"],
+      "country": ["dd"]
+    },
+    "note": "地の上に単独で載る小さい塊。最も暗く、面積は最小",
+    "noteEn": "Small isolated patches on the ground color. Darkest and smallest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/flachentarn58.jpg 5 --max-edge=800 --core=3 --median=7 --chroma=3。5 色のうち 1 色は画像の透かしなので除く)。参照は Camopedia「DDR3.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f1/DDR3.jpg)"
   }
 ]

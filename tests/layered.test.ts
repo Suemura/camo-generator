@@ -403,3 +403,94 @@ describe("jigsaw56 (片側の縁)", () => {
     expect(white).toBeLessThan(1.4);
   });
 });
+
+describe("flachentarn58 (ちぎれた縁)", () => {
+  const SEEDS = [1234, 777, 211025];
+  const gen = (w: number, h: number, seed: number, scale: number, opt = {}) =>
+    generate("flachentarn58", w, h, seed, scale, opt).index;
+
+  it.each([
+    [512, 512, 0.4],
+    [512, 512, 0.7],
+    [512, 512, 1],
+    [512, 512, 2],
+    [512, 1024, 1],
+    [1024, 512, 1],
+  ])("%s×%s ×%s: 面積比が参照の実測に近い", (w, h, scale) => {
+    for (const seed of SEEDS) {
+      const n = [0, 0, 0, 0];
+      for (const v of gen(w, h, seed, scale)) n[v]++;
+      [0.32, 0.39, 0.22, 0.07].forEach((want, c) => {
+        expect(Math.abs(n[c] / (w * h) - want), `seed ${seed} 色 ${c}`).toBeLessThan(0.07);
+      });
+    }
+  });
+
+  it("progress の有無で index が変わらない", () => {
+    for (const seed of SEEDS)
+      expect(gen(512, 512, seed, 1, { progress: () => {} })).toEqual(gen(512, 512, seed, 1));
+  });
+
+  it("frill が縁を細かくちぎり、面積は変えない", () => {
+    const P = PRESETS.flachentarn58;
+    const measure = () => {
+      const m = gen(512, 512, 1234, 1);
+      let edge = 0;
+      let ground = 0;
+      m.forEach((v, i) => {
+        if (v === 0) ground++;
+        if (i % 512 < 511 && v !== m[i + 1]) edge++;
+      });
+      return { edge, ground: ground / m.length };
+    };
+    const on = measure();
+    PRESETS.flachentarn58 = {
+      ...P,
+      marks: (P.marks as object[]).map((M) => ({ ...M, frill: undefined })),
+    };
+    try {
+      const off = measure();
+      expect(on.edge).toBeGreaterThan(off.edge * 1.2);
+      expect(Math.abs(on.ground - off.ground)).toBeLessThan(0.05);
+    } finally {
+      PRESETS.flachentarn58 = P;
+    }
+  });
+
+  // 塊 1 つで目標の面積を超える低スケールで、胴体が消えて縁の粒だけの数珠にならない
+  it("×0.7 でも青緑の塊がばらけない", () => {
+    for (const seed of SEEDS) {
+      const m = gen(512, 512, seed, 0.7);
+      const seen = new Uint8Array(m.length);
+      let parts = 0;
+      m.forEach((v, s) => {
+        if (v !== 3 || seen[s]) return;
+        parts++;
+        const stack = [s];
+        seen[s] = 1;
+        for (let i = stack.pop(); i !== undefined; i = stack.pop()) {
+          const x = i % 512;
+          for (const j of [
+            i - x + ((x + 1) % 512),
+            i - x + ((x + 511) % 512),
+            (i + 512) % m.length,
+            (i + m.length - 512) % m.length,
+          ])
+            if (m[j] === 3 && !seen[j]) {
+              seen[j] = 1;
+              stack.push(j);
+            }
+        }
+      });
+      expect(parts, `seed ${seed}`).toBeLessThan(8);
+    }
+  });
+
+  it("frill / bare を使うのは flachentarn58 だけ", () => {
+    for (const k of keys) {
+      const P = PRESETS[k];
+      const uses = (P.marks as { frill?: 1; bare?: 1 }[]).some((M) => M.frill || M.bare);
+      expect(uses, k).toBe(k === "flachentarn58");
+    }
+  });
+});

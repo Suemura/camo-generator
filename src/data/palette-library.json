@@ -5128,6 +5128,346 @@
     "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/telo_mimetico.jpg 3 --core --max-edge=1000)。参照は Wikimedia Commons「Wartime Italian M1929.jpg」(Thimbleweed、CC BY-SA 3.0。実物から図案と色を描き起こした画像) で、測色値ではない。画像はリポジトリに含めない"
   },
   {
+    "id": "jasdf_digital-lightgrey",
+    "name": "空自デジタル迷彩 ライトグレー",
+    "nameEn": "JASDF Digital Light Grey",
+    "std": "空自デジタル迷彩 (実測)",
+    "stdEn": "JASDF Digital (measured)",
+    "code": "jasdf_digital-1",
+    "hex": "#959294",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-jasdf_digital", "uniform"],
+      "country": ["jp"]
+    },
+    "note": "地色。最大面積",
+    "noteEn": "Ground color. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js。測り方は PRESETS.jasdf_digital のコメント)。参照は Camopedia「Japan」の布地写真 (https://www.camopedia.org/images/3/3b/Japan6.jpg。権利表記は不明) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "jasdf_digital-bluegrey",
+    "name": "空自デジタル迷彩 ブルーグレー",
+    "nameEn": "JASDF Digital Blue Grey",
+    "std": "空自デジタル迷彩 (実測)",
+    "stdEn": "JASDF Digital (measured)",
+    "code": "jasdf_digital-2",
+    "hex": "#40505b",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-jasdf_digital", "uniform"],
+      "country": ["jp"]
+    },
+    "note": "塊で密に並ぶ版。青緑寄りの暗い灰",
+    "noteEn": "Densely packed clusters. A dark grey leaning teal",
+    "source": "app プリセット実測値 (src/core/camo.js。測り方は PRESETS.jasdf_digital のコメント)。参照は Camopedia「Japan」の布地写真 (https://www.camopedia.org/images/3/3b/Japan6.jpg。権利表記は不明) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "jasdf_digital-grey",
+    "name": "空自デジタル迷彩 グレー",
+    "nameEn": "JASDF Digital Grey",
+    "std": "空自デジタル迷彩 (実測)",
+    "stdEn": "JASDF Digital (measured)",
+    "code": "jasdf_digital-3",
+    "hex": "#636069",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-jasdf_digital", "uniform"],
+      "country": ["jp"]
+    },
+    "note": "塊で密に並ぶ版。わずかに紫がかった灰",
+    "noteEn": "Densely packed clusters. A grey with a slight purple cast",
+    "source": "app プリセット実測値 (src/core/camo.js。測り方は PRESETS.jasdf_digital のコメント)。参照は Camopedia「Japan」の布地写真 (https://www.camopedia.org/images/3/3b/Japan6.jpg。権利表記は不明) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "jasdf_digital-redbrown",
+    "name": "空自デジタル迷彩 レッドブラウン",
+    "nameEn": "JASDF Digital Red Brown",
+    "std": "空自デジタル迷彩 (実測)",
+    "stdEn": "JASDF Digital (measured)",
+    "code": "jasdf_digital-4",
+    "hex": "#654438",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-jasdf_digital", "uniform"],
+      "country": ["jp"]
+    },
+    "note": "少数の独立した塊",
+    "noteEn": "A few isolated patches",
+    "source": "app プリセット実測値 (src/core/camo.js。測り方は PRESETS.jasdf_digital のコメント)。参照は Camopedia「Japan」の布地写真 (https://www.camopedia.org/images/3/3b/Japan6.jpg。権利表記は不明) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "jasdf_digital-brownblack",
+    "name": "空自デジタル迷彩 ブラウンブラック",
+    "nameEn": "JASDF Digital Brown Black",
+    "std": "空自デジタル迷彩 (実測)",
+    "stdEn": "JASDF Digital (measured)",
+    "code": "jasdf_digital-5",
+    "hex": "#362c31",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-jasdf_digital", "uniform"],
+      "country": ["jp"]
+    },
+    "note": "少数の独立した塊。最小面積",
+    "noteEn": "A few isolated patches. Smallest area",
+    "source": "app プリセット実測値 (src/core/camo.js。測り方は PRESETS.jasdf_digital のコメント)。参照は Camopedia「Japan」の布地写真 (https://www.camopedia.org/images/3/3b/Japan6.jpg。権利表記は不明) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "erbsentarn57-pinkgrey",
+    "name": "エルプセンタルン M57 ピンクグレー",
+    "nameEn": "Erbsentarn M57 Pinkish Grey",
+    "std": "エルプセンタルン M57 (実測)",
+    "stdEn": "Erbsentarn M57 (measured)",
+    "code": "erbsentarn57-1",
+    "hex": "#8b7066",
+    "tags": {
+      "hue": "other",
+      "use": ["camo-erbsentarn57", "uniform"],
+      "country": ["at"]
+    },
+    "note": "地色。最大面積",
+    "noteEn": "Ground color. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/erbsentarn57.jpg 6 --core=3 --max-edge=681 --median=9 --chroma=3)。参照は Wikimedia Commons「Oesterreich Erbsentarn.jpg」(Mediatus、CC BY-SA 3.0。布地のスキャン) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "erbsentarn57-peagreen",
+    "name": "エルプセンタルン M57 ピーグリーン",
+    "nameEn": "Erbsentarn M57 Pea Green",
+    "std": "エルプセンタルン M57 (実測)",
+    "stdEn": "Erbsentarn M57 (measured)",
+    "code": "erbsentarn57-2",
+    "hex": "#646450",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-erbsentarn57", "uniform"],
+      "country": ["at"]
+    },
+    "note": "楕円の斑。暗い斑を輪のように囲む箇所もある",
+    "noteEn": "Oval spots, some forming rings around dark ones",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/erbsentarn57.jpg 6 --core=3 --max-edge=681 --median=9 --chroma=3)。参照は Wikimedia Commons「Oesterreich Erbsentarn.jpg」(Mediatus、CC BY-SA 3.0。布地のスキャン) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "erbsentarn57-greygreen",
+    "name": "エルプセンタルン M57 グレーグリーン",
+    "nameEn": "Erbsentarn M57 Grey Green",
+    "std": "エルプセンタルン M57 (実測)",
+    "stdEn": "Erbsentarn M57 (measured)",
+    "code": "erbsentarn57-3",
+    "hex": "#675f54",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-erbsentarn57", "uniform"],
+      "country": ["at"]
+    },
+    "note": "灰みの斑。文献の色名には無いが、地の上に単独でも現れる",
+    "noteEn": "Greyish spots. Not among the published color names, but seen on its own against the ground",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/erbsentarn57.jpg 6 --core=3 --max-edge=681 --median=9 --chroma=3)。参照は Wikimedia Commons「Oesterreich Erbsentarn.jpg」(Mediatus、CC BY-SA 3.0。布地のスキャン) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "erbsentarn57-mauve",
+    "name": "エルプセンタルン M57 モーブブラウン",
+    "nameEn": "Erbsentarn M57 Mauve Brown",
+    "std": "エルプセンタルン M57 (実測)",
+    "stdEn": "Erbsentarn M57 (measured)",
+    "code": "erbsentarn57-4",
+    "hex": "#5e4f49",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-erbsentarn57", "uniform"],
+      "country": ["at"]
+    },
+    "note": "藤色がかった茶。文献の mauve に当たる",
+    "noteEn": "Mauve-tinged brown, matching the “mauve” in published descriptions",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/erbsentarn57.jpg 6 --core=3 --max-edge=681 --median=9 --chroma=3)。参照は Wikimedia Commons「Oesterreich Erbsentarn.jpg」(Mediatus、CC BY-SA 3.0。布地のスキャン) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "erbsentarn57-maroon",
+    "name": "エルプセンタルン M57 ダークマルーン",
+    "nameEn": "Erbsentarn M57 Dark Maroon",
+    "std": "エルプセンタルン M57 (実測)",
+    "stdEn": "Erbsentarn M57 (measured)",
+    "code": "erbsentarn57-5",
+    "hex": "#494039",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-erbsentarn57", "uniform"],
+      "country": ["at"]
+    },
+    "note": "暗いえび茶。最も暗い版",
+    "noteEn": "The darkest printed color",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/erbsentarn57.jpg 6 --core=3 --max-edge=681 --median=9 --chroma=3)。参照は Wikimedia Commons「Oesterreich Erbsentarn.jpg」(Mediatus、CC BY-SA 3.0。布地のスキャン) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "erbsentarn57-overlap-green",
+    "name": "エルプセンタルン M57 重なりグリーン",
+    "nameEn": "Erbsentarn M57 Overlap Green",
+    "std": "エルプセンタルン M57 (実測)",
+    "stdEn": "Erbsentarn M57 (measured)",
+    "code": "erbsentarn57-6",
+    "hex": "#535445",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-erbsentarn57", "uniform"],
+      "country": ["at"]
+    },
+    "note": "ピーグリーンとグレーグリーンの重なり",
+    "noteEn": "Where pea green and grey green overlap",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/erbsentarn57.jpg 6 --core=3 --max-edge=681 --median=9 --chroma=3)。参照は Wikimedia Commons「Oesterreich Erbsentarn.jpg」(Mediatus、CC BY-SA 3.0。布地のスキャン) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "erbsentarn57-overlap-brown",
+    "name": "エルプセンタルン M57 重なりブラウン",
+    "nameEn": "Erbsentarn M57 Overlap Brown",
+    "std": "エルプセンタルン M57 (実測)",
+    "stdEn": "Erbsentarn M57 (measured)",
+    "code": "erbsentarn57-7",
+    "hex": "#524741",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-erbsentarn57", "uniform"],
+      "country": ["at"]
+    },
+    "note": "モーブブラウンとダークマルーンの重なり",
+    "noteEn": "Where mauve brown and dark maroon overlap",
+    "source": "app プリセット実測値 (src/core/camo.js、参照の原点 (70,95) から 100×100px を切り出し、node tools/extract-palette.mjs <切り出し> 6 --core=2 --max-edge=200 --median=9 --chroma=2)。参照は Wikimedia Commons「Oesterreich Erbsentarn.jpg」(Mediatus、CC BY-SA 3.0。布地のスキャン) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m10rs-khaki",
+    "name": "M-MDU-10 カーキ",
+    "nameEn": "M-MDU-10 Khaki",
+    "std": "M-MDU-10 (実測)",
+    "stdEn": "M-MDU-10 (measured)",
+    "code": "m10rs-1",
+    "hex": "#7e7a61",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-m10rs", "uniform"],
+      "country": ["rs"]
+    },
+    "note": "最も明るい版。面積は最も小さい",
+    "noteEn": "Lightest color. Smallest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m10rs.jpg 6 --max-edge=600 --blur=2 --chroma=2.5 --core=2)。k=6 のうち 1 つは透かし文字のクラスタで除外。参照は Camopedia「Serbia」の布地写真 (https://www.camopedia.org/images/c/c4/Serbia6.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m10rs-lgreen",
+    "name": "M-MDU-10 ライトグリーン",
+    "nameEn": "M-MDU-10 Light Green",
+    "std": "M-MDU-10 (実測)",
+    "stdEn": "M-MDU-10 (measured)",
+    "code": "m10rs-2",
+    "hex": "#6d7257",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-m10rs", "uniform"],
+      "country": ["rs"]
+    },
+    "note": "カーキと溶け合う明るい緑",
+    "noteEn": "Light green that blends into the khaki",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m10rs.jpg 6 --max-edge=600 --blur=2 --chroma=2.5 --core=2)。k=6 のうち 1 つは透かし文字のクラスタで除外。参照は Camopedia「Serbia」の布地写真 (https://www.camopedia.org/images/c/c4/Serbia6.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m10rs-green",
+    "name": "M-MDU-10 グリーン",
+    "nameEn": "M-MDU-10 Green",
+    "std": "M-MDU-10 (実測)",
+    "stdEn": "M-MDU-10 (measured)",
+    "code": "m10rs-3",
+    "hex": "#535b46",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-m10rs", "uniform"],
+      "country": ["rs"]
+    },
+    "note": "暗い方の緑",
+    "noteEn": "The darker of the two greens",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m10rs.jpg 6 --max-edge=600 --blur=2 --chroma=2.5 --core=2)。k=6 のうち 1 つは透かし文字のクラスタで除外。参照は Camopedia「Serbia」の布地写真 (https://www.camopedia.org/images/c/c4/Serbia6.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m10rs-brown",
+    "name": "M-MDU-10 ブラウン",
+    "nameEn": "M-MDU-10 Brown",
+    "std": "M-MDU-10 (実測)",
+    "stdEn": "M-MDU-10 (measured)",
+    "code": "m10rs-4",
+    "hex": "#4d3c35",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-m10rs", "uniform"],
+      "country": ["rs"]
+    },
+    "note": "大きな塊で載る赤みの茶。最大面積",
+    "noteEn": "Reddish brown in large shapes. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m10rs.jpg 6 --max-edge=600 --blur=2 --chroma=2.5 --core=2)。k=6 のうち 1 つは透かし文字のクラスタで除外。参照は Camopedia「Serbia」の布地写真 (https://www.camopedia.org/images/c/c4/Serbia6.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m10rs-black",
+    "name": "M-MDU-10 ブラック",
+    "nameEn": "M-MDU-10 Black",
+    "std": "M-MDU-10 (実測)",
+    "stdEn": "M-MDU-10 (measured)",
+    "code": "m10rs-5",
+    "hex": "#313130",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-m10rs", "uniform"],
+      "country": ["rs"]
+    },
+    "note": "ブラウンの上にも重なる最暗色",
+    "noteEn": "Darkest color, also printed over the brown",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m10rs.jpg 6 --max-edge=600 --blur=2 --chroma=2.5 --core=2)。k=6 のうち 1 つは透かし文字のクラスタで除外。参照は Camopedia「Serbia」の布地写真 (https://www.camopedia.org/images/c/c4/Serbia6.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ttsmkk44-darkgreen",
+    "name": "TTsMKK ダークグリーン",
+    "nameEn": "TTsMKK Dark Green",
+    "std": "TTsMKK (実測)",
+    "stdEn": "TTsMKK (measured)",
+    "code": "ttsmkk44-1",
+    "hex": "#51592c",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-ttsmkk44", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "最も広く、図案全体につながって見える色",
+    "noteEn": "Largest area; the color that visually connects the whole pattern",
+    "source": "app プリセット実測値 (src/core/camo.js、参照画像から中央の透かしの帯を除き、node tools/extract-palette.mjs <画像> 3 --max-edge=600 --core=3 --median=5 --flatten=200)。参照は Camopedia「USSR」(https://www.camopedia.org/index.php/USSR) の布地スウォッチ Ussr2.jpg (権利表記なし)。照明を補正した写真の値で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ttsmkk44-foliagegreen",
+    "name": "TTsMKK フォリッジグリーン",
+    "nameEn": "TTsMKK Foliage Green",
+    "std": "TTsMKK (実測)",
+    "stdEn": "TTsMKK (measured)",
+    "code": "ttsmkk44-2",
+    "hex": "#6e7743",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-ttsmkk44", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "中間の緑。黄褐色の塊に食い込んで切り分ける。色の呼び名は Camopedia の説明による",
+    "noteEn": "Mid green that cuts into the yellow-tan shapes. The color name follows Camopedia",
+    "source": "app プリセット実測値 (src/core/camo.js、参照画像から中央の透かしの帯を除き、node tools/extract-palette.mjs <画像> 3 --max-edge=600 --core=3 --median=5 --flatten=200)。参照は Camopedia「USSR」(https://www.camopedia.org/index.php/USSR) の布地スウォッチ Ussr2.jpg (権利表記なし)。照明を補正した写真の値で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "ttsmkk44-tan",
+    "name": "TTsMKK タン",
+    "nameEn": "TTsMKK Tan",
+    "std": "TTsMKK (実測)",
+    "stdEn": "TTsMKK (measured)",
+    "code": "ttsmkk44-3",
+    "hex": "#edba8c",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-ttsmkk44", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "黄褐色の布地の色。桃色寄り。参照が古い布の写真なので、退色や変色を含む可能性がある",
+    "noteEn": "Yellow-tan cloth color, leaning pink. The reference is a photo of old cloth, so fading or discoloration may be included",
+    "source": "app プリセット実測値 (src/core/camo.js、参照画像から中央の透かしの帯を除き、node tools/extract-palette.mjs <画像> 3 --max-edge=600 --core=3 --median=5 --flatten=200)。参照は Camopedia「USSR」(https://www.camopedia.org/index.php/USSR) の布地スウォッチ Ussr2.jpg (権利表記なし)。照明を補正した写真の値で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
     "id": "platanenmuster-redbrown",
     "name": "プラタナス迷彩 レッドブラウン",
     "nameEn": "Plane tree pattern Red Brown",

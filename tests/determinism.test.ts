@@ -21,6 +21,13 @@ describe("generate() は決定的", () => {
       if (PRESETS[key].kind !== "layered")
         expect(Math.max(...a.index)).toBeLessThan(PRESETS[key].colors.length);
     });
+    // アプリの Worker は常に progress を渡し、render.mjs やスナップショットは渡さない。
+    // 進捗用の変数が生成に混ざると、検証した絵とアプリの絵が食い違う
+    it(`${key}: progress の有無で出力が変わらない`, () => {
+      const plain = generate(key, 128, 128, 1234, 1.0);
+      const withProgress = generate(key, 128, 128, 1234, 1.0, { progress: () => {} });
+      expect(sha(withProgress.index)).toBe(sha(plain.index));
+    });
     it(`${key}: 異なるシードで異なる出力`, () => {
       expect(sha(generate(key, 256, 256, 1234, 1.0).index)).not.toBe(
         sha(generate(key, 256, 256, 777, 1.0).index),

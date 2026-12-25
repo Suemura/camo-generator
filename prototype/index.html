@@ -863,6 +863,13 @@ function growCluster(grid, gw, gh, rng, sx, sy, o){
   if(brush > 1) thicken(sx, sy);
   let drift = randRange(rng, 0, Math.PI*2);
   let cx = sx, cy = sy;
+  // flow: 任意の向きへの伸び (TTsMKK の斜めに流れる塊)。種の位置の流れの角度を 1 塊で 1 つ使い、流れの軸から横へ離れた
+  // セルほど減点する。elongX / elongY は重心からの方位で加点するので、両方を上げても 4 つの対角が等しく有利になるだけで
+  // 斜めには流れない。横方向の距離で減点すると幅が揃い、強めるほど細長い枝になる。距離は同じ面積の円の半径で割り、塊の大小で効き方を揃える
+  const flow = o.flow ?? 0;
+  const flowA = flow ? o.flowAt(sx, sy) : 0;
+  const flowX = Math.cos(flowA), flowY = -Math.sin(flowA);   // 角度は右上がりが正 (画面の y は下向き)
+  const flowR = Math.sqrt(Math.max(1, o.target)/Math.PI);
   while(placed < o.target && frontier.length){
     drift += (rng()-0.5) * (o.wander ?? 0.35);
     const dxu = Math.cos(drift), dyu = Math.sin(drift);
@@ -872,11 +879,13 @@ function growCluster(grid, gw, gh, rng, sx, sy, o){
       const idx = randInt(rng, 0, frontier.length);
       const f = frontier[idx];
       const fx = dX(f.x), fy = dY(f.y), fd = Math.max(1, Math.hypot(fx, fy));
-      const score = (o.compact ?? 1.0) * sameNbr(f.x, f.y)
+      let score = (o.compact ?? 1.0) * sameNbr(f.x, f.y)
         + (o.drift ?? 0) * (fx*dxu + fy*dyu) / fd
         + (o.elongX ?? 0) * Math.abs(fx) / fd
         + (o.elongY ?? 0) * Math.abs(fy) / fd
-        + rng() * (o.jitter ?? 1.0);
+        + rng() * (o.jitter ?? 1.0)
+        + (o.rough ? o.rough.amp * o.rough.field[f.y*gw+f.x] : 0);
+      if(flow) score -= flow * Math.abs(fy*flowX - fx*flowY) / flowR;
       if(score > bestScore){ bestScore = score; bestIdx = idx; }
     }
     const {x, y} = frontier[bestIdx];
@@ -954,7 +963,8 @@ function growLayer(grid, gw, gh, rng, o){
     budget -= (o.chain ? growChain : growCluster)(grid, gw, gh, rng, sx, sy, {
       color: o.color, target: size, canEat: o.canEat,
       compact: o.compact, drift: o.drift, jitter: o.jitter,
-      wander: o.wander, elongX: o.elongX, elongY: o.elongY, wrap: o.wrap, brush: o.brush, rim: o.rim,
+      wander: o.wander, elongX: o.elongX, elongY: o.elongY, wrap: o.wrap, brush: o.brush, rim: o.rim, rough: o.rough,
+      flow: o.flow, flowAt: o.flowAt,
     });
   }
 }
@@ -976,6 +986,114 @@ function speckleGrow(grid, gw, gh, rng, {on, dot, density}, wrap){
     }
   }
 }
+// 縁のほつれ (層の fray): 塊の内部は詰まったまま、縁だけを角片で崩す (M-MDU-10)。
+// 塊の形 (成長) と縁の崩れ (ここ) を分ける。compact を下げて縁を荒らす方法では縁が櫛状に毛羽立つだけで、
+// 小さい層の種まきでは角片が縁から離れない。
+//   gap   = 崩れの間隔 (セル)。縁のどこを取ってもこの距離以内に崩れが 1 つあるように置く。
+//           乱数で縁の点を選ぶだけだと、たまたま選ばれない滑らかな区間が長く残る
+//   size  = 角片の一辺 (セル)。walk = 1 か所で連ねる角片の最大数 (1〜walk、少ない方に寄せる)。連なりが枝になる
+//   notch = 崩れのうち、外へ角片を足す代わりに内へ切れ込みを入れる割合。足す量と削る量を近づけ、面積の増えすぎを抑える
+//   切れ込み・色指定の無い角穴・smooth の削りは prev (この層を刷る直前) の色へ戻す。先に刷った同じ色の塊の上では
+//   同じ色に戻るので何も起きず、外への角片だけが付く。これは意図した挙動: 先の層の前まで戻すと、幅が角片
+//   数個分しかない小さい塊は切れ込みで裂け、中空の輪や細い筋になる
+//   loose = 縁の崩れ 1 か所あたりの離れた角片の数、in = 同じく内側の角穴の数。縁からの距離は reach まで、2 乗で縁側に寄せる
+//   smooth = 崩す前に 5×5 の多数決で縁をならす回数。成長の 1 セルの毛羽を消し、縁の段を角片の大きさに揃える
+//   hole / holeColors = 角穴の一辺と色 (候補から選ぶ)。色が無ければこの層を刷る前の色に戻す
+function frayLayer(grid, prev, gw, gh, rng, wrap, L){
+  const {gap=6, size=1, walk=1, notch=0.5, loose=0, in: inner=0, hole=size, reach=4, holeColors, smooth=0} = L.fray;
+  const eat = new Set(L.eat);
+  for(let p=0;p<smooth;p++){
+    const g = new Uint8Array(grid);
+    const lo = wrap ? 0 : 2;
+    for(let y=lo;y<gh-lo;y++) for(let x=lo;x<gw-lo;x++){
+      const i = y*gw+x, own = g[i] === L.color;
+      if(!own && !eat.has(g[i])) continue;
+      let n = 0;
+      for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++) if(g[wrapI(y+dy,gh)*gw+wrapI(x+dx,gw)] === L.color) n++;
+      if(own){ if(n < 13) grid[i] = prev[i]; }
+      else if(n >= 13) grid[i] = L.color;
+    }
+  }
+  const src = new Uint8Array(grid);   // 刷った角片から更に崩さないよう、縁と内外の判定は成長直後の形で行う
+  const edge = [];
+  for(let y=0;y<gh;y++) for(let x=0;x<gw;x++){
+    if(src[y*gw+x] !== L.color) continue;
+    // 非タイル時は画像の端の外を無視する (端まで続く塗りの切り口は縁ではない)
+    const out = (qx, qy)=> !(!wrap && (qx<0 || qx>=gw || qy<0 || qy>=gh)) && src[wrapI(qy,gh)*gw + wrapI(qx,gw)] !== L.color;
+    if(out(x-1,y) || out(x+1,y) || out(x,y-1) || out(x,y+1)) edge.push(y*gw+x);
+  }
+  if(!edge.length) return;
+  for(let i=edge.length-1;i>0;i--){ const j = randInt(rng, 0, i+1); [edge[i], edge[j]] = [edge[j], edge[i]]; }
+  // (x,y) が崩してよいセルか。inside: 自色の上、そうでなければ eat の色の上
+  const okAt = (x, y, inside)=>{
+    if(!wrap && (x<0 || x>=gw || y<0 || y>=gh)) return false;
+    const c = src[wrapI(y,gh)*gw + wrapI(x,gw)];
+    return inside ? c === L.color : eat.has(c);
+  };
+  const stamp = (x, y, n, inside, c)=>{
+    const o = n >> 1;
+    for(let by=0;by<n;by++) for(let bx=0;bx<n;bx++){
+      let qx = x+bx-o, qy = y+by-o;
+      if(wrap){ qx = wrapI(qx, gw); qy = wrapI(qy, gh); }
+      else if(qx<0 || qx>=gw || qy<0 || qy>=gh) continue;
+      const q = qy*gw+qx;
+      if(inside){ if(grid[q] === L.color) grid[q] = c < 0 ? prev[q] : c; }
+      else if(eat.has(grid[q])) grid[q] = L.color;
+    }
+  };
+  const near = new Uint8Array(gw*gh);
+  let sites = 0;
+  for(const e of edge){
+    if(near[e]) continue;
+    sites++;
+    const ex = e%gw, ey = (e/gw)|0;
+    for(let dy=-gap;dy<=gap;dy++) for(let dx=-gap;dx<=gap;dx++){
+      const nx = ex+dx, ny = ey+dy;
+      if(wrap) near[wrapI(ny,gh)*gw + wrapI(nx,gw)] = 1;
+      else if(nx>=0 && nx<gw && ny>=0 && ny<gh) near[ny*gw+nx] = 1;
+    }
+    const inside = rng() < notch;
+    const n = 1 + Math.floor(walk*rng()**2);
+    let x = ex, y = ey;
+    stamp(x, y, size, inside, -1);
+    for(let i=1;i<n;i++) for(let t=0;t<6;t++){   // 縁の外 (内) へ向かう隣を選んで連ねる。角片は半分以上ずらして重ねる
+      const a = rng()*Math.PI*2, d = randRange(rng, 0.7, 1.2)*size;
+      const nx = x + Math.round(Math.cos(a)*d), ny = y + Math.round(Math.sin(a)*d);
+      if(!okAt(nx, ny, inside)) continue;
+      x = nx; y = ny; stamp(x, y, size, inside, -1);
+      break;
+    }
+  }
+  const scatter = (count, n, inside)=>{
+    for(let i=0, tries=count*4; i<count && tries>0; tries--){
+      const e = edge[randInt(rng, 0, edge.length)];
+      const a = rng()*Math.PI*2, r = size + reach*rng()**2;
+      const x = Math.round(e%gw + Math.cos(a)*r), y = Math.round(((e/gw)|0) + Math.sin(a)*r);
+      if(!okAt(x, y, inside)) continue;
+      stamp(x, y, n, inside, inside && holeColors ? holeColors[randInt(rng, 0, holeColors.length)] : -1);
+      i++;
+    }
+  };
+  scatter(Math.round(sites*loose), size, false);
+  scatter(Math.round(sites*inner), hole, true);
+}
+// 層の flow が使う流れの角度の場 (セル座標 → ラジアン、右上がりが正)。
+//   angle — 基準の角度。sway が無ければ全面この向き
+//   sway  — 場所による振れ幅。基準から ±sway の間を低周波で行き来する
+//   waves — 振れの細かさ (scale 1.0 で幅あたりの格子数)。1 だと両端が同じ格子点になり、その軸で向きが
+//           変わらないので、小さい scale や横長でも縦横それぞれ 2 を下回らせない
+// 層をまたいで 1 つの場を共有するので、重なる版どうしの向きが揃う。
+// 値ノイズは中央に寄るので 2 倍して切り、±sway に届かせる (届かないと基準の向きばかりになる)。
+// 周期ノイズなので継ぎ目でも向きが飛ばず、rng を使わないので flow の無い層の出力は変わらない
+function flowField(F, gw, gh, seed, scale){
+  if(!F?.sway) return () => F?.angle ?? 0;
+  const nx = Math.max(2, Math.round((F.waves ?? 3)*scale));
+  const ny = Math.max(2, Math.round((F.waves ?? 3)*scale*gh/gw));
+  return (x, y) => {
+    const v = 2*pvnoise(x/gw*nx, y/gh*ny, nx, ny, seed ^ 0x5f10) - 1;
+    return (F.angle ?? 0) + F.sway*Math.max(-1, Math.min(1, 2*v));
+  };
+}
 /* ---- 汎用 成長エンジン: P.layers でパターン別に構成 ---- */
 function genGrowth(w, h, seed, scale, P, opt={}){
   const wrap = opt.tileable !== false;
@@ -995,19 +1113,35 @@ function genGrowth(w, h, seed, scale, P, opt={}){
   const sizeA = P.sizeByWidth ? gw*gw : A;
   const maxTries = P.sizeByWidth ? Math.ceil(4000 * Math.max(1, gh/gw)) : 4000;
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
-  let li = 0;
+  const flowAt = flowField(P.flowField, gw, gh, seed, scale);
+  let li = 0;   // 進捗の表示専用。progress が無いと増えないので、生成には使わない
   for(const L of P.layers){
     if(progress) progress(0.8 * (li++) / P.layers.length);
     // 鎖は太さが一定なので、min / max のセル数は面積でなく長さとして扱う。スケールには 1 乗で追従させ、
     // 基準は gw だけで決める (面積 gw*gh だと縦横比が長さに掛かり、横長で消え、縦長で画面を横切る)
     const cells = f => L.chain ? gw*gw/scale*f : sizeA*f/k;
+    const prev = L.fray ? new Uint8Array(grid) : null;
+    // rough: 成長の進みやすさに場所ごとのむらを付ける {amp: 強さ, w / h: むらの幅と高さ (セル)}。
+    // 既定の成長は前線がどの向きにも同じ速さで進むので、大きな塊ほど円に近づく。むらがあると進みにくい所が湾に、
+    // 進みやすい所が枝に残り、輪郭が入り組む。むらは塊と同じ比で縮める。
+    // 場は全層で共有する
+    let rough;
+    if(L.rough){
+      const nx = Math.max(1, Math.round(gw*scale/L.rough.w)), ny = Math.max(1, Math.round(gh*scale/L.rough.h));
+      const field = new Float32Array(gw*gh), ns = seed ^ 0x51ab;
+      for(let y=0;y<gh;y++) for(let x=0;x<gw;x++)
+        field[y*gw+x] = pvnoise(x*nx/gw, y*ny/gh, nx, ny, ns) + 0.5*pvnoise(x*2*nx/gw, y*2*ny/gh, 2*nx, 2*ny, ns+13);
+      rough = {amp: L.rough.amp, field};
+    }
     growLayer(grid, gw, gh, rng, {
       color: L.color, ratio: L.ratio, canEat: new Set(L.eat),
       seedNear: L.seedNear, stratify: L.stratify,
       minSize: cells(L.min), maxSize: cells(L.max), maxTries,
       compact: L.compact, drift: L.drift, jitter: L.jitter,
-      wander: L.wander, elongX: L.elongX, elongY: L.elongY, wrap, brush: L.brush, chain: L.chain, rim: L.rim,
+      wander: L.wander, elongX: L.elongX, elongY: L.elongY, wrap, brush: L.brush, chain: L.chain, rim: L.rim, rough,
+      flow: L.flow, flowAt,
     });
+    if(prev) frayLayer(grid, prev, gw, gh, rng, wrap, L);
   }
   const lo = wrap ? 0 : 1;
   for(let p=0; p<(P.growDither ?? 1); p++){
@@ -2012,7 +2146,8 @@ function makeSpot(rng, cx, cy, R, L){
 }
 // 斑点をトーラス上に塗る。塗った画素数を返す (面積目標の進捗に使う)。
 // grow > 0 で輪郭を相似拡大する (halo = 暗色の斑をひと回り大きく別の版で先に刷る用途)
-function stampSpot(out, w, h, s, color, wrap, grow=0){
+// mix (overprintTable) を渡すと、下にある色に応じて重なりの色を書く
+function stampSpot(out, w, h, s, color, wrap, grow=0, mix=null){
   const g = 1 + grow;
   const rMaxG = s.rMax*g, rMinG = s.rMin*g;
   const x0 = Math.floor(s.cx - rMaxG), x1 = Math.ceil(s.cx + rMaxG);
@@ -2033,7 +2168,74 @@ function stampSpot(out, w, h, s, color, wrap, grow=0){
         const r = s.lut[Math.min(N-1, (th * N / (Math.PI*2)) | 0)] * g;
         if(d2 > r*r) continue;
       }
-      out[yy*w + xx] = color; n++;
+      const i = yy*w + xx;
+      out[i] = mix ? mix[out[i]] : color; n++;
+    }
+  }
+  return n;
+}
+// 重ね刷りの対応表: 「下の色 → 色 color を刷った後の色」。P.overprint に color を含む組が無ければ null。
+// 組 [a, b, c] は a と b のどちらを先に刷っても交わりを c にする。c の上に同じ組の色を重ねても c のまま
+// (同じ版の斑どうしが触れた所で重なりが消えない)。組に無い色どうしは従来どおり後の版が覆う
+// 組どうしで色を共有すると 3 枚重なりの結果が刷り順で変わるので、checkOverprint が拒否する
+function checkOverprint(P){
+  const used = new Set(), layered = new Set(P.layers.map(L => L.color));
+  for(const [a, b, c] of P.overprint ?? []){
+    for(const v of [a, b, c]){
+      if(used.has(v)) throw new Error(`overprint: 色 ${v} が重複している`);
+      used.add(v);
+    }
+    if(layered.has(c)) throw new Error(`overprint: 重なりの色 ${c} が層にも使われている`);
+  }
+}
+function overprintTable(P, color){
+  const hit = P.overprint?.filter(([a, b]) => a === color || b === color);
+  if(!hit?.length) return null;
+  const mix = new Uint8Array(256).fill(color);
+  for(const [a, b, c] of hit){ mix[a === color ? b : a] = c; mix[c] = c; }
+  return mix;
+}
+/* 房つきの斑 (L.lobes)。
+   極座標の輪郭 1 個では楕円・豆型までしか作れない。オーストリア M57 のえび茶と藤色の斑は、
+   大小の楕円が 2〜3 個くっついて「くびれは浅く丸いまま」1 つの塊になった形なので、
+   主斑の縁に小さい斑を付け、距離の滑らかな最小値 (smooth min) で溶け合わせて刷る。
+   円を重ねるだけだと、つなぎ目に実物に無い鋭い切れ込みが残る。 */
+function makeLobes(rng, s, L){
+  const B = L.lobes, out = [s], n = randInt(rng, B.n[0], B.n[1] + 1);
+  let th = rng() * Math.PI*2;
+  for(let i=0;i<n;i++){
+    const r = s.R * randRange(rng, B.r[0], B.r[1]);
+    const at = s.lut[Math.floor(th / (Math.PI*2) * s.lut.length) % s.lut.length] + r * (B.out ?? 0.2);
+    out.push(makeSpot(rng, s.cx + Math.cos(th)*at, s.cy + Math.sin(th)*at, r, L));
+    th = (th + randRange(rng, 1.3, 2.6)) % (Math.PI*2);   // 房どうしが重なりきらない間隔
+  }
+  return out;
+}
+function stampLobes(out, w, h, parts, color, wrap, k, mix){
+  const pad = k * parts.length / 4;   // smooth min は 1 個ごとに最大 k/4 だけ外へ膨らむ
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for(const s of parts){
+    x0 = Math.min(x0, s.cx - s.rMax - pad); x1 = Math.max(x1, s.cx + s.rMax + pad);
+    y0 = Math.min(y0, s.cy - s.rMax - pad); y1 = Math.max(y1, s.cy + s.rMax + pad);
+  }
+  let n = 0;
+  for(let y=Math.floor(y0); y<=y1; y++){
+    const yy = wrap ? wrapI(y, h) : y;
+    if(yy < 0 || yy >= h) continue;
+    for(let x=Math.floor(x0); x<=x1; x++){
+      const xx = wrap ? wrapI(x, w) : x;
+      if(xx < 0 || xx >= w) continue;
+      let f = Infinity;
+      for(const s of parts){
+        const dx = x - s.cx, dy = y - s.cy, N = s.lut.length;
+        let th = Math.atan2(dy, dx); if(th < 0) th += Math.PI*2;
+        const d = Math.sqrt(dx*dx + dy*dy) - s.lut[Math.min(N-1, (th * N / (Math.PI*2)) | 0)];
+        const t = Math.max(0, k - Math.abs(f - d));
+        f = Math.min(f, d) - (f === Infinity ? 0 : t*t / (4*k));
+      }
+      if(f > 0) continue;
+      const i = yy*w + xx;
+      out[i] = mix ? mix[out[i]] : color; n++;
     }
   }
   return n;
@@ -2094,6 +2296,7 @@ function applyDots(out, w, h, u, P, wrap){
   // 版の優先順 = layers の刷り順 (地色 0 と層を持たない色は最下位)
   const prio = new Uint8Array(256);
   for(let li=0; li<P.layers.length; li++) prio[P.layers[li].color] = li + 1;
+  for(const [a, b, c] of P.overprint ?? []) prio[c] = Math.max(prio[a], prio[b]);
   const res = new Uint8Array(w*h).fill(255);   // 255 = 未塗布 (どの円板にも覆われない画素の番兵)
   for(let j=0;j<ny;j++){
     const sy = (j + 0.5) * py;
@@ -2306,6 +2509,11 @@ function keepEdge(out, w, h, color, edge, wrap){
 // clump {cells, thr, soft, field} なら斑の中心を低周波の密度場で間引く (上記 clumpField 参照)。
 //   field を同じ値にした層は同一の密度場を共有する (フレックターンの黒とダークグリーンが
 //   同じ暗色域に固まる構造)。省略時は層 index ごとに独立した場になる /
+// halo.p (既定 1) は halo を付ける斑の割合 /
+// lobes {n [min,max], r [min,max], out, smooth} なら主斑の縁に小さい斑を n 個付けて溶け合わせる (上記 makeLobes)。
+//   n の下限を負にすると房なしの割合が増える。r は主斑に対する半径比、out は縁から外へ出す量 (房の半径比)、smooth は溶け合う幅 (主斑の半径比) /
+// P.overprint [[a, b, c], ...] なら色 a と b が重なった所を独立した色 c にする (上記 overprintTable)。
+//   色は組の中でも組の間でも重複させず、c は層に使わない (違反は例外)。c も colors の 1 色なので、配色を変えても重なりの形は残り、色だけを差し替えられる /
 // fuse があれば、斑を 1 つずつ刷る代わりに層全体を距離場で溶け合わせる (上記 fuseLayer。間隔制約も層の中で完結する) /
 // P.dots {pitch, r} なら全層のスタンプ後に六方格子のドットで描き直す (M05 の点描輪郭。上記 applyDots 参照)
 function genSpots(w, h, seed, scale, P, opt={}){
@@ -2318,6 +2526,7 @@ function genSpots(w, h, seed, scale, P, opt={}){
     const dx = wrap ? wrapD(ax-bx, w) : ax-bx, dy = wrap ? wrapD(ay-by, h) : ay-by;
     return dx*dx + dy*dy;
   };
+  checkOverprint(P);
   const placed = [];                          // {cx, cy, R, li, patch}
   const layers = P.layers;
   for(let li=0; li<layers.length; li++){
@@ -2331,6 +2540,7 @@ function genSpots(w, h, seed, scale, P, opt={}){
     const failLimit = L.clump ? 2000 : 400;
     // 密度場のシード。L.clump.field が同じ層は同一の場を共有する
     const clumpSeed = L.clump ? (seed ^ 0x9e37 ^ Math.imul((L.clump.field ?? li) + 1, 0x2545)) : 0;
+    const mix = overprintTable(P, L.color), haloMix = L.halo ? overprintTable(P, L.halo.color) : null;
     let painted = 0, fails = 0;
     // 候補 8 点から「既存斑点との最短距離が最大」のものを採る (Mitchell's best-candidate)。
     // 一様なダーツ投げより間隔が均され、捺染図案の「斑点が散在するが偏らない」配置になる
@@ -2356,11 +2566,18 @@ function genSpots(w, h, seed, scale, P, opt={}){
       }
       if(!best){ fails++; continue; }
       const s = makeSpot(rng, best.cx, best.cy, R, L);
+      const halo = L.halo && hash2(best.cx|0, best.cy|0, seed ^ 0x71a3) < (L.halo.p ?? 1) ? L.halo : null;
+      // 縁取りを持つ斑には房を付けない (実物の輪の中は単純な楕円)
+      const parts = L.lobes && !halo ? makeLobes(rng, s, L) : [s];
+      const stamp = (color, grow, mix) => parts.length > 1
+        ? stampLobes(out, w, h, parts, color, wrap, Math.max(1, R * (L.lobes.smooth ?? 0.4)), mix)
+        : stampSpot(out, w, h, s, color, wrap, grow, mix);
       // halo は先に刷る (下の版)。halo の画素は自層の面積目標には数えない
-      if(L.halo) stampSpot(out, w, h, s, L.halo.color, wrap, L.halo.grow);
-      painted += stampSpot(out, w, h, s, L.color, wrap);
+      if(halo) stamp(halo.color, halo.grow, haloMix);
+      painted += stamp(L.color, 0, mix);
       // 間隔判定は halo を含んだ外形で行う (縁まで含めて他の斑と離す)
-      placed.push({cx: s.cx, cy: s.cy, R: R * (1 + (L.halo?.grow ?? 0)), li, patch: !!L.patch});
+      for(const q of parts)
+        placed.push({cx: q.cx, cy: q.cy, R: q.R * (1 + (halo?.grow ?? 0)), li, patch: !!L.patch});
     }
   }
   // 後の版の斑点 2 個が前の版の斑点を挟むと、前の色が細い三日月や微小片として残る
@@ -5051,6 +5268,155 @@ const PRESETS = {
         {ink:'brush', n:3.5, len:[240,360], r:[50,70], slope:[-.5,-.05], lobes:.45, gap:460}]},
       {color:0, ripple:3, round:10, cover:.13, avoid:1, draw:[
         {ink:'brush', n:3.6, len:[280,480], r:[19,40], slope:[-.6,-.1], branch:.9, lobes:.4, gap:480}]},
+    ],
+  },
+  jasdf_digital: {
+    // 航空自衛隊のデジタル迷彩。5 色のピクセル迷彩。
+    // 実物の特徴 (refs/private/jasdf_digital.jpg = 布地の写真 600x600。皺の陰影を推定して除き、中央の透かしを外して実測):
+    //   - 面積比 ライトグレー 51 / ブルーグレー 21 / グレー 18 / レッドブラウン 6 / ブラウンブラック 3%。
+    //     明るい灰の地が画面全体で 1 つに繋がり、残り 4 版が載る → 地を index 0 に置く
+    //   - ブルーグレーとグレーは 10〜100 セルの塊が密に並び、互いにも接する (境界の約 1/4)。画面を覆う塊は無い
+    //     → グレー → ブルーグレーの順に大・中の 2 粒度で刷り、後のブルーグレーだけグレーも食う。stratify で偏りを抑える
+    //   - この 2 版の輪郭は、段は 1 セルでも形は 2 セル以上の太さの角片でできていて、内側に針穴がほとんど無い
+    //     → brush: 2。1 セルずつ育てると同じ凹凸の深さで 1 セルの穴と毛羽が並び、布より細かく見える
+    //   - レッドブラウンとブラウンブラックは少数のまとまった塊 (大きいもので 40〜100 セル) で、下の 3 版のどれにも載るが、
+    //     互いには一度も触れない → 最後の版として eat: [0,1,2] で刷り、rim で互いを 2〜3 セル離す
+    //   - 地には 1〜5 セルの欠片と 1 セルの点が散る。輪郭は 1 セル単位で硬いので growDither は 0
+    //   - 写真の幅 600px に 91 セル (1 セル = 6.6px) → cell 6 で 512px に 85 セル。min / max の 0.00014 が 1 セルに当たる
+    name: '空自デジタル迷彩 (航空自衛隊)', kind: 'growth', ref: 'jasdf_digital',
+    cell: 6, growDither: 0, sizeByWidth: true,
+    layers: [
+      {color: 2, ratio: 0.122, eat: [0], brush: 2, min: 0.007, max: 0.015, compact: 0.3, drift: 1.4, jitter: 1.2, wander: 0.7, stratify: 4},
+      {color: 1, ratio: 0.102, eat: [0,2], brush: 2, min: 0.004, max: 0.0105, compact: 0.3, drift: 1.4, jitter: 1.2, wander: 0.7, stratify: 4},
+      {color: 2, ratio: 0.106, eat: [0], brush: 2, min: 0.0012, max: 0.005, compact: 0, drift: 1.4, jitter: 1.2, wander: 0.7, stratify: 6},
+      {color: 1, ratio: 0.112, eat: [0,2], brush: 2, min: 0.0008, max: 0.004, compact: 0, drift: 1.4, jitter: 1.2, wander: 0.7, stratify: 8},
+      {color: 3, ratio: 0.050, eat: [0,1,2], rim: 3, min: 0.006, max: 0.012, compact: 0.8, drift: 1.2, jitter: 1.0, wander: 0.7, stratify: 3},
+      {color: 4, ratio: 0.026, eat: [0,1,2], rim: 3, min: 0.005, max: 0.0077, compact: 0.7, drift: 1.2, jitter: 1.0, wander: 0.7, stratify: 3},
+      {color: 3, ratio: 0.013, eat: [0,1,2], rim: 2, min: 0.0004, max: 0.0025, compact: 0.8, drift: 1.4, jitter: 1.0},
+      {color: 4, ratio: 0.006, eat: [0,1,2], rim: 2, min: 0.0012, max: 0.003, compact: 1.0, drift: 1.2, jitter: 1.0},
+      {color: 1, ratio: 0.010, eat: [0], min: 0.00025, max: 0.0007, compact: 1.0, drift: 1.0, jitter: 1.3},
+      {color: 2, ratio: 0.010, eat: [0], min: 0.00025, max: 0.0007, compact: 1.0, drift: 1.0, jitter: 1.3},
+      {color: 1, ratio: 0.0035, eat: [0], rim: 1, min: 0.0001, max: 0.0001},
+      {color: 2, ratio: 0.0025, eat: [0], rim: 1, min: 0.0001, max: 0.0001},
+    ],
+    // 実測: 参照から透かしの帯 (y 280〜332) を切り落として上下をつなぎ、
+    //   node tools/extract-palette.mjs <切り落とした画像> 5 --core --median=5 --chroma=5 --max-edge=600
+    // 切り落とさないと透かしの黄色が 1 クラスタを占める。--chroma が 5 より弱いと皺の陰影で地が 2 つに割れ、
+    // 3% のブラウンブラックが出ない
+    colors: [
+      {name:'ライトグレー',     hex:'#959294'},
+      {name:'ブルーグレー',     hex:'#40505b'},
+      {name:'グレー',         hex:'#636069'},
+      {name:'レッドブラウン',   hex:'#654438'},
+      {name:'ブラウンブラック', hex:'#362c31'},
+    ],
+  },
+  erbsentarn57: {
+    // オーストリア連邦軍 Kampfanzug 57 の初版 (1957〜)。実物の特徴:
+    //   - 滑らかでやや横長の楕円斑。単独の楕円と、2〜3 個が浅いくびれで溶け合った塊が混ざる → lobes
+    //   - 斑どうしの重なりに、どちらの版とも違う濃さが見える → overprint。色を独立させるので配色を変えても残る
+    //   - 暗い楕円を緑が輪のように囲む箇所が点在する → 一部の斑だけの halo (p)
+    // 参照は CC BY-SA と権利不明の画像なので、ソース図案は作らず目視比較とパレット実測にだけ使う
+    name: 'エルプセンタルン M57 風 (オーストリア)', kind: 'spots', ref: 'erbsentarn57',
+    // r は「512px・scale 1.0」基準。参照 (500px 幅) を 512px に揃えた塊の等価半径の中央値は 23〜33px。
+    // frac は後の版に覆われる分を含む。参照の可視面積比 (重なりは近い版に算入) は
+    // 地 0.26 / 緑 0.18 / グレーグリーン 0.19 / 藤色 0.13 / えび茶 0.24
+    // clump は使わない: 参照 1 枚では地が偏って見えるが、広く写る布では一様で、掛けると大きな空白ができる
+    layers: [
+      {color: 2, frac: 0.265, r: [23, 40], elong: [0.08, 0.28], lobe: [0.02, 0.10], wobble: 0.04, gap: -0.1, over: 0.6, orient: 0, orientJitter: 0.7,
+       lobes: {n: [0, 1], r: [0.5, 0.85]}},
+      {color: 1, frac: 0.215, r: [24, 42], elong: [0.12, 0.34], lobe: [0.02, 0.10], wobble: 0.04, gap: 0, over: 0.6, orient: 0, orientJitter: 0.6,
+       lobes: {n: [0, 1], r: [0.5, 0.8]}},
+      {color: 3, frac: 0.16, r: [22, 36], elong: [0.08, 0.28], lobe: [0.02, 0.10], wobble: 0.04, gap: 0.1, over: 0.6, orient: 0, orientJitter: 0.7,
+       lobes: {n: [-1, 2], r: [0.45, 0.8]}},
+      {color: 4, frac: 0.24, r: [21, 34], elong: [0.08, 0.30], lobe: [0.02, 0.10], wobble: 0.04, gap: 0, over: 0.6, orient: 0, orientJitter: 0.7,
+       lobes: {n: [-1, 2], r: [0.5, 0.9]}, halo: {color: 1, grow: 0.8, p: 0.07}},
+    ],
+    // [版, 版, 重なりの色]
+    overprint: [[1, 2, 5], [3, 4, 6]],
+    minFrag: 60,
+    // 実測: node tools/extract-palette.mjs refs/private/erbsentarn57.jpg 6 --core=3 --max-edge=681 --median=9 --chroma=3
+    // (緑の重なりも k=6 で独立したクラスタに分かれる)。重なりブラウンは面積が小さく藤色に吸収されるため、
+    // 藤色とえび茶が重なる左上の 100×100px (原点 70,95) を切り出し、k=6 --core=2 --median=9 --chroma=2 で測った。
+    // 文献の色数は斑 3 色だが、グレーグリーンは地の上に単独でも現れるので版として扱う
+    colors: [
+      {name:'ピンクグレー', hex:'#8b7066'},
+      {name:'ピーグリーン', hex:'#646450'},
+      {name:'グレーグリーン', hex:'#675f54'},
+      {name:'モーブブラウン', hex:'#5e4f49'},
+      {name:'ダークマルーン', hex:'#494039'},
+      {name:'重なりグリーン', hex:'#535445'},
+      {name:'重なりブラウン', hex:'#524741'},
+    ],
+  },
+  m10rs: {
+    // M-MDU-10 (セルビア、2010〜)。M-MDU-02 の柄を縮めて崩し、ピクセル化した図案。
+    // 実物の特徴 (refs/private/m10rs.jpg = 布地のスウォッチ 600px を、中央の透かしを除いて実測):
+    //   - 色は 5 版。緑が明暗 2 つある。面積比 カーキ 14 / ライトグリーン 23 / グリーン 20 / ブラウン 25 / ブラック 18%
+    //   - 塊は大きく (ブラウンとブラックの最大の塊は画面の約 1 割)、内部は詰まっている。明るい版から順に重なり、
+    //     ブラックはブラウンの上にも載る → 明るい順に大きい層を刷る
+    //   - 縁だけが一辺 12px の角片に崩れる。縁に接した凹凸が主で、離れた角片は塊のすぐ外に少数。滑らかな区間は短い
+    //     → fray の size 5 / walk 5 で角片を連ね、gap 5 で崩れの間隔を詰め、loose は少なめ
+    //   - 塊の内側の縁寄りに、角片より一回り小さい (7〜9px) 明るい点が抜ける。グリーンの上にあるブラウンでも
+    //     点はカーキかライトグリーンが多い → hole 3 / holeColors [0,1]
+    //   - 輪郭の凹凸は角片の幅より細かくずれて重なる → 角片 = 5 セル、穴 = 3 セルになる cell 2。
+    //     cell 3 でも形は出るが、512px 基準の倍率でセルが割り切れない幅 (画面のプレビュー 768px) だけ格子数が変わり、
+    //     プレビューと 1024px の書き出しが別の絵になる
+    //   - 塊の輪郭は円や楕円にならず、横に流れながら枝分かれと湾入を繰り返す → rough (横長のむら) で成長を偏らせる
+    //   - 大きな塊のほかに、角片十数個分の小さい塊が混じる → 版ごとに小さい層を先に刷る。
+    //     大きい層の fray は小さい塊の縁にも角片を足すが、切れ込みは入れない (塊が裂けないように)
+    name: 'M-MDU-10 (セルビア)', kind: 'growth', ref: 'm10rs',
+    cell: 2, growDither: 0, growClean: true, sizeByWidth: true,
+    layers: [
+      {color: 1, ratio: 0.750, eat: [0], brush: 5, min: 0.003, max: 0.080, compact: 0.6, drift: 1.0, elongX: 0.6, jitter: 1.2, wander: 0.4, stratify: 4, rough: {amp: 9, w: 46, h: 26},
+        fray: {smooth: 1, gap: 5, size: 5, walk: 5, notch: 0.45, loose: 0.2, in: 0.35, hole: 5, reach: 9}},
+      {color: 2, ratio: 0.020, eat: [0,1], brush: 5, min: 0.001, max: 0.005, compact: 0.6, drift: 1.0, elongX: 0.6, jitter: 1.2, wander: 0.4},
+      {color: 2, ratio: 0.400, eat: [0,1], brush: 5, min: 0.003, max: 0.080, compact: 0.6, drift: 1.0, elongX: 0.6, jitter: 1.2, wander: 0.4, stratify: 4, rough: {amp: 9, w: 46, h: 26},
+        fray: {smooth: 1, gap: 5, size: 5, walk: 5, notch: 0.45, loose: 0.2, in: 0.35, hole: 3, reach: 9}},
+      {color: 3, ratio: 0.018, eat: [0,1,2], brush: 5, min: 0.001, max: 0.005, compact: 0.6, drift: 1.0, elongX: 0.6, jitter: 1.2, wander: 0.4},
+      {color: 3, ratio: 0.295, eat: [0,1,2], brush: 5, min: 0.004, max: 0.100, compact: 0.6, drift: 1.0, elongX: 0.6, jitter: 1.2, wander: 0.4, stratify: 3, rough: {amp: 9, w: 46, h: 26},
+        fray: {smooth: 1, gap: 5, size: 5, walk: 5, notch: 0.45, loose: 0.2, in: 0.35, hole: 3, holeColors: [0,1], reach: 9}},
+      {color: 4, ratio: 0.012, eat: [0,1,2,3], brush: 5, min: 0.001, max: 0.005, compact: 0.6, drift: 1.0, elongX: 0.6, jitter: 1.2, wander: 0.4},
+      {color: 4, ratio: 0.150, eat: [0,1,2,3], brush: 5, min: 0.004, max: 0.100, compact: 0.6, drift: 1.0, elongX: 0.6, jitter: 1.2, wander: 0.4, stratify: 3, rough: {amp: 9, w: 46, h: 26},
+        fray: {smooth: 1, gap: 5, size: 5, walk: 5, notch: 0.45, loose: 0.2, in: 0.35, hole: 3, holeColors: [0,1], reach: 9}},
+    ],
+    // 色は布地写真の実測: node tools/extract-palette.mjs refs/private/m10rs.jpg 6 --max-edge=600 --blur=2 --chroma=2.5 --core=2
+    // k=6 のうち 1 つは黄色い透かし文字のクラスタなので捨てる
+    colors: [
+      {name:'カーキ',         hex:'#7e7a61'},
+      {name:'ライトグリーン', hex:'#6d7257'},
+      {name:'グリーン',       hex:'#535b46'},
+      {name:'ブラウン',       hex:'#4d3c35'},
+      {name:'ブラック',       hex:'#313130'},
+    ],
+  },
+  ttsmkk44: {
+    // TTsMKK (ТЦМКК、三色迷彩服)、ソ連 1944。参照は布地スウォッチ (refs/private/ttsmkk44.jpg)。再現する特徴:
+    //   - 輪郭が全て水平・垂直の階段。段は 600px 幅の参照で約 7px → cell 6 (512px 基準)、境界に点描は無い → growDither 0
+    //   - 3 色とも大きな塊で、つながって見えるのはダークグリーン (最大の連結成分が 36%)。黄褐色は布の地だが、
+    //     最大でも 4% の塊に分かれて散る → ダークグリーンを index 0 に置き、黄褐色を後から載せる。
+    //     黄褐色を地にすると残った隙間が全面につながり、塊に見えない
+    //   - 塊は斜めに流れる。右上がりの区画と右下がりの区画があり、全体を平均すると向きは残らない
+    //     → flowField は水平を基準に ±57 度で振る
+    //   - 中間緑は黄褐色の塊に食い込み、流れに沿って細長く切り分ける (黄褐色の輪郭の約半分が中間緑に接する)
+    //     → seedNear と強い flow の層。残りの中間緑は大きな塊
+    //   - 中間緑の中に黄褐色の細い斜めの枝が残る → 最後に flow の最も強い小片の層で刷る
+    name: 'TTsMKK 風 (ソ連 1944)', kind: 'growth', ref: 'ttsmkk44',
+    cell: 6, growDither: 0, growClean: true, sizeByWidth: true,
+    flowField: {angle: 0, sway: 1.0, waves: 3},
+    layers: [
+      {color: 2, ratio: 0.42, eat: [0], min: 0.004, max: 0.035, compact: 0.8, drift: 1.6, jitter: 0.9, wander: 0.4, flow: 1.2, stratify: 5},
+      {color: 1, ratio: 0.12, eat: [0,2], seedNear: 2, min: 0.0015, max: 0.006, compact: 0.8, drift: 0.8, jitter: 0.9, wander: 0.4, flow: 4},
+      {color: 1, ratio: 0.18, eat: [0,2], min: 0.004, max: 0.025, compact: 0.8, drift: 1.2, jitter: 0.9, wander: 0.4, flow: 1.4, stratify: 4},
+      {color: 0, ratio: 0.03, eat: [1,2], min: 0.0008, max: 0.003, compact: 0.8, drift: 0.8, jitter: 0.9, wander: 0.4, flow: 3},
+      {color: 2, ratio: 0.04, eat: [0,1], seedNear: 1, min: 0.0006, max: 0.003, compact: 0.8, drift: 0.8, jitter: 0.9, wander: 0.4, flow: 6},
+    ],
+    // 実測: 参照から中央の透かしの帯 (y 283〜325) を除いた画像に
+    // node tools/extract-palette.mjs <画像> 3 --max-edge=600 --core=3 --median=5 --flatten=200
+    colors: [
+      {name:'ダークグリーン',     hex:'#51592c'},
+      {name:'フォリッジグリーン', hex:'#6e7743'},
+      {name:'タン',               hex:'#edba8c'},
     ],
   },
   platanenmuster: {

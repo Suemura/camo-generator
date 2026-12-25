@@ -99,11 +99,18 @@ export const USE_LABEL: Record<string, L10n> = {
     ja: "テロ・ミメティコ (イタリア M1929)",
     en: "Telo mimetico (Italy M1929)",
   },
+  "camo-erbsentarn57": {
+    ja: "エルプセンタルン M57 (オーストリア)",
+    en: "Erbsentarn M57 (Austria)",
+  },
+  "camo-m10rs": { ja: "M-MDU-10 (セルビア)", en: "M-MDU-10 (Serbia)" },
+  "camo-ttsmkk44": { ja: "TTsMKK (ソ連 1944)", en: "TTsMKK (USSR 1944)" },
   "camo-platanenmuster": {
     ja: "プラタナス迷彩 (ドイツ 1937)",
     en: "Plane tree pattern (Germany 1937)",
   },
   "camo-cce": { ja: "CCE (フランス)", en: "CCE (France)" },
+  "camo-jasdf_digital": { ja: "空自デジタル迷彩", en: "JASDF Digital" },
 };
 
 const uniq = (xs: string[]) => Array.from(new Set(xs));

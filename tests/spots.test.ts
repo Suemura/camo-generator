@@ -64,7 +64,9 @@ describe("genSpots", () => {
         // fuse の層の縁は、独立した層を持たず halo としてだけ現れる版になりうる (プラタナス迷彩の茶)
         const layers = P.layers as { color: number; fuse?: number; halo?: { color: number } }[];
         const edges = layers.flatMap((l) => (l.fuse && l.halo ? [l.halo.color] : []));
-        const colors = [...layers.map((l) => l.color), ...edges].sort((a, b) => a - b);
+        // 重なりの色 (overprint) は層を持たず、2 つの版の交わりとして現れる
+        const overlaps = ((P.overprint ?? []) as number[][]).map((o) => o[2]);
+        const colors = [...layers.map((l) => l.color), ...edges, ...overlaps].sort((a, b) => a - b);
         expect(colors).toEqual(Array.from({ length: nSrc - 1 }, (_, i) => i + 1));
       });
       if (remap) {
@@ -104,6 +106,106 @@ describe("genSpots", () => {
       });
     });
   }
+});
+
+describe("P.overprint (重なりの色)", () => {
+  const L = (color: number) => ({
+    color,
+    frac: 0.35,
+    r: [30, 50],
+    elong: [0.1, 0.3],
+    lobe: [0.05, 0.1],
+    gap: -0.2,
+    over: 1,
+  });
+  const synth = (layers: ReturnType<typeof L>[], overprint?: number[][]) =>
+    genSpots(256, 256, 1234, 1.0, {
+      name: "test",
+      kind: "spots",
+      colors: Array.from({ length: 4 }, () => ({ name: "", hex: "#000000" })),
+      layers,
+      ...(overprint ? { overprint } : {}),
+    }).index;
+
+  it("重なりを持つのは erbsentarn57 だけ", () => {
+    expect(KEYS.filter((k) => PRESETS[k].overprint)).toEqual(["erbsentarn57"]);
+  });
+  it("2 つの版の交わりだけが重なりの色になり、それ以外の画素は変わらない", () => {
+    const plain = synth([L(1), L(2)]);
+    const mixed = synth([L(1), L(2)], [[1, 2, 3]]);
+    const under = synth([L(1), { ...L(2), frac: 0 }]);
+    let overlap = 0;
+    for (let i = 0; i < plain.length; i++) {
+      const crossed = plain[i] === 2 && under[i] === 1;
+      if (mixed[i] !== (crossed ? 3 : plain[i])) throw new Error(`画素 ${i} の色が違う`);
+      if (crossed) overlap++;
+    }
+    expect(overlap).toBeGreaterThan(0);
+  });
+  it("組の書き順を入れ替えても結果は同じ", () => {
+    expect(synth([L(1), L(2)], [[1, 2, 3]])).toEqual(synth([L(1), L(2)], [[2, 1, 3]]));
+  });
+  it("組に無い版は重なりの上も覆う", () => {
+    const idx = synth([L(1), L(2), L(4)], [[1, 2, 3]]);
+    const top = synth([L(1), L(2), L(4)]);
+    for (let i = 0; i < idx.length; i++) if (top[i] === 4) expect(idx[i]).toBe(4);
+  });
+  it.each([
+    [
+      "重なりの色を共有",
+      [
+        [1, 2, 4],
+        [3, 1, 4],
+      ],
+    ],
+    [
+      "版を共有",
+      [
+        [1, 2, 5],
+        [1, 3, 6],
+      ],
+    ],
+    ["重なりの色が層にもある", [[1, 2, 3]]],
+  ])("刷り順で結果が変わる指定は拒否する: %s", (_name, overprint) => {
+    expect(() => synth([L(1), L(2), L(3)], overprint)).toThrow(/overprint/);
+  });
+});
+
+describe("lobes / halo.p", () => {
+  type Halo = { color: number; grow: number; p?: number };
+  type SpotLayer = { color: number; lobes?: unknown; halo?: Halo };
+  const layersOf = (k: PresetKey) => (PRESETS[k].layers ?? []) as SpotLayer[];
+  const synth = (layer: Partial<SpotLayer> & { frac: number }) =>
+    genSpots(256, 256, 1234, 1.0, {
+      name: "test",
+      kind: "spots",
+      colors: [],
+      layers: [{ color: 1, r: [20, 30], elong: [0.1, 0.3], lobe: [0.05, 0.1], ...layer }],
+    }).index;
+  const halo = { color: 2, grow: 0.5 };
+  const count = (idx: Uint8Array, c: number) => idx.reduce((n, v) => n + (v === c ? 1 : 0), 0);
+
+  it("持つのは erbsentarn57 だけ", () => {
+    expect(KEYS.filter((k) => layersOf(k).some((l) => l.lobes))).toEqual(["erbsentarn57"]);
+    expect(KEYS.filter((k) => layersOf(k).some((l) => l.halo?.p !== undefined))).toEqual([
+      "erbsentarn57",
+    ]);
+  });
+  it("halo.p: 0 は縁取りなし、省略は 1 と同じ、中間は一部の斑だけ", () => {
+    const all = synth({ frac: 0.3, halo });
+    expect(synth({ frac: 0.3, halo: { ...halo, p: 0 } })).toEqual(synth({ frac: 0.3 }));
+    expect(synth({ frac: 0.3, halo: { ...halo, p: 1 } })).toEqual(all);
+    const some = count(synth({ frac: 0.3, halo: { ...halo, p: 0.5 } }), 2);
+    expect(some).toBeGreaterThan(0);
+    expect(some).toBeLessThan(count(all, 2));
+  });
+  it("lobes: 房は主斑とつながった 1 つの塊になり、単独の斑より広い", () => {
+    // frac を極小にして 1 個だけ置く
+    const plain = count(synth({ frac: 0.0001 }), 1);
+    const lobed = synth({ frac: 0.0001, lobes: { n: [2, 2], r: [0.5, 0.8] } });
+    expect(count(lobed, 1)).toBeGreaterThan(plain);
+    expect(minComponentArea(lobed, 256, 256)).toBe(count(lobed, 1));
+  });
 });
 
 // 六方格子ドット量子化 (P.dots、M05 系) の回帰ガード。

@@ -52,12 +52,22 @@ export function AboutJa() {
         <li>
           陸自迷彩 2 型のソースマップは{" "}
           <a href={LINKS.wikimediaJgsdfType2}>{CREDITS.jgsdfType2FileTitle}</a> (
-          {CREDITS.jgsdfType2Photographer} 撮影、CC BY 3.0) のインデックス化データ
+          {CREDITS.jgsdfType2Photographer} 撮影、<a href={LINKS.ccBy30}>CC BY 3.0</a>)
+          のインデックス化データ
         </li>
         <li>
           DPM / デザート DPM のソースマップは{" "}
           <a href={LINKS.wikimediaDpm}>{CREDITS.dpmFileTitle}</a> ({CREDITS.dpmPhotographer}{" "}
           撮影、UK MOD) のインデックス化データ。{CREDITS.oglNotice}
+        </li>
+        <li>
+          TAZ 83 のソースマップは <a href={LINKS.wikimediaTaz83}>{CREDITS.taz83FileTitle}</a> (
+          {CREDITS.taz83Photographer} 撮影、<a href={LINKS.ccBy20}>CC BY 2.0</a>)
+          の布地をつなぎ合わせたインデックス化データ
+        </li>
+        <li>
+          ABU のソースマップは <a href={LINKS.wikimediaAbu}>{CREDITS.abuFileTitle}</a> (
+          {CREDITS.abuPhotographer} 撮影、パブリックドメイン) のインデックス化データ
         </li>
         <li>
           クイルト方式は Efros &amp; Freeman (2001) Image Quilting
@@ -73,14 +83,18 @@ export function AboutJa() {
       <p>
         FS 595 / RAL / BS 381C / RLM 等の規格色の sRGB 値は、GSA 公開の FED-STD-595C
         測色データの変換値および各規格の公開チャートに基づきます。模型塗料の品番は参考情報としてのみ併記しています。詳細はリポジトリの{" "}
-        <span className="mono">{CREDITS.paletteSourcesDoc}</span> を参照してください。
+        <span>{CREDITS.paletteSourcesDoc}</span> を参照してください。
       </p>
 
       <h2>デザイン</h2>
       <p>
-        UI デザインシステムは <a href={LINKS.awesomeDesignSkills}>{CREDITS.awesomeDesignSkills}</a>{" "}
-        の「spacious」(MIT) に基づきます。フォント: Open Sans / Montserrat / IBM Plex Mono (SIL
-        OFL、自前配信)。
+        フォントは <a href={LINKS.murecho}>{CREDITS.murecho}</a> と{" "}
+        <a href={LINKS.shippori}>{CREDITS.shippori}</a> (SIL OFL、自前配信) です。
+      </p>
+
+      <h2>ソースコード</h2>
+      <p>
+        <a href={LINKS.repository}>GitHub</a> で公開しています。
       </p>
     </>
   );

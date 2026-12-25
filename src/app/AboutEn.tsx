@@ -56,12 +56,22 @@ export function AboutEn() {
         <li>
           The JGSDF Type 2 source map is indexed data derived from{" "}
           <a href={LINKS.wikimediaJgsdfType2}>{CREDITS.jgsdfType2FileTitle}</a> (photo by{" "}
-          {CREDITS.jgsdfType2Photographer}, CC BY 3.0)
+          {CREDITS.jgsdfType2Photographer}, <a href={LINKS.ccBy30}>CC BY 3.0</a>)
         </li>
         <li>
           The DPM / Desert DPM source maps are indexed data derived from{" "}
           <a href={LINKS.wikimediaDpm}>{CREDITS.dpmFileTitle}</a> (photo by{" "}
           {CREDITS.dpmPhotographer}, UK MOD). {CREDITS.oglNotice}
+        </li>
+        <li>
+          The TAZ 83 source map is indexed data stitched together from the fabric in{" "}
+          <a href={LINKS.wikimediaTaz83}>{CREDITS.taz83FileTitle}</a> (photo by{" "}
+          {CREDITS.taz83Photographer}, <a href={LINKS.ccBy20}>CC BY 2.0</a>)
+        </li>
+        <li>
+          The ABU source map is indexed data derived from{" "}
+          <a href={LINKS.wikimediaAbu}>{CREDITS.abuFileTitle}</a> (photo by{" "}
+          {CREDITS.abuPhotographer}, public domain)
         </li>
         <li>
           The quilting method extends the idea of Efros &amp; Freeman (2001) Image Quilting to
@@ -78,14 +88,18 @@ export function AboutEn() {
         The sRGB values of standard colors such as FS 595 / RAL / BS 381C / RLM are based on
         conversions of the FED-STD-595C colorimetric data published by the GSA and on the published
         charts of each standard. Model paint numbers are listed for reference only. See{" "}
-        <span className="mono">{CREDITS.paletteSourcesDoc}</span> in the repository for details.
+        <span>{CREDITS.paletteSourcesDoc}</span> in the repository for details.
       </p>
 
       <h2>Design</h2>
       <p>
-        The UI design system is based on &ldquo;spacious&rdquo; (MIT) from{" "}
-        <a href={LINKS.awesomeDesignSkills}>{CREDITS.awesomeDesignSkills}</a>. Fonts: Open Sans /
-        Montserrat / IBM Plex Mono (SIL OFL, self-hosted).
+        The typefaces are <a href={LINKS.murecho}>{CREDITS.murecho}</a> and{" "}
+        <a href={LINKS.shippori}>{CREDITS.shippori}</a> (SIL OFL, self-hosted).
+      </p>
+
+      <h2>Source code</h2>
+      <p>
+        Available on <a href={LINKS.repository}>GitHub</a>.
       </p>
     </>
   );

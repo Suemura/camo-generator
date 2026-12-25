@@ -30,10 +30,21 @@ export const ENV_LABEL: Record<PresetEnv, L10n> = {
   snow: { ja: "雪上 / 寒冷地", en: "Snow / arctic" },
   transitional: { ja: "汎用 / 移行帯", en: "Universal / transitional" },
 };
+/** 入口の絞り込みに 1 行で並べる短い名前 */
+export const ENV_SHORT: Record<PresetEnv, L10n> = {
+  forest: { ja: "森林", en: "Forest" },
+  jungle: { ja: "ジャングル", en: "Jungle" },
+  arid: { ja: "砂漠", en: "Desert" },
+  urban: { ja: "市街地", en: "Urban" },
+  marine: { ja: "海", en: "Sea" },
+  snow: { ja: "雪", en: "Snow" },
+  transitional: { ja: "汎用", en: "Universal" },
+};
 export const ALL_ENVS = Object.keys(ENV_LABEL) as PresetEnv[];
 
 /** 制式採用年代 (10 年刻み)。note 冒頭の年代表記と一致させる */
 export type PresetEra =
+  | "1920s"
   | "1930s"
   | "1940s"
   | "1950s"
@@ -41,9 +52,11 @@ export type PresetEra =
   | "1980s"
   | "1990s"
   | "2000s"
-  | "2010s";
+  | "2010s"
+  | "2020s";
 
 export const ERA_LABEL: Record<PresetEra, L10n> = {
+  "1920s": { ja: "1920 年代", en: "1920s" },
   "1930s": { ja: "1930 年代", en: "1930s" },
   "1940s": { ja: "1940 年代", en: "1940s" },
   "1950s": { ja: "1950 年代", en: "1950s" },
@@ -52,6 +65,7 @@ export const ERA_LABEL: Record<PresetEra, L10n> = {
   "1990s": { ja: "1990 年代", en: "1990s" },
   "2000s": { ja: "2000 年代", en: "2000s" },
   "2010s": { ja: "2010 年代", en: "2010s" },
+  "2020s": { ja: "2020 年代", en: "2020s" },
 };
 export const ALL_ERAS = Object.keys(ERA_LABEL) as PresetEra[];
 
@@ -120,6 +134,30 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "1960s",
     svg: false,
   },
+  vegetato: {
+    label: { ja: "ベジェタート風 (イタリア)", en: "Vegetato-inspired (Italy)" },
+    note: {
+      ja: "2004〜 4 色。苔状に波打つ縁と飛沫",
+      en: "2004– 4 colors. Moss-like ragged edges and splashes",
+    },
+    country: "it",
+    group: "woodland",
+    env: ["forest"],
+    era: "2000s",
+    svg: false,
+  },
+  wz93: {
+    label: { ja: "wz.93 パンテラ風 (ポーランド)", en: "wz. 93 Pantera-inspired (Poland)" },
+    note: {
+      ja: "1993〜 4 色。指状の輪郭、鉤形に折れる黒",
+      en: "1993– 4 colors. Finger-like edges, hooked black shapes",
+    },
+    country: "pl",
+    group: "woodland",
+    env: ["forest"],
+    era: "1990s",
+    svg: false,
+  },
   dcu: {
     label: { ja: "3 カラーデザート風 (DCU)", en: "3-Color Desert-inspired (DCU)" },
     note: { ja: "1990〜 3 色。有機形状", en: "1990– 3 colors. Organic shapes" },
@@ -146,6 +184,18 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     label: { ja: "オーストラリア DPCU 風 (Auscam)", en: "Australian DPCU-inspired (Auscam)" },
     note: { ja: "1980 年代〜 5 色。丸い斑点", en: "1980s– 5 colors. Round spots" },
     country: "au",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1980s",
+    svg: false,
+  },
+  taz83: {
+    label: { ja: "TAZ 83 アルペンフラージュ風", en: "TAZ 83 Alpenflage-inspired" },
+    note: {
+      ja: "1983〜 6 色。鮮やかな赤、下向きの毛羽、白い小斑",
+      en: "1983– 6 colors. Vivid red, downward fringes, small white spots",
+    },
+    country: "ch",
     group: "woodland",
     env: ["forest", "transitional"],
     era: "1980s",
@@ -272,7 +322,7 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     country: "us",
     group: "digital",
     env: ["arid"],
-    era: "2000s",
+    era: "2010s",
     svg: false,
   },
   aor2: {
@@ -281,7 +331,7 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     country: "us",
     group: "digital",
     env: ["forest", "jungle"],
-    era: "2000s",
+    era: "2010s",
     svg: false,
   },
   ucp: {
@@ -324,6 +374,42 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "2000s",
     svg: true,
   },
+  pla07_arid: {
+    label: { ja: "07 式 荒漠迷彩風 (中国)", en: "Type 07 Arid-inspired (PLA)" },
+    note: {
+      ja: "2007〜 4 色。通用型の褐色系の配色替え",
+      en: "2007– 4 colors. Brown recolor of the universal pattern",
+    },
+    country: "cn",
+    group: "digital",
+    env: ["arid"],
+    era: "2000s",
+    svg: true,
+  },
+  pla07_woodland: {
+    label: { ja: "07 式 林地迷彩風 (中国)", en: "Type 07 Woodland-inspired (PLA)" },
+    note: {
+      ja: "2007〜 4 色。海洋型の緑系の配色替え",
+      en: "2007– 4 colors. Green recolor of the ocean pattern",
+    },
+    country: "cn",
+    group: "digital",
+    env: ["forest"],
+    era: "2000s",
+    svg: true,
+  },
+  pla07_urban: {
+    label: { ja: "07 式 城市迷彩風 (中国空軍)", en: "Type 07 Urban-inspired (PLA Air Force)" },
+    note: {
+      ja: "2010 年代 4 色。海洋型の青灰系の配色替え",
+      en: "2010s 4 colors. Blue-grey recolor of the ocean pattern",
+    },
+    country: "cn",
+    group: "digital",
+    env: ["urban"],
+    era: "2010s",
+    svg: true,
+  },
   emr: {
     label: { ja: "EMR 風 (デジタルフローラ)", en: "EMR-inspired (Digital Flora)" },
     note: {
@@ -334,6 +420,30 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     group: "digital",
     env: ["forest"],
     era: "2000s",
+    svg: true,
+  },
+  rok_granite: {
+    label: { ja: "花崗岩デジタル風 (韓国)", en: "Granite B-inspired (South Korea)" },
+    note: {
+      ja: "2011〜 5 色。灰緑の地に大小の塊と 1 ピクセルの粒",
+      en: "2011– 5 colors. Clusters and single-pixel grains on grey green",
+    },
+    country: "kr",
+    group: "digital",
+    env: ["forest", "transitional"],
+    era: "2010s",
+    svg: true,
+  },
+  emr_desert: {
+    label: { ja: "EMR デザート風", en: "EMR Desert-inspired" },
+    note: {
+      ja: "2010 年代 3 色。EMR の砂漠向け配色替え",
+      en: "2010s 3 colors. Desert recolor of EMR",
+    },
+    country: "ru",
+    group: "digital",
+    env: ["arid"],
+    era: "2010s",
     svg: true,
   },
   splinter: {
@@ -347,6 +457,18 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     group: "geometric",
     env: ["forest", "transitional"],
     era: "1930s",
+    svg: false,
+  },
+  m90: {
+    label: { ja: "M90 風 (スウェーデン)", en: "M90-inspired (Sweden)" },
+    note: {
+      ja: "1990〜 4 色。折れた帯と大きな緑の多角形",
+      en: "1990– 4 colors. Bent angular bands between large green polygons",
+    },
+    country: "se",
+    group: "geometric",
+    env: ["forest"],
+    era: "1990s",
     svg: false,
   },
   strichtarn: {
@@ -382,13 +504,13 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     // デジタル系ではなく粗いステンシル版由来の階段なので group は other
     label: { ja: "ベリョースカ風 (KLMK)", en: "Berezka-inspired (KLMK)" },
     note: {
-      ja: "1957〜 2 色。階段状の葉形シルエット",
-      en: "1957– 2 colors. Stair-stepped leaf silhouettes",
+      ja: "1968〜 2 色。階段状の葉形シルエット",
+      en: "1968– 2 colors. Stair-stepped leaf silhouettes",
     },
     country: "ru",
     group: "other",
     env: ["forest"],
-    era: "1950s",
+    era: "1960s",
     svg: true,
   },
   nwu1: {
@@ -401,6 +523,18 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     group: "digital",
     env: ["urban", "transitional"],
     era: "2000s",
+    svg: true,
+  },
+  mm14: {
+    label: { ja: "MM-14 風 (ウクライナ)", en: "MM-14-inspired (Ukraine)" },
+    note: {
+      ja: "2014〜 5 色。大きな塊と、対角に伸びる暗色の鎖",
+      en: "2014– 5 colors. Large clusters with dark diagonal chains",
+    },
+    country: "ua",
+    group: "digital",
+    env: ["transitional", "arid"],
+    era: "2010s",
     svg: true,
   },
   flecktarn: {
@@ -452,7 +586,7 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     country: "de",
     group: "desert",
     env: ["arid", "transitional"],
-    era: "2000s",
+    era: "2010s",
     svg: false,
   },
   // ---- M/84 系 (独 5 版を 3 群に統合した配色替え) ----
@@ -568,6 +702,318 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     group: "other",
     env: ["transitional", "arid"],
     era: "2010s",
+    svg: false,
+  },
+  mtp: {
+    label: { ja: "MTP 風 (英国)", en: "MTP-inspired (UK)" },
+    note: {
+      ja: "2010 年〜 6 色。カーキと緑が溶け合う地に、DPM 譲りの斜めの筆跡と掠れた縁",
+      en: "2010– 6 colors. Khaki melting into green under slanted, dry-edged brushstrokes inherited from DPM",
+    },
+    country: "uk",
+    group: "other",
+    env: ["transitional", "forest", "arid"],
+    era: "2010s",
+    svg: false,
+  },
+  telo_mimetico: {
+    label: { ja: "テロ・ミメティコ風 (イタリア)", en: "Telo mimetico-inspired (Italy)" },
+    note: {
+      ja: "1929 年〜 3 色。滑らかな大きい塊が右上がりに流れ、先の丸い腕が伸びる。テント布が起源",
+      en: "1929– 3 colors. Large smooth shapes slant up to the right with round-tipped arms. First issued as tent cloth",
+    },
+    country: "it",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1920s",
+    svg: false,
+  },
+  jasdf_digital: {
+    // 年は二次資料 (Camopedia) による。基地の格納庫や滑走路を想定した柄とされるので urban
+    label: { ja: "空自デジタル迷彩風 (日本)", en: "JASDF Digital-inspired (Japan)" },
+    note: {
+      ja: "2009 年頃〜 5 色。明るい灰の地に青灰と灰の塊が密に並び、赤茶と黒褐色が少しだけ散る",
+      en: "c. 2009– 5 colors. Dense blue-grey and grey clusters on light grey, with a few red-brown and brown-black patches",
+    },
+    country: "jp",
+    group: "digital",
+    env: ["urban"],
+    era: "2000s",
+    svg: true,
+  },
+  erbsentarn57: {
+    label: {
+      ja: "エルプセンタルン M57 風 (オーストリア)",
+      en: "Erbsentarn M57-inspired (Austria)",
+    },
+    note: {
+      ja: "1957 年〜 7 色（うち 2 色は重なり）。ピンクがかった灰の地に、滑らかな楕円の斑が重なり合う",
+      en: "1957– 7 colors, two of them overlaps. Smooth oval spots overlapping on a pinkish-grey ground",
+    },
+    country: "at",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1950s",
+    svg: false,
+  },
+  m10rs: {
+    label: { ja: "M-MDU-10 風 (セルビア)", en: "M-MDU-10-inspired (Serbia)" },
+    note: {
+      ja: "2010〜 5 色。大きな塊の縁だけが四角いピクセルに崩れ、内側に明るい点が抜ける",
+      en: "2010– 5 colors. Large solid shapes whose edges crumble into square pixels, with light specks inside",
+    },
+    country: "rs",
+    group: "digital",
+    env: ["forest", "transitional"],
+    era: "2010s",
+    svg: true,
+  },
+  ttsmkk44: {
+    label: { ja: "TTsMKK 風 (ソ連 1944)", en: "TTsMKK-inspired (USSR 1944)" },
+    note: {
+      ja: "1944 年〜 3 色。階段状の輪郭の塊が斜めに流れ、黄褐色の細い枝が残る",
+      en: "1944– 3 colors. Stair-stepped shapes flow diagonally, leaving thin yellow-tan slivers",
+    },
+    country: "ru",
+    // ベリョースカと同じく粗い版由来の階段で、デジタル迷彩ではない
+    group: "other",
+    env: ["forest"],
+    era: "1940s",
+    svg: true,
+  },
+  platanenmuster: {
+    label: {
+      ja: "プラタナス迷彩風 夏面 (ドイツ)",
+      en: "Plane tree pattern-inspired, summer side (Germany)",
+    },
+    note: {
+      ja: "1937 年〜 4 色。赤みのある地に茶で縁取った緑の塊、その上に暗い紫褐色の楕円斑が散る",
+      en: "1937– 4 colors. Green shapes edged in brown on a reddish ground, scattered with dark purplish ovals",
+    },
+    country: "de",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1930s",
+    svg: false,
+  },
+  erbsenmuster44: {
+    label: { ja: "エルプセンムスター 44 風 (ドイツ)", en: "Erbsenmuster 44-inspired (Germany)" },
+    note: {
+      ja: "1944 年。小さな丸斑が全面に並び、下の塊に応じて斑の色が切り替わる。通称ピードット",
+      en: "1944. Small round dots cover everything and change color with the patch beneath. Nicknamed pea dot",
+    },
+    country: "de",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1940s",
+    svg: false,
+  },
+  puma89: {
+    label: { ja: "wz.89 プーマ風 (ポーランド)", en: "wz. 89 Puma-inspired (Poland)" },
+    note: {
+      ja: "1989〜1993 年頃 2 色。明るい網目が鱗を区切る爬虫類柄。大きい鱗と細かい鱗の帯が入れ替わる",
+      en: "1989–c. 1993 2 colors. Reptile skin with a light mesh around dark scales, shifting between large and small",
+    },
+    country: "pl",
+    group: "other",
+    env: ["forest"],
+    era: "1980s",
+    svg: false,
+  },
+  moro68: {
+    label: { ja: "wz.68 Moro 風 (ポーランド)", en: "wz. 68 Moro-inspired (Poland)" },
+    note: {
+      ja: "1968 年〜 2 色。灰緑の地を虫食い状の短い縦線が埋める。遠目には無地に近い。スケールを一定以上に上げても細かさは変わらない",
+      en: "1968– 2 colors. Short, worm-like vertical lines fill a grey-green ground. Close to a solid color from afar. Beyond a certain scale the lines get no finer",
+    },
+    country: "pl",
+    group: "stroke",
+    env: ["forest", "transitional"],
+    era: "1960s",
+    svg: false,
+  },
+  abu: {
+    label: { ja: "ABU 風 (デジタルタイガーストライプ)", en: "ABU-inspired (Digital Tiger Stripe)" },
+    note: {
+      ja: "空軍 2007〜 4 色。タイガーストライプをピクセルの階段で描く",
+      en: "Air Force 2007– 4 colors. Tigerstripe redrawn in pixel steps",
+    },
+    country: "us",
+    group: "digital",
+    env: ["urban", "transitional"],
+    era: "2000s",
+    svg: true,
+  },
+  soldier2000: {
+    label: { ja: "ソルジャー 2000 風 (南アフリカ)", en: "Soldier 2000-inspired (South Africa)" },
+    note: {
+      ja: "1994 年〜 5 色。茶の地に緑と灰の塊が群れ、淡い塊の中に暗い小斑が入る。縁の一部は指のように裂ける",
+      en: "1994– 5 colors. Clustered green and grey shapes on brown, with dark flecks inside the pale ones and some edges split into fingers",
+    },
+    country: "za",
+    group: "woodland",
+    env: ["arid", "transitional"],
+    era: "1990s",
+    svg: false,
+  },
+  sumpfmuster43: {
+    label: { ja: "ズンプフムスター 43 風 (ドイツ)", en: "Sumpfmuster 43-inspired (Germany)" },
+    note: {
+      ja: "1943 年〜 4 色。緑が主体の直線多角形。縁の片側だけが網点でぼけ、細い縦線が重なる",
+      en: "1943– 4 colors. Mostly green, with straight-edged polygons stippled along one side of each edge, under thin vertical strokes",
+    },
+    country: "de",
+    group: "geometric",
+    env: ["forest", "transitional"],
+    era: "1940s",
+    svg: false,
+  },
+  darah64: {
+    label: {
+      ja: "ロレン・ダラー・ムンガリル風 (インドネシア)",
+      en: "Loreng Darah Mengalir-inspired (Indonesia)",
+    },
+    note: {
+      ja: "1964 年〜 4 色。太い焦げ茶の縦縞が蛇行しながら枝分かれし、縦長の穴が開く。配色は現行版",
+      en: "1964– 4 colors. Broad dark brown vertical stripes meander and branch, with elongated gaps. Colors follow the current version",
+    },
+    country: "id",
+    group: "stroke",
+    env: ["jungle", "forest"],
+    era: "1960s",
+    svg: false,
+  },
+  m98no: {
+    label: { ja: "M/98 風 (ノルウェー)", en: "M/98-inspired (Norway)" },
+    note: {
+      ja: "1998 年頃〜 3 色。暗い緑の地に、丸い腕を伸ばした緑とタンの大きな塊。小さな斑は無い",
+      en: "c. 1998– 3 colors. Large green and tan shapes with rounded arms on dark green, with no small spots",
+    },
+    country: "no",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1990s",
+    svg: false,
+  },
+  leibermuster45: {
+    label: { ja: "ライバームスター 45 風 (ドイツ)", en: "Leibermuster 45-inspired (Germany)" },
+    note: {
+      ja: "1945 年 8 色。滴の垂れる黒い弧の下に、上下の縁がほつれた緑と赤褐色。白く光る粒が群れる",
+      en: "1945 8 colors. Dripping black arches over green and red-brown patches with frayed upper and lower edges, plus clusters of highlighted pebbles",
+    },
+    country: "de",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1940s",
+    svg: false,
+  },
+  jgsdf1: {
+    label: { ja: "陸自迷彩 1 型風 (熊笹迷彩)", en: "JGSDF Type 1-inspired" },
+    // 採用年は資料で食い違うので書かない。era は、基準にした後期の布が広く使われた年代
+    note: {
+      ja: "4 色。笹の葉や牙のように尖った塊が横へ流れて枝分かれする。後期の布が基準",
+      en: "4 colors. Pointed, fang-like shapes branch and run sideways. Based on the later print",
+    },
+    country: "jp",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1980s",
+    svg: false,
+  },
+  jigsaw56: {
+    label: { ja: "ジグソー m/56 風 (ベルギー)", en: "Jigsaw-inspired (Belgium m/56)" },
+    note: {
+      ja: "1956 年〜 5 色。緑・赤褐色・カーキの大きな塊がパズルのように噛み合い、境目に黒と白の縁が入る",
+      en: "1956– 5 colors. Large green, red-brown, and khaki shapes interlock like puzzle pieces, with black and white edging along the borders",
+    },
+    country: "be",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1950s",
+    svg: false,
+  },
+  flachentarn58: {
+    label: { ja: "フレッヒェンタルン風 (東ドイツ)", en: "Flächentarn-inspired (East Germany)" },
+    note: {
+      ja: "1950 年代後半〜 4 色。灰みの地に茶・淡緑・青緑の塊が並び、縁が花びらのように細かくちぎれる",
+      en: "Late 1950s– 4 colors. Brown, pale green, and blue-green patches on a greyish ground, with finely crumbled, petal-like edges",
+    },
+    country: "dd",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1950s",
+    svg: false,
+  },
+  vsr93: {
+    label: { ja: "VSR-93 風 (ロシア)", en: "VSR-93-inspired (Russia)" },
+    note: {
+      ja: "1990 年代 3 色。タンの地に、縦へ流れる緑と茶の塊。緑の面には先の細いタンの島が並ぶ",
+      en: "1990s 3 colors. Green and brown shapes flow vertically over tan, with slender tan islands inside the green",
+    },
+    country: "ru",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1990s",
+    svg: false,
+  },
+  nfp_green: {
+    label: { ja: "NFP グリーン風 (オランダ)", en: "NFP Green-inspired (Netherlands)" },
+    note: {
+      ja: "2010 年代〜 8 色。四角い画素を使わず、丸みのある小斑の集まりだけで大小の塊を作る",
+      en: "2010s– 8 colors. Small rounded specks, never square pixels, gather into shapes of every size",
+    },
+    country: "nl",
+    group: "woodland",
+    env: ["forest", "urban"],
+    era: "2010s",
+    svg: false,
+  },
+  nfp_navy: {
+    label: { ja: "NFP ネイビー風 (オランダ海軍)", en: "NFP Navy-inspired (Dutch Navy)" },
+    note: {
+      ja: "2020 年代〜 8 色。NFP グリーンと同じ図案の艦上用配色。青の濃淡にグレーベージュの小斑が散る",
+      en: "2020s– 8 colors. NFP Green recolored for shipboard use, with grey-beige specks over shades of blue",
+    },
+    country: "nl",
+    group: "other",
+    env: ["marine"],
+    era: "2020s",
+    svg: false,
+  },
+  flora98: {
+    label: { ja: "フローラ風 (ロシア 1998)", en: "Flora-inspired (Russia, 1998)" },
+    note: {
+      ja: "1998〜 3 色。黄緑の地に、暗緑と赤褐色の塊が横へ流れる。スイカの皮にたとえられる",
+      en: "1998– 3 colors. Dark green and red-brown patches flow horizontally across a yellow-green ground, likened to watermelon rind",
+    },
+    country: "ru",
+    group: "woodland",
+    env: ["forest"],
+    era: "1990s",
+    svg: false,
+  },
+  ttsko84: {
+    label: { ja: "TTsKO 風 (ソ連 1984)", en: "TTsKO-inspired (USSR 1984)" },
+    note: {
+      ja: "1984 年〜 3 色。明るいカーキとオリーブグリーンの滑らかな塊の上を、枝分かれする赤褐色の帯が貫く",
+      en: "1984– 3 colors. Branching red-brown bands run across smooth patches of light khaki and olive green",
+    },
+    country: "ru",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1980s",
+    svg: false,
+  },
+  bme: {
+    label: { ja: "BME 風 (フランス)", en: "BME-inspired (France)" },
+    note: {
+      ja: "2020 年代。濃淡のあるベージュの地に、横へ流れる青緑・茶・白の塊と細い枝。小さな三角片が混じる",
+      en: "2020s. Blue-green, brown and white shapes and thin branches flow sideways over shaded beige, with small triangles",
+    },
+    country: "fr",
+    group: "other",
+    env: ["transitional", "forest", "arid", "urban"],
+    era: "2020s",
     svg: false,
   },
 };

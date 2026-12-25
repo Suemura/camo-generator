@@ -13,7 +13,7 @@ Issue（#21 のサブ Issue）
   → ユーザーの精度検証        ローカル Camo Lab でシード・スケールを変えながら実物と比較。指摘はスクショ + シード + スケールで来る
   → 精度改善ループ            指摘 → 原因分析 → 修正 → render --compare → プロトタイプ再ビルド・ローカル確認 → push（Artifact は §5 の追加手順）
   → /resolve-conflicts <PR>  並列 Issue が先に main に入っていればマージ取り込み（スナップショット再生成）
-  → /land <N>                ユーザーが PR を特定して「マージして」と言ったときだけ。AskUserQuestion で承認を得てからマージ
+  → /land <N>                ユーザーが PR を特定して「マージして」と言ったときだけ。その依頼を承認とみなしてマージ
 ```
 
 1 サブ Issue = 1 PR = 1 プリセット。新しい生成関数（`genStripe` 等）が要る迷彩は「手法 + 代表迷彩 1 種」を同じ PR にする（#21 の B 群）。
@@ -29,12 +29,12 @@ Issue（#21 のサブ Issue）
 
 | # | 何を | どこに | 備考 |
 |---|------|--------|------|
-| 1 | 生成パラメータ | `src/core/camo.js` の `PRESETS[key]` | `kind` で生成関数にディスパッチ。`ref` は参照画像のキー（= `key`）。コメントには「実物のどの特徴を再現する意図か」を書く。`kind: 'layered'` だけは色数 n 以上の index を 2 色の中間に使うため（復号は `toRGBA`、Uint8 に収まるよう色数 7 以下）、index を色とみなす後処理は掛けられない |
-| 2 | 表示メタ | `src/data/presets-meta.ts` の `PRESET_META[key]` | `label`（`{ ja, en }` 型。ja は「〜風」表記、en は `"<Name>-inspired (<designation>)"`）/ `note`（`{ ja, en }` 型。年代・色数・形状など）/ `country`（国コード: `us`, `fr`, `jp` など）/ `group`（系統: `woodland`/`desert`/`digital`/`stroke`/`geometric`/`other`）/ `env`（配備地域: 配列、1 件以上。`forest`/`jungle`/`arid`/`urban`/`marine`/`snow`/`transitional` から選択）/ `era`（採用年代: `1930s`/`1940s`/`1950s`/`1960s`/`1980s`/`1990s`/`2000s`/`2010s` から選択）/ `svg` |
+| 1 | 生成パラメータ | `src/core/camo.js` の `PRESETS[key]` | `kind` で生成関数にディスパッチ。`ref` は参照画像のキー（= `key`）。コメントには「実物のどの特徴を再現する意図か」を書く。`kind: 'layered'` だけは色数 n 以上の index を 2 色の中間に使うため（復号は `toRGBA`、Uint8 に収まるよう色数 7 以下）、index を色とみなす後処理は掛けられない（平塗りの `flat` は例外） |
+| 2 | 表示メタ | `src/data/presets-meta.ts` の `PRESET_META[key]`、`src/data/preset-stories.ts` の `PRESET_STORIES[key]` | `label`（`{ ja, en }` 型。ja は「〜風」表記、en は `"<Name>-inspired (<designation>)"`）/ `note`（`{ ja, en }` 型。年代・色数・形状など）/ `country`（国コード: `us`, `fr`, `jp` など）/ `group`（系統: `woodland`/`desert`/`digital`/`stroke`/`geometric`/`other`）/ `env`（配備地域: 配列、1 件以上。`forest`/`jungle`/`arid`/`urban`/`marine`/`snow`/`transitional` から選択）/ `era`（採用年代: `1920s`/`1930s`/`1940s`/`1950s`/`1960s`/`1980s`/`1990s`/`2000s`/`2010s`/`2020s` から選択。入口の棚の年代の列になる）/ `svg`。`note.en` 先頭が `1981– ` の形（採用年 + en ダッシュ）なら、棚の年代の中の並び順と「1981 年〜」表示に使われる。年は `era` の 10 年内に置く。`1980s– ` の形は年代表示のまま。`PRESET_STORIES[key]` は由来の説明で、`summary`（国・時期・目的、1〜2 文）/ `trivia`（1 つ）が `{ ja, en }`、`sources`（1 件以上の `{ label, url }`）。史実は出典で確認できることだけを書き、資料で割れる点・推測はその旨を本文に明記する。商用図案（軍の制式でないもの）は、その旨を本文に明記する |
 | 3 | 参照画像 | `refs/private/<key>.<ext>`（手元のみ・非コミット） | ファイル名は `PRESETS` のキーに一致させる |
 | 4 | パレット既定値 | `PRESETS[key].colors` | `node tools/extract-palette.mjs refs/private/<key>.<ext> <k>` の実測値。感覚で決めない。`k` は色数と一致させるのが基本だが、小面積の色が分離しないときは大きめの `k` で測って選ぶ（DBDU は k=8） |
 | 5 | **カラーライブラリ登録** | `src/data/palette-library.json` + `src/data/palette.ts` | §3 参照。**PR に含める**（後追いにしない） |
-| 6 | **サムネイル生成** | `public/thumbs/<key>.jpg` | `node tools/gen-thumbs.mjs [--force] [--preset=key]`。既定は既存ファイルを skip。既存プリセットは再生成不要（JPEG エンコーダ差での無意味な diff を避けるため）。生成手法を変えて見た目が変わったときだけ `--force` で全体再生成 |
+| 6 | **サムネイル生成** | `public/thumbs/<key>.jpg` | `node tools/gen-thumbs.mjs [--force] [--preset=key]`。既定は既存ファイルを skip。既存プリセットは再生成不要（JPEG エンコーダ差での無意味な diff を避けるため）。生成手法を変えて見た目が変わったときだけ `--force` で全体再生成。入口の棚の反物と選んだ柄の見本にも使われ、無いと空の絵になる。生成条件（512px・シード 1234・スケール 1）は `Shelf.tsx` の `THUMB` と揃える |
 | 7 | 決定性スナップショット | `tests/__snapshots__/determinism.test.ts.snap` | `pnpm test -u`。差分が新プリセットの 1 行追加だけであることを確認する（既存プリセットの行が変わっていたら共通ロジックに触っている） |
 | 8 | 検証プロトタイプ | `node prototype/build.mjs` + ローカル Camo Lab 確認 | §5 参照 |
 
@@ -47,7 +47,7 @@ Issue（#21 のサブ Issue）
 
 ## 3. カラーライブラリへの登録（忘れやすい）
 
-新プリセットの既定色はカラーライブラリ（ドロワーの規格色一覧）にも登録する。後追いにせず同じ PR に含める。
+新プリセットの既定色はカラーライブラリ（色のパネルの一覧）にも登録する。後追いにせず同じ PR に含める。
 
 ### 3.1 登録の要否と規格番号の探し方
 
@@ -92,7 +92,7 @@ Issue（#21 のサブ Issue）
 
 ### 3.4 確認
 
-`pnpm dev --port 5199` + Playwright（`channel: "chrome"`）でカラーライブラリのドロワーを開き、検索（プリセット名で件数が合うか）・用途タブに新ラベルが出ることを 1440 / light で確認する。
+`pnpm dev --port 5199` + Playwright（`channel: "chrome"`）で色のパネルを開き、検索（プリセット名で件数が合うか）・用途タブに新ラベルが出ることを 1440 / light で確認する。
 
 ## 4. 検証（生成品質）
 
@@ -112,6 +112,7 @@ node tools/render.mjs /tmp/camo-render/hi 1234 --size=2048x2048 --crop=512 --pre
 - **`kind: 'spots'` のプリセット限定**: `node tools/analyze-spots.mjs ref refs/private/<key>.jpg <k>` で参照の版ごとの塊り比・等価半径を測り、`node tools/analyze-spots.mjs gen <key> 0.7 1.0 2.0` で生成と比較する。目視では `L.clump` の効きすぎ・スケール追従漏れが検出できない（`docs/01-tech-verification.md`「計測と指標」）。**数値は絶対値ではなく地色比で判断する**（参照が JPEG だとアンチエイリアスで中央値が下がるため）
 - **`kind: 'rain'` のプリセット限定**: `node tools/analyze-rain.mjs ref refs/private/<key>.jpg` で参照の縦ダッシュ幾何を測定し、`node tools/analyze-rain.mjs gen <key> 0.7 1.0 2.0` で生成と比較する。目視では列位相・列内非重複・統計的ばらつきの再現性を検出できない
 - 性能: 512px の生成時間を既存プリセットと比較し、PR 本文に書く
+- 新しい手法・後処理は、画面と書き出しで同じ絵になるように、数と配置を基準寸法（`opt.ref`）で決める（`docs/01-tech-verification.md`「決定性と互換」）
 - **記録の置き場所**: パラメータの値と根拠は `PRESETS[key]` のコメント。検証したシード・スケール・面積比・性能は PR 本文。残課題は Issue。`docs/01-tech-verification.md` には**新しい知見だけ**を該当する節（手法の選び方 / 既知アーティファクト / 試して捨てた案 / 参照画像とパレット実測 / 計測と指標 / 決定性と互換）へ箇条書きで足す。時系列の節（vN）や作業報告は書かない。既存プリセットと同じ手順で同じ結果が出ただけなら追記しない
 - **`pnpm test -u` は目視確認の後**。先にスナップショットを更新しない
 
@@ -122,11 +123,13 @@ node tools/render.mjs /tmp/camo-render/hi 1234 --size=2048x2048 --crop=512 --pre
 
 - **`--blur=SIGMA`**（織り目の除去）: 織り目の斜め筋が色の分散として効き、k-means が設計色ではなく明度で切ってしまうのを防ぐ。
   1.0〜2.0 を試し、量子化パレットが実物の設計色に収束し、かつ RLE のラン数が落ちる値を採る（jgsdf2 は 1.2、DPM は 1.5）
+- **`--median=N` + `--chroma=W`**（色相で分かれる版）: 明度が近く色相だけが違う版（ベジェタートの緑と赤茶）や、`--blur` で輪郭に別の版の色の縁が付く図案に使う。`extract-palette.mjs` にも同じ値を渡す（`--core` 併用）。目安は N 5〜9、W 3
 - **`--flatten=SIGMA`**（照明ムラ・周辺減光の平坦化）: **sigma は図案のブロブ幅より十分大きく取る**。
   実体は「強くぼかした自分自身で割る」フラットフィールド補正なので、sigma がブロブ幅と同程度だと
   図案そのものが照明成分として推定され、大面積色の内部が補正されて色が潰れる。
   jgsdf2（ブロブ幅 50px 前後）は sigma 80 で成立したが、DPM（同 200px 前後）に 80 を使うと**砂色の面積比が 3% に潰れた**。
   DPM は 250 で安定し、400 との面積比の差は 1pt 未満
+- **`--turn` / `--crop` / `--cell`**（ピクセル迷彩）: 傾きを戻して範囲を切り出し、図案の最小の 1 セルごとに多数決で 1 値にまとめる。`PRESETS` の `cells` と組で使う（ABU）
 - **`kBase`**: `patchR` と**ソース図案上のブロブ幅の比**で決まる。パッチがブロブより小さいと継ぎ目がブロブ内部を横切り、
   内容の合わない箇所がパッチ輪郭の形（直線・矩形）でそのまま出る。寄って撮られた参照ほど `kBase` を上げてブロブを縮小参照する
   （M81 / jgsdf2 は 0.95〜1.1、DPM は 1.5）。1 未満（= ソースの拡大参照）にすると最近傍サンプリングで輪郭が階段化するので下限は 1
@@ -211,14 +214,14 @@ PR を作ったら終わりではない。ユーザーがローカル Camo Lab�
 - `/resolve-conflicts <PR>` で origin/main をマージ取り込みする（rebase しない）
 - スナップショットは手で統合せず、マージ後に `pnpm test -u`。**自分のプリセットのハッシュが相手側の共通ロジック変更で変わる**ことがある（DBDU は CCE 側の 1px 筋除去で変わった）。`--compare` / `--tile` で劣化がないことを目視し、PR に書く
 - origin/main を作業ブランチへ統合した後はプロトタイプを再ビルドし、§5 のローカル確認を行う。Artifact は同節の追加手順に従う
-- **マージはユーザーが PR を特定して明示的に依頼したときだけ**。「精度検証 OK、マージして」が合図。共通 `land` スキル（Claude では `/land <N>`）の中で、利用可能な質問機構または通常の会話により PR 番号・タイトル・マージ方式を提示して承認を得る。「デプロイして」「進めて」からマージを推測しない（`.agents/rules/workflow-orchestration.md`）
+- **マージはユーザーが PR を特定して明示的に依頼したときだけ**。「精度検証 OK、マージして」が合図。共通 `land` スキル（Claude では `/land <N>`）の中で、対象 PR を特定した依頼を承認とみなし、番号・タイトル・マージ方式を伝えてマージする。「デプロイして」「進めて」からマージを推測しない（`.agents/rules/workflow-orchestration.md`）
 - PR マージ後は対象の mergeCommit SHA に対応した GitHub Actions の Deploy 成功を確認する。共通 `land` 手順で worktree とブランチを安全に片付ける
 
 ## 9. チェックリスト（PR 作成前に自己チェック）
 
 ```
 - [ ] リファレンス画像を refs/private/ に用意し（コミットしない）、同梱する派生データのライセンスを判断した
-- [ ] PRESETS / PRESET_META を追加し、env / era / country（国コード）を付与、label / note は `{ ja, en }`（ja は「〜風」、en は「-inspired」表記）。新しい色役割名は src/i18n/color-roles.ts にも追加
+- [ ] PRESETS / PRESET_META を追加し、env / era / country（国コード）を付与、label / note は `{ ja, en }`（ja は「〜風」、en は「-inspired」表記）。`PRESET_STORIES` に同じキーの由来説明（summary / trivia / sources）も書く（欠けると typecheck と `tests/presets-meta.test.ts` が落ちる）。新しい色役割名は src/i18n/color-roles.ts にも追加
 - [ ] colors は extract-palette.mjs の実測値
 2. `src/data/palette.ts` の `USE_LABEL` に `camo-<key>` の `{ ja, en }` ラベルを追加（用途タブの見出しになる。無いとタグ名がそのまま表示される）。国タグが新しければ `COUNTRY_LABEL` にも追加
 3. 日本語を含む `name` / `std` / `code` / `note` には `*En` を付ける（`tests/i18n-data.test.ts` が検証する）

@@ -1,7 +1,7 @@
 // 迷彩プリセットのピッカー: 大カテゴリ (すべて / 用途 / 国 / 系統 / 年代) をタブで切替、
 // その軸のタグをチップで絞り込む。タグ未選択時はタグごとに見出しを付けてグループ表示する。
-// カラーライブラリ (PaletteLibraryDrawer) と同じ操作体系。プリセットが増えても縦に伸び続けない。
-import { useEffect, useMemo, useRef, useState } from "react";
+// 各カードの ⓘ から由来の説明 (PresetDetail) に切り替えられる。選択前に読み比べられるよう、選択とは別のボタンにしている。
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { PresetKey } from "@/core/camo.js";
 import { COUNTRY_LABEL } from "@/data/countries";
 import {
@@ -16,11 +16,17 @@ import {
   type PresetMeta,
 } from "@/data/presets-meta";
 import { type L10n, type Lang, type MessageKey, pickOr, useI18n } from "@/i18n";
+import { searchText } from "@/lib/preset-text";
+import { Icon } from "./Icon";
+import { PresetDetail } from "./PresetDetail";
 import styles from "./PresetPickerDrawer.module.scss";
 
 interface Props {
   open: boolean;
-  current: PresetKey;
+  /** 使用中の迷彩。入口ではまだ決まっていないので null */
+  current: PresetKey | null;
+  /** 開いた直後に説明を表示する迷彩 (null なら一覧から始める) */
+  initialDetail: PresetKey | null;
   onPick: (key: PresetKey) => void;
   onClose: () => void;
 }
@@ -51,39 +57,58 @@ function hasTag(m: PresetMeta, axis: Exclude<Axis, "all">, key: string) {
   return m.era === key;
 }
 
-/** 検索対象: 表示名・補足・国名・全タグのラベル。両言語を常に含める (ja UI で "woodland"、en UI で「砂漠」も引ける) */
-function haystack(m: PresetMeta) {
-  const both = (l: L10n) => `${l.ja} ${l.en}`;
-  return [
-    both(m.label),
-    both(m.note),
-    both(country(m.country)),
-    ...m.env.map((e) => both(ENV_LABEL[e])),
-    both(ERA_LABEL[m.era]),
-    both(PRESET_GROUPS.find((g) => g.key === m.group)?.label ?? { ja: "", en: "" }),
-  ]
-    .join(" ")
-    .toLowerCase();
-}
-
-export function PresetPickerDrawer({ open, current, onPick, onClose }: Props) {
+export function PresetPickerDrawer({ open, current, initialDetail, onPick, onClose }: Props) {
   const { t, lang, pick } = useI18n();
   const [q, setQ] = useState("");
   const [axis, setAxis] = useState<Axis>("all");
   const [tag, setTag] = useState<string | null>(null);
+  const [detail, setDetail] = useState<PresetKey | null>(null);
   const first = useRef<HTMLInputElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  // 説明から開くとき、切り替わる前の一覧の検索欄にフォーカスしない (モバイルでキーボードが出るため)
+  const openingDetail = useRef(false);
+  const list = useRef<HTMLDivElement>(null);
+  // 一覧に戻ったとき、元のスクロール位置と ⓘ ボタンへ復帰するための控え
+  const returnTo = useRef<{ top: number; infoId: string } | null>(null);
+
+  // 描画前に切り替え、一覧が一瞬見えてから説明に変わるのを防ぐ
+  useLayoutEffect(() => {
+    returnTo.current = null;
+    openingDetail.current = open && initialDetail !== null;
+    setDetail(open ? initialDetail : null);
+  }, [open, initialDetail]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    if (detail) {
+      openingDetail.current = false;
+      heading.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (openingDetail.current) return;
+    const from = returnTo.current;
+    returnTo.current = null;
+    if (from && list.current) {
+      list.current.scrollTop = from.top;
+      document.getElementById(from.infoId)?.focus({ preventScroll: true });
+    } else first.current?.focus();
+  }, [open, detail]);
 
   useEffect(() => {
     if (!open) return;
-    first.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      // 一覧から開いた説明は一覧へ戻し、それ以外はドロワーを閉じる
+      if (detail && returnTo.current) setDetail(null);
+      else onClose();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, detail, onClose]);
 
   const needle = q.trim().toLowerCase();
   const groups = useMemo((): { key: string; label: string | null; items: PresetKey[] }[] => {
-    const base = PRESET_KEYS.filter((k) => !needle || haystack(PRESET_META[k]).includes(needle));
+    const base = PRESET_KEYS.filter((k) => !needle || searchText(PRESET_META[k]).includes(needle));
     if (axis === "all") return [{ key: "all", label: null, items: base }];
     if (tag)
       return [
@@ -113,116 +138,151 @@ export function PresetPickerDrawer({ open, current, onPick, onClose }: Props) {
         className={styles.drawer}
         role="dialog"
         aria-modal="true"
-        aria-label={t("picker.title")}
+        aria-label={
+          detail ? t("picker.info", { name: pick(PRESET_META[detail].label) }) : t("picker.title")
+        }
       >
         <header className={styles.head}>
-          <h2 className="sectionTitle">{t("picker.title")}</h2>
+          {detail ? (
+            <button type="button" className="btn ghost" onClick={() => setDetail(null)}>
+              {t("detail.back")}
+            </button>
+          ) : (
+            <h2 className="sectionTitle">{t("picker.title")}</h2>
+          )}
           <button
             type="button"
             className="btn ghost icon"
             onClick={onClose}
             aria-label={t("common.close")}
           >
-            ✕
+            <Icon name="close" />
           </button>
         </header>
-        <input
-          ref={first}
-          className="input"
-          placeholder={t("picker.search")}
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
-        <div className={`seg ${styles.axis}`} role="tablist" aria-label={t("axis.aria")}>
-          {AXES.map((a) => (
-            <button
-              type="button"
-              key={a}
-              role="tab"
-              aria-selected={axis === a}
-              aria-pressed={axis === a}
-              onClick={() => {
-                setAxis(a);
-                setTag(null);
-              }}
-            >
-              {t(AXIS_KEY[a])}
-            </button>
-          ))}
-        </div>
-        {axis !== "all" && (
-          <div className={styles.chips} aria-label={t(AXIS_KEY[axis])}>
-            <button
-              type="button"
-              className="chip"
-              aria-pressed={tag === null}
-              onClick={() => setTag(null)}
-            >
-              {t("common.all")}
-            </button>
-            {TAGS[axis].map((tg) => (
-              <button
-                type="button"
-                key={tg.key}
-                className="chip"
-                aria-pressed={tag === tg.key}
-                onClick={() => setTag(tag === tg.key ? null : tg.key)}
-              >
-                {pick(tg.label)}
-              </button>
-            ))}
-          </div>
-        )}
-        <p className="hint">{t("picker.count", { n: total })}</p>
-        <div className={styles.list}>
-          {groups.map((g) => {
-            const headingId = `preset-tag-${g.key}`;
-            return (
-              <section key={g.key} className={styles.group}>
-                {g.label && (
-                  <h3 id={headingId} className={styles.groupTitle}>
-                    {g.label} <span className="mono">{g.items.length}</span>
-                  </h3>
-                )}
-                <div
-                  className={styles.grid}
-                  role="radiogroup"
-                  aria-labelledby={g.label ? headingId : undefined}
-                  aria-label={g.label ? undefined : t("picker.title")}
+        {detail ? (
+          <PresetDetail
+            preset={detail}
+            current={current}
+            headingRef={heading}
+            onPick={onPick}
+            onShow={setDetail}
+          />
+        ) : (
+          <>
+            <input
+              ref={first}
+              className="input"
+              placeholder={t("picker.search")}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+            <div className={`seg ${styles.axis}`} role="tablist" aria-label={t("axis.aria")}>
+              {AXES.map((a) => (
+                <button
+                  type="button"
+                  key={a}
+                  role="tab"
+                  aria-selected={axis === a}
+                  aria-pressed={axis === a}
+                  onClick={() => {
+                    setAxis(a);
+                    setTag(null);
+                  }}
                 >
-                  {g.items.map((k) => {
-                    const m = PRESET_META[k];
-                    return (
-                      <button
-                        key={k}
-                        type="button"
-                        role="radio"
-                        aria-checked={k === current}
-                        className={`${styles.card} ${k === current ? styles.active : ""}`}
-                        onClick={() => onPick(k)}
-                      >
-                        <img
-                          className={styles.thumb}
-                          src={`/thumbs/${k}.jpg`}
-                          alt=""
-                          width={256}
-                          height={256}
-                          loading="lazy"
-                          decoding="async"
-                        />
-                        <span className={styles.cardName}>{pick(m.label)}</span>
-                        <span className={styles.cardNote}>
-                          {pickOr(COUNTRY_LABEL[m.country], lang as Lang, m.country)} ·{" "}
-                          {pick(m.note)}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })}
-        </div>
+                  {t(AXIS_KEY[a])}
+                </button>
+              ))}
+            </div>
+            {axis !== "all" && (
+              <div className={styles.chips} aria-label={t(AXIS_KEY[axis])}>
+                <button
+                  type="button"
+                  className="chip"
+                  aria-pressed={tag === null}
+                  onClick={() => setTag(null)}
+                >
+                  {t("common.all")}
+                </button>
+                {TAGS[axis].map((tg) => (
+                  <button
+                    type="button"
+                    key={tg.key}
+                    className="chip"
+                    aria-pressed={tag === tg.key}
+                    onClick={() => setTag(tag === tg.key ? null : tg.key)}
+                  >
+                    {pick(tg.label)}
+                  </button>
+                ))}
+              </div>
+            )}
+            <p className="hint">{t("picker.count", { n: total })}</p>
+            <div ref={list} className={styles.list}>
+              {groups.map((g) => {
+                const headingId = `preset-tag-${g.key}`;
+                return (
+                  <section key={g.key} className={styles.group}>
+                    {g.label && (
+                      <h3 id={headingId} className={styles.groupTitle}>
+                        {g.label} <span>{g.items.length}</span>
+                      </h3>
+                    )}
+                    <div
+                      className={styles.grid}
+                      role="radiogroup"
+                      aria-labelledby={g.label ? headingId : undefined}
+                      aria-label={g.label ? undefined : t("picker.title")}
+                    >
+                      {g.items.map((k) => {
+                        const m = PRESET_META[k];
+                        // 用途軸では同じ迷彩が複数の見出しに出るため、見出しのキーも含めて一意にする
+                        const infoId = `preset-info-${g.key}-${k}`;
+                        return (
+                          <div key={k} className={styles.cell}>
+                            <button
+                              type="button"
+                              role="radio"
+                              aria-checked={k === current}
+                              className={`${styles.card} ${k === current ? styles.active : ""}`}
+                              onClick={() => onPick(k)}
+                            >
+                              <img
+                                className={styles.thumb}
+                                src={`/thumbs/${k}.jpg`}
+                                alt=""
+                                width={256}
+                                height={256}
+                                loading="lazy"
+                                decoding="async"
+                              />
+                              <span className={styles.cardName}>{pick(m.label)}</span>
+                              <span className={styles.cardNote}>
+                                {pickOr(COUNTRY_LABEL[m.country], lang as Lang, m.country)} ·{" "}
+                                {pick(m.note)}
+                              </span>
+                            </button>
+                            <button
+                              id={infoId}
+                              type="button"
+                              className={styles.info}
+                              aria-label={t("picker.info", { name: pick(m.label) })}
+                              onClick={() => {
+                                returnTo.current = { top: list.current?.scrollTop ?? 0, infoId };
+                                setDetail(k);
+                              }}
+                            >
+                              <span aria-hidden="true">i</span>
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+          </>
+        )}
       </aside>
     </>
   );

@@ -5466,5 +5466,73 @@
     "note": "黄褐色の布地の色。桃色寄り。参照が古い布の写真なので、退色や変色を含む可能性がある",
     "noteEn": "Yellow-tan cloth color, leaning pink. The reference is a photo of old cloth, so fading or discoloration may be included",
     "source": "app プリセット実測値 (src/core/camo.js、参照画像から中央の透かしの帯を除き、node tools/extract-palette.mjs <画像> 3 --max-edge=600 --core=3 --median=5 --flatten=200)。参照は Camopedia「USSR」(https://www.camopedia.org/index.php/USSR) の布地スウォッチ Ussr2.jpg (権利表記なし)。照明を補正した写真の値で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "platanenmuster-redbrown",
+    "name": "プラタナス迷彩 レッドブラウン",
+    "nameEn": "Plane tree pattern Red Brown",
+    "std": "プラタナス迷彩 (実測)",
+    "stdEn": "Plane tree pattern (measured)",
+    "code": "platanenmuster-1",
+    "hex": "#ad6252",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-platanenmuster", "uniform"],
+      "country": ["de"]
+    },
+    "note": "地色。最大面積。赤みは参照画像のまま",
+    "noteEn": "Ground color. Largest area. The reddish cast is as seen in the reference",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/platanenmuster.jpg 4 --core=3 --max-edge=681 --median=7 --chroma=3)。参照は Wikimedia Commons「SS Platanenmuster Sommer.jpg」(Mediatus、CC BY-SA 3.0。実物の上着から Photoshop で作成した画像) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "platanenmuster-brown",
+    "name": "プラタナス迷彩 ブラウン",
+    "nameEn": "Plane tree pattern Brown",
+    "std": "プラタナス迷彩 (実測)",
+    "stdEn": "Plane tree pattern (measured)",
+    "code": "platanenmuster-2",
+    "hex": "#8a5a2c",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-platanenmuster", "uniform"],
+      "country": ["de"]
+    },
+    "note": "緑の塊の縁取り",
+    "noteEn": "Edging around the green shapes",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/platanenmuster.jpg 4 --core=3 --max-edge=681 --median=7 --chroma=3)。参照は Wikimedia Commons「SS Platanenmuster Sommer.jpg」(Mediatus、CC BY-SA 3.0。実物の上着から Photoshop で作成した画像) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "platanenmuster-green",
+    "name": "プラタナス迷彩 グリーン",
+    "nameEn": "Plane tree pattern Green",
+    "std": "プラタナス迷彩 (実測)",
+    "stdEn": "Plane tree pattern (measured)",
+    "code": "platanenmuster-3",
+    "hex": "#87874c",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-platanenmuster", "uniform"],
+      "country": ["de"]
+    },
+    "note": "太い腕を伸ばした大きな塊",
+    "noteEn": "Large shapes with thick arms",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/platanenmuster.jpg 4 --core=3 --max-edge=681 --median=7 --chroma=3)。参照は Wikimedia Commons「SS Platanenmuster Sommer.jpg」(Mediatus、CC BY-SA 3.0。実物の上着から Photoshop で作成した画像) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "platanenmuster-purple",
+    "name": "プラタナス迷彩 ダークパープル",
+    "nameEn": "Plane tree pattern Dark Purple",
+    "std": "プラタナス迷彩 (実測)",
+    "stdEn": "Plane tree pattern (measured)",
+    "code": "platanenmuster-4",
+    "hex": "#523742",
+    "tags": {
+      "hue": "other",
+      "use": ["camo-platanenmuster", "uniform"],
+      "country": ["de"]
+    },
+    "note": "最上層の楕円斑。紫がかった焦茶",
+    "noteEn": "Oval spots printed on top. Purplish dark brown",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/platanenmuster.jpg 4 --core=3 --max-edge=681 --median=7 --chroma=3)。参照は Wikimedia Commons「SS Platanenmuster Sommer.jpg」(Mediatus、CC BY-SA 3.0。実物の上着から Photoshop で作成した画像) で、測色値ではない。画像はリポジトリに含めない"
   }
 ]

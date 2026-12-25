@@ -2058,6 +2058,179 @@ function applyDots(out, w, h, u, P, wrap){
   // r が六角セルの外接半径より小さいときだけ残る未塗布画素は元の値で埋める
   for(let i=0;i<res.length;i++) out[i] = res[i] === 255 ? out[i] : res[i];
 }
+/* ================= 融合する版 (L.fuse) =================
+   プラタナス迷彩の実物は、斑を 1 つずつ刷る genSpots の基本形では次の 3 点が出ない:
+     - 緑の塊が太い腕を伸ばし、分岐も接触部も丸く溶け合う (円を重ねただけだと鋭い切れ込みが残る)
+     - 茶色の縁が塊どうしで 1 本につながり、上側が太く下側が細い (斑ごとの halo は後から刷る斑の縁が
+       先の斑の緑を削り、太さも全周で同じになる)
+     - 暗色の大きな塊は縁から楕円が突き出し、中に明るい楕円が刷り残されている
+   → 層の全部品を 1 枚の距離場へ滑らかな最小値で集め、縁 → 本体の順に場から塗る。
+   L: r [min,max] / fuse 溶け合う幅 / gap 同じ層の別の塊との隙間 (いずれも 512px・scale 1 基準 px。gap は負で接触可)
+      aspect [min,max] 楕円の長短比 (省略時は円) / lobe 輪郭のゆがみ
+      arm {n, r, step, fork} 部品を数珠つなぎにして腕を作る。n の下限を負にすると単独の割合が増える。fork は枝分かれの確率
+      halo {color, width [min,max], shift [x,y]} 縁の太さは低周波で揺らし、shift の向きへ寄せる
+      mass {n, r, cores, rim, hole} 512px 四方あたり n 個の大きな塊。cores 個の芯に rim 個の楕円を散らし、芯ごとに楕円を 1 つまで刷り残す */
+function smoothMin(a, b, k){
+  const t = Math.max(0, k - Math.abs(a - b));
+  return Math.min(a, b) - t*t / (4*k);
+}
+// 楕円の部品。makeSpot の cos 2θ は長短比 1.5 を超えるとくびれるので、実物の楕円斑には使えない
+function makeOval(rng, cx, cy, R, aspect, angle, lobe){
+  const a = R * Math.sqrt(aspect), b = R / Math.sqrt(aspect);
+  const p3 = randRange(rng, 0, Math.PI*2), a3 = rng() * lobe;
+  const N = Math.min(8192, Math.max(256, 1 << Math.ceil(Math.log2(7 * a + 1))));
+  const lut = new Float32Array(N);
+  let rMax = 0;
+  for(let i=0;i<N;i++){
+    const th = i * Math.PI*2 / N, c = Math.cos(th - angle) * b, s = Math.sin(th - angle) * a;
+    lut[i] = a*b / Math.sqrt(c*c + s*s) * (1 + a3 * Math.cos(3*th + p3));
+    if(lut[i] > rMax) rMax = lut[i];
+  }
+  return {cx, cy, R, rMax, lut};
+}
+// 部品の周囲 reach px の画素に、輪郭からの符号付き距離 (内側が負) を渡す
+function eachNear(w, h, s, reach, wrap, fn){
+  const E = s.rMax + reach, N = s.lut.length;
+  for(let y=Math.floor(s.cy - E); y<=s.cy + E; y++){
+    const yy = wrap ? wrapI(y, h) : y;
+    if(yy < 0 || yy >= h) continue;
+    const dy = y - s.cy;
+    for(let x=Math.floor(s.cx - E); x<=s.cx + E; x++){
+      const xx = wrap ? wrapI(x, w) : x;
+      if(xx < 0 || xx >= w) continue;
+      const dx = x - s.cx, d2 = dx*dx + dy*dy;
+      if(d2 > E*E) continue;
+      let th = Math.atan2(dy, dx); if(th < 0) th += Math.PI*2;
+      fn(yy*w + xx, Math.sqrt(d2) - s.lut[Math.min(N-1, (th * N / (Math.PI*2)) | 0)]);
+    }
+  }
+}
+function fuseLayer(out, w, h, u, L, rng, wrap, seed){
+  const field = new Float32Array(w*h).fill(1e6);   // 層の輪郭からの距離。0 以下が本体
+  const k = Math.max(1, L.fuse * u), gap = (L.gap ?? 0) * u, H = L.halo, C = L.arm, M = L.mass;
+  // 読み取り範囲は 2k。3 個以上が集まる所では、輪郭の少し外にある場も後の部品に引き下げられて輪郭になる。
+  // k で打ち切ると、遠い部品の寄与が途中から欠け、輪郭に 1〜2px の段が出る
+  const reach = 2*k + (H ? (H.width[1] + Math.hypot(H.shift[0], H.shift[1])) * u : 0) + 2;
+  const target = L.frac * w * h, parts = [], holes = [];
+  let painted = 0;
+  const put = (s) => {
+    parts.push(s);
+    eachNear(w, h, s, reach, wrap, (i, d) => {
+      const f = smoothMin(field[i], d, k);
+      if(f <= 0 && field[i] > 0) painted++;
+      field[i] = f;
+    });
+  };
+  const at = (v, n) => wrap ? wrapI(v, n) : v;
+  const aspect = () => L.aspect ? randRange(rng, L.aspect[0], L.aspect[1]) : 1;
+  const oval = (x, y, R, angle) => put(makeOval(rng, x, y, R, aspect(), angle, L.lobe ?? 0));
+  // (x,y) に半径 R を置いたとき、部品 0..n-1 との隙間の最小値
+  const room = (x, y, R, n) => {
+    let m = Infinity;
+    for(let i=0;i<n;i++){
+      const q = parts[i], dx = wrap ? wrapD(x - q.cx, w) : x - q.cx, dy = wrap ? wrapD(y - q.cy, h) : y - q.cy;
+      m = Math.min(m, Math.sqrt(dx*dx + dy*dy) - R - q.R);
+    }
+    return m;
+  };
+  if(M){
+    // 個数は面積に比例させ、端数は確率で切り上げる (スケールを変えても塊の割合が保たれる)
+    // scale 1 未満では塊の無いシードも出る。必ず 1 個置くと、狭い範囲ほど塊の割合が増えてしまう
+    const count = Math.floor(M.n * w * h / (512*512*u*u) + rng());
+    for(let m=0;m<count;m++){
+      const R = randRange(rng, M.r[0], M.r[1]) * u;
+      let cx = 0, cy = 0, far = -Infinity;
+      for(let c=0;c<8;c++){
+        const x = rng()*w, y = rng()*h, d = room(x, y, R, parts.length);
+        if(d > far){ far = d; cx = x; cy = y; }
+      }
+      // 芯をつなげて不定形にする。丸い芯 1 個に楕円を等間隔で並べると花の形に見えてしまう
+      let th = rng() * Math.PI*2;
+      const cores = [];
+      for(let i=0;i<M.cores;i++){
+        const c = makeOval(rng, cx, cy, R * randRange(rng, 0.75, 1.1), randRange(rng, 1, 1.4), rng() * Math.PI*2, 0.1);
+        cores.push(c); put(c);
+        th += randRange(rng, 0.3, 1.5);
+        cx = at(cx + Math.cos(th)*R*1.15, w); cy = at(cy + Math.sin(th)*R*1.15, h);
+      }
+      for(let i=0;i<M.rim;i++){
+        const c = cores[i % cores.length], a = rng() * Math.PI*2, d = c.R * randRange(rng, 0.85, 1.3);
+        oval(at(c.cx + Math.cos(a)*d, w), at(c.cy + Math.sin(a)*d, h), randRange(rng, L.r[0], L.r[1])*u, a + randRange(rng, -0.9, 0.9));
+      }
+      // 刷り残し。向きは揃える (実物の 3 個は同じ傾き)
+      const tilt = rng() * Math.PI*2;
+      const own = [];
+      for(const c of cores){
+        const hr = randRange(rng, M.hole[0], M.hole[1])*u;
+        const x = c.cx + randRange(rng, -0.25, 0.25)*c.R, y = c.cy + randRange(rng, -0.25, 0.25)*c.R;
+        const o = makeOval(rng, x, y, hr, randRange(rng, 1.4, 1.8), tilt + randRange(rng, -0.3, 0.3), 0);
+        // 抜けどうしが触れると 1 つの穴に見えるので、近すぎるものは抜かない
+        const near = own.some((q) => {
+          const dx = wrap ? wrapD(x - q.cx, w) : x - q.cx, dy = wrap ? wrapD(y - q.cy, h) : y - q.cy;
+          return dx*dx + dy*dy < (o.rMax + q.rMax)**2;
+        });
+        if(!near) own.push(o);
+      }
+      holes.push(...own);
+    }
+  }
+  let fails = 0;
+  while(painted < target && fails < 400){
+    const R = randRange(rng, L.r[0], L.r[1]) * u, before = parts.length;
+    let x = 0, y = 0, far = -Infinity;
+    for(let c=0;c<8;c++){
+      const px = rng()*w, py = rng()*h, d = room(px, py, R, before);
+      if(d >= gap && d > far){ far = d; x = px; y = py; }
+    }
+    if(far === -Infinity){ fails++; continue; }
+    oval(x, y, R, rng() * Math.PI*2);
+    if(!C) continue;
+    // 腕: 直前の部品の縁へ、少しずつ向きを変えながら継ぎ足す。ほかの塊に近づきすぎる向きは捨てる
+    const first = parts.length - 1;
+    let th = rng() * Math.PI*2, r0 = R;
+    for(let i=randInt(rng, C.n[0], C.n[1] + 1); i>0; i--){
+      if(rng() < (C.fork ?? 0)){
+        const q = parts[randInt(rng, first, parts.length)];
+        x = q.cx; y = q.cy; r0 = q.R; th = rng() * Math.PI*2;
+      }
+      const r = R * randRange(rng, C.r[0], C.r[1]), step = (r0 + r) * randRange(rng, C.step[0], C.step[1]);
+      for(let t=0;t<6;t++){
+        const a = th + randRange(rng, -1, 1) * (0.7 + t*0.4), nx = x + Math.cos(a)*step, ny = y + Math.sin(a)*step;
+        if(room(nx, ny, r, before) < gap) continue;
+        x = at(nx, w); y = at(ny, h); th = a; r0 = r;
+        oval(x, y, r, rng() * Math.PI*2);
+        break;
+      }
+    }
+  }
+  if(H){
+    const sx = Math.round(H.shift[0]*u), sy = Math.round(H.shift[1]*u);
+    const nx = Math.max(1, Math.round(w / (90*u))), ny = Math.max(1, Math.round(h / (90*u)));
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+      const fx = wrap ? wrapI(x - sx, w) : Math.min(w-1, Math.max(0, x - sx));
+      const fy = wrap ? wrapI(y - sy, h) : Math.min(h-1, Math.max(0, y - sy));
+      // 縁はどのスケールでも途切れさせない。幅は u で縮むのにずらす量は整数へ丸まるので、模様を細かくすると
+      // 細い側が 0px になり、本体が地に直接触れる。輪郭のすぐ外 (斜め隣まで届く 1.5px) は必ず縁にする
+      if(field[y*w + x] <= 1.5){ out[y*w + x] = H.color; continue; }
+      const f = field[fy*w + fx];
+      if(f > H.width[1]*u) continue;
+      const v = pvnoise(x/w*nx, y/h*ny, nx, ny, seed ^ 0x3d1f);
+      if(f <= (H.width[0] + (H.width[1] - H.width[0]) * v) * u) out[y*w + x] = H.color;
+    }
+  }
+  for(const s of holes) eachNear(w, h, s, 0, wrap, (i, d) => { if(d <= 0) field[i] = 1e6; });
+  for(let i=0;i<field.length;i++) if(field[i] <= 0) out[i] = L.color;
+}
+// 本体 (color) に 4 近傍で触れている地 (0) の画素を縁の色にする
+function keepEdge(out, w, h, color, edge, wrap){
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const i = y*w + x;
+    if(out[i] !== 0) continue;
+    const l = x > 0 ? i-1 : wrap ? i+w-1 : i, r = x < w-1 ? i+1 : wrap ? i-w+1 : i;
+    const t = y > 0 ? i-w : wrap ? i+w*(h-1) : i, b = y < h-1 ? i+w : wrap ? i-w*(h-1) : i;
+    if(out[l] === color || out[r] === color || out[t] === color || out[b] === color) out[i] = edge;
+  }
+}
 // P.layers を版の順に処理する。各層: color (index 値) / frac (塗る面積比。後の版に覆われる分を含む) /
 // r [min,max] (平均半径、512px・scale 1 基準 px) / elong / lobe (高調波振幅の範囲) /
 // gap (同層の中心間距離の下限 = (R1+R2)·(1+gap)。負なら重なって融合する) /
@@ -2074,6 +2247,7 @@ function applyDots(out, w, h, u, P, wrap){
 //   n の下限を負にすると房なしの割合が増える。r は主斑に対する半径比、out は縁から外へ出す量 (房の半径比)、smooth は溶け合う幅 (主斑の半径比) /
 // P.overprint [[a, b, c], ...] なら色 a と b が重なった所を独立した色 c にする (上記 overprintTable)。
 //   色は組の中でも組の間でも重複させず、c は層に使わない (違反は例外)。c も colors の 1 色なので、配色を変えても重なりの形は残り、色だけを差し替えられる /
+// fuse があれば、斑を 1 つずつ刷る代わりに層全体を距離場で溶け合わせる (上記 fuseLayer。間隔制約も層の中で完結する) /
 // P.dots {pitch, r} なら全層のスタンプ後に六方格子のドットで描き直す (M05 の点描輪郭。上記 applyDots 参照)
 export function genSpots(w, h, seed, scale, P, opt={}){
   const wrap = opt.tileable !== false;
@@ -2091,6 +2265,7 @@ export function genSpots(w, h, seed, scale, P, opt={}){
   for(let li=0; li<layers.length; li++){
     const L = layers[li];
     if(progress) progress(li / layers.length);
+    if(L.fuse){ fuseLayer(out, w, h, u, L, rng, wrap, seed); continue; }
     const target = L.frac * w * h;
     const rLo = L.r[0]*u, rHi = L.r[1]*u;
     const gap = L.gap ?? 0.1, over = L.over ?? 0.4;
@@ -2161,6 +2336,9 @@ export function genSpots(w, h, seed, scale, P, opt={}){
     for(let p=0; p<8; p++){
       if(!cleanupFragments(out, w, h, minArea, wrap, P.colors.length)) break;
     }
+    // 後の版に切られた縁の数 px の断片が欠片として地へ併合されると、そこだけ本体が地に触れる
+    // (scale 4 以上でまれに起きる)。その画素は縁へ戻す
+    for(const L of layers) if(L.fuse && L.halo) keepEdge(out, w, h, L.color, L.halo.color, wrap);
   }
   if(progress) progress(1);
   return {type:'spots', w, h, index: out};
@@ -4972,6 +5150,30 @@ export const PRESETS = {
       {name:'ダークグリーン',     hex:'#51592c'},
       {name:'フォリッジグリーン', hex:'#6e7743'},
       {name:'タン',               hex:'#edba8c'},
+    ],
+  },
+  platanenmuster: {
+    // ドイツの Platanenmuster (1937〜) の夏面。名称は戦後の収集家が付けたもの。実物の特徴:
+    //   - 赤みのある地に、太い腕を伸ばした緑の塊。分岐も腕の先も丸い → 円を数珠つなぎにして溶かす (arm + fuse)
+    //   - 茶色の縁は隣の塊とつながり、上側が太く下側が細い → 層全体の輪郭から広げ、上へずらす (halo.shift)
+    //   - 最上層の暗色は長短比 1.3〜2.2 の楕円。向きはばらばらで、2〜3 個がくっついた物が混ざる
+    //   - 暗色の一部は楕円が集まった大きな塊になり、中に明るい楕円が抜けている → mass
+    // 参照は CC BY-SA なので、ソース図案は作らず目視比較とパレット実測にだけ使う
+    name: 'プラタナス迷彩風 夏面 (ドイツ 1937)', kind: 'spots', ref: 'platanenmuster',
+    // 寸法は参照 (500px 幅) を 512px とみなした値。frac は後の版に覆われる分を含む
+    layers: [
+      {color: 2, frac: 0.32, r: [32, 48], lobe: 0.08, fuse: 28, gap: 24,
+       arm: {n: [1, 8], r: [0.42, 0.85], step: [0.65, 0.95], fork: 0.4}, halo: {color: 1, width: [12, 24], shift: [-2, -8]}},
+      {color: 3, frac: 0.28, r: [18, 25], aspect: [1.3, 2.2], lobe: 0.03, fuse: 5, gap: 6,
+       arm: {n: [-4, 2], r: [0.8, 1.1], step: [0.65, 0.95]}, mass: {n: 1, r: [44, 54], cores: 3, rim: 11, hole: [15, 19]}},
+    ],
+    minFrag: 60,
+    // 実測: node tools/extract-palette.mjs refs/private/platanenmuster.jpg 4 --core=3 --max-edge=681 --median=7 --chroma=3
+    colors: [
+      {name:'レッドブラウン', hex:'#ad6252'},
+      {name:'ブラウン',      hex:'#8a5a2c'},
+      {name:'グリーン',      hex:'#87874c'},
+      {name:'ダークパープル', hex:'#523742'},
     ],
   },
 };

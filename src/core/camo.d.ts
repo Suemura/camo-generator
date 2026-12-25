@@ -58,7 +58,8 @@ export type PresetKey =
   | "jasdf_digital"
   | "erbsentarn57"
   | "m10rs"
-  | "ttsmkk44";
+  | "ttsmkk44"
+  | "platanenmuster";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;

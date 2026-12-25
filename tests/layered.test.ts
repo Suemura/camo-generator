@@ -7,6 +7,7 @@ import {
   hexToRgb,
   PRESETS,
   type PresetKey,
+  sawTooth,
   toRGBA,
 } from "../src/core/camo.js";
 
@@ -1187,6 +1188,21 @@ describe("taz90 (縦の鋸歯)", () => {
 
   it("saw を使うのは TAZ 90 の図案だけ", () => {
     expect(keys.filter((k) => marks(k).some((m) => m.saw))).toEqual(["taz90", "taz07", "mut16"]);
+  });
+  // 継ぎ目をまたぐ歯は全体の 0.1% ほどの画素しか動かさず、絵の統計では壊れても気づけない
+  it("歯の長さは、タイルのときだけ横 nx 本・縦 ny 区画で繰り返す", () => {
+    const [nx, ny] = [7, 3];
+    const at = [-0.4, 0.5, 2.3, 6.9].flatMap((t) => [0.2, 1.6, 2.7].map((v) => [t, v]));
+    const wrapped = sawTooth([3, 32], nx, ny, 1234, true);
+    const open = sawTooth([3, 32], nx, ny, 1234, false);
+    for (const [t, v] of at) {
+      expect(wrapped(t + nx, v)).toBeCloseTo(wrapped(t, v), 9);
+      expect(wrapped(t, v + ny)).toBeCloseTo(wrapped(t, v), 9);
+    }
+    expect(at.some(([t, v]) => Math.abs(open(t + nx, v) - open(t, v)) > 1)).toBe(true);
+    // 先端が最も長く、歯の間では 0 に戻る
+    expect(wrapped(2.5, 1)).toBeGreaterThan(3);
+    expect(wrapped(2, 1)).toBe(0);
   });
   it("TAZ 07 と MUT 16 は形が同じで、色だけが違う", () => {
     const a = generate("taz90", 256, 256, 777, 1).index;

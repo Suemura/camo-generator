@@ -4398,6 +4398,15 @@ function printGlint(out, w, h, u, G, f, wrap, px, view){
 }
 
 const LAYER_GRID_MAX = 1536;
+// genLayered の saw が使う歯の長さ (du)。t は歯の並び (1 で 1 本)、v は縦の区画。1 本の中では先端が最も長い三角形になる。
+// 長さは歯 1 本ごとに変え、縦には滑らかに変える (上下に離れた塊で同じ歯並びを繰り返さない)。wrap なら横 nx 本・縦 ny 区画で繰り返す
+export function sawTooth([lo, hi], nx, ny, seed, wrap){
+  const size = (i, j) => hash2(wrap ? wrapI(i, nx) : i, wrap ? wrapI(j, ny) : j, seed);
+  return (t, v) => {
+    const t0 = Math.floor(t), v0 = Math.floor(v), b = sstep(0, 1, v-v0), tip = 1 - Math.abs(2*(t-t0) - 1);
+    return tip*(lo + (hi-lo)*(size(t0, v0)*(1-b) + size(t0, v0+1)*b));
+  };
+}
 export function genLayered(w, h, seed, scale, P, opt={}){
   const wrap = opt.tileable !== false;
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
@@ -4681,22 +4690,19 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   // 縦の鋸歯 (saw: [{dir, len, pitch, gate}])。塊の上の縁 (dir:-1) か下の縁 (dir:1) から、縦に尖った歯を並べて伸ばす (スイスの TAZ 90 系)。
   // 塊を列ごとに違う長さ e だけ縦へずらし、元の塊と合わせる。ずらす向きに面した縁だけが歯になり、反対側と縦の縁は滑らかなまま残る。
   // len: 歯の長さの範囲、pitch: 歯の間隔 (du)、gate: [a, b] は歯が出る場所。大きな場が a 以下の所では歯が無く、b 以上で len いっぱい。
-  // 輪郭を丸めた後に掛ける (先に掛けると歯が丸まって消える)。歯が描画格子より細かくなる高スケールでは dryK で弱めて消す
+  // 輪郭を丸めた後に掛ける (先に掛けると歯が丸まって消える)。歯が描画格子より細かくなる高スケールや、基準寸法が小さい画像では dryK で弱めて消す
   const sawEdge = (E, S, salt) => {
     let f = E;
     S.forEach((T, ti) => {
-      const nx = Math.max(2, Math.round(W/T.pitch)), ny = Math.max(2, Math.round(H/170)), sd = seed ^ (salt + ti*0x101);
-      const gate = noise(330, 250, 0xd1 + salt + ti*0x101), lean = noise(T.pitch*3.2, 420, 0xe1 + salt + ti*0x101);
-      // 歯の長さは歯 1 本ごとに変え、縦には滑らかに変える (上下に離れた塊で同じ歯並びを繰り返さない)
-      const size = (i, j) => hash2(wrap ? wrapI(i, nx) : i, wrap ? wrapI(j, ny) : j, sd);
+      const nx = Math.max(2, Math.round(W/T.pitch)), ny = Math.max(2, Math.round(H/170)), tooth = sawTooth(T.len, nx, ny, seed ^ (salt + ti*0x101), wrap);
+      // 版の刻み (0x10) と重ならないよう、2 つの場の種は 8 だけ離す
+      const gate = noise(330, 250, 0xd1 + salt + ti*0x101), lean = noise(T.pitch*3.2, 420, 0xd9 + salt + ti*0x101);
       const o = f.slice();
       for(let j=0;j<gh;j++){
-        const v = j/gh*ny, v0 = Math.floor(v), b = sstep(0, 1, v-v0);
         for(let i=0;i<gw;i++){
           const k = j*gw+i, g = sstep(T.gate[0], T.gate[1], gate[k])*dryK;
           if(g <= 0) continue;
-          const t = i/gw*nx + lean[k]*1.1, t0 = Math.floor(t), tip = 1 - Math.abs(2*(t-t0) - 1);
-          const e = g*tip*(T.len[0] + (T.len[1]-T.len[0])*(size(t0, v0)*(1-b) + size(t0, v0+1)*b));
+          const e = g*tooth(i/gw*nx + lean[k]*1.1, j/gh*ny);
           const y = j - T.dir*e/sy, j0 = Math.floor(y), a = y-j0;
           const d = f[at(i, j0)]*(1-a) + f[at(i, j0+1)]*a;
           if(d > o[k]) o[k] = d;
@@ -5578,7 +5584,7 @@ const MITCHELL_ARCS = [{r:[30,70], step:1.3, out:[-.55,.1]}];
      - 4 色の面積がほぼ同じで、地のタンも広い面として残る
      - 茶と濃紺の塊は、上下の縁が縦の鋸歯になる。左右の縁は滑らか → saw
      - 緑は歯が無く、先の丸い腕を伸ばして最上層に載る
-   TAZ 83 のソース図案は使わない: 布の写真の緑・茶・濃紺を TAZ 83 の版に総当たりで重ねても一致せず (粗い格子の相関は高くて 0.59、細かく合わせ直すと 0.45。
+   TAZ 83 のソース図案は使わない: 資料は TAZ 90 を旧図案の配色替えとするが、布の写真では一致を確かめられなかった。写真の緑・茶・濃紺を TAZ 83 の版に総当たりで重ねても一致せず (粗い格子の相関は高くて 0.59、細かく合わせ直すと 0.45。
    同じ布どうしなら 0.9 を超える)、
    TAZ 83 の毛羽は細かい下向きだけで、大きな鋸歯が出ない。参照は CC BY-SA か権利表記の無い写真 (PD の 1 枚は 174×197px) なので、
    ソース図案は作らず、目視比較と実測だけに使う。寸法は taz90.jpg の一辺 (600px) を ×1 の 512px とみなした見え方に合わせた。
@@ -8068,7 +8074,7 @@ export const PRESETS = {
     colors:[{name:'ペールサンド', hex:'#a4a1a0'}, {name:'モーブブラウン', hex:'#927f80'}, {name:'レッドブラウン', hex:'#73514f'}, {name:'ペールグレーグリーン', hex:'#7d938a'}],
   },
   // TAZ 90 の後継の配色違い (Multiumfeld-Tarnmuster 16)。黒をなくし、茶とベージュに寄せた。
-  // 地と茶の対応は資料に無い。緑の塊の隙間に残る小片がタンなので、タンを地とした
+  // Camopedia は地をタンかカーキとする。緑の塊の隙間に残る小片がタンなので、タンを地とした
   mut16: {
     name:'MUT 16 風 (スイス)', kind:'layered', ref:'mut16', ...TAZ90_PATTERN,
     // 実測: node tools/extract-palette.mjs refs/private/mut16.jpg 4 --core --max-edge=960 --median=5 --chroma=3

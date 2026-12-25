@@ -9,7 +9,9 @@ colors:
 typography:
   body:
     fontFamily: "Murecho Variable"
-  sourceScale: "12/14/16/18/24/30/36"
+  headline:
+    fontFamily: "Shippori Antique B1"
+  sourceScale: "12/14/16/18/24/30/36/42/48"
 rounded:
   sm: 0px
   md: 0px

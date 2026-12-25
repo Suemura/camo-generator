@@ -189,8 +189,10 @@ def finish(out, X, w, V2, F, rng, E, seams):
                 Q[m], M[m] = pan[k].at(q[m])
         return Q, M
 
-    def patch(at, corners, shift, nu=14, nv=14, base=0.002, puff=0.0, stitch=(0.0025, 0.0075), smooth=0, open_top=False, skirt=True):
-        """型紙上の四辺形 (左下, 右下, 右上, 左上) に当て布を載せる"""
+    def patch(at, corners, shift, nu=14, nv=14, base=0.002, puff=0.0, stitch=(0.0025, 0.0075), smooth=0, open_top=False, over=None):
+        """型紙上の四辺形 (左下, 右下, 右上, 左上) に当て布を載せる。
+        over: 下にあるポケットの高さ (型紙座標 → 高さ)。フタは上辺だけ身頃に縫い付き、残りはポケットの膨らみに乗る。
+        戻り値: この当て布の高さを引く関数"""
         c = np.array(corners, float)
         u, v = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv), indexing="ij")
         W = lambda u, v: ((1 - u) * (1 - v))[..., None] * c[0] + (u * (1 - v))[..., None] * c[1] + (u * v)[..., None] * c[2] + ((1 - u) * v)[..., None] * c[3]
@@ -199,29 +201,58 @@ def finish(out, X, w, V2, F, rng, E, seams):
         for _ in range(smooth):  # 当て布は張りがあるので下の細かいしわを拾いすぎない
             for A in (S, M):
                 A[1:-1, 1:-1] = A[1:-1, 1:-1] * 0.4 + 0.15 * (A[2:, 1:-1] + A[:-2, 1:-1] + A[1:-1, 2:] + A[1:-1, :-2])
-        h = base + puff * (np.sin(np.pi * u) * np.sin(np.pi * v)) ** 0.6 * (1.15 - 0.45 * v)
-        T = S + M * h[..., None]
-        U = q + shift
-        if skirt:  # 縁の厚み
-            ring = lambda A, B0: np.concatenate([B0[:1], A, B0[-1:]], 0)
-            low = S - M * 0.0015
-            T2 = np.zeros((nu + 2, nv + 2, 3))
-            U2 = np.zeros((nu + 2, nv + 2, 2))
-            iu, iv = np.clip(np.arange(-1, nu + 1), 0, nu - 1), np.clip(np.arange(-1, nv + 1), 0, nv - 1)
-            T2[:], U2[:] = low[np.ix_(iu, iv)], U[np.ix_(iu, iv)]
-            T2[1:-1, 1:-1] = T
-            T, U = T2, U2
-        like = M[np.ix_(iu, iv)] if skirt else M
-        B.grid("camo", T, U, like=like)
+
+        def height(u, v, q):
+            h = base + puff * (np.sin(np.pi * u) * np.sin(np.pi * v)) ** 0.6 * (1.15 - 0.45 * v)
+            return h if over is None else h + over(q.reshape(-1, 2)).reshape(np.shape(u)) * np.clip((1 - v) / 0.3, 0, 1) ** 0.7
+
+        h = height(u, v, q)
+        # 縁の厚み: 表 → 角の丸み → 下の布。UV も縁の外へ同じ長さだけ延ばす (縁の値のままだと柄が筋状に伸びる)
+        under = np.zeros((nu, nv)) if over is None else np.maximum(h - base - 0.001, 0)
+        e3, e2 = np.zeros((nu, nv, 3)), np.zeros((nu, nv, 2))
+        for A, E_ in ((S, e3), (q, e2)):
+            unit = lambda d: d / np.maximum(np.linalg.norm(d, axis=-1, keepdims=True), 1e-9)
+            E_[0] += unit(A[0] - A[1])
+            E_[-1] += unit(A[-1] - A[-2])
+            E_[:, 0] += unit(A[:, 0] - A[:, 1])
+            E_[:, -1] += unit(A[:, -1] - A[:, -2])
+        r = np.minimum(0.0008, (h - under) * 0.4)
+        ring = [
+            (S + M * h[..., None], np.zeros((nu, nv))),
+            (S + e3 * (r * 0.7)[..., None] + M * (h - r * 0.3)[..., None], r * 0.8),
+            (S + e3 * r[..., None] + M * (h - r)[..., None], r * 1.6),
+            (S + e3 * r[..., None] + M * (under - 0.0015)[..., None], r * 0.6 + h - under + 0.0015),
+        ]
+        m = len(ring) - 1
+        T, U = np.zeros((nu + 2 * m, nv + 2 * m, 3)), np.zeros((nu + 2 * m, nv + 2 * m, 2))
+        for k in range(m, -1, -1):
+            iu, iv = (np.clip(np.arange(-k, n_ + k), 0, n_ - 1) for n_ in (nu, nv))
+            w_ = slice(m - k, m + nu + k), slice(m - k, m + nv + k)
+            T[w_], U[w_] = ring[k][0][np.ix_(iu, iv)], (q + e2 * ring[k][1][..., None] + shift)[np.ix_(iu, iv)]
+        B.grid("camo", T, U, like=np.pad(M, ((m, m), (m, m), (0, 0)), mode="edge"))
         size = [np.linalg.norm(c[1] - c[0]), np.linalg.norm(c[3] - c[0])]
         for ins in stitch:
             a, b = ins / size[0], ins / size[1]
             path = [(a, 1 - b), (a, b), (1 - a, b), (1 - a, 1 - b)]
             path = path if open_top else path + [path[0]]
             uv = np.vstack([np.linspace(p, r, 24) for p, r in zip(path, path[1:])])
-            Q, M2 = at(W(uv[:, 0], uv[:, 1]))
-            hh = base + puff * (np.sin(np.pi * uv[:, 0]) * np.sin(np.pi * uv[:, 1])) ** 0.6 * (1.15 - 0.45 * uv[:, 1])
+            # 縫い目は当て布と同じ (しわをならした) 面に載せる
+            hh = height(uv[:, 0], uv[:, 1], W(uv[:, 0], uv[:, 1]))
+            Q, M2 = (bilinear(A, uv) for A in (S, M))
             B.stitches(Q + M2 * (hh + 0.0002)[:, None], M2)
+
+        def lookup(p):
+            """型紙座標 → 四辺形の (u, v) → 高さ。外側は縁の高さ"""
+            w = np.full((len(p), 2), 0.5)
+            for _ in range(8):
+                x, y = w[:, :1], w[:, 1:]
+                du = (1 - y) * (c[1] - c[0]) + y * (c[2] - c[3])
+                dv = (1 - x) * (c[3] - c[0]) + x * (c[2] - c[1])
+                w += np.linalg.solve(np.stack([du, dv], -1), (p - W(w[:, 0], w[:, 1]))[..., None])[..., 0]
+            w = np.clip(w, 0, 1)
+            return height(w[:, 0], w[:, 1], p)
+
+        return lookup
 
     # 前立て (隠しボタン)
     patch(front, [(-0.02, 0.004), (0.02, 0.004), (0.02, 0.63), (-0.02, 0.63)], (0.3, 0.1), 7, 70, 0.0026, 0, stitch=(0.003,), smooth=2)
@@ -229,11 +260,11 @@ def finish(out, X, w, V2, F, rng, E, seams):
     for s in (1, -1):
         m = lambda pts: [(x * s, y) for x, y in pts]
         # 胸: 幅 135 × 丈 150
-        patch(front, m([(0.062, 0.375), (0.19, 0.352), (0.203, 0.478), (0.075, 0.5)]), (0.55 * s, 0.21), 16, 16, 0.003, 0.008, smooth=3, open_top=True)
-        patch(front, m([(0.069, 0.444), (0.202, 0.42), (0.208, 0.482), (0.075, 0.506)]), (0.47 * s, 0.4), 16, 8, 0.0125, 0.002, smooth=3)
+        bag = patch(front, m([(0.062, 0.375), (0.19, 0.352), (0.203, 0.478), (0.075, 0.5)]), (0.55 * s, 0.21), 16, 16, 0.003, 0.008, smooth=3, open_top=True)
+        patch(front, m([(0.069, 0.444), (0.202, 0.42), (0.208, 0.482), (0.075, 0.506)]), (0.47 * s, 0.4), 18, 12, 0.003, 0.0015, smooth=3, over=bag)
         # 腰: 幅 175 × 丈 195
-        patch(front, m([(0.05, 0.045), (0.225, 0.045), (0.222, 0.225), (0.053, 0.225)]), (0.9 * s, 0.33), 18, 18, 0.003, 0.011, smooth=3, open_top=True)
-        patch(front, m([(0.047, 0.163), (0.228, 0.163), (0.226, 0.232), (0.049, 0.232)]), (1.3 * s, 0.6), 18, 8, 0.0155, 0.002, smooth=3)
+        bag = patch(front, m([(0.05, 0.045), (0.225, 0.045), (0.222, 0.225), (0.053, 0.225)]), (0.9 * s, 0.33), 18, 18, 0.003, 0.011, smooth=3, open_top=True)
+        patch(front, m([(0.047, 0.163), (0.228, 0.163), (0.226, 0.232), (0.049, 0.232)]), (1.3 * s, 0.6), 20, 12, 0.003, 0.0015, smooth=3, over=bag)
         # 肘当て (後ろ側 = 型紙の -x) と袖口
         k = "SR" if s > 0 else "SL"
         at = pan[k].at
@@ -251,9 +282,9 @@ def finish(out, X, w, V2, F, rng, E, seams):
             stitch_edge(B, pan[k], c(k, i), ins)
     for k, i in [("FR", 0), ("FL", 5), ("B", 0), ("B", 9)]:
         stitch_edge(B, pan[k], c(k, i), 0.018)
-        hem(B, pan[k], c(k, i), SHIFT[0])
+        hem(B, pan[k], c(k, i), SHIFT[list(pan).index(k)])
     for k in ("SR", "SL"):
-        hem(B, pan[k], c(k, 0), SHIFT[0])
+        hem(B, pan[k], c(k, 0), SHIFT[list(pan).index(k)])
     B.bake_ao()
     B.write(out)
     return B
@@ -261,6 +292,14 @@ def finish(out, X, w, V2, F, rng, E, seams):
 
 # 型紙ごとに生地の別の場所から裁つ (縫い目で柄がずれるのが実物どおり)
 SHIFT = [(0.0, 0.0), (0.63, 0.17), (1.31, 0.42), (0.27, 0.95), (0.98, 1.21)]
+
+
+def bilinear(A, uv):
+    """格子 A (nu, nv, k) を (u, v) ∈ [0, 1] で引く"""
+    q = uv * [A.shape[0] - 1, A.shape[1] - 1]
+    i = np.minimum(q.astype(int), [A.shape[0] - 2, A.shape[1] - 2])
+    (x, y), (a, b) = (q - i).T[..., None], i.T
+    return (A[a, b] * (1 - y) + A[a, b + 1] * y) * (1 - x) + (A[a + 1, b] * (1 - y) + A[a + 1, b + 1] * y) * x
 
 
 def inward(line, ins):
@@ -282,7 +321,8 @@ def hem(B, panel, line, shift):
     G = np.stack([Q, Q - N * 0.0012 , Q - N * 0.003, I - NI * 0.003], 1)
     # 端のラインを少し下げて丸める
     G[:, 1] += (Q - I) / 0.02 * 0.0012
-    uv = np.stack([ln + shift, ln + shift, ln + shift, inward(ln, 0.02) + shift], 1)
+    # 布は端で折り返して続いているので、UV は型紙の外へ延ばす
+    uv = np.stack([inward(ln, -d) + shift for d in (0, 0.0017, 0.0035, 0.0235)], 1)
     B.grid("camo", G, uv, like=np.repeat(-N[:, None], 4, 1))
 
 

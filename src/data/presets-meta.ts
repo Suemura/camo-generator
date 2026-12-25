@@ -1088,6 +1088,69 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "1960s",
     svg: false,
   },
+  m59es: {
+    label: { ja: "M59 ロコソ風 (スペイン)", en: "Rocoso-inspired (Spain M59)" },
+    note: {
+      ja: "1959 年頃〜 9 色。タンの地に緑・赤褐色・黒が重なり、地を抜いた白い短線の上では色が明るく透ける",
+      en: "c. 1959– 9 colors. Green, red-brown and black overlap on tan, turning brighter where they cross short white dashes left out of the ground",
+    },
+    country: "es",
+    group: "woodland",
+    env: ["transitional"],
+    era: "1950s",
+    svg: false,
+  },
+  xingkong21: {
+    label: { ja: "21 式 星空迷彩風 (中国)", en: "Type 21 Starry Sky-inspired (PLA)" },
+    note: {
+      ja: "2021 年〜 5 色 (叢林)。輪郭の締まった大きな塊を、濃さの変わるベージュの細かい飛沫が溶かす",
+      en: "2021– 5 colors (jungle). Fine beige spatter of varying density dissolves large, clean-edged patches",
+    },
+    country: "cn",
+    group: "digital",
+    env: ["jungle", "forest"],
+    era: "2020s",
+    svg: true,
+  },
+  mitchell53: {
+    label: {
+      ja: "ミッチェル風 (米海兵隊 1953 クラウド面)",
+      en: "Mitchell-inspired (USMC 1953, clouds side)",
+    },
+    note: {
+      ja: "1953 年〜 6 色。円弧の連なる雲形が、焦茶・タン・赤茶・オーカー・薄茶で重なり合い、隙間に淡緑の地がのぞく",
+      en: "1953– 6 colors. Scalloped cloud shapes in dark brown, tan, red-brown, ochre and light brown overlap, with a pale green ground showing between them",
+    },
+    country: "us",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1950s",
+    svg: false,
+  },
+  m2008tr: {
+    label: { ja: "M2008 Nano 風 (トルコ)", en: "M2008 Nano-inspired (Turkey)" },
+    note: {
+      ja: "2008〜 3 色。カーキと赤褐色の塊が緑の中を横に流れ、縁だけが細かい粒に崩れる",
+      en: "2008– 3 colors. Khaki and red-brown shapes flow sideways through green, crumbling into fine bits only at the edges",
+    },
+    country: "tr",
+    group: "digital",
+    env: ["arid", "transitional"],
+    era: "2000s",
+    svg: true,
+  },
+  wavepat: {
+    label: { ja: "WAVEPAT 風 (韓国海兵隊)", en: "WAVEPAT-inspired (ROK Marines)" },
+    note: {
+      ja: "2010〜 4 色。黒・オリーブグリーン・サンド・ライトタンのピクセルが、向きを変えながら波のように斜めに流れる",
+      en: "2010– 4 colors. Black, olive green, sand and light tan pixels run diagonally in waves that slowly change direction",
+    },
+    country: "kr",
+    group: "digital",
+    env: ["marine", "forest", "transitional"],
+    era: "2010s",
+    svg: true,
+  },
 };
 
 export const PRESET_KEYS = Object.keys(PRESET_META) as PresetKey[];

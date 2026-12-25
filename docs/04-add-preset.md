@@ -29,7 +29,7 @@ Issue（#21 のサブ Issue）
 
 | # | 何を | どこに | 備考 |
 |---|------|--------|------|
-| 1 | 生成パラメータ | `src/core/camo.js` の `PRESETS[key]` | `kind` で生成関数にディスパッチ。`ref` は参照画像のキー（= `key`）。コメントには「実物のどの特徴を再現する意図か」を書く。`kind: 'layered'` だけは色数 n 以上の index を 2 色の中間に使うため（復号は `toRGBA`、Uint8 に収まるよう色数 7 以下）、index を色とみなす後処理は掛けられない（平塗りの `flat` は例外） |
+| 1 | 生成パラメータ | `src/core/camo.js` の `PRESETS[key]` | `kind` で生成関数にディスパッチ。`ref` は参照画像のキー（= `key`）。コメントには「実物のどの特徴を再現する意図か」を書く。`kind: 'layered'` だけは色数 n 以上の index を 2 色の中間に使うため（復号は `toRGBA`、Uint8 に収まるよう色数 7 以下）、index を色とみなす後処理は掛けられない（平塗りの `flat` は色数の上限も含めて例外） |
 | 2 | 表示メタ | `src/data/presets-meta.ts` の `PRESET_META[key]`、`src/data/preset-stories.ts` の `PRESET_STORIES[key]` | `label`（`{ ja, en }` 型。ja は「〜風」表記、en は `"<Name>-inspired (<designation>)"`）/ `note`（`{ ja, en }` 型。年代・色数・形状など）/ `country`（国コード: `us`, `fr`, `jp` など）/ `group`（系統: `woodland`/`desert`/`digital`/`stroke`/`geometric`/`other`）/ `env`（配備地域: 配列、1 件以上。`forest`/`jungle`/`arid`/`urban`/`marine`/`snow`/`transitional` から選択）/ `era`（採用年代: `1920s`/`1930s`/`1940s`/`1950s`/`1960s`/`1980s`/`1990s`/`2000s`/`2010s`/`2020s` から選択。入口の棚の年代の列になる）/ `svg`。`note.en` 先頭が `1981– ` の形（採用年 + en ダッシュ）なら、棚の年代の中の並び順と「1981 年〜」表示に使われる。年は `era` の 10 年内に置く。`1980s– ` の形は年代表示のまま。`PRESET_STORIES[key]` は由来の説明で、`summary`（国・時期・目的、1〜2 文）/ `trivia`（1 つ）が `{ ja, en }`、`sources`（1 件以上の `{ label, url }`）。史実は出典で確認できることだけを書き、資料で割れる点・推測はその旨を本文に明記する。商用図案（軍の制式でないもの）は、その旨を本文に明記する |
 | 3 | 参照画像 | `refs/private/<key>.<ext>`（手元のみ・非コミット） | ファイル名は `PRESETS` のキーに一致させる |
 | 4 | パレット既定値 | `PRESETS[key].colors` | `node tools/extract-palette.mjs refs/private/<key>.<ext> <k>` の実測値。感覚で決めない。`k` は色数と一致させるのが基本だが、小面積の色が分離しないときは大きめの `k` で測って選ぶ（DBDU は k=8） |

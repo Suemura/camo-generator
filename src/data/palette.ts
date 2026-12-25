@@ -105,6 +105,7 @@ export const USE_LABEL: Record<string, L10n> = {
     en: "Erbsentarn M57 (Austria)",
   },
   "camo-m10rs": { ja: "M-MDU-10 (セルビア)", en: "M-MDU-10 (Serbia)" },
+  "camo-m2008tr": { ja: "M2008 Nano (トルコ)", en: "M2008 Nano (Turkey)" },
   "camo-ttsmkk44": { ja: "TTsMKK (ソ連 1944)", en: "TTsMKK (USSR 1944)" },
   "camo-platanenmuster": {
     ja: "プラタナス迷彩 (ドイツ 1937)",
@@ -142,6 +143,10 @@ export const USE_LABEL: Record<string, L10n> = {
   "camo-mmdu02": { ja: "M-MDU-02 (セルビア)", en: "M-MDU-02 (Serbia)" },
   "camo-vz95": { ja: "vz.95 (チェコ)", en: "vz. 95 (Czech Republic)" },
   "camo-vz60": { ja: "vz.60 Mlok (チェコスロバキア)", en: "vz. 60 Mlok (Czechoslovakia)" },
+  "camo-m59es": { ja: "M59 ロコソ (スペイン)", en: "M59 Rocoso (Spain)" },
+  "camo-xingkong21": { ja: "21 式 星空迷彩 (中国)", en: "Type 21 Starry Sky (China)" },
+  "camo-mitchell53": { ja: "ミッチェル (米海兵隊)", en: "Mitchell (USMC)" },
+  "camo-wavepat": { ja: "WAVEPAT (韓国海兵隊)", en: "WAVEPAT (ROK Marines)" },
   "camo-cce": { ja: "CCE (フランス)", en: "CCE (France)" },
   "camo-jasdf_digital": { ja: "空自デジタル迷彩", en: "JASDF Digital" },
   "camo-nfp": { ja: "NFP (オランダ)", en: "NFP (Netherlands)" },

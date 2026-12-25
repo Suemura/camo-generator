@@ -83,7 +83,12 @@ export type PresetKey =
   | "m89yu"
   | "mmdu02"
   | "vz95"
-  | "vz60";
+  | "vz60"
+  | "m59es"
+  | "xingkong21"
+  | "mitchell53"
+  | "m2008tr"
+  | "wavepat";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;

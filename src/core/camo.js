@@ -10,8 +10,12 @@ import { TIGERSTRIPE_SRC_W, TIGERSTRIPE_SRC_H, TIGERSTRIPE_SRC_RLE } from './tig
 import { BRUSHSTROKE_SRC_W, BRUSHSTROKE_SRC_H, BRUSHSTROKE_SRC_RLE } from './brushstrokesrc.js';
 import { LIZARD_SRC_W, LIZARD_SRC_H, LIZARD_SRC_RLE } from './lizardsrc.js';
 import { ERDL_SRC_W, ERDL_SRC_H, ERDL_SRC_RLE } from './erdlsrc.js';
+import { VEGETATO_SRC_W, VEGETATO_SRC_H, VEGETATO_SRC_RLE } from './vegetatosrc.js';
+import { WZ93_SRC_W, WZ93_SRC_H, WZ93_SRC_RLE } from './wz93src.js';
+import { TAZ83_SRC_W, TAZ83_SRC_H, TAZ83_SRC_BITS, TAZ83_SRC_RLE } from './taz83src.js';
 // 静的 import の目安: m81src (24KB) / dcusrc (18KB) / jgsdf2src (24KB) / dpmsrc (22KB) /
-// auscamsrc (20KB) / tigerstripesrc (45KB) / brushstrokesrc (46KB) / lizardsrc (47KB) / erdlsrc (52KB) は
+// auscamsrc (20KB) / tigerstripesrc (45KB) / brushstrokesrc (46KB) / lizardsrc (47KB) / erdlsrc (52KB) /
+// taz83src (58KB) / vegetatosrc (45KB) / wz93src (21KB) は
 // 数十 KB オーダーで初期バンドルへの影響が小さいため静的 import する。
 // AOR1/AOR2 の実物マップ (digsrc.js, 約 280KB) は 1 桁大きく初期バンドルを膨らませるため、
 // 利用側が動的 import して registerSources() で渡す (ブラウザ: src/lib/generate.ts、Node: tools/render.mjs)。
@@ -779,6 +783,9 @@ const SRCS = {
   brushstroke: () => decodeSrc('brushstroke', BRUSHSTROKE_SRC_RLE, BRUSHSTROKE_SRC_W, BRUSHSTROKE_SRC_H), // 46KB
   lizard: () => decodeSrc('lizard', LIZARD_SRC_RLE, LIZARD_SRC_W, LIZARD_SRC_H), // 47KB
   erdl: () => decodeSrc('erdl', ERDL_SRC_RLE, ERDL_SRC_W, ERDL_SRC_H), // 52KB
+  vegetato: () => decodeSrc('vegetato', VEGETATO_SRC_RLE, VEGETATO_SRC_W, VEGETATO_SRC_H), // 45KB
+  wz93: () => decodeSrc('wz93', WZ93_SRC_RLE, WZ93_SRC_W, WZ93_SRC_H), // 21KB
+  taz83: () => decodeSrc('taz83', TAZ83_SRC_RLE, TAZ83_SRC_W, TAZ83_SRC_H, TAZ83_SRC_BITS), // 6 値なので 3bit RLE。58KB
 };
 // 外部ソースマップの登録: registerSources(await import('./digsrc.js'))
 export function registerSources(mod){
@@ -969,7 +976,9 @@ function pasteBlob(out, w, h, p, cx, cy, bbInX, bbInY, bbX0, bbY0, rad, outHi, a
 // 置く位置は「ソースでその成分の周りにあった色」がキャンバス側にもある場所を優先する
 // (実物では黒枝は茶や暗部の上に乗るため、無作為に置くと下地との関係が壊れる)。
 // nc: 色数 (既定 4)。5 値以上の図案で topLayer を使う場合に周囲色の集計を色数へ合わせる
-function applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, top, targetFrac, seed, wrap, nc=4){
+// turn (P.topTurn): 成分を 90 度回した向きでも刷る (向きが 4 通り → 8 通り)。使える成分が少ないソースで
+// 同じ形が同じ向きに並んで見えるのを防ぐ。縞のように向きに意味がある図案と srcAspect には使えない
+function applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, top, targetFrac, seed, wrap, nc=4, turn=false){
   const N4 = [[-1,0],[1,0],[0,-1],[0,1]];
   // --- 1. ソースの黒成分をラベリング (bbox・面積・周囲の代表色つき)
   const lab = new Int32Array(SWm*SHm).fill(-1);
@@ -1001,7 +1010,44 @@ function applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, top, targetFrac, see
     comps.push({id, u0, u1, v0, v1, area, ring: rc});
   }
   if(!comps.length) return;
-  // --- 2. 下刷り: 黒を消して周囲の色で埋める。
+  // --- 2. 刷れる成分を選ぶ。
+  // キャンバス上の footprint (半径) と、トーラスで自分自身と重ならない大きさに絞る
+  const target = Math.round(targetFrac * w * h);
+  const usable = [];
+  let wsum = 0;
+  for(const c of comps){
+    // ソース画像の縁に接する成分はそこで切れている (図案ではなくスキャンの縁) ので使わない。
+    // 丸ごと刷ると直線的な断面がそのまま出る
+    if(c.u0 === 0 || c.v0 === 0 || c.u1 === SWm-1 || c.v1 === SHm-1) continue;
+    const hx = ((c.u1 - c.u0)/2 + 1) / kmX, hy = ((c.v1 - c.v0)/2 + 1) / kmY;
+    if(2*hx > 0.9*w || 2*hy > 0.9*h) continue;                 // 大きすぎる枝 (キャンバスに収まらない)
+    const canvasArea = c.area / (kmX*kmY);
+    if(canvasArea < 12) continue;                              // 点になる欠片は刷らない
+    // 1 枚で目標面積の 6 割を超える成分は使わない (残りが素抜けになる)。
+    // M81 の黒は bbox 充填率 0.25 程度の枝分かれ形状で、大きい成分ほど画面に広く散るため
+    // 面積の上限は緩めでよい (固まりの抑制は密度ペナルティと使用回数の平準化が担う)
+    if(canvasArea > target * 0.6) continue;
+    wsum += canvasArea;
+    usable.push({c, hx, hy, canvasArea, acc: wsum, used: 0});
+  }
+  // 1 つも残らないとき (大きな塊しか無い wz93 の低スケール・横長キャンバス) は、上の 2 つの上限を緩めて選び直す。
+  // 刷るものが無いまま下刷りの黒だけ消すと、黒が丸ごと失われるため。
+  //   - はみ出しは許す: トーラス上で成分が自分自身と重なっても同じ色なので、断面は出ない
+  //   - 最小の成分でも目標面積を超えるなら、黒の版だけを目標に収まる大きさまで縮める
+  //     (パッチ合成の黒を残す案は、塊が継ぎ目で切れるうえ、面積が 0〜7 割まで振れた)
+  if(!usable.length){
+    const whole = comps.filter(c => !(c.u0 === 0 || c.v0 === 0 || c.u1 === SWm-1 || c.v1 === SHm-1));
+    if(!whole.length) return;
+    const zoom = Math.sqrt(Math.max(1, Math.min(...whole.map(c => c.area)) / (kmX*kmY) / target));
+    kmX *= zoom; kmY *= zoom;
+    for(const c of whole){
+      const canvasArea = c.area / (kmX*kmY);
+      if(canvasArea > target * 1.6) continue;                  // 下の抽選が許す行き過ぎと同じ
+      wsum += canvasArea;
+      usable.push({c, hx: ((c.u1 - c.u0)/2 + 1) / kmX, hy: ((c.v1 - c.v0)/2 + 1) / kmY, canvasArea, acc: wsum, used: 0});
+    }
+  }
+  // --- 3. 下刷り: 黒を消して周囲の色で埋める。
   // 「最近傍の色を BFS で伝播」だと細い黒枝が回廊になり、遠くの色が領域の内部へ幅 1〜2px の筋として
   // 引き込まれる (平行に走る細線として見える。実際にユーザー指摘で出た)。
   // → 8 近傍の多数決で 1 層ずつ膨張させる。回廊の壁は領域自身の色なので多数決では筋が生き残らない。
@@ -1038,28 +1084,8 @@ function applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, top, targetFrac, see
     if(!ft) break;
     for(let k=0;k<ft;k++) out[fill[k] & 0x0fffffff] = fill[k] >>> 28;
   }
-  // --- 3. 黒成分を丸ごと刷る。面積比が目標に達するまで
+  // --- 4. 黒成分を丸ごと刷る。面積比が目標に達するまで
   const rng = mulberry32(seed ^ 0x51ed);
-  // キャンバス上の footprint (半径) と、トーラスで自分自身と重ならない大きさに絞る
-  const target = Math.round(targetFrac * w * h);
-  const usable = [];
-  let wsum = 0;
-  for(const c of comps){
-    // ソース画像の縁に接する成分はそこで切れている (図案ではなくスキャンの縁) ので使わない。
-    // 丸ごと刷ると直線的な断面がそのまま出る
-    if(c.u0 === 0 || c.v0 === 0 || c.u1 === SWm-1 || c.v1 === SHm-1) continue;
-    const hx = ((c.u1 - c.u0)/2 + 1) / kmX, hy = ((c.v1 - c.v0)/2 + 1) / kmY;
-    if(2*hx > 0.9*w || 2*hy > 0.9*h) continue;                 // 大きすぎる枝 (キャンバスに収まらない)
-    const canvasArea = c.area / (kmX*kmY);
-    if(canvasArea < 12) continue;                              // 点になる欠片は刷らない
-    // 1 枚で目標面積の 6 割を超える成分は使わない (残りが素抜けになる)。
-    // M81 の黒は bbox 充填率 0.25 程度の枝分かれ形状で、大きい成分ほど画面に広く散るため
-    // 面積の上限は緩めでよい (固まりの抑制は密度ペナルティと使用回数の平準化が担う)
-    if(canvasArea > target * 0.6) continue;
-    wsum += canvasArea;
-    usable.push({c, hx, hy, canvasArea, acc: wsum, used: 0});
-  }
-  if(!usable.length) return;
   let painted = 0;
   for(let i=0;i<w*h;i++) if(out[i] === top) painted++;
   // 黒の分布を粗い格子で数え、密な場所への重ね置きを避ける (実物の黒は画面全体に散る)
@@ -1067,16 +1093,16 @@ function applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, top, targetFrac, see
   const densAt = (x, y) => dens[Math.min(GC-1, (y*GC/h)|0)*GC + Math.min(GC-1, (x*GC/w)|0)];
   const densAdd = (x, y) => { dens[Math.min(GC-1, (y*GC/h)|0)*GC + Math.min(GC-1, (x*GC/w)|0)]++; };
   const cellArea = (w*h)/(GC*GC);
-  const stampAt = (e, cx, cy, mx, my, apply, step) => {
-    const {c, hx, hy} = e;
+  const stampAt = (e, cx, cy, mx, my, sw, apply, step) => {
+    const {c} = e;
+    const hx = sw ? e.hy : e.hx, hy = sw ? e.hx : e.hy;
     const uc = (c.u0 + c.u1)/2, vc = (c.v0 + c.v1)/2;
     let hit = 0, over = 0, ringN = 0, ringOk = 0;
     for(let dy=-Math.ceil(hy); dy<=Math.ceil(hy); dy+=step){
-      const v = vc + my*dy*kmY;
-      if(v < 0 || v > SHm-1) continue;
+      if(!sw && (vc + my*dy*kmY < 0 || vc + my*dy*kmY > SHm-1)) continue;
       for(let dx=-Math.ceil(hx); dx<=Math.ceil(hx); dx+=step){
-        const u = uc + mx*dx*kmX;
-        if(u < 0 || u > SWm-1) continue;
+        const u = uc + mx*(sw ? dy : dx)*kmX, v = vc + my*(sw ? dx : dy)*kmY;
+        if(u < 0 || u > SWm-1 || v < 0 || v > SHm-1) continue;
         const si = ((v|0)*SWm + (u|0));
         const i = idx(Math.round(cx+dx), Math.round(cy+dy));
         if(i < 0) continue;
@@ -1115,17 +1141,20 @@ function applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, top, targetFrac, see
     // 置き場所は 10 候補から選ぶ (走査は 3px 間隔の粗サンプル)。
     // 下地がソースでの周囲色と一致するほど良く、既存の黒との重なり・その区画の黒密度は減点
     // (減点が無いと下地一致の良い場所へ集中し、黒が一箇所に固まって残りが素抜けになる)
-    let bx = 0, by = 0, bmx = 1, bmy = 1, bs = -Infinity;
+    let bx = 0, by = 0, bmx = 1, bmy = 1, bsw = false, bs = -Infinity;
     for(let cand=0; cand<10; cand++){
       const cx = randRange(rng, 0, w), cy = randRange(rng, 0, h);
       const mx = rng()<0.5 ? -1 : 1, my = rng()<0.5 ? -1 : 1;
-      const r2 = stampAt(e, cx, cy, mx, my, false, 3);
+      // turn なしでは rng を消費しない (既存プリセットの出力を変えない)。回すと幅と高さが入れ替わるので、
+      // 非正方キャンバスで短辺を超える成分は回さない。rng() を先に評価して消費列は向きによらず揃える
+      const sw = turn && rng()<0.5 && 2*e.hx <= 0.9*h && 2*e.hy <= 0.9*w;
+      const r2 = stampAt(e, cx, cy, mx, my, sw, false, 3);
       const s = r2.ringMatch
         - 1.6 * (r2.hit ? r2.over/r2.hit : 1)
         - 2.5 * Math.min(1.5, densAt(cx, cy) / (cellArea * targetFrac));
-      if(s > bs){ bs = s; bx = cx; by = cy; bmx = mx; bmy = my; }
+      if(s > bs){ bs = s; bx = cx; by = cy; bmx = mx; bmy = my; bsw = sw; }
     }
-    stampAt(e, bx, by, bmx, bmy, true, 1);
+    stampAt(e, bx, by, bmx, bmy, bsw, true, 1);
   }
 }
 export function genQuilt(w, h, seed, scale, P, opt={}){
@@ -1192,12 +1221,16 @@ export function genQuilt(w, h, seed, scale, P, opt={}){
   // 「く」の字に折れて長距離の流れが壊れる (ブロブ図案では傾きに意味がないので問題にならない)。
   // mx·my = +1 に固定すれば傾きの符号が保たれ、反転の多様性 (4 通り中 2 通り) は残る。
   const slopeLock = P.slopeLock === true;
+  // P.upright: 上下反転を禁じる (既定 false)。
+  // 意図: TAZ 83 の版は縁の櫛歯 (毛羽) が必ず下を向く。上下を返したパッチが混ざると櫛歯が上にも
+  // 生え、実物の「垂れ下がる」向きが失われる。左右反転は向きを変えないので残す。
   const pick = (rng2, spanX, spanY) => {
     const fx = Math.min(spanX, (SWm-2)/2), fy = Math.min(spanY, (SHm-2)/2);
     // rng2 の消費順 (sx → sy → mx → my) は変えない。順序を入れ替えると既存プリセットの出力が変わる
     const sx = randRange(rng2, fx, SWm-1-fx), sy = randRange(rng2, fy, SHm-1-fy);
     const mx = rng2()<0.5 ? -1 : 1;
-    return { sx, sy, mx, my: slopeLock ? mx : (rng2()<0.35 ? -1 : 1), cx: 0, cy: 0 };
+    const my = slopeLock ? mx : (rng2()<0.35 ? -1 : 1);   // 消費列は P.upright でも変えない
+    return { sx, sy, mx, my: P.upright === true ? 1 : my, cx: 0, cy: 0 };
   };
   // 完走の参照がソース範囲内か (範囲外は折返し鏡映になるので完走を諦めて撤回する)
   const srcIn = (p, x, y) => {
@@ -1391,7 +1424,7 @@ export function genQuilt(w, h, seed, scale, P, opt={}){
   }
   // 最上層の版を刷り直す (黒がパッチ輪郭に切られる問題。applyTopLayer のコメント参照)
   if(P.topLayer != null){
-    applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, P.topLayer, TARGET_FRAC[P.topLayer], seed, wrap, NC);
+    applyTopLayer(out, w, h, srcM, SWm, SHm, kmX, kmY, P.topLayer, TARGET_FRAC[P.topLayer], seed, wrap, NC, P.topTurn === true);
   }
   if(progress) progress(0.8);
   let sm = out;
@@ -1442,7 +1475,9 @@ export function genQuilt(w, h, seed, scale, P, opt={}){
     if(smoothR) sm = modeFilter(sm, w, h, smoothR, 1, NC, wrap, kFull > 1.05 ? protect : null);
     if(progress) progress(0.92);
     // 微小フラグメント除去 (画面上で点に見えるサイズの絶対下限つき)
-    const minFrag = Math.round(Math.max(70 * (w/512)*(w/512),
+    // P.fragK (既定 1): 下限の倍率。ベジェタートのように径 8px 前後の丸い飛沫が設計として散る図案では、
+    // 既定の下限だと飛沫が全部消える。thinLineMask は細長い形しか守らないので、下限のほうを下げる
+    const minFrag = Math.round((P.fragK ?? 1) * Math.max(70 * (w/512)*(w/512),
                                         110 * (w/512)*(w/512) / (scale*scale)));
     cleanupFragments(sm, w, h, minFrag, wrap, NC, protect);
     cleanupSlivers(sm, w, h, wrap, protect);   // 幅 1px の筋 (輪郭交差の残り) を除去
@@ -2772,6 +2807,75 @@ export const PRESETS = {
       {name:'ブラック',   hex:'#393d3c'},
     ],
   },
+  vegetato: {
+    // Vegetato (イタリア陸軍、2004 年に一般支給)。実物の特徴:
+    //   - 縁が苔・葉状に細かく波打つ不定形のパッチ。M81 のような枝分かれや長い掃引は無い
+    //   - グリーンとブラウンは同程度の面積で互いに食い込み、島と飛沫を散らす
+    //   - カーキは輪郭のはっきりした塊で、内側に暗色やブラウンの点が抜ける
+    //   - 最後に刷るダークブラウンは画面に散る大きな塊
+    name: 'ベジェタート風', kind: 'quilt', src: 'vegetato', ref: 'vegetato',
+    // ソース図案は砂漠版 (Vegetato deserto) の布写真から起こす。森林版の参照は 284×275px しかなく、
+    // 縁で切れた塊ばかりでパッチが取れない。両者が同一図案という確証は無い (回転・鏡映・倍率を
+    // 振った重ね合わせで一致しなかった) が、輪郭の作り・飛沫・4 版の役割は共通で、対応は縁の性質で決めた:
+    //   白 → カーキ (縁がはっきりした塊)、タン → ブラウン・黄土 → グリーン (互いに食い込む 2 版)、焦茶 → 焦茶
+    //   1. 元画像の (10,10) から 1970×1712 を切り出す (外周の余白を落とす)
+    //   2. node tools/gen-src.mjs <切り出し> src/core/vegetatosrc.js 4 VEGETATO \
+    //        --resize=1200 --median=9 --chroma=3 --thin=4
+    //   白とタンは明度差が小さく、RGB の量子化では照明ムラで場所ごとに入れ替わるため --chroma が要る
+    // kBase 1.2: 512px が森林版の参照 1 枚ぶんの範囲に当たる。両写真のリップストップの格子間隔
+    //   (森林版 15.5px、砂漠版は 1200px 幅で 33px。同じ織り仕様と仮定) から換算した
+    // patchR 80: カーキの塊がソースの右端に偏るので、パッチが大きいと中心がそこへ届かない。185 では 1〜4% しか出ず、
+    //   110 でも scale 0.4〜0.6 や横長のキャンバスでほぼ消える。60 まで下げると輪郭が細切れになり比率も安定しない
+    // topTurn: 縁に接しない焦茶の大きな塊が 4 つしかなく、反転だけでは同じ形の反復が目立つ
+    // fragK 0.25: 径 8px 前後の飛沫を残す。scale 2 以上の絶対下限にも掛けるのは意図どおり
+    //   (高スケールでも砂目状にはならず、飛沫が残るほうが図案らしい)
+    kBase: 1.2, patchR: 80, organic: true, topLayer: 3, topTurn: true, fragK: 0.25,
+    // frac は森林版の参照の実測面積比 (ソースの砂漠版は [0.091, 0.241, 0.421, 0.246] でカーキが少ない):
+    //   node tools/gen-src.mjs refs/private/vegetato.jpg /dev/null 4 VW --median=5 --chroma=3
+    //   出力は明度降順でグリーンが 2 番目・ブラウンが 3 番目に出るので、colors の並びに合わせて入れ替えている
+    //   (ダークブラウンの 0.199 は合計が 1 になるよう 0.200)
+    // divw[0] 4: ソースに少ないカーキを含むパッチを優先して、面積比を参照へ寄せる
+    frac: [0.179, 0.278, 0.343, 0.200], divw: [4, 1, 1, 1],
+    // 実測: node tools/extract-palette.mjs refs/private/vegetato.jpg 4 --max-edge=284 --median=5 --chroma=3 --core=2
+    colors: [
+      {name:'カーキ',         hex:'#e1dcc5'},
+      {name:'ブラウン',       hex:'#a17a6a'},
+      {name:'グリーン',       hex:'#959166'},
+      {name:'ダークブラウン', hex:'#644b5f'},
+    ],
+  },
+  wz93: {
+    // wz.93 Pantera (ポーランド軍、1993 年〜)。実物の特徴:
+    //   - カーキとダークグリーンの大きな面の上に、ブラウンとブラックの独立した塊が載る 4 色
+    //   - ブラックは塊ごとに形が違う: 鉤形に折れ曲がる枝、瘤が連なる山形、横枝の出る縦長の塊
+    //   - ブラウンは内側にカーキの窓が抜けた塊と、途中に突起のある横長の塊
+    //   - 輪郭は丸く膨らんだ指状。DPM の筆致 (尖った先端・掠れ) は無い
+    name: 'wz.93 パンテラ風', kind: 'quilt', src: 'wz93', ref: 'wz93',
+    // ソース図案は米陸軍の写真 (パブリックドメイン) に写る 2 人の背中から起こす。Commons の布見本・
+    // 作図はどれも CC BY-SA で、起こしたマップが派生物になるため目視比較と実測にだけ使う。
+    //   写真: https://commons.wikimedia.org/wiki/File:Battle_Group_Poland_US_National_Guard_citizen_soldiers_teach_active_threat_response_(6904272).jpg
+    //   1. 線形 RGB の log(R/G)・log(B/G)・明度で 4 版に分類し、照明成分 (滑らかな場) と交互に推定する
+    //   2. 半径 7px のオープニングで残らない細い縁 (版と版の混色) を最寄りの版へ吸収する
+    //   3. 図案は縦に反復するので、同じモチーフの間隔が一定になる 3 次多項式で背中の丸みを伸ばす。
+    //      横の縮尺は布見本で測ったモチーフ長とリピート長の比に合わせる
+    //   4. 2 人ぶんを重なる範囲で継ぎ、肩線で欠ける所と縦 1400px までを 1 リピート隣から埋める
+    //   5. node tools/gen-src.mjs refs/private/wz93_map.png src/core/wz93src.js 4 WZ93 --resize=800
+    // kBase 1.2: 512px に縦 1.4 リピートが入る
+    // patchR 220: ブラウンの塊がパッチに丸ごと収まる。150〜200 では塊が切れて継ぎ目の欠片が増える
+    // topLayer 3: ブラックは塊の形が識別点なので、丸ごと刷ってパッチの輪郭で切らせない
+    kBase: 1.2, patchR: 220, organic: true, topLayer: 3,
+    // frac はソース図案の実測面積比 (tools/gen-src.mjs の出力)。別作者の作図 (Wz. 93 Pantera.png) の
+    // 実測 [0.406, 0.130, 0.323, 0.141] とも 1pt 以内で一致する
+    frac: [0.410, 0.123, 0.324, 0.143], divw: [1, 1, 1, 1],
+    // 実測: node tools/extract-palette.mjs refs/private/wz93.jpg 4 --max-edge=700 --median=9 --chroma=3 --core=6
+    //   (布の接写 WZ.93 Pantera.jpg。織り目の明暗が強く、RGB のままだと 4 色とも明度で割れる)
+    colors: [
+      {name:'カーキ',         hex:'#747558'},
+      {name:'ブラウン',       hex:'#503e2b'},
+      {name:'ダークグリーン', hex:'#35422e'},
+      {name:'ブラック',       hex:'#1e2022'},
+    ],
+  },
   marpat: {
     name: 'MARPAT ウッドランド', kind: 'growth', ref: 'marpat',
     cell: 4, growDither: 1,
@@ -3390,6 +3494,41 @@ export const PRESETS = {
       {name:'オレンジブラウン', hex:'#a87c4f'},
       {name:'ミッドブラウン',  hex:'#765d3e'},
       {name:'ダークグリーン',  hex:'#2d4d57'},
+    ],
+  },
+  taz83: {
+    // TAZ 83 (スイス、通称アルペンフラージュ)。実物の特徴:
+    //   - 6 色。タンの地に緑・赤・赤茶の斑、大きな黒、白の小斑
+    //   - 赤がほかのどの森林迷彩より鮮やかで、緑・黒と直接ぶつかる
+    //   - 緑・赤・赤茶の斑は下端だけが櫛の歯のように毛羽立つ。黒は毛羽が無く、下端が指状に垂れる
+    //   - 白は小さな豆形。面積は 2% に満たないが、2〜3 個ずつ固まって目を引く
+    // Issue #57 の「地 + genSpots」の 2 層は採らない: 櫛歯の縁と、垂れ下がる黒は解析形状の斑では出ない
+    name: 'TAZ 83 アルペンフラージュ風', kind: 'quilt', src: 'taz83', ref: 'taz83',
+    // ソース図案: Wikimedia Commons「Alpenflage pants - front (14439007577).jpg」(Andrew Toskin、CC BY 2.0)。
+    // CC0 の TAZ-83 fullsize.jpg は雨具で、白の版が読み取れず皺と退色も強いので使わない (docs/01「参照画像」)。
+    //   1. ズボンの布片 4 枚 (写真の右腰・左右の腿・右脛) には同じ図案の別の部分が写っている。ポケットと縫い目を
+    //      避けて切り出し、SIFT の対応点で重ね、織りの向きを垂直に直して 790x1500px の 1 枚につなぐ
+    //   2. Lab で 6 版へ割り当て (版ごとの中央値で初期化した k-means)、版の境の混色が作る細い縁取りを
+    //      幅で落とし、0.9 倍の色分け画像 taz83_map.png にする
+    //   3. node tools/gen-src.mjs refs/private/taz83_map.png src/core/taz83src.js 6 TAZ83
+    // kBase 1.25: 512px に片脚の幅ほどの範囲が入り、黒の大きな塊が 3〜4 個見える。
+    //   1.4 を超えると scale 1 でも多数決ミップが働いて櫛歯が潰れる
+    // patchR 160: 220 だと同じ塊が鏡像で並んで見え、130 だと黒が細切れになる
+    // upright: 櫛歯と黒の垂れの向きをそろえる
+    // fragK 0.5: 既定の欠片除去だと scale 3 で白が半減する (0.017 → 0.008)。白と赤の小斑を残す
+    kBase: 1.25, patchR: 160, organic: true, upright: true, fragK: 0.5,
+    // frac はソース図案の実測面積比。divw: 白と赤茶は面積が小さく、重み 1 では候補選択で負けて痩せる
+    frac: [0.016, 0.228, 0.179, 0.174, 0.099, 0.304], divw: [6, 1, 1, 1, 1.4, 1],
+    // 実測: つないだ写真から外周の欠けを除いた範囲 (refs/private/taz83.png) に対して
+    //   node tools/extract-palette.mjs refs/private/taz83.png 6 --core --blur=1.5 --max-edge=950
+    // 「白」は実物でも黄緑寄りの淡色
+    colors: [
+      {name:'ホワイト',       hex:'#bee8ab'},
+      {name:'タン',           hex:'#b49450'},
+      {name:'グリーン',       hex:'#346f38'},
+      {name:'レッド',         hex:'#ba2336'},
+      {name:'レッドブラウン', hex:'#7b3833'},
+      {name:'ブラック',       hex:'#363538'},
     ],
   },
   splinter: {

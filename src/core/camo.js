@@ -3333,7 +3333,7 @@ function genIslands(w, h, seed, scale, P, opt, progress){
     let I = null, need = 0;
     for(const [J, g] of got){ const d = 1 - g/(J.frac*rw*rh); if(d > need){ need = d; I = J; } }
     if(!I) break;
-    // 空いた所から始める。候補のうち他の塊に触れないものを採る
+    // 空いた所から始める。最初は他の塊に触れない候補だけを採り、見つからなければ少しずつ接触を許す
     let q0 = -1;
     for(let k=0; k<24 && q0<0; k++){
       const t = Math.floor(rng()*nt);
@@ -3375,15 +3375,19 @@ function genIslands(w, h, seed, scale, P, opt, progress){
     if(ids.size < 2) return;
     for(const i of ids){
       const mine = fan.filter(t => own[t] === i);
-      let ax = 0, ay = 0, room = Infinity;
+      // 向きは、塊がこの頂点で占める角の二等分線。角が 180 度を超えても必ず塊の内側へ向かう
+      // (三角形の向きの平均では、凹んだ角で共有辺を越えて隣の塊に重なることがある)
+      let turn = 0, from = 0, room = Infinity;
       const corner = mine.map(t => 3*t + [0, 1, 2].find(e => T[3*t+e] === v));
       mine.forEach((t, k) => {
-        const a = 3*t, c = corner[k], b = a + (c-a+1)%3, d = a + (c-a+2)%3;
-        ax += (dx(c, b) + dx(c, d))/2; ay += (dy(c, b) + dy(c, d))/2;
+        const a = 3*t, e = corner[k]-a, c = corner[k], b = a + (e+1)%3, d = a + (e+2)%3;
+        const p = Math.atan2(dy(c, b), dx(c, b)), q = Math.atan2(dy(c, d), dx(c, d));
+        turn += (q - p + 4*Math.PI) % (2*Math.PI);
+        if(own[nbr(t, (e+2)%3)] !== i) from = p;   // 辺 c-b は角 d の向かい
         room = Math.min(room, 2*area[t]/Math.hypot(dx(b, d), dy(b, d)));
       });
-      const l = Math.hypot(ax, ay) || 1, m = Math.min(randRange(rng, P.gap[0], P.gap[1])*u, room*0.45);
-      for(const c of corner){ mx[c] = ax/l*m; my[c] = ay/l*m; }
+      const th = from + turn/2, m = Math.min(Math.max(randRange(rng, P.gap[0], P.gap[1])*u, 1.5*previewPx(rw, rh)), room*0.45);
+      for(const c of corner){ mx[c] = Math.cos(th)*m; my[c] = Math.sin(th)*m; }
     }
   });
   const out = new Uint8Array(w*h);

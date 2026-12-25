@@ -24,23 +24,25 @@ function blobs(seed: number, scale: number): Uint8Array {
 const share = (a: Uint8Array, c: number) => a.reduce((n, v) => n + (v === c ? 1 : 0), 0) / a.length;
 
 describe("splinter79bg の離れた塊と波形の雨線", () => {
-  for (const seed of SEEDS) {
-    it(`seed ${seed}: 色の違う塊が触れない`, () => {
-      // 0.7 / 1 では隙間の下限が 1px より広い
-      for (const scale of [0.7, 1]) {
+  // 頂点を動かす向きが悪いと、約 2 割のシードでだけ隣の塊に重なる。少数のシードでは見逃すので多めに見る
+  it("色の違う塊が触れない (60 シード)", () => {
+    for (const scale of [0.7, 1, 2])
+      for (let seed = 1; seed <= 60; seed++) {
         const a = blobs(seed, scale);
         let touch = 0;
         for (let y = 0; y < W; y++)
           for (let x = 0; x < W; x++) {
             const c = a[y * W + x];
             if (!c) continue;
-            for (const n of [a[y * W + ((x + 1) % W)], a[((y + 1) % W) * W + x]])
-              if (n && n !== c) touch++;
+            const right = a[y * W + ((x + 1) % W)];
+            const below = a[((y + 1) % W) * W + x];
+            if ((right && right !== c) || (below && below !== c)) touch++;
           }
-        expect(touch, `scale ${scale}`).toBe(0);
+        expect(touch, `seed ${seed} / scale ${scale}`).toBe(0);
       }
-    });
+  }, 30_000);
 
+  for (const seed of SEEDS) {
     it(`seed ${seed}: 塊の面積比が実測 (紫茶 0.29 / 暗緑 0.20) に追従する`, () => {
       const a = blobs(seed, 1);
       expect(Math.abs(share(a, 1) - 0.29)).toBeLessThan(0.06);

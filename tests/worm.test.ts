@@ -255,7 +255,7 @@ describe("genWorm", () => {
         }
       });
 
-      it("tileable:false では向かい合う端がつながらず、出力が固定されている", () => {
+      it("tileable:false では向かい合う端がつながらず、出力が固定されている (回帰スナップショット)", () => {
         const s = meanSeams(key, 1024, 1024, 1, false);
         expect(s.x).toBeGreaterThan(2);
         expect(s.y).toBeGreaterThan(2);

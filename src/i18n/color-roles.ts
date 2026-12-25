@@ -43,6 +43,7 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   ペールグレー: "Pale Grey",
   ペールブルーグレー: "Pale Blue Grey",
   スレートグレー: "Slate Grey",
+  スレートブルー: "Slate Blue",
   ペールサンド: "Pale Sand",
   ミッドオリーブ: "Mid Olive",
   セージグリーン: "Sage Green",
@@ -71,6 +72,8 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   重なりグリーン: "Overlap Green",
   重なりブラウン: "Overlap Brown",
   ダークパープル: "Dark Purple",
+  オーカー: "Ochre",
+  エメラルドグリーン: "Emerald Green",
 };
 
 /** 色役割名の表示。en で未定義なら ja 名をそのまま返す (URL 由来のカスタム名など) */

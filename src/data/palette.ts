@@ -95,6 +95,7 @@ export const USE_LABEL: Record<string, L10n> = {
   "camo-strichtarn": { ja: "シュトリヒタルン (Strichtarn)", en: "Strichtarn" },
   "camo-desert_night": { ja: "デザートナイト (米国)", en: "Desert Night (US)" },
   "camo-m05": { ja: "M05 (フィンランド)", en: "M05 (Finland)" },
+  "camo-abu": { ja: "ABU (米空軍)", en: "ABU (US Air Force)" },
   "camo-telo_mimetico": {
     ja: "テロ・ミメティコ (イタリア M1929)",
     en: "Telo mimetico (Italy M1929)",
@@ -113,9 +114,25 @@ export const USE_LABEL: Record<string, L10n> = {
     ja: "エルプセンムスター 44 (ドイツ 1944)",
     en: "Erbsenmuster 44 (Germany 1944)",
   },
+  "camo-puma89": { ja: "wz.89 プーマ (ポーランド)", en: "wz. 89 Puma (Poland)" },
+  "camo-moro68": { ja: "wz.68 Moro (ポーランド)", en: "wz. 68 Moro (Poland)" },
+  "camo-soldier2000": { ja: "ソルジャー 2000 (南アフリカ)", en: "Soldier 2000 (South Africa)" },
+  "camo-sumpfmuster43": {
+    ja: "ズンプフムスター 43 (ドイツ)",
+    en: "Sumpfmuster 43 (Germany)",
+  },
+  "camo-darah64": {
+    ja: "ダラー・ムンガリル (インドネシア)",
+    en: "Darah Mengalir (Indonesia)",
+  },
+  "camo-leibermuster45": {
+    ja: "ライバームスター 45 (ドイツ)",
+    en: "Leibermuster 45 (Germany)",
+  },
   "camo-jigsaw56": { ja: "ジグソー m/56 (ベルギー)", en: "Jigsaw m/56 (Belgium)" },
   "camo-cce": { ja: "CCE (フランス)", en: "CCE (France)" },
   "camo-jasdf_digital": { ja: "空自デジタル迷彩", en: "JASDF Digital" },
+  "camo-m98no": { ja: "M/98 (ノルウェー)", en: "M/98 (Norway)" },
 };
 
 const uniq = (xs: string[]) => Array.from(new Set(xs));

@@ -8,12 +8,11 @@ import {
   gridVisibility,
   weaveVisibility,
 } from "@/lib/fabric";
-import { previewSize } from "@/lib/generate";
+import { referenceSize } from "@/lib/generate";
 import { tileSizeMm } from "@/lib/preview3d-math";
 import type { AppState } from "@/lib/state";
 import { outputPx } from "@/lib/units";
 import styles from "./FabricSection.module.scss";
-import { PREVIEW_EDGE } from "./Preview";
 
 const EFFECTS: { key: Exclude<keyof FabricSettings, "grid">; label: MessageKey }[] = [
   { key: "ripstop", label: "fabric.ripstop" },
@@ -36,7 +35,7 @@ export function FabricSection({ state, onChange }: Props) {
   const set = (patch: Partial<FabricSettings>) => onChange({ fabric: { ...fabric, ...patch } });
   const out = outputPx(state);
   const tile = tileSizeMm(state);
-  const shown = previewSize(out.w, out.h, PREVIEW_EDGE);
+  const shown = referenceSize(out.w, out.h);
   const visibility = (key: keyof typeof VISIBLE, size: { w: number; h: number }) =>
     key === "weave" ? weaveVisibility(size, tile) : gridVisibility(size, tile, fabric.grid);
   /** 細かすぎてプレビューに写らない効果に、書き出しには写るかどうかを添える */

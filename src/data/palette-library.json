@@ -5604,6 +5604,550 @@
     "source": "app プリセット実測値 (src/core/camo.js)。実物布地の写真 (Camopedia「Erbsenmuster.png」https://camopedia.org/index.php/Germany_(Third_Reich) ) から透かしの帯 (y 275〜330) を除き、node tools/extract-palette.mjs <結合画像> 4 --median=7 --chroma=3 --core --max-edge=600 で抽出。測色値ではない。画像はリポジトリに含めない"
   },
   {
+    "id": "puma89-darkgreen",
+    "name": "wz.89 プーマ ダークグリーン",
+    "nameEn": "wz. 89 Puma Dark Green",
+    "std": "wz.89 プーマ (実測)",
+    "stdEn": "wz. 89 Puma (measured)",
+    "code": "puma89-1",
+    "hex": "#726c59",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-puma89", "uniform"],
+      "country": ["pl"]
+    },
+    "note": "鱗の色。最大面積。参照写真では灰みの強いオリーブに写る",
+    "noteEn": "Color of the scales. Largest area. Looks like a greyish olive in the reference photo",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/puma89.jpg 2 --core=2 --max-edge=960 --blur=3 --flatten=200)。参照は Wikimedia Commons の布写真「Kamuflaż wz. 89 \"Puma\".jpg」(MAx 92、CC BY-SA 3.0) で、公的な測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Kamufla%C5%BC_wz._89_%22Puma%22.jpg)"
+  },
+  {
+    "id": "puma89-khaki",
+    "name": "wz.89 プーマ ライトカーキ",
+    "nameEn": "wz. 89 Puma Light Khaki",
+    "std": "wz.89 プーマ (実測)",
+    "stdEn": "wz. 89 Puma (measured)",
+    "code": "puma89-2",
+    "hex": "#928869",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-puma89", "uniform"],
+      "country": ["pl"]
+    },
+    "note": "鱗を区切る明るい網目",
+    "noteEn": "The light mesh between the scales",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/puma89.jpg 2 --core=2 --max-edge=960 --blur=3 --flatten=200)。参照は Wikimedia Commons の布写真「Kamuflaż wz. 89 \"Puma\".jpg」(MAx 92、CC BY-SA 3.0) で、公的な測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Kamufla%C5%BC_wz._89_%22Puma%22.jpg)"
+  },
+  {
+    "id": "moro68-greygreen",
+    "name": "wz.68 Moro グレーグリーン",
+    "nameEn": "wz. 68 Moro Grey Green",
+    "std": "wz.68 Moro (実測)",
+    "stdEn": "wz. 68 Moro (measured)",
+    "code": "moro68-1",
+    "hex": "#c3c2b7",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-moro68", "uniform"],
+      "country": ["pl"]
+    },
+    "note": "陸軍版の地色。最大面積。緑みの弱い明るい灰色",
+    "noteEn": "Ground color of the army version, with the largest area. A light grey with a faint green tint",
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/moro68_2.jpg の x140 y330 幅440 高250 を切り出し、node tools/extract-palette.mjs <切り出し> 2 --max-edge=600 --core=1)。参照は Camopedia「Poland」の布地写真 Poland19.jpg (https://www.camopedia.org/index.php/Poland) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "moro68-darkgrey",
+    "name": "wz.68 Moro ダークグレー",
+    "nameEn": "wz. 68 Moro Dark Grey",
+    "std": "wz.68 Moro (実測)",
+    "stdEn": "wz. 68 Moro (measured)",
+    "code": "moro68-2",
+    "hex": "#626359",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-moro68", "uniform"],
+      "country": ["pl"]
+    },
+    "note": "虫食い状の短線。暗緑と書く資料もある",
+    "noteEn": "Worm-like short lines. Some sources call it dark green",
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/moro68_2.jpg の x140 y330 幅440 高250 を切り出し、node tools/extract-palette.mjs <切り出し> 2 --max-edge=600 --core=1)。参照は Camopedia「Poland」の布地写真 Poland19.jpg (https://www.camopedia.org/index.php/Poland) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "abu-tan",
+    "name": "ABU タン",
+    "nameEn": "ABU Tan",
+    "std": "ABU (実測)",
+    "stdEn": "ABU (measured)",
+    "code": "abu-1",
+    "hex": "#b9b8a7",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-abu", "uniform"],
+      "country": ["us"]
+    },
+    "note": "帯の縁取りと、間を埋める細いほつれ",
+    "noteEn": "Outlines of the bands and the fine frayed strokes between them",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/abu.jpg 4 --crop=1000,700,800,800 --max-edge=800 --core=3 --median=9 --blur=3 --chroma=5)。参照は Wikimedia Commons「ABU camouflage.jpg」(TravisAF、パブリックドメイン) の布地の写真で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "abu-grey",
+    "name": "ABU グレー",
+    "nameEn": "ABU Grey",
+    "std": "ABU (実測)",
+    "stdEn": "ABU (measured)",
+    "code": "abu-2",
+    "hex": "#868d87",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-abu", "uniform"],
+      "country": ["us"]
+    },
+    "note": "ほつれの下に広がる明るい灰",
+    "noteEn": "Light grey lying under the frayed strokes",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/abu.jpg 4 --crop=1000,700,800,800 --max-edge=800 --core=3 --median=9 --blur=3 --chroma=5)。参照は Wikimedia Commons「ABU camouflage.jpg」(TravisAF、パブリックドメイン) の布地の写真で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "abu-foliage",
+    "name": "ABU フォリッジグリーン",
+    "nameEn": "ABU Foliage Green",
+    "std": "ABU (実測)",
+    "stdEn": "ABU (measured)",
+    "code": "abu-3",
+    "hex": "#646f69",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-abu", "uniform"],
+      "country": ["us"]
+    },
+    "note": "横に流れる太い帯。最大面積",
+    "noteEn": "The wide horizontal bands. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/abu.jpg 4 --crop=1000,700,800,800 --max-edge=800 --core=3 --median=9 --blur=3 --chroma=5)。参照は Wikimedia Commons「ABU camouflage.jpg」(TravisAF、パブリックドメイン) の布地の写真で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "abu-slate",
+    "name": "ABU スレートブルー",
+    "nameEn": "ABU Slate Blue",
+    "std": "ABU (実測)",
+    "stdEn": "ABU (measured)",
+    "code": "abu-4",
+    "hex": "#5d6868",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-abu", "uniform"],
+      "country": ["us"]
+    },
+    "note": "細い幹と楔。UCP に無い色で、緑との差は小さい",
+    "noteEn": "Thin stems and wedges. Not found in UCP, and close to the green",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/abu.jpg 4 --crop=1000,700,800,800 --max-edge=800 --core=3 --median=9 --blur=3 --chroma=5)。参照は Wikimedia Commons「ABU camouflage.jpg」(TravisAF、パブリックドメイン) の布地の写真で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "soldier2000-brown",
+    "name": "ソルジャー 2000 ブラウン",
+    "nameEn": "Soldier 2000 Brown",
+    "std": "ソルジャー 2000 (実測)",
+    "stdEn": "Soldier 2000 (measured)",
+    "code": "soldier2000-1",
+    "hex": "#776a64",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-soldier2000", "uniform"],
+      "country": ["za"]
+    },
+    "note": "地色。最大面積",
+    "noteEn": "Ground color. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/soldier2000.jpg 5 --core=2 --max-edge=500 --flatten=250 --median=5 --chroma=3)。参照は Wikimedia Commons「Southafrica1.jpg」(Public domain と表記されるが、元は Camopedia の画像で権利者の許諾は確認できない) で、測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Southafrica1.jpg)"
+  },
+  {
+    "id": "soldier2000-green",
+    "name": "ソルジャー 2000 グリーン",
+    "nameEn": "Soldier 2000 Green",
+    "std": "ソルジャー 2000 (実測)",
+    "stdEn": "Soldier 2000 (measured)",
+    "code": "soldier2000-2",
+    "hex": "#4a7b72",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-soldier2000", "uniform"],
+      "country": ["za"]
+    },
+    "note": "最も大きい塊の色。参照写真では青緑に写る",
+    "noteEn": "Color of the largest shapes. Looks bluish in the reference photo",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/soldier2000.jpg 5 --core=2 --max-edge=500 --flatten=250 --median=5 --chroma=3)。参照は Wikimedia Commons「Southafrica1.jpg」(Public domain と表記されるが、元は Camopedia の画像で権利者の許諾は確認できない) で、測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Southafrica1.jpg)"
+  },
+  {
+    "id": "soldier2000-charcoal",
+    "name": "ソルジャー 2000 チャコールグレー",
+    "nameEn": "Soldier 2000 Charcoal Grey",
+    "std": "ソルジャー 2000 (実測)",
+    "stdEn": "Soldier 2000 (measured)",
+    "code": "soldier2000-3",
+    "hex": "#545b5a",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-soldier2000", "uniform"],
+      "country": ["za"]
+    },
+    "note": "緑に接する帯状の塊",
+    "noteEn": "Band-like shapes beside the green",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/soldier2000.jpg 5 --core=2 --max-edge=500 --flatten=250 --median=5 --chroma=3)。参照は Wikimedia Commons「Southafrica1.jpg」(Public domain と表記されるが、元は Camopedia の画像で権利者の許諾は確認できない) で、測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Southafrica1.jpg)"
+  },
+  {
+    "id": "soldier2000-palegreen",
+    "name": "ソルジャー 2000 ペールグリーン",
+    "nameEn": "Soldier 2000 Pale Green",
+    "std": "ソルジャー 2000 (実測)",
+    "stdEn": "Soldier 2000 (measured)",
+    "code": "soldier2000-4",
+    "hex": "#9caaa1",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-soldier2000", "uniform"],
+      "country": ["za"]
+    },
+    "note": "暗い小斑の入る淡い塊",
+    "noteEn": "Pale shapes that carry the dark flecks",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/soldier2000.jpg 5 --core=2 --max-edge=500 --flatten=250 --median=5 --chroma=3)。参照は Wikimedia Commons「Southafrica1.jpg」(Public domain と表記されるが、元は Camopedia の画像で権利者の許諾は確認できない) で、測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Southafrica1.jpg)"
+  },
+  {
+    "id": "soldier2000-darkgreen",
+    "name": "ソルジャー 2000 ダークグリーン",
+    "nameEn": "Soldier 2000 Dark Green",
+    "std": "ソルジャー 2000 (実測)",
+    "stdEn": "Soldier 2000 (measured)",
+    "code": "soldier2000-5",
+    "hex": "#3e5d58",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-soldier2000", "uniform"],
+      "country": ["za"]
+    },
+    "note": "細長い塊と小斑。面積は小さい",
+    "noteEn": "Slender shapes and flecks. Small area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/soldier2000.jpg 5 --core=2 --max-edge=500 --flatten=250 --median=5 --chroma=3)。参照は Wikimedia Commons「Southafrica1.jpg」(Public domain と表記されるが、元は Camopedia の画像で権利者の許諾は確認できない) で、測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Southafrica1.jpg)"
+  },
+  {
+    "id": "sumpfmuster43-tan",
+    "name": "ズンプフムスター 43 タン",
+    "nameEn": "Sumpfmuster 43 Tan",
+    "std": "ズンプフムスター 43 (実測)",
+    "stdEn": "Sumpfmuster 43 (measured)",
+    "code": "sumpfmuster43-1",
+    "hex": "#a98f64",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-sumpfmuster43", "uniform"],
+      "country": ["de"]
+    },
+    "note": "地色。無地の面と、多角形の縁の帯に出る",
+    "noteEn": "Ground color. Shows as plain areas and as the border band of the polygons",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <参照> 3 --core --max-edge=600 --median=7 --chroma=3 --blur=1.5)。参照は Camopedia「Sumpfmuster43.png」(https://www.camopedia.org/images/a/af/Sumpfmuster43.png、実物布地の写真、権利表記なし) から中央の透かしの帯 (y 284〜330) を除いたもので、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "sumpfmuster43-green",
+    "name": "ズンプフムスター 43 グリーン",
+    "nameEn": "Sumpfmuster 43 Green",
+    "std": "ズンプフムスター 43 (実測)",
+    "stdEn": "Sumpfmuster 43 (measured)",
+    "code": "sumpfmuster43-2",
+    "hex": "#8c805a",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-sumpfmuster43", "uniform"],
+      "country": ["de"]
+    },
+    "note": "最大面積の直線多角形と、縁の点。黄色寄りのくすんだ緑",
+    "noteEn": "Straight-edged polygons covering the largest area, plus the border dots. A dull, yellowish green",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <参照> 3 --core --max-edge=600 --median=7 --chroma=3 --blur=1.5)。参照は Camopedia「Sumpfmuster43.png」(https://www.camopedia.org/images/a/af/Sumpfmuster43.png、実物布地の写真、権利表記なし) から中央の透かしの帯 (y 284〜330) を除いたもので、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "sumpfmuster43-redbrown",
+    "name": "ズンプフムスター 43 レッドブラウン",
+    "nameEn": "Sumpfmuster 43 Red Brown",
+    "std": "ズンプフムスター 43 (実測)",
+    "stdEn": "Sumpfmuster 43 (measured)",
+    "code": "sumpfmuster43-3",
+    "hex": "#7b5c43",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-sumpfmuster43", "uniform"],
+      "country": ["de"]
+    },
+    "note": "帯の内側に収まる小さめの多角形",
+    "noteEn": "Smaller polygons set inside the border band",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <参照> 3 --core --max-edge=600 --median=7 --chroma=3 --blur=1.5)。参照は Camopedia「Sumpfmuster43.png」(https://www.camopedia.org/images/a/af/Sumpfmuster43.png、実物布地の写真、権利表記なし) から中央の透かしの帯 (y 284〜330) を除いたもので、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "sumpfmuster43-darkolive",
+    "name": "ズンプフムスター 43 ダークオリーブ",
+    "nameEn": "Sumpfmuster 43 Dark Olive",
+    "std": "ズンプフムスター 43 (実測)",
+    "stdEn": "Sumpfmuster 43 (measured)",
+    "code": "sumpfmuster43-4",
+    "hex": "#64543a",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-sumpfmuster43", "uniform"],
+      "country": ["de"]
+    },
+    "note": "全面に重なる細い縦線",
+    "noteEn": "Thin vertical strokes over the whole pattern",
+    "source": "app プリセット実測値 (src/core/camo.js、細くて k-means では分離しないため、左右 5px より 22% 以上暗い画素の中央値、縦 7px 平均)。参照は Camopedia「Sumpfmuster43.png」(https://www.camopedia.org/images/a/af/Sumpfmuster43.png、実物布地の写真、権利表記なし) から中央の透かしの帯 (y 284〜330) を除いたもので、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "darah64-cream",
+    "name": "ダラー・ムンガリル クリーム",
+    "nameEn": "Darah Mengalir Cream",
+    "std": "ダラー・ムンガリル (実測)",
+    "stdEn": "Darah Mengalir (measured)",
+    "code": "darah64-1",
+    "hex": "#f3d597",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-darah64", "uniform"],
+      "country": ["id"]
+    },
+    "note": "地色",
+    "noteEn": "Ground color",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/darah64.jpg 4 --core --max-edge=500)。参照は Wikimedia Commons「Loreng khas.jpg」(Ivan Harimurti、CC BY-SA 4.0。現行版の図案を描いた画像) で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "darah64-green",
+    "name": "ダラー・ムンガリル グリーン",
+    "nameEn": "Darah Mengalir Green",
+    "std": "ダラー・ムンガリル (実測)",
+    "stdEn": "Darah Mengalir (measured)",
+    "code": "darah64-2",
+    "hex": "#003b01",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-darah64", "uniform"],
+      "country": ["id"]
+    },
+    "note": "縞に寄り添う大きな塊。1964 年系の布では灰みの緑に見える",
+    "noteEn": "Large patches beside the stripes. Looks greyish green on 1964-type cloth",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/darah64.jpg 4 --core --max-edge=500)。参照は Wikimedia Commons「Loreng khas.jpg」(Ivan Harimurti、CC BY-SA 4.0。現行版の図案を描いた画像) で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "darah64-red",
+    "name": "ダラー・ムンガリル レッド",
+    "nameEn": "Darah Mengalir Red",
+    "std": "ダラー・ムンガリル (実測)",
+    "stdEn": "Darah Mengalir (measured)",
+    "code": "darah64-3",
+    "hex": "#c40306",
+    "tags": {
+      "hue": "other",
+      "use": ["camo-darah64", "uniform"],
+      "country": ["id"]
+    },
+    "note": "短い縦の筆跡。1964 年系の布では赤茶に見える",
+    "noteEn": "Short vertical strokes. Looks reddish brown on 1964-type cloth",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/darah64.jpg 4 --core --max-edge=500)。参照は Wikimedia Commons「Loreng khas.jpg」(Ivan Harimurti、CC BY-SA 4.0。現行版の図案を描いた画像) で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "darah64-brown",
+    "name": "ダラー・ムンガリル ダークブラウン",
+    "nameEn": "Darah Mengalir Dark Brown",
+    "std": "ダラー・ムンガリル (実測)",
+    "stdEn": "Darah Mengalir (measured)",
+    "code": "darah64-4",
+    "hex": "#460000",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-darah64", "uniform"],
+      "country": ["id"]
+    },
+    "note": "枝分かれする太い縦縞。最大面積。1964 年系の布では紫みの茶に見える",
+    "noteEn": "Broad branching vertical stripes. Largest area. Looks purplish brown on 1964-type cloth",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/darah64.jpg 4 --core --max-edge=500)。参照は Wikimedia Commons「Loreng khas.jpg」(Ivan Harimurti、CC BY-SA 4.0。現行版の図案を描いた画像) で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m98no-dark-olive",
+    "name": "M/98 ダークオリーブ",
+    "nameEn": "M/98 Dark Olive",
+    "std": "M/98 (実測)",
+    "stdEn": "M/98 (measured)",
+    "code": "m98no-1",
+    "hex": "#504a2f",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-m98no", "uniform"],
+      "country": ["no"]
+    },
+    "note": "地色。最大面積",
+    "noteEn": "Ground color. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m98no.jpg 3 --core=3 --max-edge=500 --median=5 --chroma=2)。参照は Wikimedia Commons「M98 camo.jpg」(GTRus、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m98no-green",
+    "name": "M/98 グリーン",
+    "nameEn": "M/98 Green",
+    "std": "M/98 (実測)",
+    "stdEn": "M/98 (measured)",
+    "code": "m98no-2",
+    "hex": "#7d793c",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-m98no", "uniform"],
+      "country": ["no"]
+    },
+    "note": "黄みの緑の大きな塊",
+    "noteEn": "Large yellowish green shapes",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m98no.jpg 3 --core=3 --max-edge=500 --median=5 --chroma=2)。参照は Wikimedia Commons「M98 camo.jpg」(GTRus、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m98no-tan",
+    "name": "M/98 タン",
+    "nameEn": "M/98 Tan",
+    "std": "M/98 (実測)",
+    "stdEn": "M/98 (measured)",
+    "code": "m98no-3",
+    "hex": "#a58054",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-m98no", "uniform"],
+      "country": ["no"]
+    },
+    "note": "最も明るい色。丸い腕を伸ばした大きな塊",
+    "noteEn": "Lightest color. Large shapes with rounded arms",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m98no.jpg 3 --core=3 --max-edge=500 --median=5 --chroma=2)。参照は Wikimedia Commons「M98 camo.jpg」(GTRus、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "leibermuster45-ochre",
+    "name": "ライバームスター オーカー",
+    "nameEn": "Leibermuster Ochre",
+    "std": "ライバームスター 45 (実測)",
+    "stdEn": "Leibermuster 45 (measured)",
+    "code": "leibermuster45-1",
+    "hex": "#b69c63",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-leibermuster45", "uniform"],
+      "country": ["de"]
+    },
+    "note": "地色",
+    "noteEn": "Ground color",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/leibermuster45_2.png 6 --core=2 --max-edge=600)。参照は Camopedia「Leibermuster1.png」(https://www.camopedia.org/images/4/44/Leibermuster1.png、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "leibermuster45-green",
+    "name": "ライバームスター グリーン",
+    "nameEn": "Leibermuster Green",
+    "std": "ライバームスター 45 (実測)",
+    "stdEn": "Leibermuster 45 (measured)",
+    "code": "leibermuster45-2",
+    "hex": "#71814a",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-leibermuster45", "uniform"],
+      "country": ["de"]
+    },
+    "note": "丸いこぶの連なる大きな面。上下の縁が縦の歯にほつれる",
+    "noteEn": "Large lobed patches whose upper and lower edges fray into vertical teeth",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/leibermuster45_2.png 6 --core=2 --max-edge=600)。参照は Camopedia「Leibermuster1.png」(https://www.camopedia.org/images/4/44/Leibermuster1.png、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "leibermuster45-red",
+    "name": "ライバームスター レッドブラウン",
+    "nameEn": "Leibermuster Red Brown",
+    "std": "ライバームスター 45 (実測)",
+    "stdEn": "Leibermuster 45 (measured)",
+    "code": "leibermuster45-3",
+    "hex": "#ac5936",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-leibermuster45", "uniform"],
+      "country": ["de"]
+    },
+    "note": "緑に重なる面。橙みの赤褐色",
+    "noteEn": "Patches overprinted on the green. Orange-tinged red brown",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/leibermuster45_2.png 6 --core=2 --max-edge=600)。参照は Camopedia「Leibermuster1.png」(https://www.camopedia.org/images/4/44/Leibermuster1.png、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "leibermuster45-brown",
+    "name": "ライバームスター ダークブラウン",
+    "nameEn": "Leibermuster Dark Brown",
+    "std": "ライバームスター 45 (実測)",
+    "stdEn": "Leibermuster 45 (measured)",
+    "code": "leibermuster45-4",
+    "hex": "#574324",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-leibermuster45", "uniform"],
+      "country": ["de"]
+    },
+    "note": "緑と赤褐色が重なった部分の色",
+    "noteEn": "Color where green and red brown overlap",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/leibermuster45_2.png 10 --core=2 --max-edge=600)。参照は Camopedia「Leibermuster1.png」(https://www.camopedia.org/images/4/44/Leibermuster1.png、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "leibermuster45-palegreen",
+    "name": "ライバームスター ペールグリーン",
+    "nameEn": "Leibermuster Pale Green",
+    "std": "ライバームスター 45 (実測)",
+    "stdEn": "Leibermuster 45 (measured)",
+    "code": "leibermuster45-5",
+    "hex": "#7dac7d",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-leibermuster45", "uniform"],
+      "country": ["de"]
+    },
+    "note": "群れをなす粒の本体",
+    "noteEn": "Body of the clustered pebbles",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/leibermuster45_2.png 12 --core=1 --max-edge=600)。参照は Camopedia「Leibermuster1.png」(https://www.camopedia.org/images/4/44/Leibermuster1.png、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "leibermuster45-emerald",
+    "name": "ライバームスター エメラルドグリーン",
+    "nameEn": "Leibermuster Emerald Green",
+    "std": "ライバームスター 45 (実測)",
+    "stdEn": "Leibermuster 45 (measured)",
+    "code": "leibermuster45-6",
+    "hex": "#44774d",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-leibermuster45", "uniform"],
+      "country": ["de"]
+    },
+    "note": "粒の下側の陰",
+    "noteEn": "Shade along the bottom of the pebbles",
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/leibermuster45_2.png の色相 125〜175°・RGB の最大差 35 以上の画素のうち暗い側 1/4 の中央値)。参照は Camopedia「Leibermuster1.png」(https://www.camopedia.org/images/4/44/Leibermuster1.png、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "leibermuster45-white",
+    "name": "ライバームスター ホワイト",
+    "nameEn": "Leibermuster White",
+    "std": "ライバームスター 45 (実測)",
+    "stdEn": "Leibermuster 45 (measured)",
+    "code": "leibermuster45-7",
+    "hex": "#eef3e7",
+    "tags": {
+      "hue": "other",
+      "use": ["camo-leibermuster45", "uniform"],
+      "country": ["de"]
+    },
+    "note": "粒の上端の光",
+    "noteEn": "Highlight along the top of the pebbles",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/leibermuster45_2.png 12 --core=1 --max-edge=600)。参照は Camopedia「Leibermuster1.png」(https://www.camopedia.org/images/4/44/Leibermuster1.png、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "leibermuster45-black",
+    "name": "ライバームスター ブラック",
+    "nameEn": "Leibermuster Black",
+    "std": "ライバームスター 45 (実測)",
+    "stdEn": "Leibermuster 45 (measured)",
+    "code": "leibermuster45-8",
+    "hex": "#1c1e1b",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-leibermuster45", "uniform"],
+      "country": ["de"]
+    },
+    "note": "最上層。滴の垂れる弧",
+    "noteEn": "Topmost layer. Dripping arches",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/leibermuster45_2.png 6 --core=2 --max-edge=600)。参照は Camopedia「Leibermuster1.png」(https://www.camopedia.org/images/4/44/Leibermuster1.png、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
     "id": "jigsaw56-green",
     "name": "ジグソー m/56 グリーン",
     "nameEn": "Jigsaw m/56 Green",

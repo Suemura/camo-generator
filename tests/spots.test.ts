@@ -8,6 +8,7 @@
 //   - tileable:false でも完走する (トーラス前提のコードが非タイル時に落ちない)
 import { describe, expect, it } from "vitest";
 import { generate, genSpots, PRESETS, type PresetKey } from "../src/core/camo.js";
+import { previewSize } from "../src/lib/generate";
 
 const SEEDS = [1234, 777, 211025];
 const KEYS = (Object.keys(PRESETS) as PresetKey[]).filter((k) => PRESETS[k].kind === "spots");
@@ -274,9 +275,9 @@ describe("P.dots (六方格子ドット量子化)", () => {
 describe("L.fuse (溶け合う層)", () => {
   const isDark = (v: number) => v === 3;
 
-  it("fuse を持つのは platanenmuster だけ", () => {
+  it("fuse を持つのは platanenmuster と m98no だけ", () => {
     const has = KEYS.filter((k) => (PRESETS[k].layers as { fuse?: number }[]).some((l) => l.fuse));
-    expect(has).toEqual(["platanenmuster"]);
+    expect(has).toEqual(["platanenmuster", "m98no"]);
   });
   // 縁の幅はスケールに反比例して縮むので、細かい模様で 0px にならないことも見る。
   // seed 6 × 4 は、暗色に切られた縁の断片が欠片除去で地へ併合されて触れていたケース
@@ -332,5 +333,99 @@ describe("L.fuse (溶け合う層)", () => {
       areas.push(n);
     }
     expect(areas.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe("m98no (大きな塊を fuse / under / fit で作る)", () => {
+  // 塊が数個しか入らないので、fit と under が無いと面積比がシードで大きく振れる
+  const SIZES = [
+    [512, 512, 1.0],
+    [512, 512, 2.0],
+    [1024, 512, 1.0],
+    [512, 1024, 1.0],
+  ];
+  for (const seed of SEEDS) {
+    it.each(SIZES)(`seed ${seed} %i×%i scale %f: 面積比が目標に収まる`, (w, h, scale) => {
+      const { index } = generate("m98no", w, h, seed, scale);
+      const n = [0, 0, 0];
+      for (const v of index) n[v]++;
+      const [, green, tan] = n.map((x) => (x / (w * h)) * 100);
+      expect(Math.abs(tan - 30.5)).toBeLessThan(1);
+      expect(Math.abs(green - 27)).toBeLessThan(4);
+    });
+  }
+  it("タンは腕を張り出した塊になる (丸い塊や棒だけに戻らない)", () => {
+    // 塊の面積 ÷ 縦横の外接長方形。円は 0.79、枝分かれした塊は 0.5 前後になる
+    const S = 512;
+    const { index } = generate("m98no", S, S, 1234, 2);
+    const seen = new Uint8Array(S * S);
+    const fills: number[] = [];
+    for (let i = 0; i < index.length; i++) {
+      if (seen[i] || index[i] !== 2) continue;
+      const stack = [i];
+      seen[i] = 1;
+      let [n, x0, x1, y0, y1] = [0, S, 0, S, 0];
+      while (stack.length) {
+        const q = stack.pop() as number;
+        const [x, y] = [q % S, (q / S) | 0];
+        n++;
+        x0 = Math.min(x0, x);
+        x1 = Math.max(x1, x);
+        y0 = Math.min(y0, y);
+        y1 = Math.max(y1, y);
+        for (const [nx, ny] of [
+          [x - 1, y],
+          [x + 1, y],
+          [x, y - 1],
+          [x, y + 1],
+        ]) {
+          const j = ny * S + nx;
+          if (nx < 0 || ny < 0 || nx >= S || ny >= S || seen[j] || index[j] !== 2) continue;
+          seen[j] = 1;
+          stack.push(j);
+        }
+      }
+      // 端で切れた塊は形が分からないので数えない
+      if (x0 > 0 && y0 > 0 && x1 < S - 1 && y1 < S - 1)
+        fills.push(n / ((x1 - x0 + 1) * (y1 - y0 + 1)));
+    }
+    expect(fills.length).toBeGreaterThan(1);
+    expect(Math.min(...fills)).toBeLessThan(0.5);
+  });
+  it.each([
+    [1024, 1024, 1234, 5],
+    [1024, 1024, 211025, 10],
+    [2480, 3508, 777, 1],
+  ])("プレビューと書き出しで配置が同じ (%i×%i seed %i ×%i)", (w, h, seed, scale) => {
+    // 塗った画素数で配置を打ち切ると、寸法の丸めで部品が 1 個増減し、18〜33% の画素が別の色になる。
+    // 配置が同じなら、違うのは輪郭の画素化だけ
+    const p = previewSize(w, h, 768);
+    const small = generate("m98no", p.w, p.h, seed, scale).index;
+    const full = generate("m98no", w, h, seed, scale).index;
+    let diff = 0;
+    for (let y = 0; y < p.h; y++) {
+      const fy = Math.floor(((y + 0.5) * h) / p.h);
+      for (let x = 0; x < p.w; x++) {
+        const fx = Math.floor(((x + 0.5) * w) / p.w);
+        if (small[y * p.w + x] !== full[fy * w + fx]) diff++;
+      }
+    }
+    expect(diff / small.length).toBeLessThan(0.04);
+  });
+  it("under / fit を使うのは m98no だけ", () => {
+    const has = KEYS.filter((k) =>
+      (PRESETS[k].layers as { under?: number; fit?: number }[]).some(
+        (l) => l.under !== undefined || l.fit !== undefined,
+      ),
+    );
+    expect(has).toEqual(["m98no"]);
+  });
+  it("極端なスケールと tileable: false でも 3 色が残る", () => {
+    for (const scale of [0.4, 10]) {
+      for (const tileable of [true, false]) {
+        const { index } = generate("m98no", 512, 512, 1234, scale, { tileable });
+        expect(new Set(index).size).toBe(3);
+      }
+    }
   });
 });

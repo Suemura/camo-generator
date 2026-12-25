@@ -742,6 +742,108 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       wikipedia("German_World_War_II_camouflage_patterns"),
     ],
   },
+  puma89: {
+    summary: {
+      ja: "ポーランド軍が 1989 年に採用した迷彩。爬虫類の皮膚のような柄で、1993 年頃から wz.93 パンテラに置き換えられた。",
+      en: "Adopted by the Polish military in 1989, with a design like reptile skin. The wz. 93 Pantera began to replace it around 1993.",
+    },
+    trivia: {
+      ja: "ポーランド語で「蛙」を意味する「ジャバ (Żaba)」の名でも知られる。英語圏の収集家は「レプタイル（爬虫類）」と呼ぶ。",
+      en: "It is also known as Żaba, Polish for “frog”. English-speaking collectors call it the “reptile” pattern.",
+    },
+    sources: [camopedia("Poland"), wikipedia("Wz._89_Puma")],
+  },
+  moro68: {
+    summary: {
+      ja: "ポーランド人民軍が 1968 年に導入し、1980 年代末まで使った柄の陸軍版。灰緑の地に虫のような短い線が並び、空軍・海軍や警察には線の色を変えた版があった。",
+      en: "The army version of a pattern the Polish People's Army introduced in 1968 and wore until the late 1980s. Worm-like marks cover a grey-green ground; the air force, navy, and police had versions with marks in other colors.",
+    },
+    trivia: {
+      ja: "ポーランドでは「モロ」が迷彩服全般を指す言葉としても広まった。名前の由来は、作業・保護服を意味する語の略とも、布地の名「モーラ」とも言われ、定まっていない。",
+      en: "In Poland “moro” also became an everyday word for any camouflage clothing. Its origin is unsettled: some trace it to an abbreviation for work and protective clothing, others to a cloth called “mora”.",
+    },
+    sources: [
+      wikipedia("Wz._68_Moro"),
+      camopedia("Poland"),
+      {
+        label: "Spider's Web: Moro, czyli legendarny kamuflaż polskiego wojska",
+        url: "https://spidersweb.pl/2022/10/moro-kamuflaz-polskiego-wojska.html",
+      },
+    ],
+  },
+  abu: {
+    summary: {
+      ja: "米空軍が 2007 年に支給を始めた戦闘服 ABU の柄。2011 年までにウッドランドと 3 カラーデザートの戦闘服を置き換え、2021 年に OCP へ交代した。",
+      en: "The pattern of the US Air Force's ABU uniform, issued from 2007. By 2011 it had replaced the woodland and desert uniforms, and it gave way to OCP in 2021.",
+    },
+    trivia: {
+      ja: "2003 年の試作は、ベトナム戦争期のタイガーストライプにならった青と灰色の縞だった。試着した隊員の意見を受けて、縁をピクセル状に変え、UCP に近い落ち着いた色に改めた。",
+      en: "The 2003 prototype had blue and gray stripes modeled on Vietnam-era tigerstripe. After wear tests, it was given pixel-like edges and muted colors close to UCP.",
+    },
+    sources: [wikipedia("Airman_Battle_Uniform"), camopedia("USA")],
+  },
+  soldier2000: {
+    summary: {
+      ja: "南アフリカ国防軍の迷彩。国内のさまざまな地形と季節で使えることを目指し、科学産業研究評議会 (CSIR) が開発した。1994 年に大規模な支給が始まった。",
+      en: "The camouflage of the South African National Defence Force, developed by the CSIR research council to work across the country's varied terrain and seasons. Large-scale issue began in 1994.",
+    },
+    trivia: {
+      ja: "それまでの制服は「ニュートリア」と呼ばれる茶色の無地で、この迷彩も茶を地色にしている。2022 年に発表された新しい作戦用の迷彩は、別の図案。",
+      en: "It replaced a plain brown uniform known as “nutria”, and keeps brown as its base color. The new operational camouflage announced in 2022 is a different design.",
+    },
+    sources: [wikipedia("Soldier_2000"), camopedia("South_Africa")],
+  },
+  sumpfmuster43: {
+    summary: {
+      ja: "ドイツ国防軍が 1943 年から支給した迷彩。1931 年制定のスプリンター迷彩を元に、図形の縁へ網点を足してぼかし、色の比を緑が多くなるように逆転させた。",
+      en: "Issued by the German Wehrmacht from 1943. It reworked the 1931 splinter pattern by adding a dithered border around the shapes and reversing the color ratio so that green dominates.",
+    },
+    trivia: {
+      ja: "名前は「湿地の柄」の意味。緑が強いものや黄褐色が強いものがあるが、意図した変更ではなく、工場ごとの製造条件の違いとみられている。",
+      en: "The name means “marsh pattern”. Some prints look greener and others more tan, which appears to reflect manufacturing conditions at individual factories rather than deliberate design.",
+    },
+    sources: [camopedia("Germany_(Third_Reich)"), wikipedia("Sumpftarnmuster")],
+  },
+  darah64: {
+    summary: {
+      ja: "インドネシア陸軍の特殊部隊 RPKAD（現在の Kopassus）が 1964 年に導入した迷彩。1980 年代半ばに使われなくなり、1990 年代に図案を少し変えて復活した。",
+      en: "Introduced in 1964 by RPKAD, the Indonesian Army special forces now called Kopassus. It fell out of use in the mid-1980s and was revived in the 1990s with a slightly altered design.",
+    },
+    trivia: {
+      ja: "名前はインドネシア語で「流れる血の迷彩」。Camopedia によれば、英国のデニソン・スモックを写すつもりが製造時の手違いで縦縞になったという。現行版は式典と訓練で着用される。",
+      en: "The name is Indonesian for “flowing blood camouflage”. According to Camopedia it was meant to copy the British Denison smock, but a manufacturing error produced the vertical stripes. The current version is worn for ceremonies and training.",
+    },
+    sources: [camopedia("Indonesia")],
+  },
+  m98no: {
+    summary: {
+      ja: "ノルウェー軍が 1998 年頃に導入した標準迷彩。それまでの M/75 とよく似た図案で、配色が違う。",
+      en: "The standard camouflage of the Norwegian Armed Forces, introduced around 1998. Its shapes closely follow the older M/75 pattern, in different colors.",
+    },
+    trivia: {
+      ja: "同じ系統の砂漠用が 2003 年に登場した。2025 年からは新しい戦闘服の配備が始まり、M/98 は順次置き換えられる予定。",
+      en: "A desert version followed in 2003. A new combat uniform began to arrive in 2025 and is due to replace M/98 over time.",
+    },
+    sources: [
+      wikipedia("M98_camouflage_pattern"),
+      camopedia("Norway"),
+      {
+        label: "Joint Forces News",
+        url: "https://www.joint-forces.com/kit-camo/33505-norwegian-army-m98-pattern",
+      },
+    ],
+  },
+  leibermuster45: {
+    summary: {
+      ja: "第二次世界大戦中のドイツが最後に開発した迷彩。1945 年に、ごく限られた数だけが部隊へ支給された。赤外線による探知への対策も意図していたとされる。",
+      en: "The last camouflage Germany developed during World War II, issued to units in very limited numbers in 1945. It is said to have been intended to counter infrared detection as well.",
+    },
+    trivia: {
+      ja: "名前は、考案者とされるライバー兄弟に由来する。戦後は西ドイツとベルギーも採用を検討して一定数の制服を作ったが、どちらも全面的な採用には至らなかった。",
+      en: "It is named after the Leiber brothers, who are credited with the design. After the war both West Germany and Belgium considered it and had uniforms made, but neither adopted it across its forces.",
+    },
+    sources: [wikipedia("Leibermuster"), camopedia("Germany_(Third_Reich)")],
+  },
   jigsaw56: {
     summary: {
       ja: "ベルギー軍が 1956 年に採用した迷彩の、最初の版。当初は主に空挺コマンド部隊が使い、のちに柄を変えながらベルギー軍全体へ広まった。",
@@ -810,6 +912,12 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["ddpm", "mtp"],
   ["berezka", "ttsmkk44"],
   ["flecktarn", "platanenmuster"],
+  ["wz93", "puma89"],
+  ["tigerstripe", "abu"],
+  ["ucp", "abu"],
+  ["abu", "ocp"],
+  ["splinter", "sumpfmuster43"],
+  ["leibermuster45", "taz83"],
 ];
 
 export function relatedPresets(key: PresetKey): PresetKey[] {

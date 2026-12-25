@@ -144,6 +144,91 @@ describe("telo_mimetico の面積比 (代表シード)", () => {
   });
 });
 
+describe("soldier2000 (塊の群れと小斑)", () => {
+  const SEEDS = [1234, 777, 211025];
+  const gen = (w: number, h: number, seed: number, scale: number, opt = {}) =>
+    generate("soldier2000", w, h, seed, scale, opt).index;
+
+  it.each([
+    [512, 512, 0.7, 0.08],
+    [512, 512, 1, 0.06],
+    [512, 512, 2, 0.06],
+    [512, 1024, 1, 0.06],
+    [1024, 512, 1, 0.06],
+  ])("%s×%s ×%s: 面積比が参照の実測に近い", (w, h, scale, tol) => {
+    for (const seed of SEEDS) {
+      const n = [0, 0, 0, 0, 0];
+      for (const v of gen(w, h, seed, scale)) n[v]++;
+      [0.59, 0.17, 0.05, 0.14, 0.05].forEach((want, c) => {
+        expect(Math.abs(n[c] / (w * h) - want), `seed ${seed} 色 ${c}`).toBeLessThan(tol);
+      });
+    }
+  });
+
+  it("progress の有無で index が変わらない", () => {
+    for (const seed of SEEDS)
+      expect(gen(512, 512, seed, 1, { progress: () => {} })).toEqual(gen(512, 512, seed, 1));
+  });
+
+  // 描く格子の粗さは ×1.5 を超えるとプレビューと書き出しで変わる。配置まで変わると別の絵になる
+  it.each([1, 3])("×%s: 768px のプレビューと 1024px の書き出しが同じ絵になる", (scale) => {
+    for (const seed of SEEDS) {
+      const a = gen(768, 768, seed, scale);
+      const b = gen(1024, 1024, seed, scale);
+      let diff = 0;
+      for (let y = 0; y < 768; y++)
+        for (let x = 0; x < 768; x++) {
+          const q = Math.floor(((y + 0.5) * 4) / 3) * 1024 + Math.floor(((x + 0.5) * 4) / 3);
+          if (a[y * 768 + x] !== b[q]) diff++;
+        }
+      expect(diff / 768 ** 2, `seed ${seed}`).toBeLessThan(0.03);
+    }
+  });
+
+  /** marks を差し替えて生成する */
+  type Mark = { on?: number };
+  const withMarks = (pick: (marks: Mark[]) => Mark[], seed: number, scale: number) => {
+    const P = PRESETS.soldier2000;
+    PRESETS.soldier2000 = { ...P, marks: pick(P.marks as Mark[]) };
+    try {
+      return gen(512, 512, seed, scale);
+    } finally {
+      PRESETS.soldier2000 = P;
+    }
+  };
+
+  it.each([1, 2])("×%s: 小斑は載る塊の内側に収まり、外すと塊の輪郭は変わらない", (scale) => {
+    for (const seed of SEEDS) {
+      const base = withMarks((m) => m.filter((v) => v.on == null), seed, scale);
+      // 地に散る小斑も「茶 → 暗緑」になり、塊からのはみ出しと区別できない。外して数える
+      const pairs = new Set<string>();
+      withMarks((m) => m.filter((v) => v.on !== -1), seed, scale).forEach((v, i) => {
+        if (v !== base[i]) pairs.add(`${base[i]}>${v}`);
+      });
+      expect([...pairs].sort(), `seed ${seed}`).toEqual(["3>4", "4>3"]);
+      // 小斑の画素の隣は、小斑を外せば同じ色。縁をまたぐ小斑は、同色の塊へ食い込んでも検知できる
+      let cross = 0;
+      gen(512, 512, seed, scale).forEach((v, i) => {
+        if (v === base[i]) return;
+        const x = i % 512;
+        const y = i - x;
+        for (const j of [
+          y + ((x + 1) % 512),
+          y + ((x + 511) % 512),
+          (i + 512) % 512 ** 2,
+          (i + 512 * 511) % 512 ** 2,
+        ])
+          if (base[j] !== base[i]) cross++;
+      });
+      expect(cross, `seed ${seed}`).toBe(0);
+    }
+  });
+
+  it("小斑の版 (on) を末尾以外に置くと例外になる", () => {
+    expect(() => withMarks((m) => [...m.slice(4), ...m.slice(0, 4)], 1, 1)).toThrow("末尾");
+  });
+});
+
 describe("jigsaw56 (片側の縁)", () => {
   const SEEDS = [1234, 777, 211025];
   const [BLACK, WHITE] = [3, 4];
@@ -155,9 +240,9 @@ describe("jigsaw56 (片側の縁)", () => {
     return n.map((c) => c / index.length);
   };
 
-  it("shade / glint / snap を使うのは jigsaw56 だけ", () => {
+  it("shade / glint を使うのは jigsaw56 だけ", () => {
     const uses = (Object.keys(PRESETS) as PresetKey[]).filter(
-      (k) => PRESETS[k].shade || PRESETS[k].glint || PRESETS[k].snap,
+      (k) => PRESETS[k].shade || PRESETS[k].glint,
     );
     expect(uses).toEqual(["jigsaw56"]);
   });
@@ -262,7 +347,7 @@ describe("jigsaw56 (片側の縁)", () => {
     const k = 768 / Math.max(w, h);
     const [pw, ph] = [Math.round(w * k), Math.round(h * k)];
     const a = gen(pw, ph, 777, scale);
-    const b = gen(w, h, 777, scale);
+    const b = gen(w, h, 777, scale, { ref: { w: pw, h: ph } });
     let diff = 0;
     for (let y = 0; y < ph; y++)
       for (let x = 0; x < pw; x++) {
@@ -272,7 +357,7 @@ describe("jigsaw56 (片側の縁)", () => {
     return { diff: diff / (pw * ph), white: ratios(b)[WHITE] / ratios(a)[WHITE] };
   };
 
-  // 1170×2532 ×2.65 は、画素数へ丸めた比から格子数を決めると 1 つずれて別の絵になる (不一致 約 30%)
+  // 1170×2532 ×2.65 は、出力の画素数から格子数を決めると 1 つずれて別の絵になる (不一致 約 30%)
   it.each([
     [1024, 1024, 1],
     [1170, 2532, 2.65],

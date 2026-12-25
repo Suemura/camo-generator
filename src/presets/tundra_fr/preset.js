@@ -10,7 +10,7 @@ export default {
   //   - 面積比は 2 つの白 69 / 緑 19〜20 / タン 12%。白地のうち青みの版が 31% → frac は覆われる前の値
   // 参照は図案の一部しか写らないので、×1 の 1 辺を写真よりやや広い 660px ぶんにし、枝分かれが複数入るようにする
   name: 'Tundra 風 (フランス)', kind: 'branch', ref: 'tundra_fr',
-  view: 660, least: 440, flat: 0.72, round: 16, fit: 7, minFrag: 900,
+  view: 660, least: 150, flat: 0.72, round: 16, fit: 7, minFrag: 900,
   layers: [
     {color: 1, frac: 0.31, pitch: 170, r: [28, 50], pool: [50, 70, 0.3], load: 95, size: [2, 5], ripple: [90, 10], under: true},
     {color: 2, frac: 0.20, pitch: 145, r: [18, 26], pool: [42, 60, 0.2], load: 66, trunk: [3, 5], size: [8, 14], ripple: [62, 6]},

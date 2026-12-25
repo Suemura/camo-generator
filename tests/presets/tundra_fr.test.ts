@@ -124,6 +124,33 @@ describe("Tundra (genBranch)", () => {
     expect(share(index, (c) => c < GREEN)).toBeGreaterThan(0.55);
   });
 
+  it.each([
+    [384, 216, 0.4],
+    [384, 272, 0.4],
+    [384, 128, 0.7],
+    [216, 384, 0.4],
+    [384, 384, 0.4],
+  ])("%i×%i: 模様スケールを ×%s から動かすたびに絵が変わる", (w, h, from) => {
+    let last = generate(KEY, w, h, 1234, from).index;
+    for (let k = from + 0.1; k < 1.35; k += 0.1) {
+      const next = generate(KEY, w, h, 1234, k).index;
+      expect(share(next, (c) => c === GREEN)).toBeLessThan(0.3);
+      expect(share(next, (c) => c === TAN)).toBeGreaterThan(0.06);
+      let diff = 0;
+      for (let i = 0; i < next.length; i++) diff += +(next[i] !== last[i]);
+      expect(diff / next.length, `×${k.toFixed(1)}`).toBeGreaterThan(0.05);
+      last = next;
+    }
+  });
+
+  it("1 周する帯の節点が 2 つしかない細い画面でも生成できる", () => {
+    for (const scale of [0.4, 0.5, 0.7])
+      for (let seed = 1; seed <= 12; seed++) {
+        const { index } = generate(KEY, 86, 256, seed, scale);
+        expect(share(index, (c) => c === GREEN)).toBeGreaterThan(0.1);
+      }
+  });
+
   it("寸法の丸めで縦横比がわずかに違う書き出しも、同じ絵になる", () => {
     for (const [pw, ph, w, h] of [
       [272, 384, 1240, 1754],

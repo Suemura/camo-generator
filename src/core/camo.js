@@ -5304,7 +5304,7 @@ export function genVine(w, h, seed, scale, P, opt={}){
 // 雪上迷彩 Tundra: 広い白地に、太い帯と細い帯が枝分かれしながら続く図案。実物の特徴と、それを担う仕組み:
 //   - 帯は途中で切れず、三つ又に分かれて画面の外まで続く → 点の網目の上で道を選び、選んだ辺を帯にする。
 //     幹を先に引き、そこから枝を伸ばす。幹の長さは画面ではなく図案の寸法で決める (画面を貫かせると、細かいスケールで水平な線の束になる)
-//   - 帯が輪に閉じず、並走も交差もせず、白地が広く残る → 幹も枝も、まだ使っていない点のうち既存の帯から最も離れた点へだけ伸ばす
+//   - 太い帯が輪に閉じず、交差もせず、白地が広く残る → 幹も枝も、まだ使っていない点のうち既存の帯から最も離れた点へだけ伸ばす
 //   - 枝先は丸く、帯の幅はゆるく変わり、股は水かきのように丸い → 円の列で描き、距離場をぼかして入隅を丸める
 //   - 2 色目の細い帯は 1 色目をよけて白地を通り、先端だけがときどき 1 色目に載る → 辺ごとに 1 色目までの距離を見て選ぶ
 // 斑点の腕 (genSpots の limbs) や筆の枝 (genLayered の limb) は図形を 1 個ずつ置くので、帯が図形の端で必ず途切れる。
@@ -5321,8 +5321,9 @@ export function genBranch(w, h, seed, scale, P, opt={}){
   const {rw, rh} = refSize(w, h, opt), shrink = 768/Math.max(rw, rh);
   const pw = Math.max(1, Math.round(rw*shrink)), ph = Math.max(1, Math.round(rh*shrink));
   const aspect = Math.round(Math.max(pw, ph)/Math.min(pw, ph)*24)/24, ratio = ph >= pw ? aspect : 1/aspect;
-  // 短い辺が least より狭いと、帯が自分自身とくっついて面になる
-  const W = Math.max(P.view*scale, P.least, P.least/ratio), H = W*ratio;
+  // 短い辺の下限。帯 1 本と、並べたときの隣の帯との隙間が入る幅で、これより狭いと地が残らない。
+  // 模様の大きさは他の手法と同じく幅だけで決める。横長で幅を広げるのは、短い辺がこの下限に届いたときだけ
+  const W = Math.max(P.view*scale, P.least, P.least/ratio), H = W*ratio, fat = .22*Math.min(W, H);   // fat: 狭い画面で溜まりが隣の帯とつながらない半幅の上限
   const node = Math.max(3, Math.sqrt(W*H)/1024), gw = Math.round(W/node), gh = Math.round(H/node), N = gw*gh, cx = W/gw, cy = H/gh;
   const FAR = 48, SOFT = 22;   // FAR: 帯の外側の距離を測る範囲、SOFT: ぼかす前に距離を切る値
   const rng = mulberry32(seed ^ 0x6b2d), fields = [], index = new Uint8Array(w*h);
@@ -5344,19 +5345,20 @@ export function genBranch(w, h, seed, scale, P, opt={}){
       edges.push({a, b, p, q});
       return Math.hypot(q[0]-p[0], q[1]-p[1]);
     };
-    const wide = L.load, target = L.frac*W*H;
-    // 先に刷った帯までの距離 (負が内側)。over の枝は先端だけ載ってよい
+    const wide = L.load, target = L.frac*W*H, most = target/(L.pitch*wide);   // most: 予算で引ける辺の数
+    // 先に刷った帯までの距離 (負が内側)。over の枝は先端だけ載ってよい。tight は、狭い画面で置き場が無いときの緩和 (1 で空ける幅を半分にし、2 で帯に載るのを許す)
     const near = (x, y) => { let m = Infinity; for(const f of fields) m = Math.min(m, f[wrapI(Math.floor(y/cy), gh)*gw + wrapI(Math.floor(x/cx), gw)]); return m; };
-    const open = (p, q, over) => {
-      for(let t=0;t<=8;t++) if(near(p[0] + (q[0]-p[0])*t/8, p[1] + (q[1]-p[1])*t/8) < L.r[1] + (L.clear ?? 0) && !(over && t > 5)) return false;
+    const open = (p, q, over, tight) => {
+      for(let t=0;t<=8;t++) if(near(p[0] + (q[0]-p[0])*t/8, p[1] + (q[1]-p[1])*t/8) < (L.r[1] + (L.clear ?? 0))*(tight ? .5 : 1) && tight < 2 && !(over && t > 5)) return false;
       return true;
     };
-    let area = 0, rest = 0, tree = 0, lead = 0, aim = 0;   // rest: 伸ばす残りの辺の数、tree: 伸ばしている帯の点の数、lead: 幹の残り、aim: 幹の向き
+    let area = 0, rest = 0, tree = 0, lead = 0, aim = 0, keep = false;   // keep: 取り消さない帯 (1 周する幹、伸ばし直している帯)。rest: 伸ばす残りの辺の数、tree: 伸ばしている帯の点の数、lead: 幹の残り、aim: 幹の向き
     const count = ([lo, hi]) => randInt(rng, lo, hi+1);
     // 幹 (trunk) より狭い画面では、幹が 1 周して同じ点へ戻る道を引く。端で切れた短い棒が残らず、並べると帯が続いて見える
     if(L.trunk && nx <= L.trunk[1]){
       // 右上・右下への半歩を同じ数だけ使うと、ちょうど 1 周する。同じ向きを続けやすくして、大きく蛇行させる
-      const k = Math.max(1, Math.round(nx*randRange(rng, .3, .7))), left = [k, k, nx-k];
+      // 上下に動く幅を網目の行数より小さく抑え、上下に並ぶ自分の帯とつながらないようにする (2 行なら横へまっすぐ)
+      const k = Math.min(ny-2, Math.max(1, Math.round(nx*randRange(rng, .3, .7)))), left = [k, k, nx-k];
       let at = [randInt(rng, 0, nx), randInt(rng, 0, ny)], last = rng() < .5 ? 0 : 1;
       for(let s=k+nx;s>0;s--){
         if(!left[last] || rng() < .45){ const r = rng()*s; last = r < left[0] ? 0 : r < left[0]+left[1] ? 1 : 2; }
@@ -5365,12 +5367,13 @@ export function genBranch(w, h, seed, scale, P, opt={}){
         area += join(at, to)*wide;
         at = to;
       }
-      tree = order.length; rest = Math.max(1, count(L.size) - edges.length);
+      tree = order.length; rest = Math.max(1, count(L.size) - edges.length); keep = true;
     }
-    // 枝を伸ばす。候補は、使った点の隣で、出発点とそのつながる先のほかに使った点と隣り合わないもの (幹の無い版だけ、置き場が尽きてきたら緩める)。帯から最も離れた候補を選ぶ
+    // 枝を伸ばす。候補は、使った点の隣で、出発点とそのつながる先のほかに使った点と隣り合わないもの。
+    // 幹の無い版は面積を満たすため、隣り合う点 1 つにつき 15% は見逃し、置き場が尽きてきたら (miss > 40) 60% まで緩める。帯から最も離れた候補を選ぶ
     for(let miss=0;area < target && miss < 300;){
       // 残りが帯 1 本ぶんに満たなければ、新しい帯を始めず、今ある帯のどれかを伸ばす (始めると、最後の 1 本だけ短い棒で終わる)
-      if(rest <= 0 && order.length && target - area < L.size[0]*.6*L.pitch*wide){ rest = 1; tree = order.length; lead = 0; }
+      if(rest <= 0 && order.length && target - area < L.size[0]*.6*L.pitch*wide){ rest = 1; tree = order.length; lead = 0; keep = true; }
       const fresh = rest <= 0, first = order.length - tree;   // 枝を出せるのは、いま伸ばしている帯の点だけ
       if(fresh){ lead = L.trunk ? count(L.trunk) : 0; aim = randRange(rng, .2, .9)*(rng() < .5 ? -1 : 1) + (rng() < .5 ? Math.PI : 0); }
       let best = null, far = -Infinity;
@@ -5380,7 +5383,7 @@ export function genBranch(w, h, seed, scale, P, opt={}){
         if(fresh ? from || around(...a).some(n => used.has(id(...n))) : from.dirs.length > 2) continue;
         if(used.has(id(...b)) || around(...b).some(n => id(...n) !== id(...a) && used.has(id(...n)) && !from?.next.includes(id(...n)) && (L.trunk || rng() < (miss > 40 ? .4 : .85)))) continue;
         const p = pos(...a), q = pos(...b), d = heading(p, q);
-        if(from?.dirs.some(v => Math.cos(v-d) > (lead > 0 ? -.2 : .55)) || !open(p, q, over && !fresh)) continue;
+        if(from?.dirs.some(v => Math.cos(v-d) > (lead > 0 ? -.2 : .55)) || !open(p, q, over && !fresh, miss > 250 ? 2 : miss > 200 ? 1 : 0)) continue;
         let gap = 2.5*L.pitch;
         for(let y=-4;y<=4;y++) for(let x=-3;x<=3;x++){
           const n = used.get(id(b[0]+x, b[1]+y));
@@ -5392,21 +5395,21 @@ export function genBranch(w, h, seed, scale, P, opt={}){
       if(!best){
         if(lead > 0 && !fresh){ lead = 0; continue; }   // 幹が行き止まりなら、そこからは枝にする
         // 伸びる先が無く短いまま止まった帯は、離れた棒に見えるので取り消して別の場所からやり直す
-        if(!fresh && tree < 1 + L.size[0]*(miss < 150 ? .6 : .4)) for(const {a, b, p, q} of edges.splice(1-tree)){
+        if(!fresh && !keep && tree < 1 + Math.min(most, L.size[0]*(miss < 150 ? .6 : .4))) for(const {a, b, p, q} of edges.splice(1-tree)){
           for(const n of [a, b]) if(used.delete(id(...n))) order.pop();
           area -= Math.hypot(q[0]-p[0], q[1]-p[1])*wide;
         }
         miss++; rest = 0;
         continue;
       }
-      if(fresh){ rest = count(L.size); tree = 1; }
+      if(fresh){ rest = count(L.size); tree = 1; keep = false; }
       area += join(best.a, best.b)*wide; rest--; tree++; lead--;
       aim += randRange(rng, -.5, .5);
     }
     // 辺を円の列にする。両端の太さは点ごとに決め、辺どうしでそろえる。行き止まりの先端は少し手前で止める
     const f = new Float32Array(N).fill(FAR);
     // 溜まり: 分かれ目と、帯の途中のところどころを pool の太さまで膨らませる
-    const thick = (n) => { const k = id(...n), R = used.get(k).dirs.length > 2 || hash2(k, 4, salt) < L.pool[2] ? L.pool : L.r; return R[0] + (R[1]-R[0])*hash2(k, 3, salt); };
+    const thick = (n) => { const k = id(...n), R = used.get(k).dirs.length > 2 || hash2(k, 4, salt) < L.pool[2] ? L.pool : L.r; return Math.min(fat, R[0] + (R[1]-R[0])*hash2(k, 3, salt)); };
     for(const {a, b, p, q} of edges){
       const len = Math.hypot(q[0]-p[0], q[1]-p[1]), ux = (q[0]-p[0])/len, uy = (q[1]-p[1])/len;
       const tip = (n) => used.get(id(...n)).dirs.length < 2, cutA = tip(a) ? randRange(rng, 0, .3) : 0, cutB = tip(b) ? randRange(rng, 0, .3) : 0;

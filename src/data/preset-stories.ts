@@ -641,8 +641,8 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       en: "The camouflage of the Kampfanzug 57, the combat suit the Austrian army introduced in 1957. The earlier M 56 uniform had proved ill-suited to field use during the 1956 deployment prompted by the Hungarian uprising.",
     },
     trivia: {
-      ja: "服の内側は白く、裏返すと冬の迷彩服になった。第二次大戦期のドイツの「エルプセンムスター（豆柄）」に似るが、その原図を基にしたものではないとされる。",
-      en: "The inside was white, so the suit could be reversed for winter camouflage. The pattern resembles Germany's wartime “Erbsenmuster” (pea pattern) but is said not to be based on the original drawings.",
+      ja: "服の内側は白く、裏返すと冬の迷彩服になった。第二次大戦期のドイツの「エルプセンムスター（豆柄）」の影響を受けているが、その原図を基にしたものではないとされる。",
+      en: "The inside was white, so the suit could be reversed for winter camouflage. The pattern was influenced by Germany's wartime “Erbsenmuster” (pea pattern) but is said not to be based on the original drawings.",
     },
     sources: [
       {

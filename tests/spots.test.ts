@@ -148,6 +148,62 @@ describe("P.overprint (重なりの色)", () => {
     const top = synth([L(1), L(2), L(4)]);
     for (let i = 0; i < idx.length; i++) if (top[i] === 4) expect(idx[i]).toBe(4);
   });
+  it.each([
+    [
+      "重なりの色を共有",
+      [
+        [1, 2, 4],
+        [3, 1, 4],
+      ],
+    ],
+    [
+      "版を共有",
+      [
+        [1, 2, 5],
+        [1, 3, 6],
+      ],
+    ],
+    ["重なりの色が層にもある", [[1, 2, 3]]],
+  ])("刷り順で結果が変わる指定は拒否する: %s", (_name, overprint) => {
+    expect(() => synth([L(1), L(2), L(3)], overprint)).toThrow(/overprint/);
+  });
+});
+
+describe("lobes / halo.p", () => {
+  type Halo = { color: number; grow: number; p?: number };
+  type SpotLayer = { color: number; lobes?: unknown; halo?: Halo };
+  const layersOf = (k: PresetKey) => (PRESETS[k].layers ?? []) as SpotLayer[];
+  const synth = (layer: Partial<SpotLayer> & { frac: number }) =>
+    genSpots(256, 256, 1234, 1.0, {
+      name: "test",
+      kind: "spots",
+      colors: [],
+      layers: [{ color: 1, r: [20, 30], elong: [0.1, 0.3], lobe: [0.05, 0.1], ...layer }],
+    }).index;
+  const halo = { color: 2, grow: 0.5 };
+  const count = (idx: Uint8Array, c: number) => idx.reduce((n, v) => n + (v === c ? 1 : 0), 0);
+
+  it("持つのは erbsentarn57 だけ", () => {
+    expect(KEYS.filter((k) => layersOf(k).some((l) => l.lobes))).toEqual(["erbsentarn57"]);
+    expect(KEYS.filter((k) => layersOf(k).some((l) => l.halo?.p !== undefined))).toEqual([
+      "erbsentarn57",
+    ]);
+  });
+  it("halo.p: 0 は縁取りなし、省略は 1 と同じ、中間は一部の斑だけ", () => {
+    const all = synth({ frac: 0.3, halo });
+    expect(synth({ frac: 0.3, halo: { ...halo, p: 0 } })).toEqual(synth({ frac: 0.3 }));
+    expect(synth({ frac: 0.3, halo: { ...halo, p: 1 } })).toEqual(all);
+    const some = count(synth({ frac: 0.3, halo: { ...halo, p: 0.5 } }), 2);
+    expect(some).toBeGreaterThan(0);
+    expect(some).toBeLessThan(count(all, 2));
+  });
+  it("lobes: 房は主斑とつながった 1 つの塊になり、単独の斑より広い", () => {
+    // frac を極小にして 1 個だけ置く
+    const plain = count(synth({ frac: 0.0001 }), 1);
+    const lobed = synth({ frac: 0.0001, lobes: { n: [2, 2], r: [0.5, 0.8] } });
+    expect(count(lobed, 1)).toBeGreaterThan(plain);
+    expect(minComponentArea(lobed, 256, 256)).toBe(count(lobed, 1));
+  });
 });
 
 // 六方格子ドット量子化 (P.dots、M05 系) の回帰ガード。

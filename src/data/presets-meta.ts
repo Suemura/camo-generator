@@ -717,7 +717,10 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     svg: false,
   },
   erbsentarn57: {
-    label: { ja: "エルプセンタルン M57 風 (オーストリア)", en: "Erbsentarn M57-inspired (Austria)" },
+    label: {
+      ja: "エルプセンタルン M57 風 (オーストリア)",
+      en: "Erbsentarn M57-inspired (Austria)",
+    },
     note: {
       ja: "1957 年〜 7 色（うち 2 色は重なり）。ピンクがかった灰の地に、滑らかな楕円の斑が重なり合う",
       en: "1957– 7 colors, two of them overlaps. Smooth oval spots overlapping on a pinkish-grey ground",

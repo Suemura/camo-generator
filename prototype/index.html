@@ -2041,8 +2041,19 @@ function stampSpot(out, w, h, s, color, wrap, grow=0, mix=null){
   return n;
 }
 // 重ね刷りの対応表: 「下の色 → 色 color を刷った後の色」。P.overprint に color を含む組が無ければ null。
-// 組 [a, b, c] は刷り順によらず a と b の交わりを c にする。c の上に同じ組の色を重ねても c のまま
+// 組 [a, b, c] は a と b のどちらを先に刷っても交わりを c にする。c の上に同じ組の色を重ねても c のまま
 // (同じ版の斑どうしが触れた所で重なりが消えない)。組に無い色どうしは従来どおり後の版が覆う
+// 組どうしで色を共有すると 3 枚重なりの結果が刷り順で変わるので、checkOverprint が拒否する
+function checkOverprint(P){
+  const used = new Set(), layered = new Set(P.layers.map(L => L.color));
+  for(const [a, b, c] of P.overprint ?? []){
+    for(const v of [a, b, c]){
+      if(used.has(v)) throw new Error(`overprint: 色 ${v} が重複している`);
+      used.add(v);
+    }
+    if(layered.has(c)) throw new Error(`overprint: 重なりの色 ${c} が層にも使われている`);
+  }
+}
 function overprintTable(P, color){
   const hit = P.overprint?.filter(([a, b]) => a === color || b === color);
   if(!hit?.length) return null;
@@ -2052,7 +2063,7 @@ function overprintTable(P, color){
 }
 /* 房つきの斑 (L.lobes)。
    極座標の輪郭 1 個では楕円・豆型までしか作れない。オーストリア M57 のえび茶と藤色の斑は、
-   大小の楕円が 2〜4 個くっついて「くびれは浅く丸いまま」1 つの塊になった形なので、
+   大小の楕円が 2〜3 個くっついて「くびれは浅く丸いまま」1 つの塊になった形なので、
    主斑の縁に小さい斑を付け、距離の滑らかな最小値 (smooth min) で溶け合わせて刷る。
    円を重ねるだけだと、つなぎ目に実物に無い鋭い切れ込みが残る。 */
 function makeLobes(rng, s, L){
@@ -2195,7 +2206,7 @@ function applyDots(out, w, h, u, P, wrap){
 // lobes {n [min,max], r [min,max], out, smooth} なら主斑の縁に小さい斑を n 個付けて溶け合わせる (上記 makeLobes)。
 //   n の下限を負にすると房なしの割合が増える。r は主斑に対する半径比、out は縁から外へ出す量 (房の半径比)、smooth は溶け合う幅 (主斑の半径比) /
 // P.overprint [[a, b, c], ...] なら色 a と b が重なった所を独立した色 c にする (上記 overprintTable)。
-//   c も colors の 1 色なので、配色を変えても重なりの形は残り、色だけを差し替えられる /
+//   色は組の中でも組の間でも重複させず、c は層に使わない (違反は例外)。c も colors の 1 色なので、配色を変えても重なりの形は残り、色だけを差し替えられる /
 // P.dots {pitch, r} なら全層のスタンプ後に六方格子のドットで描き直す (M05 の点描輪郭。上記 applyDots 参照)
 function genSpots(w, h, seed, scale, P, opt={}){
   const wrap = opt.tileable !== false;
@@ -2207,6 +2218,7 @@ function genSpots(w, h, seed, scale, P, opt={}){
     const dx = wrap ? wrapD(ax-bx, w) : ax-bx, dy = wrap ? wrapD(ay-by, h) : ay-by;
     return dx*dx + dy*dy;
   };
+  checkOverprint(P);
   const placed = [];                          // {cx, cy, R, li, patch}
   const layers = P.layers;
   for(let li=0; li<layers.length; li++){
@@ -4967,7 +4979,7 @@ const PRESETS = {
       {color: 4, frac: 0.24, r: [21, 34], elong: [0.08, 0.30], lobe: [0.02, 0.10], wobble: 0.04, gap: 0, over: 0.6, orient: 0, orientJitter: 0.7,
        lobes: {n: [-1, 2], r: [0.5, 0.9]}, halo: {color: 1, grow: 0.8, p: 0.07}},
     ],
-    // [版, 版, 重なりの色]。刷り順によらない
+    // [版, 版, 重なりの色]
     overprint: [[1, 2, 5], [3, 4, 6]],
     minFrag: 60,
     // 実測: node tools/extract-palette.mjs refs/private/erbsentarn57.jpg 6 --core=3 --max-edge=681 --median=9 --chroma=3

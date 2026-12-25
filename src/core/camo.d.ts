@@ -4,6 +4,8 @@ export type PresetKey =
   | "cce"
   | "erdl"
   | "erdl_highland"
+  | "vegetato"
+  | "wz93"
   | "marpat"
   | "marpat_desert"
   | "aor1"
@@ -14,6 +16,7 @@ export type PresetKey =
   | "pla07_ocean"
   | "emr"
   | "nwu1"
+  | "mm14"
   | "dcu"
   | "dbdu"
   | "jgsdf2"
@@ -22,6 +25,7 @@ export type PresetKey =
   | "dpm"
   | "ddpm"
   | "auscam"
+  | "taz83"
   | "tigerstripe"
   | "brushstroke"
   | "lizard"
@@ -43,7 +47,8 @@ export type PresetKey =
   | "m05"
   | "m05_snow"
   | "multicam"
-  | "ocp";
+  | "ocp"
+  | "mtp";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;

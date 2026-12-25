@@ -120,6 +120,30 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "1960s",
     svg: false,
   },
+  vegetato: {
+    label: { ja: "ベジェタート風 (イタリア)", en: "Vegetato-inspired (Italy)" },
+    note: {
+      ja: "2004〜 4 色。苔状に波打つ縁と飛沫",
+      en: "2004– 4 colors. Moss-like ragged edges and splashes",
+    },
+    country: "it",
+    group: "woodland",
+    env: ["forest"],
+    era: "2000s",
+    svg: false,
+  },
+  wz93: {
+    label: { ja: "wz.93 パンテラ風 (ポーランド)", en: "wz. 93 Pantera-inspired (Poland)" },
+    note: {
+      ja: "1993〜 4 色。指状の輪郭、鉤形に折れる黒",
+      en: "1993– 4 colors. Finger-like edges, hooked black shapes",
+    },
+    country: "pl",
+    group: "woodland",
+    env: ["forest"],
+    era: "1990s",
+    svg: false,
+  },
   dcu: {
     label: { ja: "3 カラーデザート風 (DCU)", en: "3-Color Desert-inspired (DCU)" },
     note: { ja: "1990〜 3 色。有機形状", en: "1990– 3 colors. Organic shapes" },
@@ -146,6 +170,18 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     label: { ja: "オーストラリア DPCU 風 (Auscam)", en: "Australian DPCU-inspired (Auscam)" },
     note: { ja: "1980 年代〜 5 色。丸い斑点", en: "1980s– 5 colors. Round spots" },
     country: "au",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1980s",
+    svg: false,
+  },
+  taz83: {
+    label: { ja: "TAZ 83 アルペンフラージュ風", en: "TAZ 83 Alpenflage-inspired" },
+    note: {
+      ja: "1983〜 6 色。鮮やかな赤、下向きの毛羽、白い小斑",
+      en: "1983– 6 colors. Vivid red, downward fringes, small white spots",
+    },
+    country: "ch",
     group: "woodland",
     env: ["forest", "transitional"],
     era: "1980s",
@@ -415,6 +451,18 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "2000s",
     svg: true,
   },
+  mm14: {
+    label: { ja: "MM-14 風 (ウクライナ)", en: "MM-14-inspired (Ukraine)" },
+    note: {
+      ja: "2014〜 5 色。大きな塊と、対角に伸びる暗色の鎖",
+      en: "2014– 5 colors. Large clusters with dark diagonal chains",
+    },
+    country: "ua",
+    group: "digital",
+    env: ["transitional", "arid"],
+    era: "2010s",
+    svg: true,
+  },
   flecktarn: {
     label: { ja: "フレックターン風", en: "Flecktarn-inspired" },
     note: {
@@ -579,6 +627,18 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     country: "us",
     group: "other",
     env: ["transitional", "arid"],
+    era: "2010s",
+    svg: false,
+  },
+  mtp: {
+    label: { ja: "MTP 風 (英国)", en: "MTP-inspired (UK)" },
+    note: {
+      ja: "2010 年〜 6 色。カーキと緑が溶け合う地に、DPM 譲りの斜めの筆跡と掠れた縁",
+      en: "2010– 6 colors. Khaki melting into green under slanted, dry-edged brushstrokes inherited from DPM",
+    },
+    country: "uk",
+    group: "other",
+    env: ["transitional", "forest", "arid"],
     era: "2010s",
     svg: false,
   },

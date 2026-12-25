@@ -7016,5 +7016,362 @@
     "note": "最も明るい細片と小石状の群れ",
     "noteEn": "Lightest color. Slivers and pebble-like clusters",
     "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m2015hu.jpg 8 --core --max-edge=500)。参照は Wikimedia Commons「HunCam-2015.jpg」(https://commons.wikimedia.org/wiki/File:HunCam-2015.jpg、CC BY-SA 4.0、Duke83。図案の画像) の 500px 版で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "mkk38-khaki",
+    "name": "MKK アメーバ カーキ",
+    "nameEn": "MKK Amoeba Khaki",
+    "std": "MKK アメーバ (実測)",
+    "stdEn": "MKK Amoeba (measured)",
+    "code": "mkk38-1",
+    "hex": "#bea164",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-mkk38", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "地色。広い無地の面",
+    "noteEn": "Ground color. Broad plain areas",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <透かしの帯 y 280〜325 を除いた refs/private/mkk38.jpg> 2 --core=3 --median=7 --chroma=3 --max-edge=600)。参照は Camopedia「Ussr1.jpg」(https://www.camopedia.org/images/d/d5/Ussr1.jpg、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "mkk38-redbrown",
+    "name": "MKK アメーバ レッドブラウン",
+    "nameEn": "MKK Amoeba Red Brown",
+    "std": "MKK アメーバ (実測)",
+    "stdEn": "MKK Amoeba (measured)",
+    "code": "mkk38-2",
+    "hex": "#8f6f5d",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-mkk38", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "突起を伸ばした大きな塊",
+    "noteEn": "Large lobed blobs",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <透かしの帯 y 280〜325 を除いた refs/private/mkk38.jpg> 2 --core=3 --median=7 --chroma=3 --max-edge=600)。参照は Camopedia「Ussr1.jpg」(https://www.camopedia.org/images/d/d5/Ussr1.jpg、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m89yu-khakigreen",
+    "name": "M89 カーキグリーン",
+    "nameEn": "M89 Khaki Green",
+    "std": "M89 (実測)",
+    "stdEn": "M89 (measured)",
+    "code": "m89yu-1",
+    "hex": "#919874",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-m89yu", "uniform"],
+      "country": ["yu"]
+    },
+    "note": "黄みのある緑。M-MDU-02 ではタンになる版",
+    "noteEn": "Yellowish green. This screen is tan in M-MDU-02",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Yugo4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/0/0b/Yugo4.jpg)"
+  },
+  {
+    "id": "m89yu-palegreen",
+    "name": "M89 ペールグリーン",
+    "nameEn": "M89 Pale Green",
+    "std": "M89 (実測)",
+    "stdEn": "M89 (measured)",
+    "code": "m89yu-2",
+    "hex": "#b5c7a8",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-m89yu", "uniform"],
+      "country": ["yu"]
+    },
+    "note": "最も明るい版。M-MDU-02 のセージグリーンにあたる",
+    "noteEn": "Lightest color. Corresponds to sage green in M-MDU-02",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Yugo4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/0/0b/Yugo4.jpg)"
+  },
+  {
+    "id": "m89yu-green",
+    "name": "M89 グリーン",
+    "nameEn": "M89 Green",
+    "std": "M89 (実測)",
+    "stdEn": "M89 (measured)",
+    "code": "m89yu-3",
+    "hex": "#6a8159",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-m89yu", "uniform"],
+      "country": ["yu"]
+    },
+    "note": "最も緑の濃い版",
+    "noteEn": "The most saturated green",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Yugo4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/0/0b/Yugo4.jpg)"
+  },
+  {
+    "id": "m89yu-brownblack",
+    "name": "M89 ブラウンブラック",
+    "nameEn": "M89 Brown Black",
+    "std": "M89 (実測)",
+    "stdEn": "M89 (measured)",
+    "code": "m89yu-4",
+    "hex": "#5e5950",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-m89yu", "uniform"],
+      "country": ["yu"]
+    },
+    "note": "最も暗い版。資料は黒と呼ぶが、この布では暗い灰茶。M-MDU-02 ではブラウンになる版",
+    "noteEn": "Darkest color. Sources call it black, but it reads as dark grey-brown on this fabric. This screen is brown in M-MDU-02",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Yugo4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/0/0b/Yugo4.jpg)"
+  },
+  {
+    "id": "m89yu-redbrown",
+    "name": "M89 レッドブラウン",
+    "nameEn": "M89 Red Brown",
+    "std": "M89 (実測)",
+    "stdEn": "M89 (measured)",
+    "code": "m89yu-5",
+    "hex": "#7f5d53",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-m89yu", "uniform"],
+      "country": ["yu"]
+    },
+    "note": "M-MDU-02 ではブラックになる版",
+    "noteEn": "This screen is black in M-MDU-02",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Yugo4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/0/0b/Yugo4.jpg)"
+  },
+  {
+    "id": "mmdu02-tan",
+    "name": "M-MDU-02 タン",
+    "nameEn": "M-MDU-02 Tan",
+    "std": "M-MDU-02 (実測)",
+    "stdEn": "M-MDU-02 (measured)",
+    "code": "mmdu02-1",
+    "hex": "#c4ae8f",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-mmdu02", "uniform"],
+      "country": ["rs"]
+    },
+    "note": "最も明るい版。M89 の緑の 1 つから置き換わった",
+    "noteEn": "Lightest color. Replaced one of the greens of the M89",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Serbia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/5/56/Serbia4.jpg)"
+  },
+  {
+    "id": "mmdu02-sage",
+    "name": "M-MDU-02 セージグリーン",
+    "nameEn": "M-MDU-02 Sage Green",
+    "std": "M-MDU-02 (実測)",
+    "stdEn": "M-MDU-02 (measured)",
+    "code": "mmdu02-2",
+    "hex": "#9e977a",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-mmdu02", "uniform"],
+      "country": ["rs"]
+    },
+    "note": "灰みのある淡い緑",
+    "noteEn": "Greyish light green",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Serbia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/5/56/Serbia4.jpg)"
+  },
+  {
+    "id": "mmdu02-green",
+    "name": "M-MDU-02 グリーン",
+    "nameEn": "M-MDU-02 Green",
+    "std": "M-MDU-02 (実測)",
+    "stdEn": "M-MDU-02 (measured)",
+    "code": "mmdu02-3",
+    "hex": "#768066",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-mmdu02", "uniform"],
+      "country": ["rs"]
+    },
+    "note": "2 つの緑のうち濃い方",
+    "noteEn": "The darker of the two greens",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Serbia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/5/56/Serbia4.jpg)"
+  },
+  {
+    "id": "mmdu02-brown",
+    "name": "M-MDU-02 ブラウン",
+    "nameEn": "M-MDU-02 Brown",
+    "std": "M-MDU-02 (実測)",
+    "stdEn": "M-MDU-02 (measured)",
+    "code": "mmdu02-4",
+    "hex": "#8a5f4c",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-mmdu02", "uniform"],
+      "country": ["rs"]
+    },
+    "note": "赤みのある茶",
+    "noteEn": "Reddish brown",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Serbia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/5/56/Serbia4.jpg)"
+  },
+  {
+    "id": "mmdu02-black",
+    "name": "M-MDU-02 ブラック",
+    "nameEn": "M-MDU-02 Black",
+    "std": "M-MDU-02 (実測)",
+    "stdEn": "M-MDU-02 (measured)",
+    "code": "mmdu02-5",
+    "hex": "#323037",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-mmdu02", "uniform"],
+      "country": ["rs"]
+    },
+    "note": "他の色と同じ大きさの塊になる",
+    "noteEn": "Forms shapes as large as the other colors",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Serbia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/5/56/Serbia4.jpg)"
+  },
+  {
+    "id": "vz95-brown",
+    "name": "vz.95 ブラウン",
+    "nameEn": "vz. 95 Brown",
+    "std": "vz.95 (実測)",
+    "stdEn": "vz. 95 (measured)",
+    "code": "vz95-1",
+    "hex": "#5a4e3a",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-vz95", "uniform"],
+      "country": ["cz"]
+    },
+    "note": "大きな面。オリーブと上下に噛み合う",
+    "noteEn": "Broad areas that interlock vertically with the olive",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <画像> 4 --crop=0,152,1135,1429 --core=3 --median=7 --chroma=3 --max-edge=700)。参照は Wikimedia Commons「Dvě varianty lesního maskovacího vzoru.jpg」(Chekotay、CC BY-SA 4.0) の左側、1995〜2007 年の配色と説明された布の写真で、測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Dv%C4%9B_varianty_lesn%C3%ADho_maskovac%C3%ADho_vzoru.jpg)"
+  },
+  {
+    "id": "vz95-olivegreen",
+    "name": "vz.95 オリーブグリーン",
+    "nameEn": "vz. 95 Olive Green",
+    "std": "vz.95 (実測)",
+    "stdEn": "vz. 95 (measured)",
+    "code": "vz95-2",
+    "hex": "#787243",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-vz95", "uniform"],
+      "country": ["cz"]
+    },
+    "note": "チェコ語の資料では濃緑 (tmavozelená)。写真では黄みの強いオリーブに写る",
+    "noteEn": "Called dark green (tmavozelená) in Czech sources, but reads as a yellowish olive in the photo",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <画像> 4 --crop=0,152,1135,1429 --core=3 --median=7 --chroma=3 --max-edge=700)。参照は Wikimedia Commons「Dvě varianty lesního maskovacího vzoru.jpg」(Chekotay、CC BY-SA 4.0) の左側、1995〜2007 年の配色と説明された布の写真で、測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Dv%C4%9B_varianty_lesn%C3%ADho_maskovac%C3%ADho_vzoru.jpg)"
+  },
+  {
+    "id": "vz95-lightgreen",
+    "name": "vz.95 ライトグリーン",
+    "nameEn": "vz. 95 Light Green",
+    "std": "vz.95 (実測)",
+    "stdEn": "vz. 95 (measured)",
+    "code": "vz95-3",
+    "hex": "#9ea657",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-vz95", "uniform"],
+      "country": ["cz"]
+    },
+    "note": "角のように枝分かれする図形。最も明るく、面積は最小",
+    "noteEn": "Antler-like branching shapes. Lightest and smallest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <画像> 4 --crop=0,152,1135,1429 --core=3 --median=7 --chroma=3 --max-edge=700)。参照は Wikimedia Commons「Dvě varianty lesního maskovacího vzoru.jpg」(Chekotay、CC BY-SA 4.0) の左側、1995〜2007 年の配色と説明された布の写真で、測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Dv%C4%9B_varianty_lesn%C3%ADho_maskovac%C3%ADho_vzoru.jpg)"
+  },
+  {
+    "id": "vz95-black",
+    "name": "vz.95 ブラック",
+    "nameEn": "vz. 95 Black",
+    "std": "vz.95 (実測)",
+    "stdEn": "vz. 95 (measured)",
+    "code": "vz95-4",
+    "hex": "#202725",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-vz95", "uniform"],
+      "country": ["cz"]
+    },
+    "note": "幹から枝が伸びる図形。一番上に載る",
+    "noteEn": "Branching shapes printed on top",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <画像> 4 --crop=0,152,1135,1429 --core=3 --median=7 --chroma=3 --max-edge=700)。参照は Wikimedia Commons「Dvě varianty lesního maskovacího vzoru.jpg」(Chekotay、CC BY-SA 4.0) の左側、1995〜2007 年の配色と説明された布の写真で、測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Dv%C4%9B_varianty_lesn%C3%ADho_maskovac%C3%ADho_vzoru.jpg)"
+  },
+  {
+    "id": "vz60-black",
+    "name": "vz.60 Mlok ブラック",
+    "nameEn": "vz. 60 Mlok Black",
+    "std": "vz.60 Mlok (実測)",
+    "stdEn": "vz. 60 Mlok (measured)",
+    "code": "vz60-1",
+    "hex": "#3d2f32",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-vz60", "uniform"],
+      "country": ["cs"]
+    },
+    "note": "つながって他の色を囲む面。面積は最大。写真では黒褐色に写る",
+    "noteEn": "Connected areas that surround the other colors. Largest area. Looks brownish black in the photo",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=9 --chroma=10)。参照は Camopedia「Czechoslovakia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/2/22/Czechoslovakia4.jpg)"
+  },
+  {
+    "id": "vz60-olivegreen",
+    "name": "vz.60 Mlok オリーブグリーン",
+    "nameEn": "vz. 60 Mlok Olive Green",
+    "std": "vz.60 Mlok (実測)",
+    "stdEn": "vz. 60 Mlok (measured)",
+    "code": "vz60-2",
+    "hex": "#747d46",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-vz60", "uniform"],
+      "country": ["cs"]
+    },
+    "note": "大きな塊。2 番目に広い",
+    "noteEn": "Large patches. Second largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=9 --chroma=10)。参照は Camopedia「Czechoslovakia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/2/22/Czechoslovakia4.jpg)"
+  },
+  {
+    "id": "vz60-sandyellow",
+    "name": "vz.60 Mlok サンドイエロー",
+    "nameEn": "vz. 60 Mlok Sand Yellow",
+    "std": "vz.60 Mlok (実測)",
+    "stdEn": "vz. 60 Mlok (measured)",
+    "code": "vz60-3",
+    "hex": "#e0bd70",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-vz60", "uniform"],
+      "country": ["cs"]
+    },
+    "note": "うねる帯。内側にタンの島が載る",
+    "noteEn": "Winding bands with tan islands inside",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=9 --chroma=10)。参照は Camopedia「Czechoslovakia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/2/22/Czechoslovakia4.jpg)"
+  },
+  {
+    "id": "vz60-paleyellow",
+    "name": "vz.60 Mlok ペールイエロー",
+    "nameEn": "vz. 60 Mlok Pale Yellow",
+    "std": "vz.60 Mlok (実測)",
+    "stdEn": "vz. 60 Mlok (measured)",
+    "code": "vz60-4",
+    "hex": "#d7d179",
+    "tags": {
+      "hue": "other",
+      "use": ["camo-vz60", "uniform"],
+      "country": ["cs"]
+    },
+    "note": "サンドイエローに接する、まとまった塊。最も明るい",
+    "noteEn": "Compact patches next to the sand yellow. Lightest color",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=9 --chroma=10)。参照は Camopedia「Czechoslovakia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/2/22/Czechoslovakia4.jpg)"
+  },
+  {
+    "id": "vz60-tan",
+    "name": "vz.60 Mlok タン",
+    "nameEn": "vz. 60 Mlok Tan",
+    "std": "vz.60 Mlok (実測)",
+    "stdEn": "vz. 60 Mlok (measured)",
+    "code": "vz60-5",
+    "hex": "#cb976c",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-vz60", "uniform"],
+      "country": ["cs"]
+    },
+    "note": "サンドイエローの内側だけに載る小さな島。面積は最小",
+    "noteEn": "Small islands found only inside the sand yellow. Smallest area",
+    "source": "app プリセット実測値 (src/core/camo.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=9 --chroma=10)。参照は Camopedia「Czechoslovakia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/2/22/Czechoslovakia4.jpg)"
   }
 ]

@@ -21,6 +21,10 @@ const SAMPLES = [
     "jigsaw56",
     "flachentarn58",
     "m2015hu",
+    "mkk38",
+    "m89yu",
+    "vz95",
+    "vz60",
   ] as const),
 ] as PresetKey[];
 

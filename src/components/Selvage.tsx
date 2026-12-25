@@ -177,8 +177,8 @@ function SeedAndScale({ state, onChange }: Pick<Props, "state" | "onChange">) {
   const setSeed = (n: number) =>
     onChange({ seed: Math.min(LIMITS.seed.max, Math.max(0, Math.round(n))) });
   // 模様スケール: LIMITS.scale.heavy 未満はドラッグ中も即反映する。
-  // heavy 以上はクイルト系の生成時間が scale² で伸び、Worker への要求は取り消せずに積み上がるため、
-  // ドラッグ中はローカル値だけ動かし、離した時点で 1 回だけ確定する。heavy 未満 → 以上へ跨ぐときは
+  // heavy 以上はクイルト系の生成時間が scale² で伸びるため、ドラッグのたびに
+  // 作り直さない。ドラッグ中はローカル値だけ動かし、離した時点で 1 回だけ確定する。heavy 未満 → 以上へ跨ぐときは
   // 確認モーダルを挟む (既に heavy 以上で使っている間は再確認しない)
   const HEAVY = LIMITS.scale.heavy;
   const [scaleDraft, setScaleDraft] = useState(state.scale);

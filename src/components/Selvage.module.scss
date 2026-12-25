@@ -1,0 +1,69 @@
+.ticker { flex: none; display: flex; justify-content: space-between; gap: var(--space-3); margin: 0; padding: var(--space-1_5) var(--space-4) 0; overflow: hidden; background: var(--color-bg); color: var(--color-fg-muted); font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; white-space: nowrap;
+  > span { flex: none; } }
+.band { background: var(--color-bg); }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 396px 280px 152px; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4) var(--space-2); }
+
+.name { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-1_5); min-width: 0;
+  // 長い柄名も 1 行に収まるまで縮め、読めない小ささになる手前で折り返す
+  h1 { font-size: clamp(var(--text-xl), calc(100cqi / var(--units)), var(--text-4xl)); font-weight: 900; line-height: 1.15; }
+  // 棚から開いたときに読み上げのためだけにフォーカスを受ける。操作はできないので枠は出さない
+  h1:focus-visible { box-shadow: none; }
+  h1 > span { font-weight: 400; word-break: keep-all; } }
+.origin { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); color: var(--color-fg-muted); }
+
+.palette { display: flex; flex-direction: column; gap: var(--space-1_5); min-width: 0; }
+.dots { display: flex; align-items: center; gap: var(--space-1);
+  // 8 色以上は丸を縮めて 1 列に収める。押せる範囲は ::after で隣との隙間まで広げ、44px を保つ
+  &:has(> :nth-child(8)) { gap: var(--space-0_5); } }
+.dot { position: relative; flex: 0 1 48px; min-width: 0; aspect-ratio: 1; padding: 0; border: 0; border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px var(--color-slot-border); color: var(--color-ink); font-size: var(--text-md); font-weight: 800; cursor: pointer;
+  &::after { content: ""; position: absolute; inset: calc(var(--space-0_5) / -2); }
+  &[data-light="true"] { color: var(--color-paper); }
+  &:hover { outline: 2px solid var(--color-fg-subtle); outline-offset: 2px; }
+  &[aria-pressed="true"] { outline: 3px solid var(--color-fg); outline-offset: 3px; }
+  &:focus-visible { box-shadow: var(--focus-ring); } }
+.areas { display: flex; height: 12px; box-shadow: 0 0 0 1px var(--color-slot-border);
+  > span { flex: 1 1 0; min-width: 0; } }
+.selected { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: var(--touch-target); margin: calc(var(--space-1) * -1) 0;
+  > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+
+.controls { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-1_5);
+  > label { font-weight: 700; } }
+.seed { display: flex; height: 48px; border: var(--border-control); background: var(--color-bg-elevated);
+  > * { flex: none; width: 46px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; font-size: var(--text-md); font-weight: 700; }
+  > button { cursor: pointer; }
+  > button:hover { background: var(--color-bg-hover); }
+  > input { flex: 1; min-width: 0; width: auto; border-inline: var(--border-control); text-align: center; appearance: textfield;
+    &::-webkit-inner-spin-button { appearance: none; margin: 0; } }
+  > :last-child { border-left: var(--border-control); }
+  > :focus-visible { box-shadow: var(--focus-ring-inset); } }
+.scale { display: flex; align-items: center; gap: var(--space-1);
+  > input { flex: 1; min-width: 0; margin: 0; }
+  > output { flex: none; width: 5ch; text-align: right; } }
+
+.actions { display: flex; flex-direction: column; gap: var(--space-1);
+  > button { width: 100%; } }
+.actions > .export { min-height: 56px; font-size: var(--text-lg); font-weight: 900; }
+
+// 織機のピンが耳に残す穴の列
+.pins { height: var(--space-3); margin-bottom: var(--space-1); background: radial-gradient(circle, var(--color-slot-border) 0 2px, transparent 2.6px) 0 50% / 18px 18px repeat-x; }
+.site { display: none; }
+
+@media (max-width: 1279px) {
+  .main { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: var(--space-2) var(--space-4); padding-top: var(--space-2); }
+  // 左の列 → 右の列の順に読む。DOM と同じ順なので Tab も同じに進む
+  .main { grid-auto-flow: column; grid-template-rows: auto auto; }
+  .actions { flex-direction: row-reverse; }
+  .actions > .export { min-height: var(--touch-target); font-size: var(--text-md); }
+  .ticker > span:nth-child(n + 7) { display: none; }
+}
+@media (max-width: 699px) {
+  .ticker { padding: var(--space-1_5) var(--space-2) 0; > span:nth-child(n + 4) { display: none; } }
+  .main { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-1_5); padding: var(--space-1_5) var(--space-2) var(--space-1); }
+  .name { gap: var(--space-0_5); }
+  .dots { gap: var(--space-1); }
+  .dot { flex-basis: 44px; }
+  .actions > button, .actions > .export { min-height: 52px; }
+  .pins { display: none; }
+  .site { display: flex; justify-content: center; border-top: 1px solid var(--color-border);
+    > * { display: flex; align-items: center; min-height: var(--touch-target); padding: 0 var(--space-2); border: 0; background: transparent; color: var(--color-fg-muted); font-size: var(--text-sm); text-decoration: none; cursor: pointer; } }
+}

@@ -61,6 +61,13 @@ function num(v: string | null, def: number, lo: number, hi: number, int = false)
   return clamp(int ? Math.round(n) : n, lo, hi);
 }
 
+const KEYS = ["p", "s", "k", "c", "w", "h", "u", "d", "t", "fx"];
+/** 設定つきの URL か。共有サイトが足す計測用の印 (utm_source など) だけの URL は設定なしとみなす */
+export function hasState(search: string): boolean {
+  const q = new URLSearchParams(search);
+  return KEYS.some((k) => q.has(k));
+}
+
 /** URL クエリ → 状態。不正値は既定値にフォールバック。seed 未指定時は seedFallback (UI ではランダム) */
 export function parseState(search: string, seedFallback = DEFAULT_STATE.seed): AppState {
   const q = new URLSearchParams(search);

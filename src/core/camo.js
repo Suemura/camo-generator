@@ -5730,6 +5730,9 @@ export function genMottle(w, h, seed, scale, P, opt={}){
 //   profile [[芯の縁からの距離 (fringe の倍数), 濃さ], ...]
 //   streak {gap 筋の間隔, tuft 筋の束の間隔, amp 濃さの差, len 届く距離の差, core 芯の縁の凹凸}。無ければ筋の無い雲になる
 //   lobes.lean 芯を継ぐ向きを、斑ごとに決めた 1 本の軸からこの角度 (ラジアン) までに抑える。小さいほど細長い斑になる
+//   clump [[むらの差し渡し, 強さ], ...] しきい値をブルーノイズの代わりに、粗さの違うノイズの和にする。粒が不揃いな大きさの
+//     飛沫に固まり、斑の中にも濃い所と薄い所ができる。rough はその和に混ぜる白色ノイズの強さになる
+//   pale [割合, 濃さの上限] この割合の斑には濃い芯を作らない
 //   pixel 粒を縦横に揃った正方形にする。正方形の格子 (grid) を返すので SVG でも書き出せる。jitter は使わない
 // 寸法はすべて参照画像の px (scale 1 のキャンバス幅 = P.view)。斑の配置・面積合わせ・粒の格子は基準寸法 (refSize) から決め、
 // 画素を塗る所だけが出力の画素数を見る。周期的にしか作らないため opt.tileable は見ない。計算量が画素数に線形なので opt.baseMax も見ない。
@@ -5747,7 +5750,8 @@ export function genBurst(w, h, seed, scale, P, opt={}){
   // 斑の置き場所: 候補のうち、置いた斑から最も遠いものを採る。細長いキャンバスでは長辺に沿って数を増やし、1 つの斑が短辺を巻かないようにする。
   // ただし長辺に並ぶ斑の数の 2 倍までにする。scale が小さいと面積も狭く、縦横比だけで増やすと、斑を縮めきれずに地が埋まる
   const count = Math.max(1, Math.round(W*H/P.per), Math.min(Math.round(Math.max(W/H, H/W)), Math.round(2*Math.max(W, H)/Math.sqrt(P.per))));
-  const spots = [];
+  // pale の斑は番号に対して等間隔に選ぶ。1 個ずつ抽選すると、数個しか無い斑が全部薄くなるシードが出る
+  const spots = [], [paleRate, paleMax] = P.pale ?? [0, 1], palePhase = hash2(3, 9, seed ^ 0x3d29);
   for(let i=0;i<count;i++){
     let at = null, far = -1;
     for(let c=0;c<8;c++){
@@ -5756,7 +5760,7 @@ export function genBurst(w, h, seed, scale, P, opt={}){
       for(const q of spots) d = Math.min(d, Math.hypot(wrapD(Math.abs(q.x-x), W), wrapD(Math.abs(q.y-y), H)));
       if(d > far){ far = d; at = {x, y}; }
     }
-    spots.push(at);
+    spots.push({...at, max: Math.floor((i+1)*paleRate + palePhase) > Math.floor(i*paleRate + palePhase) ? paleMax : Infinity});
   }
   // 外周の位置 0..1 → -1..1 の周期ノイズ。comb は山と谷を交互に並べ、間隔のそろった筋にする (n は偶数)。
   // 筋の数は粒の下限で変わるので、rng を使わない (使うと、キャンバスの画素数で斑の配置まで変わる)
@@ -5820,7 +5824,7 @@ export function genBurst(w, h, seed, scale, P, opt={}){
           const core = k*(L.r + ((L.r0 ?? 0) - L.r)*(len ? m/len : 0))*(1 + .3*L.bend(a) + .15*L.edge(a));
           const t = (d - core - k*streak.core*z)/(k*L.fringe*(1 + .5*L.len(a) + streak.len*z));
           if(t >= end) continue;
-          const c = prof(t)*(1 + streak.amp*z*Math.min(1, Math.max(0, .3 + t*1.5)));
+          const c = Math.min(L.s.max, prof(t)*(1 + streak.amp*z*Math.min(1, Math.max(0, .3 + t*1.5))));
           if(c > F[q]) F[q] = c;
         }
       }
@@ -5840,9 +5844,23 @@ export function genBurst(w, h, seed, scale, P, opt={}){
   if(progress) progress(.2);
   const F = paint(nx, ny, Math.sqrt(lo*hi)), on = new Uint8Array(nx*ny);
   const blue = blueNoise();
+  // clump のしきい値。濃さがそのまま塗る割合になるよう、順位 0..1 に直す
+  const rank = P.clump && (() => {
+    const v = new Float32Array(nx*ny), N = 4096, bin = new Float64Array(N+1);
+    for(const [o, [cell, amp]] of P.clump.entries()){
+      const c = Math.max(cell, 2*grain), gx = Math.max(2, Math.round(W/c)), gy = Math.max(2, Math.round(H/c)), f = pgnoiseOf(gx, gy, seed ^ (0x61a7 + o*977));
+      for(let q=0;q<v.length;q++) v[q] += amp*f((q%nx+.5)*gx/nx, (((q/nx)|0)+.5)*gy/ny);
+    }
+    let a = Infinity, b = -Infinity;
+    for(let q=0;q<v.length;q++){ v[q] += P.rough*(hash2(q%nx, (q/nx)|0, seed ^ 0x51c3)-.5); a = Math.min(a, v[q]); b = Math.max(b, v[q]); }
+    for(let q=0;q<v.length;q++) bin[(v[q]-a)/(b-a)*(N-1)|0]++;
+    let sum = 0;
+    for(let i=0;i<=N;i++){ const n = bin[i]; bin[i] = sum/v.length; sum += n; }
+    return v.map(x => { const t = (x-a)/(b-a)*(N-1), i = t|0; return bin[i] + (bin[i+1]-bin[i])*(t-i); });
+  })();
   for(let q=0;q<on.length;q++){
     const i = q%nx, j = (q/nx)|0;
-    on[q] = blue[(j&63)*64 + (i&63)] + P.rough*(hash2(i, j, seed ^ 0x51c3)-.5) < F[q]*(1+P.rough) - P.rough/2 ? 1 : 0;
+    on[q] = (rank ? rank[q] < F[q] : blue[(j&63)*64 + (i&63)] + P.rough*(hash2(i, j, seed ^ 0x51c3)-.5) < F[q]*(1+P.rough) - P.rough/2) ? 1 : 0;
   }
   if(progress) progress(.4);
   if(pixel){

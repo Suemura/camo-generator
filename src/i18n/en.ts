@@ -10,6 +10,10 @@ export const en: Record<MessageKey, string> = {
   "common.cancel": "Cancel",
   "common.all": "All",
 
+  "update.ready": "A new version is available. Reload to switch to it.",
+  "update.apply": "Reload and update",
+  "update.later": "Later",
+
   "header.actions": "Global actions",
   "header.copyLink": "Copy link",
   "header.share": "Share",

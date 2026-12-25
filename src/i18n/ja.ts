@@ -10,6 +10,10 @@ export const ja = {
   "common.cancel": "キャンセル",
   "common.all": "すべて",
 
+  "update.ready": "新しいバージョンがあります。再読み込みすると切り替わります。",
+  "update.apply": "再読み込みして更新",
+  "update.later": "後で",
+
   "header.actions": "グローバル操作",
   "header.copyLink": "リンクをコピー",
   "header.share": "共有",

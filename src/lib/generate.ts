@@ -89,8 +89,20 @@ async function generateOnMain(req: GenerateRequest, onProgress?: Progress): Prom
   });
 }
 
+let markFirst: () => void = () => {};
+/** 最初の生成が終わったら (失敗でも) 解決する。生成に要るスクリプトの取得を、裏の大きな取得より優先するため */
+export const firstGeneration = new Promise<void>((r) => {
+  markFirst = r;
+});
+
 /** 生成 (Worker)。onProgress は 0..1 で単調増加、完了時に 1 */
 export function generateAsync(req: GenerateRequest, onProgress?: Progress): Promise<GenResult> {
+  const result = generateOnWorker(req, onProgress);
+  result.then(markFirst, markFirst);
+  return result;
+}
+
+function generateOnWorker(req: GenerateRequest, onProgress?: Progress): Promise<GenResult> {
   const w = getWorker();
   if (!w) return generateOnMain(req, onProgress);
   const id = ++seq;

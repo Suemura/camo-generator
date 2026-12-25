@@ -1040,6 +1040,30 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "1930s",
     svg: false,
   },
+  m89yu: {
+    label: { ja: "M89 オークリーフ風 (ユーゴスラビア)", en: "M89 Oak Leaf-inspired (Yugoslavia)" },
+    note: {
+      ja: "1990 年〜 5 色。浅い切れ込みの並ぶ大きな塊が、どの色も同じくらいの面積で噛み合う",
+      en: "1990– 5 colors. Large, shallowly notched shapes interlock, each color covering a similar area",
+    },
+    country: "yu",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1990s",
+    svg: false,
+  },
+  mmdu02: {
+    label: { ja: "M-MDU-02 風 (セルビア)", en: "M-MDU-02-inspired (Serbia)" },
+    note: {
+      ja: "2000 年代初め〜 5 色。M89 オークリーフと同じ形の色替えで、タンと茶と黒が目立つ",
+      en: "Early 2000s– 5 colors. The M89 oak leaf shapes recolored, with prominent tan, brown and black",
+    },
+    country: "rs",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "2000s",
+    svg: false,
+  },
 };
 
 export const PRESET_KEYS = Object.keys(PRESET_META) as PresetKey[];

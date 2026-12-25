@@ -89,6 +89,7 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   ダークタン: "Dark Tan",
   カッパーブラウン: "Copper Brown",
   サンドイエロー: "Sand Yellow",
+  モーヴグレー: "Mauve Grey",
   パープルブルー: "Violet Blue",
   ペールブルー: "Pale Blue",
   ペールラベンダー: "Pale Lavender",

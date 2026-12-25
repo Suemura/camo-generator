@@ -25,13 +25,15 @@ describe.each(pairs)("%s は %s の配色替え", (key, base, remap) => {
   );
 });
 
-// quilt は grid を持たず、SVG も index から描くので index だけを比べる
+// quilt は grid を持たず、SVG も出さないので、index だけを比べる
 it.each<[PresetKey, PresetKey]>([
+  ["dpdu", "auscam"],
   ["dpnu", "auscam"],
   ["pla99_navy", "woodland"],
-])("%s は %s と index が一致する", (key, base) => {
-  const a = generate(key, 192, 160, 1234, 1);
-  const b = generate(base, 192, 160, 1234, 1);
-  expect(a.index).toEqual(b.index);
-  expect(new Set(a.index).size).toBe(PRESETS[key].colors.length);
+])("%s は %s の配色替え", (key, base) => {
+  for (const opt of [{ tileable: false }, { tileable: true }]) {
+    const a = generate(key, 192, 160, 1234, 1, opt);
+    expect(a.index).toEqual(generate(base, 192, 160, 1234, 1, opt).index);
+    expect(new Set(a.index).size).toBe(PRESETS[key].colors.length);
+  }
 });

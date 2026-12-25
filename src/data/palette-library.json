@@ -8106,6 +8106,91 @@
     "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/mut16.jpg 4 --core --max-edge=960 --median=5 --chroma=3。参照は Camopedia「Switzerland」(Swiss14.jpg、権利表記なし、https://www.camopedia.org/index.php/Switzerland) の布の写真で、測色値ではない。画像はリポジトリに含めない"
   },
   {
+    "id": "dpdu-sand",
+    "name": "DPDU サンドイエロー",
+    "nameEn": "DPDU Sand Yellow",
+    "std": "DPDU (実測)",
+    "stdEn": "DPDU (measured)",
+    "code": "dpdu-1",
+    "hex": "#c4b28b",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-dpdu", "uniform"],
+      "country": ["au"]
+    },
+    "note": "地色。最大面積。DPCU のサンドに対応する",
+    "noteEn": "Ground color and largest area. Corresponds to the sand of the DPCU",
+    "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/dpdu.jpg 6 --core=3 --max-edge=600 --median=5 --chroma=3。参照は Camopedia「Australia」(Australia16.jpg、権利表記なし、https://www.camopedia.org/index.php/Australia) の布の写真で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "dpdu-greygreen",
+    "name": "DPDU ペールグレーグリーン",
+    "nameEn": "DPDU Pale Grey Green",
+    "std": "DPDU (実測)",
+    "stdEn": "DPDU (measured)",
+    "code": "dpdu-2",
+    "hex": "#ab9e88",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-dpdu", "uniform"],
+      "country": ["au"]
+    },
+    "note": "淡い斑。DPCU のミッドグリーンに対応する",
+    "noteEn": "Pale spots. Corresponds to the mid green of the DPCU",
+    "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/dpdu.jpg 6 --core=3 --max-edge=600 --median=5 --chroma=3。参照は Camopedia「Australia」(Australia16.jpg、権利表記なし、https://www.camopedia.org/index.php/Australia) の布の写真で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "dpdu-palegrey",
+    "name": "DPDU ペールグレー",
+    "nameEn": "DPDU Pale Grey",
+    "std": "DPDU (実測)",
+    "stdEn": "DPDU (measured)",
+    "code": "dpdu-3",
+    "hex": "#ac9b90",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-dpdu", "uniform"],
+      "country": ["au"]
+    },
+    "note": "淡い斑。DPCU のオレンジブラウンに対応する",
+    "noteEn": "Pale spots. Corresponds to the orange brown of the DPCU",
+    "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/dpdu.jpg 6 --core=3 --max-edge=600 --median=5 --chroma=3。参照は Camopedia「Australia」(Australia16.jpg、権利表記なし、https://www.camopedia.org/index.php/Australia) の布の写真で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "dpdu-mauve",
+    "name": "DPDU モーヴグレー",
+    "nameEn": "DPDU Mauve Grey",
+    "std": "DPDU (実測)",
+    "stdEn": "DPDU (measured)",
+    "code": "dpdu-4",
+    "hex": "#9a8188",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-dpdu", "uniform"],
+      "country": ["au"]
+    },
+    "note": "藤色の斑。DPCU のミッドブラウンに対応する",
+    "noteEn": "Mauve spots. Corresponds to the mid brown of the DPCU",
+    "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/dpdu.jpg 6 --core=3 --max-edge=600 --median=5 --chroma=3。参照は Camopedia「Australia」(Australia16.jpg、権利表記なし、https://www.camopedia.org/index.php/Australia) の布の写真で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "dpdu-redbrown",
+    "name": "DPDU レッドブラウン",
+    "nameEn": "DPDU Red Brown",
+    "std": "DPDU (実測)",
+    "stdEn": "DPDU (measured)",
+    "code": "dpdu-5",
+    "hex": "#72422f",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-dpdu", "uniform"],
+      "country": ["au"]
+    },
+    "note": "最も暗い斑。DPCU のダークグリーンに対応する",
+    "noteEn": "Darkest spots. Corresponds to the dark green of the DPCU",
+    "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/dpdu.jpg 6 --core=3 --max-edge=600 --median=5 --chroma=3。参照は Camopedia「Australia」(Australia16.jpg、権利表記なし、https://www.camopedia.org/index.php/Australia) の布の写真で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
     "id": "jmsdf-digital-violet-blue",
     "name": "海自デジタル パープルブルー",
     "nameEn": "JMSDF Digital Violet Blue",

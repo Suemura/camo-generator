@@ -93,6 +93,7 @@ export type PresetKey =
   | "taz90"
   | "taz07"
   | "mut16"
+  | "dpdu"
   | "jmsdf_digital"
   | "rmn_digital"
   | "pcg_blue"

@@ -6216,6 +6216,210 @@
     "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <後期の布の部分> 4 --core=2 --max-edge=700 --median=5 --chroma=3)。参照は Camopedia「Japan_comp3.jpg」の 2nd (https://www.camopedia.org/index.php/Japan。使う範囲は camo.js のコメントに記載、透かしは除く) で、測色値ではない。色の呼び名は https://www.military-spec-an.com/entry/JGSDF1STcamouniformPXitemdeadstock による。画像はリポジトリに含めない"
   },
   {
+    "id": "jigsaw56-green",
+    "name": "ジグソー m/56 グリーン",
+    "nameEn": "Jigsaw m/56 Green",
+    "std": "ジグソー m/56 (実測)",
+    "stdEn": "Jigsaw m/56 (measured)",
+    "code": "jigsaw56-1",
+    "hex": "#47766a",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-jigsaw56", "uniform"],
+      "country": ["be"]
+    },
+    "note": "青みの緑。赤褐色とほぼ同じ面積",
+    "noteEn": "Bluish green. About the same area as the red brown",
+    "source": "app プリセット実測値 (src/core/camo.js、参照中央の透かしの帯 (y 280〜324) を除いた画像に node tools/extract-palette.mjs <画像> 6 --core=1 --max-edge=600 --median=3 --chroma=3)。参照は Camopedia「Belgium4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/3/3a/Belgium4.jpg)"
+  },
+  {
+    "id": "jigsaw56-redbrown",
+    "name": "ジグソー m/56 レッドブラウン",
+    "nameEn": "Jigsaw m/56 Red Brown",
+    "std": "ジグソー m/56 (実測)",
+    "stdEn": "Jigsaw m/56 (measured)",
+    "code": "jigsaw56-2",
+    "hex": "#8d6361",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-jigsaw56", "uniform"],
+      "country": ["be"]
+    },
+    "note": "緑・カーキと噛み合う大きな塊",
+    "noteEn": "Large shapes that interlock with the green and khaki",
+    "source": "app プリセット実測値 (src/core/camo.js、参照中央の透かしの帯 (y 280〜324) を除いた画像に node tools/extract-palette.mjs <画像> 6 --core=1 --max-edge=600 --median=3 --chroma=3)。参照は Camopedia「Belgium4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/3/3a/Belgium4.jpg)"
+  },
+  {
+    "id": "jigsaw56-khaki",
+    "name": "ジグソー m/56 カーキグリーン",
+    "nameEn": "Jigsaw m/56 Khaki Green",
+    "std": "ジグソー m/56 (実測)",
+    "stdEn": "Jigsaw m/56 (measured)",
+    "code": "jigsaw56-3",
+    "hex": "#b5ad6d",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-jigsaw56", "uniform"],
+      "country": ["be"]
+    },
+    "note": "黄みの強い明るい塊。白い縁は上と左の辺で目立つ",
+    "noteEn": "Bright yellowish shapes. The white edging is most visible on their upper and left sides",
+    "source": "app プリセット実測値 (src/core/camo.js、参照中央の透かしの帯 (y 280〜324) を除いた画像に node tools/extract-palette.mjs <画像> 6 --core=1 --max-edge=600 --median=3 --chroma=3)。参照は Camopedia「Belgium4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/3/3a/Belgium4.jpg)"
+  },
+  {
+    "id": "jigsaw56-black",
+    "name": "ジグソー m/56 ブラック",
+    "nameEn": "Jigsaw m/56 Black",
+    "std": "ジグソー m/56 (実測)",
+    "stdEn": "Jigsaw m/56 (measured)",
+    "code": "jigsaw56-4",
+    "hex": "#59575e",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-jigsaw56", "uniform"],
+      "country": ["be"]
+    },
+    "note": "境目に沿う帯状の影。写真では光沢と褪色で灰色寄りに写る",
+    "noteEn": "Shadow-like bands along the borders. Looks greyish in the photo because of sheen and fading",
+    "source": "app プリセット実測値 (src/core/camo.js、参照中央の透かしの帯 (y 280〜324) を除いた画像に node tools/extract-palette.mjs <画像> 6 --core=1 --max-edge=600 --median=3 --chroma=3)。参照は Camopedia「Belgium4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/3/3a/Belgium4.jpg)"
+  },
+  {
+    "id": "jigsaw56-white",
+    "name": "ジグソー m/56 ホワイト",
+    "nameEn": "Jigsaw m/56 White",
+    "std": "ジグソー m/56 (実測)",
+    "stdEn": "Jigsaw m/56 (measured)",
+    "code": "jigsaw56-5",
+    "hex": "#faf8ea",
+    "tags": {
+      "hue": "other",
+      "use": ["camo-jigsaw56", "uniform"],
+      "country": ["be"]
+    },
+    "note": "境目の細い線。最も明るい部分の実測で、色が飛んでいる可能性がある",
+    "noteEn": "Thin lines along the borders. Measured on the brightest part of the photo, so it may be overexposed",
+    "source": "app プリセット実測値 (src/core/camo.js、参照中央の透かしの帯 (y 280〜324) を除いた画像に node tools/extract-palette.mjs <画像> 6 --core=1 --max-edge=600 --median=3 --chroma=3)。参照は Camopedia「Belgium4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/3/3a/Belgium4.jpg)"
+  },
+  {
+    "id": "flachentarn58-greybeige",
+    "name": "フレッヒェンタルン グレーベージュ",
+    "nameEn": "Flächentarn Grey Beige",
+    "std": "フレッヒェンタルン (実測)",
+    "stdEn": "Flächentarn (measured)",
+    "code": "flachentarn58-1",
+    "hex": "#b4a29a",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-flachentarn58", "uniform"],
+      "country": ["dd"]
+    },
+    "note": "地色。別の布の写真では灰色に見える",
+    "noteEn": "Ground color. Looks neutral grey in a photo of another garment",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/flachentarn58.jpg 5 --max-edge=800 --core=3 --median=7 --chroma=3。5 色のうち 1 色は画像の透かしなので除く)。参照は Camopedia「DDR3.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f1/DDR3.jpg)"
+  },
+  {
+    "id": "flachentarn58-khakibrown",
+    "name": "フレッヒェンタルン カーキブラウン",
+    "nameEn": "Flächentarn Khaki Brown",
+    "std": "フレッヒェンタルン (実測)",
+    "stdEn": "Flächentarn (measured)",
+    "code": "flachentarn58-2",
+    "hex": "#9f8260",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-flachentarn58", "uniform"],
+      "country": ["dd"]
+    },
+    "note": "腕を伸ばしてつながる大きな塊。最大面積",
+    "noteEn": "Large branching patches that run together. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/flachentarn58.jpg 5 --max-edge=800 --core=3 --median=7 --chroma=3。5 色のうち 1 色は画像の透かしなので除く)。参照は Camopedia「DDR3.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f1/DDR3.jpg)"
+  },
+  {
+    "id": "flachentarn58-palegreen",
+    "name": "フレッヒェンタルン ペールグリーン",
+    "nameEn": "Flächentarn Pale Green",
+    "std": "フレッヒェンタルン (実測)",
+    "stdEn": "Flächentarn (measured)",
+    "code": "flachentarn58-3",
+    "hex": "#88977c",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-flachentarn58", "uniform"],
+      "country": ["dd"]
+    },
+    "note": "太くまとまった塊。茶と縁を接して並ぶ",
+    "noteEn": "Compact patches that sit edge to edge with the brown",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/flachentarn58.jpg 5 --max-edge=800 --core=3 --median=7 --chroma=3。5 色のうち 1 色は画像の透かしなので除く)。参照は Camopedia「DDR3.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f1/DDR3.jpg)"
+  },
+  {
+    "id": "flachentarn58-bluegreen",
+    "name": "フレッヒェンタルン ブルーグリーン",
+    "nameEn": "Flächentarn Blue Green",
+    "std": "フレッヒェンタルン (実測)",
+    "stdEn": "Flächentarn (measured)",
+    "code": "flachentarn58-4",
+    "hex": "#336852",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-flachentarn58", "uniform"],
+      "country": ["dd"]
+    },
+    "note": "地の上に単独で載る小さい塊。最も暗く、面積は最小",
+    "noteEn": "Small isolated patches on the ground color. Darkest and smallest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/flachentarn58.jpg 5 --max-edge=800 --core=3 --median=7 --chroma=3。5 色のうち 1 色は画像の透かしなので除く)。参照は Camopedia「DDR3.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f1/DDR3.jpg)"
+  },
+  {
+    "id": "vsr93-tan",
+    "name": "VSR-93 タン",
+    "nameEn": "VSR-93 Tan",
+    "std": "VSR-93 (実測)",
+    "stdEn": "VSR-93 (measured)",
+    "code": "vsr93-1",
+    "hex": "#bab396",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-vsr93", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "地色。縦の帯と、緑の中の小さい島として見える",
+    "noteEn": "Ground color. Shows as vertical bands and small islands inside the green",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <透かしの帯 y 284〜330 を除いた refs/private/vsr93.jpg> 3 --core --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Russia1.jpg」(https://www.camopedia.org/images/7/7f/Russia1.jpg、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "vsr93-green",
+    "name": "VSR-93 グリーン",
+    "nameEn": "VSR-93 Green",
+    "std": "VSR-93 (実測)",
+    "stdEn": "VSR-93 (measured)",
+    "code": "vsr93-2",
+    "hex": "#90a075",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-vsr93", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "最大面積。縦に長い塊がつながった面",
+    "noteEn": "Largest area. Vertical shapes joined into broad patches",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <透かしの帯 y 284〜330 を除いた refs/private/vsr93.jpg> 3 --core --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Russia1.jpg」(https://www.camopedia.org/images/7/7f/Russia1.jpg、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "vsr93-brown",
+    "name": "VSR-93 ブラウン",
+    "nameEn": "VSR-93 Brown",
+    "std": "VSR-93 (実測)",
+    "stdEn": "VSR-93 (measured)",
+    "code": "vsr93-3",
+    "hex": "#947e72",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-vsr93", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "最上層。二股に分かれた縦長の塊",
+    "noteEn": "Topmost layer. Forked vertical shapes",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs <透かしの帯 y 284〜330 を除いた refs/private/vsr93.jpg> 3 --core --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Russia1.jpg」(https://www.camopedia.org/images/7/7f/Russia1.jpg、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
     "id": "nfp_green-darkgreen",
     "name": "NFP グリーン ダークグリーン",
     "nameEn": "NFP Green Dark Green",
@@ -6410,9 +6614,9 @@
     "source": "app プリセット実測値 (src/core/camo.js、refs/private/nfp_green.jpg と nfp_navy.jpg の同じ位置の画素を組にして 8 色に分け、5×5 が同じ色の画素だけの中央値)。参照は Wikimedia Commons「M19 NFP Blue - Dutch pattern.jpg」(Defensie Nederlands、CC BY-SA 4.0) で、測色値ではない。画像はリポジトリに含めない"
   },
   {
-    "id": "nfp_navy-beige",
-    "name": "NFP ネイビー ベージュ",
-    "nameEn": "NFP Navy Beige",
+    "id": "nfp_navy-grey-beige",
+    "name": "NFP ネイビー グレーベージュ",
+    "nameEn": "NFP Navy Grey Beige",
     "std": "NFP ネイビー (実測)",
     "stdEn": "NFP Navy (measured)",
     "code": "nfp_navy-5",

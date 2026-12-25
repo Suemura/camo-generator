@@ -12,7 +12,15 @@ const FAST = KEYS.filter((k) => PRESETS[k].kind !== "quilt");
 /** 手法ごとに 1 つと、手法の中で別の経路を通るもの */
 const SAMPLES = [
   ...new Map(FAST.map((k) => [PRESETS[k].kind, k])).values(),
-  ...(["ucp", "m05", "platanenmuster", "erbsenmuster44", "telo_mimetico"] as const),
+  ...([
+    "ucp",
+    "m05",
+    "platanenmuster",
+    "erbsenmuster44",
+    "telo_mimetico",
+    "jigsaw56",
+    "flachentarn58",
+  ] as const),
 ] as PresetKey[];
 
 describe("基準寸法: 出力の画素数を変えても同じ絵", () => {

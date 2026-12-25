@@ -910,6 +910,42 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "1980s",
     svg: false,
   },
+  jigsaw56: {
+    label: { ja: "ジグソー m/56 風 (ベルギー)", en: "Jigsaw-inspired (Belgium m/56)" },
+    note: {
+      ja: "1956 年〜 5 色。緑・赤褐色・カーキの大きな塊がパズルのように噛み合い、境目に黒と白の縁が入る",
+      en: "1956– 5 colors. Large green, red-brown, and khaki shapes interlock like puzzle pieces, with black and white edging along the borders",
+    },
+    country: "be",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1950s",
+    svg: false,
+  },
+  flachentarn58: {
+    label: { ja: "フレッヒェンタルン風 (東ドイツ)", en: "Flächentarn-inspired (East Germany)" },
+    note: {
+      ja: "1950 年代後半〜 4 色。灰みの地に茶・淡緑・青緑の塊が並び、縁が花びらのように細かくちぎれる",
+      en: "Late 1950s– 4 colors. Brown, pale green, and blue-green patches on a greyish ground, with finely crumbled, petal-like edges",
+    },
+    country: "dd",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1950s",
+    svg: false,
+  },
+  vsr93: {
+    label: { ja: "VSR-93 風 (ロシア)", en: "VSR-93-inspired (Russia)" },
+    note: {
+      ja: "1990 年代 3 色。タンの地に、縦へ流れる緑と茶の塊。緑の面には先の細いタンの島が並ぶ",
+      en: "1990s 3 colors. Green and brown shapes flow vertically over tan, with slender tan islands inside the green",
+    },
+    country: "ru",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1990s",
+    svg: false,
+  },
   nfp_green: {
     label: { ja: "NFP グリーン風 (オランダ)", en: "NFP Green-inspired (Netherlands)" },
     note: {
@@ -925,8 +961,8 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
   nfp_navy: {
     label: { ja: "NFP ネイビー風 (オランダ海軍)", en: "NFP Navy-inspired (Dutch Navy)" },
     note: {
-      ja: "2020 年代〜 8 色。NFP グリーンと同じ図案の艦上用配色。青の濃淡にベージュの小斑が散る",
-      en: "2020s– 8 colors. NFP Green recolored for shipboard use, with beige specks over shades of blue",
+      ja: "2020 年代〜 8 色。NFP グリーンと同じ図案の艦上用配色。青の濃淡にグレーベージュの小斑が散る",
+      en: "2020s– 8 colors. NFP Green recolored for shipboard use, with grey-beige specks over shades of blue",
     },
     country: "nl",
     group: "other",

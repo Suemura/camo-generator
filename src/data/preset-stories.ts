@@ -869,6 +869,49 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       camopedia("Japan"),
     ],
   },
+  jigsaw56: {
+    summary: {
+      ja: "ベルギー軍が 1956 年に採用した迷彩の、最初の版。当初は主に空挺コマンド部隊が使い、のちに柄を変えながらベルギー軍全体へ広まった。",
+      en: "The first version of the camouflage adopted by the Belgian military in 1956. Paracommandos were its main users at first; it later spread across the Belgian forces in several revised versions.",
+    },
+    trivia: {
+      ja: "「ジグソー」は通称。改版を重ねて 60 年以上使われ、2022 年からマルチカムへの置き換えが始まった。",
+      en: "“Jigsaw” is a nickname. Revised several times, the family stayed in use for more than 60 years before MultiCam began to replace it in 2022.",
+    },
+    sources: [wikipedia("Jigsaw_camouflage")],
+  },
+  flachentarn58: {
+    summary: {
+      ja: "東ドイツの国家人民軍と内務省が 1950 年代後半から使った迷彩。採用年は 1956 年とする資料と 1958 年とする資料がある。1965 年からシュトリヒタルンへ置き換えられ、生地の生産は 1967 年に終わった。",
+      en: "Used by East Germany’s National People’s Army and Interior Ministry from the late 1950s. Sources give either 1956 or 1958 as the year of adoption. Strichtarn began to replace it in 1965, and production of the fabric ended in 1967.",
+    },
+    trivia: {
+      ja: "兵士の間では「ブルーメンタルン（花の迷彩）」、ほかに「ジャガイモ柄」とも呼ばれた。第二次大戦期の武装親衛隊の「オークの葉」柄を下敷きにしたとされる。",
+      en: "Soldiers called it “Blumentarn” (flower camouflage), and it is also known as the “potato pattern”. It is said to derive from the Waffen-SS “oak leaf” pattern of World War II.",
+    },
+    sources: [
+      { label: "Wikipedia (de): Flecktarn", url: "https://de.wikipedia.org/wiki/Flecktarn" },
+      { label: "Wikipedia (de): Splittertarn", url: "https://de.wikipedia.org/wiki/Splittertarn" },
+      wikipedia("List_of_military_clothing_camouflage_patterns"),
+    ],
+  },
+  vsr93: {
+    summary: {
+      ja: "ロシア軍が 1990 年代に広く使った 3 色迷彩。1991 年ごろに空挺軍などから配備が始まり、1994 年までに地上部隊の多くへ行き渡ったとされる。",
+      en: "A three-color camouflage worn widely by the Russian armed forces in the 1990s. It is said to have reached units such as the Airborne Forces around 1991 and most ground units by 1994.",
+    },
+    trivia: {
+      ja: "「VSR-93」は制式名ではなく、研究書から広まった呼び名とされる。ロシアでは縦向きの模様から「ヴェルチカルカ（縦柄）」とも呼ばれ、1998 年に模様が横向きのフローラが導入されて姿を消していった。",
+      en: "“VSR-93” is reportedly not an official name but one popularized by a reference book. Russians also called it “vertikalka” for its vertical shapes. It declined after Flora, whose shapes run horizontally, arrived in 1998.",
+    },
+    sources: [
+      camopedia("Russia"),
+      {
+        label: "Wikipedia (ru): Флора (камуфляж)",
+        url: "https://ru.wikipedia.org/wiki/Флора_(камуфляж)",
+      },
+    ],
+  },
   nfp_green: {
     summary: {
       ja: "オランダ応用科学研究機構（TNO）と国防省が共同で開発した迷彩。それまで軍が使っていた複数の迷彩を置き換えるために作られ、グリーンはヨーロッパの森林と市街地を想定する。",
@@ -886,8 +929,8 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       en: "The NFP color scheme for personnel serving aboard ships. The Belgian Navy joined the Dutch clothing project in 2021 and adopted the same pattern.",
     },
     trivia: {
-      ja: "オランダ国防省が公開した見本を重ねると、斑の形と位置はグリーンとほぼ一致し、違うのは色だけ。グリーンでは目立たない灰茶の小斑が、こちらでは明るいベージュになっている。",
-      en: "In the swatches published by the Dutch Ministry of Defence, the specks line up almost exactly with the green version; only the colors differ. The grey-brown specks that barely show in green become a bright beige here.",
+      ja: "オランダ国防省が公開した見本を重ねると、斑の形と位置はグリーンとほぼ一致し、違うのは色だけ。グリーンでは目立たない灰茶の小斑が、こちらでは明るいグレーベージュになっている。",
+      en: "In the swatches published by the Dutch Ministry of Defence, the specks line up almost exactly with the green version; only the colors differ. The grey-brown specks that barely show in green become a light grey-beige here.",
     },
     sources: [
       wikipedia("Netherlands_Fractal_Pattern"),
@@ -927,6 +970,7 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["multicam", "ucp"],
   ["pla07", "pla07_ocean"],
   ["splinter", "strichtarn"],
+  ["flachentarn58", "strichtarn"],
   ["flecktarn", "wuestentarn"],
   ["flecktarn", "m84"],
   ["flecktarn", "jgsdf2"],
@@ -961,6 +1005,7 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["splinter", "sumpfmuster43"],
   ["leibermuster45", "taz83"],
   ["jgsdf1", "jgsdf2"],
+  ["vsr93", "emr"],
   ["nfp_green", "nfp_navy"],
 ];
 

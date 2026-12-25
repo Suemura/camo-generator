@@ -70,6 +70,9 @@ export type PresetKey =
   | "m98no"
   | "leibermuster45"
   | "jgsdf1"
+  | "jigsaw56"
+  | "flachentarn58"
+  | "vsr93"
   | "nfp_green"
   | "nfp_navy";
 export interface PresetColor { name: string; hex: string; }

@@ -69,6 +69,11 @@ export function AboutEn() {
           {CREDITS.taz83Photographer}, <a href={LINKS.ccBy20}>CC BY 2.0</a>)
         </li>
         <li>
+          The ABU source map is indexed data derived from{" "}
+          <a href={LINKS.wikimediaAbu}>{CREDITS.abuFileTitle}</a> (photo by{" "}
+          {CREDITS.abuPhotographer}, public domain)
+        </li>
+        <li>
           The quilting method extends the idea of Efros &amp; Freeman (2001) Image Quilting to
           organically outlined patches
         </li>

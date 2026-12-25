@@ -10,6 +10,7 @@ export const LINKS = {
     "https://commons.wikimedia.org/wiki/File:Alpenflage_pants_-_front_(14439007577).jpg",
   wikimediaDpm:
     "https://commons.wikimedia.org/wiki/File:DPM_Combat_95_Camouflage_Material_MOD_45149982.jpg",
+  wikimediaAbu: "https://commons.wikimedia.org/wiki/File:ABU_camouflage.jpg",
   ccBy20: "https://creativecommons.org/licenses/by/2.0/",
   ccBy30: "https://creativecommons.org/licenses/by/3.0/",
   camogen: "https://github.com/glederrey/camogen",
@@ -31,6 +32,8 @@ export const CREDITS = {
   dpmPhotographer: "Cpl Adrian Harlen RLC",
   taz83FileTitle: "Alpenflage pants - front",
   taz83Photographer: "Andrew Toskin",
+  abuFileTitle: "ABU camouflage",
+  abuPhotographer: "TravisAF",
   oglNotice: "Contains public sector information licensed under the Open Government Licence v1.0",
   camogen: "camogen",
   awesomeDesignSkills: "awesome-design-skills",

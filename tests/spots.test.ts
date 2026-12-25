@@ -8,6 +8,7 @@
 //   - tileable:false でも完走する (トーラス前提のコードが非タイル時に落ちない)
 import { describe, expect, it } from "vitest";
 import { generate, genSpots, PRESETS, type PresetKey } from "../src/core/camo.js";
+import { previewSize } from "../src/lib/generate";
 
 const SEEDS = [1234, 777, 211025];
 const KEYS = (Object.keys(PRESETS) as PresetKey[]).filter((k) => PRESETS[k].kind === "spots");
@@ -183,6 +184,26 @@ describe("m98no (大きな塊を fuse / under / fit で作る)", () => {
     }
     expect(fills.length).toBeGreaterThan(1);
     expect(Math.min(...fills)).toBeLessThan(0.5);
+  });
+  it.each([
+    [1024, 1024, 1234, 5],
+    [1024, 1024, 211025, 10],
+    [2480, 3508, 777, 1],
+  ])("プレビューと書き出しで配置が同じ (%i×%i seed %i ×%i)", (w, h, seed, scale) => {
+    // 塗った画素数で配置を打ち切ると、寸法の丸めで部品が 1 個増減し、18〜33% の画素が別の色になる。
+    // 配置が同じなら、違うのは輪郭の画素化だけ
+    const p = previewSize(w, h, 768);
+    const small = generate("m98no", p.w, p.h, seed, scale).index;
+    const full = generate("m98no", w, h, seed, scale).index;
+    let diff = 0;
+    for (let y = 0; y < p.h; y++) {
+      const fy = Math.floor(((y + 0.5) * h) / p.h);
+      for (let x = 0; x < p.w; x++) {
+        const fx = Math.floor(((x + 0.5) * w) / p.w);
+        if (small[y * p.w + x] !== full[fy * w + fx]) diff++;
+      }
+    }
+    expect(diff / small.length).toBeLessThan(0.04);
   });
   it("under / fit を使うのは m98no だけ", () => {
     const has = KEYS.filter((k) =>

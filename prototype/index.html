@@ -983,7 +983,10 @@ function speckleGrow(grid, gw, gh, rng, {on, dot, density}, wrap){
 //   gap   = 崩れの間隔 (セル)。縁のどこを取ってもこの距離以内に崩れが 1 つあるように置く。
 //           乱数で縁の点を選ぶだけだと、たまたま選ばれない滑らかな区間が長く残る
 //   size  = 角片の一辺 (セル)。walk = 1 か所で連ねる角片の最大数 (1〜walk、少ない方に寄せる)。連なりが枝になる
-//   notch = 崩れのうち、外へ角片を足す代わりに内へ切れ込みを入れる割合。足す量と削る量が釣り合い、面積比が保たれる
+//   notch = 崩れのうち、外へ角片を足す代わりに内へ切れ込みを入れる割合。足す量と削る量を近づけ、面積の増えすぎを抑える
+//   切れ込み・色指定の無い角穴・smooth の削りは prev (この層を刷る直前) の色へ戻す。先に刷った同じ色の塊の上では
+//   同じ色に戻るので何も起きず、外への角片だけが付く。これは意図した挙動: 先の層の前まで戻すと、幅が角片
+//   数個分しかない小さい塊は切れ込みで裂け、中空の輪や細い筋になる
 //   loose = 縁の崩れ 1 か所あたりの離れた角片の数、in = 同じく内側の角穴の数。縁からの距離は reach まで、2 乗で縁側に寄せる
 //   smooth = 崩す前に 5×5 の多数決で縁をならす回数。成長の 1 セルの毛羽を消し、縁の段を角片の大きさに揃える
 //   hole / holeColors = 角穴の一辺と色 (候補から選ぶ)。色が無ければこの層を刷る前の色に戻す
@@ -1005,7 +1008,10 @@ function frayLayer(grid, prev, gw, gh, rng, wrap, L){
   const src = new Uint8Array(grid);   // 刷った角片から更に崩さないよう、縁と内外の判定は成長直後の形で行う
   const edge = [];
   for(let y=0;y<gh;y++) for(let x=0;x<gw;x++){
-    if(src[y*gw+x] === L.color && nbr4(src, gw, gh, x, y).some(c => c !== L.color)) edge.push(y*gw+x);
+    if(src[y*gw+x] !== L.color) continue;
+    // 非タイル時は画像の端の外を無視する (端まで続く塗りの切り口は縁ではない)
+    const out = (qx, qy)=> !(!wrap && (qx<0 || qx>=gw || qy<0 || qy>=gh)) && src[wrapI(qy,gh)*gw + wrapI(qx,gw)] !== L.color;
+    if(out(x-1,y) || out(x+1,y) || out(x,y-1) || out(x,y+1)) edge.push(y*gw+x);
   }
   if(!edge.length) return;
   for(let i=edge.length-1;i>0;i--){ const j = randInt(rng, 0, i+1); [edge[i], edge[j]] = [edge[j], edge[i]]; }
@@ -1081,7 +1087,7 @@ function genGrowth(w, h, seed, scale, P, opt={}){
   const sizeA = P.sizeByWidth ? gw*gw : A;
   const maxTries = P.sizeByWidth ? Math.ceil(4000 * Math.max(1, gh/gw)) : 4000;
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
-  let li = 0;
+  let li = 0;   // 進捗の表示専用。progress が無いと増えないので、生成には使わない
   for(const L of P.layers){
     if(progress) progress(0.8 * (li++) / P.layers.length);
     // 鎖は太さが一定なので、min / max のセル数は面積でなく長さとして扱う。スケールには 1 乗で追従させ、
@@ -1090,11 +1096,12 @@ function genGrowth(w, h, seed, scale, P, opt={}){
     const prev = L.fray ? new Uint8Array(grid) : null;
     // rough: 成長の進みやすさに場所ごとのむらを付ける {amp: 強さ, w / h: むらの幅と高さ (セル)}。
     // 既定の成長は前線がどの向きにも同じ速さで進むので、大きな塊ほど円に近づく。むらがあると進みにくい所が湾に、
-    // 進みやすい所が枝に残り、輪郭が入り組む。むらは塊と同じ比で縮める
+    // 進みやすい所が枝に残り、輪郭が入り組む。むらは塊と同じ比で縮める。
+    // 場は全層で共有する
     let rough;
     if(L.rough){
       const nx = Math.max(1, Math.round(gw*scale/L.rough.w)), ny = Math.max(1, Math.round(gh*scale/L.rough.h));
-      const field = new Float32Array(gw*gh), ns = (seed ^ 0x51ab) + li*977;
+      const field = new Float32Array(gw*gh), ns = seed ^ 0x51ab;
       for(let y=0;y<gh;y++) for(let x=0;x<gw;x++)
         field[y*gw+x] = pvnoise(x*nx/gw, y*ny/gh, nx, ny, ns) + 0.5*pvnoise(x*2*nx/gw, y*2*ny/gh, 2*nx, 2*ny, ns+13);
       rough = {amp: L.rough.amp, field};
@@ -4988,7 +4995,8 @@ const PRESETS = {
     //     cell 3 でも形は出るが、512px 基準の倍率でセルが割り切れない幅 (画面のプレビュー 768px) だけ格子数が変わり、
     //     プレビューと 1024px の書き出しが別の絵になる
     //   - 塊の輪郭は円や楕円にならず、横に流れながら枝分かれと湾入を繰り返す → rough (横長のむら) で成長を偏らせる
-    //   - 大きな塊のほかに、角片十数個分の小さい塊が混じる → 版ごとに小さい層を先に刷り、fray は大小まとめて掛ける
+    //   - 大きな塊のほかに、角片十数個分の小さい塊が混じる → 版ごとに小さい層を先に刷る。
+    //     大きい層の fray は小さい塊の縁にも角片を足すが、切れ込みは入れない (塊が裂けないように)
     name: 'M-MDU-10 (セルビア)', kind: 'growth', ref: 'm10rs',
     cell: 2, growDither: 0, growClean: true, sizeByWidth: true,
     layers: [

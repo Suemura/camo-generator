@@ -186,10 +186,41 @@ describe("genGrowth の fray", () => {
     const none = { ...M, layers: layers.map((l) => ({ ...l, rough: undefined })) };
     expect(run(zero, 1234).index).toEqual(run(none, 1234).index);
   });
-  it("プレビュー (768px) と書き出し (1024px) でセル格子が一致する", () => {
-    const small = generate("m10rs", 768, 768, 1234, 1).grid;
-    const large = generate("m10rs", 1024, 1024, 1234, 1).grid;
+  it("アプリと同じ progress ありの経路で、プレビュー (768px) と書き出し (1024px) のセル格子が一致する", () => {
+    const opt = { progress: () => {} };
+    const small = generate("m10rs", 768, 768, 1234, 1, opt).grid;
+    const large = generate("m10rs", 1024, 1024, 1234, 1, opt).grid;
     expect(small?.cellColor).toEqual(large?.cellColor);
+  });
+  it("非タイル生成では、画像の端まで続く塗りの切り口を縁とみなさない", () => {
+    // gap 0 / 1 セルの切れ込みだけにすると、縁と判定されたセルがすべて地へ戻る
+    const layer = { ...layers[0], fray: undefined };
+    const fray = { gap: 0, size: 1, walk: 1, notch: 1 };
+    const base = { ...M, growClean: false };
+    let checked = 0;
+    for (const seed of SEEDS) {
+      const opt = { tileable: false };
+      const before = run({ ...base, layers: [layer] }, seed, opt).grid;
+      const after = run({ ...base, layers: [{ ...layer, fray }] }, seed, opt).grid;
+      if (!before || !after) throw new Error("grid が無い");
+      const { gw, gh, cellColor: g } = before;
+      for (let y = 0; y < gh; y++) {
+        for (let x = 0; x < gw; x++) {
+          if (x > 0 && x < gw - 1 && y > 0 && y < gh - 1) continue;
+          const i = y * gw + x;
+          const inner = [
+            x > 0 ? i - 1 : i,
+            x < gw - 1 ? i + 1 : i,
+            y > 0 ? i - gw : i,
+            y < gh - 1 ? i + gw : i,
+          ];
+          if (!inner.every((j) => g[j] === 1)) continue;
+          checked++;
+          expect(after.cellColor[i]).toBe(1);
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(100);
   });
   it("非タイル生成でも決定的に動く", () => {
     const opt = { tileable: false };

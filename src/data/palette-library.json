@@ -8327,20 +8327,20 @@
     "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=6 --core=3 --max-edge=600 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真 Australia9.jpg で、布の測色値ではない。画像はリポジトリに含めない"
   },
   {
-    "id": "dpnu-olive-green",
-    "name": "DPNU オリーブグリーン",
-    "nameEn": "DPNU Olive Green",
+    "id": "dpnu-grey",
+    "name": "DPNU グレー",
+    "nameEn": "DPNU Grey",
     "std": "DPNU (実測)",
     "stdEn": "DPNU (measured)",
     "code": "dpnu-2",
-    "hex": "#666e63",
+    "hex": "#6d7072",
     "tags": {
-      "hue": "green",
+      "hue": "grey",
       "use": ["camo-dpnu", "uniform"],
       "country": ["au"]
     },
-    "note": "DPCU のミッドグリーンに当たる",
-    "noteEn": "In place of mid green in DPCU",
+    "note": "中間の灰。DPCU のミッドグリーンに当たる",
+    "noteEn": "Mid grey, in place of mid green in DPCU",
     "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=6 --core=3 --max-edge=600 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真 Australia9.jpg で、布の測色値ではない。画像はリポジトリに含めない"
   },
   {
@@ -8356,25 +8356,25 @@
       "use": ["camo-dpnu", "uniform"],
       "country": ["au"]
     },
-    "note": "広く続く明るい灰",
-    "noteEn": "Broad, continuous light grey",
+    "note": "明るい灰。DPCU のオレンジブラウンに当たる",
+    "noteEn": "Light grey, in place of orange brown in DPCU",
     "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=6 --core=3 --max-edge=600 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真 Australia9.jpg で、布の測色値ではない。画像はリポジトリに含めない"
   },
   {
-    "id": "dpnu-grey",
-    "name": "DPNU グレー",
-    "nameEn": "DPNU Grey",
+    "id": "dpnu-olive-green",
+    "name": "DPNU オリーブグリーン",
+    "nameEn": "DPNU Olive Green",
     "std": "DPNU (実測)",
     "stdEn": "DPNU (measured)",
     "code": "dpnu-4",
-    "hex": "#6d7072",
+    "hex": "#666e63",
     "tags": {
-      "hue": "grey",
+      "hue": "green",
       "use": ["camo-dpnu", "uniform"],
       "country": ["au"]
     },
-    "note": "他の色の間に挟まる中間の灰",
-    "noteEn": "Mid grey between the other colors",
+    "note": "DPCU のミッドブラウンに当たる",
+    "noteEn": "In place of mid brown in DPCU",
     "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=6 --core=3 --max-edge=600 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真 Australia9.jpg で、布の測色値ではない。画像はリポジトリに含めない"
   },
   {

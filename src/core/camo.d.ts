@@ -54,7 +54,8 @@ export type PresetKey =
   | "multicam"
   | "ocp"
   | "mtp"
-  | "telo_mimetico";
+  | "telo_mimetico"
+  | "sumpfmuster43";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
@@ -92,6 +93,8 @@ export function hasSources(key: PresetKey): boolean;
 export function generate(key: PresetKey, w: number, h: number, seed: number, scale: number, opt?: GenerateOptions): GenResult;
 /** 斑点配置エンジン本体。テストで P.dots など単一の knob を外した出力と比較する用途に公開している */
 export function genGrowth(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
+/** 幾何分割の本体。stipple などの単一の knob を外した出力と比較するテスト用 */
+export function genSplinter(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 export function genSpots(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 /** 2 色 lo < hi の中間を表す index (step 1..11、大きいほど hi 寄り)。n = 色数 (7 以下) */
 export function blendIndex(n: number, lo: number, hi: number, step: number): number;

@@ -1,12 +1,13 @@
 // 幾何ハードエッジ (genSplinter、スプリンター系) の構造不変条件。
 // 決定性スナップショットは「変わったか」しか見ないので、この手法が守るべき性質をここで固定する:
 //   - 面積比が P.frac に追従する (色割当の面積目標フィードバックの回帰ガード)
-//   - 雨線は splinter だけが持ち、色数を増やさない
+//   - 雨線を持つプリセットを固定し、色数を増やさない
+//   - 片側だけの網点の縁 (sumpfmuster43) が欠片除去で消えず、緑の側の輪郭を変えない
 //   - 雨線は欠片除去より後に描かれ、1px 幅のまま残る (描画順の回帰ガード)
 //   - opt.baseMax を参照しない (常に実寸生成。ハードエッジが拡大で階段化しないことの前提)
 //   - tileable:false でも完走する (トーラス前提のコードが非タイル時に落ちない)
 import { describe, expect, it } from "vitest";
-import { generate, PRESETS, type PresetKey } from "../src/core/camo.js";
+import { generate, genSplinter, PRESETS, type Preset, type PresetKey } from "../src/core/camo.js";
 
 const SEEDS = [1234, 777, 211025];
 const KEYS = (Object.keys(PRESETS) as PresetKey[]).filter((k) => PRESETS[k].kind === "splinter");
@@ -22,11 +23,8 @@ describe("genSplinter", () => {
     expect(KEYS.length).toBeGreaterThan(0);
   });
 
-  it("雨線を持つのは splinter だけ (他のプリセットへ波及していない)", () => {
-    expect(PRESETS.splinter.rain).toBeDefined();
-    for (const key of KEYS) {
-      if (key !== "splinter") expect(PRESETS[key].rain).toBeUndefined();
-    }
+  it("雨線を持つのは splinter と sumpfmuster43 だけ (他のプリセットへ波及していない)", () => {
+    expect(KEYS.filter((key) => PRESETS[key].rain)).toEqual(["splinter", "sumpfmuster43"]);
   });
 
   it("雨線の色は既存のインデックス内 (色数を増やさない)", () => {
@@ -87,5 +85,90 @@ describe("genSplinter", () => {
       }
     }
     expect(thin).toBeGreaterThan(1000);
+  });
+});
+
+describe("sumpfmuster43 の網点の縁", () => {
+  const [TAN, GREEN, BROWN] = [0, 1, 2];
+  const P: Preset = { ...PRESETS.sumpfmuster43, rain: undefined };
+  const gen = (p: Preset, size: number, scale: number, opt = {}) =>
+    genSplinter(size, size, 1234, scale, p, opt).index;
+  const plain = (size: number, scale: number) => gen({ ...P, stipple: undefined }, size, scale);
+  /** 4 近傍 (トーラス) の画素番号 */
+  const near = (i: number, w: number) => {
+    const n = w * w;
+    const x = i % w;
+    const y = i - x;
+    return [y + ((x + 1) % w), y + ((x + w - 1) % w), ((y - w + n) % n) + x, ((y + w) % n) + x];
+  };
+
+  it("stipple と assignW を持つのは sumpfmuster43 だけ", () => {
+    const all = Object.keys(PRESETS) as PresetKey[];
+    expect(all.filter((k) => PRESETS[k].stipple || PRESETS[k].assignW)).toEqual(["sumpfmuster43"]);
+  });
+
+  for (const scale of [0.4, 1, 10]) {
+    it(`scale ${scale}: 緑の多角形はそのままで、その外側にだけ点が残る`, () => {
+      const before = plain(512, scale);
+      const got = gen(P, 512, scale);
+      let dots = 0;
+      let lost = 0;
+      for (let i = 0; i < got.length; i++) {
+        if (before[i] === GREEN && got[i] !== GREEN) lost++;
+        if (before[i] !== GREEN && got[i] === GREEN) dots++;
+      }
+      expect(lost).toBe(0);
+      expect(dots / got.length).toBeGreaterThan(0.02);
+      // 中間色を作らない
+      expect([...new Set(got)].sort()).toEqual([TAN, GREEN, BROWN]);
+    });
+  }
+
+  it("赤褐色の面は帯で隔てられ、緑に直接触れない", () => {
+    const stipple = { ...(P.stipple as object), density: [0, 0] };
+    for (const scale of [0.4, 1, 2]) {
+      const a = gen({ ...P, stipple }, 512, scale);
+      let touch = 0;
+      a.forEach((v, i) => {
+        if (v === BROWN && near(i, 512).some((k) => a[k] === GREEN)) touch++;
+      });
+      expect(touch).toBe(0);
+    }
+  });
+
+  it("点の密度は緑との境目から内側へ向かって減る", () => {
+    const w = 768;
+    const got = gen(P, w, 0.7);
+    // 緑の面から 1px ずつ広げた輪ごとに、地色でない画素 (= 点) の割合を数える。帯の最小幅は約 19px
+    const seen = plain(w, 0.7).map((v) => (v === GREEN ? 1 : 0));
+    const share: number[] = [];
+    let front = [...seen.keys()].filter((i) => seen[i]);
+    for (let ring = 0; ring < 14; ring++) {
+      const next: number[] = [];
+      for (const i of front)
+        for (const k of near(i, w))
+          if (!seen[k]) {
+            seen[k] = 1;
+            next.push(k);
+          }
+      share.push(next.filter((i) => got[i] !== TAN).length / next.length);
+      front = next;
+    }
+    const mean = (a: number[]) => a.reduce((p, v) => p + v, 0) / a.length;
+    expect(mean(share.slice(0, 4))).toBeGreaterThan(mean(share.slice(5, 9)) + 0.05);
+    expect(mean(share.slice(5, 9))).toBeGreaterThan(mean(share.slice(10, 14)) + 0.05);
+  });
+
+  it("768px と 1024px で同じ多角形になる (色割当が画素数の丸めに左右されない)", () => {
+    const bare = { ...P, stipple: undefined };
+    for (const scale of [1, 2, 5]) {
+      const a = gen(bare, 768, scale);
+      const b = gen(bare, 1024, scale);
+      let same = 0;
+      for (let y = 0; y < 256; y++)
+        for (let x = 0; x < 256; x++)
+          if (a[y * 3 * 768 + x * 3] === b[y * 4 * 1024 + x * 4]) same++;
+      expect(same / 65536).toBeGreaterThan(0.93);
+    }
   });
 });

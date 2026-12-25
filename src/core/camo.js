@@ -1977,8 +1977,8 @@ function splinterCells(w, h, seed, S){
   // その値をクランプの上限にしても出力は変わらない
   const jitter = Math.min(S.jitter, 2.0);
   const wtVar = Math.min(S.wtVar, 1.0);
-  const nx = Math.max(2, Math.round(w / (cellR * u)));
-  const ny = Math.max(2, Math.round(h / (cellR * u)));
+  const nx = S.nx ?? Math.max(2, Math.round(w / (cellR * u)));
+  const ny = S.ny ?? Math.max(2, Math.round(h / (cellR * u)));
   const cw = w / nx, ch = h / ny;
   const n = nx * ny;
   const sx = new Float64Array(n), sy = new Float64Array(n), wt = new Float64Array(n);
@@ -2023,7 +2023,7 @@ function splinterCells(w, h, seed, S){
       area[best]++;
     }
   }
-  return { cell, area, n };
+  return { cell, area, n, nx, ny };
 }
 
 // セルの隣接グラフ (トーラス)。色割当が「隣接セルを同色にまとめて破片を大きくする」ために使う
@@ -2091,8 +2091,9 @@ function applyRain(index, w, h, seed, u, R, wrap){
   const seg = (R.len + R.gap) * u;
   const th = Math.max(1, Math.round((R.thick ?? 1) * u));
   // 線の太さは 1px より細くできないので、u が小さい (scale 大 / 小さいキャンバス) とき
-  // 間隔だけが縮んで雨線が塗り潰しになる。間隔の下限を太さの 4 倍に切り、被覆率を保つ
-  const nx = Math.max(1, Math.round(w / Math.max(R.spacing * u, 4 * th)));
+  // 間隔だけが縮んで雨線が塗り潰しになる。間隔の下限を太さの 4 倍に切り、被覆率を保つ。
+  // 倍率は R.floor (既定 4)。もともと間隔の広い雨線は 4 倍まで詰まると scale 大で濃くなるので、大きくする
+  const nx = Math.max(1, Math.round(w / Math.max(R.spacing * u, (R.floor ?? 4) * th)));
   const ny = Math.max(1, Math.round(h / seg));
   const cw = w / nx, ch = h / ny;
   const dens = R.density ?? 1, jit = R.jitter ?? 0.8;
@@ -2117,9 +2118,111 @@ function applyRain(index, w, h, seed, u, R, wrap){
   }
 }
 
+// 画素ごとの「color の画素までの距離」(px)。縦に最近の行を求め、横は放物線の下側包絡で厳密に求める (画素数に線形)。
+// wrap 時は左右を折り返して延長した行で計算するので、タイルの継ぎ目でも距離が切れない。color が無ければ全画素 Infinity
+function distanceTo(index, w, h, color, wrap){
+  const D = new Float32Array(w*h);
+  const g = new Float64Array(w*h).fill(Infinity);
+  for(let x=0;x<w;x++){
+    // 2 周走査して、上端 (下端) の画素にも反対側からの距離を行き渡らせる
+    for(let pass=0;pass<2;pass++){
+      let d = Infinity;
+      for(let k=0;k<(wrap ? 2*h : h);k++){
+        const y = pass ? h - 1 - k%h : k%h, i = y*w + x;
+        d = index[i] === color ? 0 : d + 1;
+        if(d < g[i]) g[i] = d;
+      }
+    }
+  }
+  const pad = wrap ? (w >> 1) + 1 : 0, m = w + 2*pad;
+  const f = new Float64Array(m), v = new Int32Array(m), z = new Float64Array(m + 1);
+  for(let y=0;y<h;y++){
+    let k = -1;
+    for(let q=0;q<m;q++){
+      const gq = g[y*w + wrapI(q - pad, w)];
+      f[q] = gq*gq;
+      if(f[q] === Infinity) continue;
+      let s = -Infinity;
+      while(k >= 0){
+        s = (f[q] + q*q - f[v[k]] - v[k]*v[k]) / (2*(q - v[k]));
+        if(s > z[k]) break;
+        k--;
+      }
+      if(k < 0) s = -Infinity;
+      v[++k] = q; z[k] = s;
+    }
+    const top = k;
+    k = 0;
+    for(let x=0;x<w;x++){
+      if(top < 0){ D[y*w + x] = Infinity; continue; }
+      const q = x + pad;
+      while(k < top && z[k+1] <= q) k++;
+      D[y*w + x] = Math.sqrt((q - v[k])*(q - v[k]) + f[v[k]]);
+    }
+  }
+  return D;
+}
+
+// 片側だけの網点の縁 (Sumpfmuster 43)。from (緑) の面に接する多角形の縁を、幅 width の帯に置き換える。
+// 帯は ground (地の黄褐色) の上に点を打ったもので、点の密度は緑との境目で最大、内側へ向かって減る:
+//   - 緑の側は元の多角形の直線がそのまま残って硬く、内側だけがぼける
+//   - 帯の内側の端は、多角形を縮めた形の硬い輪郭になる (赤褐色が一回り小さく、黄褐色に縁取られて見える)
+// 中間色は使わず、点の有無だけで濃淡を作るので、index は colors の範囲に収まる。
+// P.stipple: {from, ground, width, skew, pitch, density, own} — 長さは 512px・scale 1.0 基準 px
+//   skew [x, y]: 帯の幅を向きで変える。縮める円の中心をずらすので、|skew| < width なら帯は途切れない
+//   density [外, 内]: 点の打たれる確率。own: 赤褐色の多角形の帯で、緑ではなく元の色の点になる割合
+function applyStipple(index, w, h, seed, u, E, wrap){
+  const D = distanceTo(index, w, h, E.from, wrap);
+  const band = E.width * u;
+  const ox = Math.round(E.skew[0] * u), oy = Math.round(E.skew[1] * u);
+  const src = index.slice();
+  // depth: 帯の中での位置 0 (緑との境目) .. 1 (内側の端)。帯の外は -1
+  const depth = new Float32Array(w*h).fill(-1);
+  for(let y=0;y<h;y++){
+    const yy = wrap ? wrapI(y + oy, h) : Math.min(h-1, Math.max(0, y + oy));
+    for(let x=0;x<w;x++){
+      const i = y*w + x;
+      if(src[i] === E.from) continue;
+      const xx = wrap ? wrapI(x + ox, w) : Math.min(w-1, Math.max(0, x + ox));
+      const d = D[yy*w + xx];
+      if(d >= band) continue;
+      depth[i] = D[i] / (D[i] + band - d);
+      index[i] = E.ground;
+    }
+  }
+  // 点は格子に 1 つずつ置き、位置を散らす。閾値はブルーノイズなので、薄い所でも固まらず、縞にもならない。
+  // 格子の間隔は 2px を下限にする: それより細かいと点が画素より小さくなり、白色ノイズに見える
+  const pitch = Math.max(2, E.pitch * u);
+  const nx = Math.max(2, Math.round(w / pitch)), ny = Math.max(2, Math.round(h / pitch));
+  const cw = w / nx, ch = h / ny, blue = blueNoise();
+  for(let gy=0;gy<ny;gy++){
+    for(let gx=0;gx<nx;gx++){
+      const cx = (gx + 0.5 + 0.7*(hash2(gx, gy, seed ^ 0x4d17) - 0.5)) * cw;
+      const cy = (gy + 0.5 + 0.7*(hash2(gx, gy, seed ^ 0x2e93) - 0.5)) * ch;
+      const px = Math.floor(cx), py = Math.floor(cy), c = py*w + px;
+      // 中心が緑側にある点も帯へはみ出す分を打つ。省くと境目のすぐ内側だけ点が抜けて、明るい筋になる
+      const t = src[c] === E.from ? 0 : depth[c];
+      if(t < 0 || blue[(gy & 63)*64 + (gx & 63)] >= E.density[0] + (E.density[1] - E.density[0])*t) continue;
+      const ink = src[c] !== E.ground && hash2(gx, gy, seed ^ 0x63b5) < E.own ? src[c] : E.from;
+      const r = pitch * (0.42 + 0.2*hash2(gx, gy, seed ^ 0x18c1));
+      for(let y=Math.floor(cy - r); y<=cy + r; y++){
+        for(let x=Math.floor(cx - r); x<=cx + r; x++){
+          const dx = x + 0.5 - cx, dy = y + 0.5 - cy;
+          if((x !== px || y !== py) && dx*dx + dy*dy > r*r) continue;
+          if(!wrap && (x < 0 || y < 0 || x >= w || y >= h)) continue;
+          const i = wrapI(y, h)*w + wrapI(x, w);
+          if(depth[i] >= 0) index[i] = ink;   // 帯の外へはみ出した分は塗らない (緑側と内側の輪郭を硬く保つ)
+        }
+      }
+    }
+  }
+}
+
 // P.cellR (セル間隔) / jitter (格子ジッタ) / wtVar (重みの散らし = 鋭角の出方) /
 // aniso・tilt (全体異方フレーム) / merge (隣接セルの統合の強さ) / frac (面積比) /
 // minFrag (欠片除去閾値 px²) / rain (雨線。無ければ描かない) で図案を決める。
+// cells: 多角形へ割り当てる面積比。後の版 (stipple / rain) が面積を変える図案だけ frac と別に持つ (既定は frac)。
+// stipple: 片側だけの網点の縁 (無ければ描かない)。assignW: 色割当に使う下絵の幅 (無ければ実寸)
 // ソース図案を持たず計算量が画素数に線形なので opt.baseMax は参照せず常に実寸で生成する
 // (縮小生成 → 拡大の経路を通らないため、ハードエッジが最近傍拡大で階段化する問題が起きない)
 export function genSplinter(w, h, seed, scale, P, opt={}){
@@ -2131,11 +2234,15 @@ export function genSplinter(w, h, seed, scale, P, opt={}){
     jitter: P.jitter ?? 0.9, wtVar: P.wtVar ?? 0.5,
     aniso: P.aniso ?? 1, tilt: P.tilt ?? 0,
   };
-  const { cell, area, n } = splinterCells(w, h, seed, S);
+  const { cell, area, n, nx, ny } = splinterCells(w, h, seed, S);
   if(progress) progress(0.6);
-  const adj = cellAdjacency(cell, w, h, n, wrap);
+  // 色割当は面積の不足をわずかな差で比べるので、画素数の丸めだけで選ばれる色が変わり、出力サイズごとに別の絵になる。
+  // assignW があれば、面積と隣接をその幅の下絵で数える (格子の分割数 nx / ny をそろえるので、セルの番号はそのまま対応する)
+  const aw = P.assignW ?? w, ah = P.assignW ? Math.max(1, Math.round(h * aw / w)) : h;
+  const ref = aw === w ? { cell, area } : splinterCells(aw, ah, seed, {...S, u: (aw/512) / scale, nx, ny});
+  const adj = cellAdjacency(ref.cell, aw, ah, n, wrap);
   if(progress) progress(0.75);
-  const col = assignCellColors(area, adj, n, seed, P.frac, P.merge ?? 0.5, w*h);
+  const col = assignCellColors(ref.area, adj, n, seed, P.cells ?? P.frac, P.merge ?? 0.5, aw*ah);
   const out = new Uint8Array(w*h);
   for(let i=0;i<w*h;i++) out[i] = col[cell[i]];
   if(progress) progress(0.9);
@@ -2147,6 +2254,8 @@ export function genSplinter(w, h, seed, scale, P, opt={}){
       if(!cleanupFragments(out, w, h, minArea, wrap, P.frac.length)) break;
     }
   }
+  // 点も欠片と見分けがつかないので、雨線と同じく欠片除去の後に打つ
+  if(P.stipple) applyStipple(out, w, h, seed, u, P.stipple, wrap);
   if(P.rain) applyRain(out, w, h, seed, u, P.rain, wrap);
   if(progress) progress(1);
   return {type:'splinter', w, h, index: out};
@@ -4606,6 +4715,37 @@ export const PRESETS = {
         {ink:'brush', n:3.5, len:[240,360], r:[50,70], slope:[-.5,-.05], lobes:.45, gap:460}]},
       {color:0, ripple:3, round:10, cover:.13, avoid:1, draw:[
         {ink:'brush', n:3.6, len:[280,480], r:[19,40], slope:[-.6,-.1], branch:.9, lobes:.4, gap:480}]},
+    ],
+  },
+  // ズンプフムスター 43 風 (ドイツ 1943)。スプリンターの直線多角形を引き継ぎ、縁の片側だけを網点でぼかした図案。識別点:
+  //   - 緑が最大面積で、赤褐色は小さい (スプリンターと色の比が逆)。黄褐色は地色で、無地の面としても残る
+  //   - 緑との境目に沿って黄褐色の帯があり、そこへ打たれた点が内側へ向かって減る。緑の側の輪郭は硬い直線のまま
+  //   - 赤褐色は帯の内側に一回り小さく収まり、緑とは直接触れない。黄褐色の面とは硬い辺で接する
+  //   - 全面に細い縦線が重なる。緑の上でも一段暗く見えるので、緑とは別の色にする
+  sumpfmuster43: {
+    name: 'ズンプフムスター 43 風 (ドイツ)', kind: 'splinter', ref: 'sumpfmuster43',
+    // cellR 56 / merge 0: 小さいセルを多数まとめると輪郭が波打つので、大きいセルを 1〜3 個だけつなげて長い直線を残す。
+    // aniso / tilt: 斜めに伸ばして鋭い先端を増やす。参照 1 辺 (600px) を約 300px で描く寸法 (画面に約 1.7 倍の範囲)
+    // minFrag: 細い楔は帯だけの筋になって紐に見えるので、面積の下限を大きく取る
+    cellR: 56, jitter: 2, wtVar: 0.85, aniso: 1.45, tilt: 0.5, merge: 0, minFrag: 1500,
+    // assignW: 768px のプレビューと 1024px の書き出しで同じ絵にする
+    assignW: 512,
+    // cells: 帯と雨線を重ねる前の多角形の比。赤褐色の約 4 割が帯になる分を見込む
+    cells: [0.18, 0.49, 0.33],
+    // 実測は黄褐色 0.24 / 緑 0.53 / 赤褐色 0.23 (雨線を含む)。雨線の実測は暗い側の画素で 0.06
+    //   node tools/gen-src.mjs <透かしの帯を除いた参照> /dev/null 3 X --median=7 --chroma=3 --blur=1.5
+    frac: [0.24, 0.51, 0.19, 0.06],
+    // own: 赤褐色の多角形の帯は、参照でも緑だけでなく赤褐色の点が混じる
+    stipple: {from: 1, ground: 0, width: 17, skew: [6, -5], pitch: 1.7, density: [0.85, 0.04], own: 0.4},
+    rain: {color: 3, spacing: 11, len: 34, gap: 14, thick: 1.3, density: 0.85, jitter: 0.9, floor: 9},
+    // 実測: 中央の透かし (y 284〜330) を除いた参照に対して
+    //   node tools/extract-palette.mjs <除いた参照> 3 --core --max-edge=600 --median=7 --chroma=3 --blur=1.5
+    // 雨線は細くて k-means では出ないので、左右 5px より 22% 以上暗い画素の中央値 (縦 7px 平均)
+    colors: [
+      {name:'タン',           hex:'#a98f64'},
+      {name:'グリーン',       hex:'#8c805a'},
+      {name:'レッドブラウン', hex:'#7b5c43'},
+      {name:'ダークオリーブ', hex:'#64543a'},
     ],
   },
 };

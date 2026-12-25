@@ -11,7 +11,8 @@ import numpy as np
 from lib import *
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-from props import box, ribbon, ribbon2, tube
+from props import box, ribbon, ribbon2
+from zipper import Zipper, bartack, box_x, buckle, frame, ladder, smooth_line as smooth, unit
 
 W, H = 0.325, 0.475
 DEPTH_LO, DEPTH_HI = 0.165, 0.125  # 本体の厚み (底 / 頂部)
@@ -122,7 +123,7 @@ class Sewn:
     def seam(self, B, idx, toward, off=0.005):
         """縫い目に沿ったステッチ。toward: 縫い代のある側の点"""
         i = self.w[np.asarray(idx)]
-        p, q = self.X[i], self.N[i]
+        p, q = smooth(self.X[i], 4), smooth(self.N[i], 4)  # 頂点ごとの凹凸を拾うと縫い目が波打つ
         t = np.gradient(p, axis=0)
         s = np.cross(q, t)
         s /= np.maximum(np.linalg.norm(s, axis=1, keepdims=True), 1e-9)
@@ -255,29 +256,6 @@ def flap():
     return S
 
 
-def buckle(B, c, along, n, w=0.025):
-    """差し込みバックル。along: ストラップの向き (受け側 → 差し込み側)"""
-    along, n = np.array(along, float), np.array(n, float)
-    along /= np.linalg.norm(along)
-    n -= along * (n @ along)
-    n /= np.linalg.norm(n)
-    R = np.stack([np.cross(n, along), n, along], 1)
-    at = lambda x, y, z: np.asarray(c) + R @ np.array([x, y, z])
-    h = w / 2 + 0.0042
-    box(B, "buckle", at(0, 0.0045, -0.0135), (h, 0.0048, 0.0125), 0.003, R, k=3)
-    box(B, "buckle", at(0, 0.0045, 0.0175), (h, 0.0042, 0.009), 0.0026, R, k=3)
-    for sg in (1, -1):
-        box(B, "buckle", at(sg * (h - 0.0025), 0.0045, 0.0045), (0.0032, 0.0038, 0.0085), 0.002, R, k=3)
-    box(B, "buckle", at(0, 0.0045, 0.0045), (0.0036, 0.003, 0.0085), 0.0015, R, k=3)
-
-
-def smooth(P, it):
-    P = P.copy()
-    for _ in range(it):
-        P[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4
-    return P
-
-
 def taut(s, h):
     """張ったテープは凹みに沿わず、上側の凸包になる"""
     hull = []
@@ -314,9 +292,6 @@ def pad(B, P, N, width, thick):
 
 def backpack(out):
     body, pock, hood = main_body(), pocket(), flap()
-    B = Build()
-    for S in (body, pock, hood):
-        S.emit(B)
     trees = [BVHTree.FromPolygons(S.X.tolist(), S.WF.tolist()) for S in (body, pock, hood)]
 
     def hit(o, d, which=(0, 1, 2)):
@@ -328,6 +303,23 @@ def backpack(out):
         if best and best[1] @ np.array(d) > 0:
             best = (best[0], -best[1], best[2])
         return best
+
+    # ファスナーの道筋。この下の布は平らにならしてから出力する
+    P, N = [], []
+    for a in np.linspace(-0.62, np.pi + 0.62, 150):
+        dx, dz = math.cos(a), math.sin(a)
+        c, n, _ = hit(np.array([dx * 0.5, front_y(H * 0.8) * 0.5, 0.33 + dz * 0.5]), (-dx, 0, -dz), (0,))
+        P.append(c)
+        N.append(n)
+    main = Zipper(body, smooth(P, 8), unit(smooth(N, 20)))
+    h = [hit((x, -0.7, FLAP_Z - 0.036), (0, 1, 0), (1,)) for x in np.linspace(0.128, -0.128, 70)]
+    front_zip = Zipper(pock, smooth([q[0] for q in h], 8), unit(smooth([q[1] for q in h], 20)))
+    main.flatten()
+    front_zip.flatten()
+    trees[0], trees[1] = main.tree, front_zip.tree
+    B = Build()
+    for S in (body, pock, hood):
+        S.emit(B)
 
     # 縫い目
     mid = np.array([0, 0, H * 0.5])
@@ -371,9 +363,8 @@ def backpack(out):
         for c in ts:
             j = int(np.argmin(np.abs(s - c)))
             w = np.cross(N[j], t[j])
-            for o in (-0.0012, 0.0012):
-                a = P[j] + t[j] * o + N[j] * 0.0015
-                B.stitches(np.array([a - w * 0.0115, a + w * 0.0115]), np.repeat(N[j][None], 2, 0), pitch=0.0026, dash=0.0022)
+            a = P[j] + N[j] * 0.0016
+            bartack(B, a - w * 0.0112, a + w * 0.0112, N[j])
 
     # 前から見て左→右、テープの上下がそろう向きに点を並べる
     pals([(x, -0.7, 0.418 + 0.004 * math.cos(x * 9)) for x in np.linspace(0.118, -0.118, 60)], (0, 1, 0), (0,), first=0.0048)
@@ -400,6 +391,8 @@ def backpack(out):
                 if sg > 0:
                     p, q = p[::-1], q[::-1]
                 ribbon(B, p, q, 0.0254, 0.0016, shift=(0.1, z))
+            j = 3  # 背側の付け根
+            box_x(B, frame(P[j + 3], P[j + 6] - P[j], N[j + 3]), 0.009, 0.0205, 0.0019)
             j = int(np.argmin(np.abs(ys - yb)))
             buckle(B, P[j], P[j - 1] - P[j + 1], N[j])
             # 余ったテープの折り返し
@@ -415,9 +408,10 @@ def backpack(out):
         h = [hit((sx, -0.7, max(z, FLAP_Z + 0.004)), (0, 1, 0), (2,)) for z in zs]
         P = np.array([[sx, q[0][1] - 0.0045 * min(1, (0.268 - z) / 0.02 + 0.3), z] for q, z in zip(h, zs)])
         ribbon(B, smooth(P, 4), np.repeat(front[None], 24, 0), 0.0254, 0.0016, shift=(0.5, sx))
-        for z in (0.262, 0.243):
-            y = np.interp(-z, -zs, P[:, 1]) - 0.0018
-            B.stitches(np.array([[sx - 0.0115, y, z], [sx + 0.0115, y, z]]), np.repeat(front[None], 2, 0), pitch=0.0026, dash=0.0022)
+        P = smooth(P, 4)
+        a = np.array([sx, np.interp(-0.253, -zs, P[:, 1]), 0.253])
+        t = P[12] - P[4]
+        box_x(B, frame(a, t, [0, t[2], -t[1]]), 0.018, 0.0205, 0.0019)
         zc = FLAP_Z - 0.034
         zs = np.linspace(zc - 0.018, 0.022, 50)
         Q = np.array([hit((sx, -0.7, z), (0, 1, 0), (1,))[0] for z in zs])
@@ -436,35 +430,17 @@ def backpack(out):
         j = 34
         box(B, "webbing", Q[j] + N[j] * 0.0016, (0.0148, 0.0024, 0.0095), 0.0015, k=3)
 
-    # ポケットのファスナーの引き手 (フタの下から覗くひも)
+    # 本体のファスナー: まちの中央を越える。スライダー 2 個を頂部で突き合わせて閉じた状態
+    main.build(B)
+    mid_s = main.len / 2
     for sg in (1, -1):
-        q = hit((sg * 0.022, -0.7, FLAP_Z - 0.02), (0, 1, 0), (1,))[0]
-        for o in (-0.0028, 0.0028):
-            tube(B, "webbing", bezier([sg * 0.02 + o, q[1] - 0.004, FLAP_Z + 0.004], [sg * 0.026 + o, q[1] - 0.009, FLAP_Z - 0.012], [sg * 0.034 + o, q[1] - 0.009, FLAP_Z - 0.026], [sg * 0.043 + o, q[1] - 0.004, FLAP_Z - 0.044], 14), 0.0019, 8)
-    # ポケット上部のファスナー覆い
-    pz = FLAP_Z - 0.036
-    h = [hit((x, -0.7, pz), (0, 1, 0), (1,)) for x in np.linspace(0.128, -0.128, 70)]
-    P = smooth(np.array([q[0] + q[1] * 0.0008 for q in h]), 6)
-    ribbon(B, P, smooth(np.array([q[1] for q in h]), 20), 0.016, 0.0011, shift=(0.2, 0.2))
-
-    # 本体のファスナー: まちの中央を越える歯と、2 本の引き手
-    zy = lambda z: front_y(z) * 0.5
-    ang = np.linspace(-0.62, np.pi + 0.62, 150)
-    P, N = [], []
-    for a in ang:
-        dx, dz = math.cos(a), math.sin(a)
-        o = np.array([dx * 0.5, zy(H * 0.8), 0.33 + dz * 0.5])
-        c, n, _ = hit(o, (-dx, 0, -dz), (0,))
-        P.append(c)
-        N.append(n)
-    P, N = smooth(np.array(P), 8), smooth(np.array(N), 20)
-    N /= np.linalg.norm(N, axis=1, keepdims=True)
-    ribbon(B, P[::-1] + N[::-1] * 0.0006, N[::-1], 0.03, 0.001, shift=(0.3, 0.9))
-    ribbon_teeth(B, P, N)
-    top = P[len(P) // 2] + [0, 0, 0.003]
+        side = np.array([-sg * 1.0, 0, 0]) if main.T[len(main.T) // 2][0] < 0 else np.array([sg * 1.0, 0, 0])
+        main.slider(B, mid_s + sg * 0.0098, sg, side + [0, -0.42, 0], side * 0.15 + [0, -1.0, -0.5])
+    # 前ポケットのファスナー: フタの下から覗く
+    front_zip.build(B)
     for sg in (1, -1):
-        box(B, "metal", top + [sg * 0.012, 0, 0.0025], (0.007, 0.0045, 0.003), 0.0015, k=3)
-        tube(B, "webbing", bezier(top + [sg * 0.012, -0.004, 0.004], top + [sg * 0.02, -0.02, 0.018], top + [sg * 0.03, -0.045, 0.012], top + [sg * 0.034, -0.058, 0.004], 16), 0.0022, 8)
+        side = np.array([sg * 1.0, 0, 0]) if front_zip.T[0][0] > 0 else np.array([-sg * 1.0, 0, 0])
+        front_zip.slider(B, front_zip.len / 2 + sg * 0.0098, sg, side * 0.55 + [0, 0, -1.0], side * 0.1 + [0, 0, -1.0], cord=0.02)
 
     # 背面: 持ち手・肩ひも・胸ひも
     hx = 0.05
@@ -496,8 +472,7 @@ def backpack(out):
         # 肩ひもの先: 調整バックル → テープ → 底の角
         e = c[-1] + n[-1] * 0.004
         along = t[-1] / np.linalg.norm(t[-1])
-        fr = np.stack([np.cross(n[-1], along), n[-1], along], 1)
-        box(B, "buckle", e + along * 0.008, (0.0165, 0.004, 0.013), 0.0025, fr, k=3)
+        ladder(B, e + along * 0.008, along, n[-1])
         foot = np.array([sg * (W / 2 - 0.006), -0.012, 0.03])
         q = bezier(e + along * 0.014, e + along * 0.075, foot + [sg * 0.03, 0.06, -0.012], foot, 40)
         q[:, 2] = np.maximum(q[:, 2], 0.0145)
@@ -519,28 +494,8 @@ def backpack(out):
     ribbon2(B, q, np.repeat(np.array([[0, 1.0, 0.1]]), 50, 0), 0.0254, 0.0018)
     buckle(B, q[25] + [0, 0.0012, 0], [1, 0, 0], [0, 1, 0.1])
     for p, sg in ((left, -1), (right, 1)):
-        box(B, "buckle", p + [0, 0.0015, 0], (0.019, 0.0035, 0.0165), 0.0025, k=3)
+        ladder(B, p + [0, 0.0015, 0], [0, 0, 1.0], [0, 1.0, 0], 0.0254, 0.030)
     B.bake_ao(rays=80, dist=0.09)
     B.write(out)
     return B
 
-
-def ribbon_teeth(B, P, N):
-    """コイルではなく粒の見える樹脂ファスナー"""
-    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
-    m = int(s[-1] / 0.0036)
-    at = np.linspace(0, s[-1], m)
-    p = np.stack([np.interp(at, s, P[:, k]) for k in range(3)], 1)
-    n = np.stack([np.interp(at, s, N[:, k]) for k in range(3)], 1)
-    t = np.gradient(p, axis=0)
-    t /= np.linalg.norm(t, axis=1, keepdims=True)
-    y = np.cross(n, t)
-    c = np.array([(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0), (-0.7, -0.7, 1), (0.7, -0.7, 1), (0.7, 0.7, 1), (-0.7, 0.7, 1)])
-    v = p[:, None] + t[:, None] * (c[:, :1] * 0.0011)[None] + y[:, None] * (c[:, 1:2] * 0.0032)[None] + n[:, None] * (0.0014 + c[:, 2:] * 0.0016)[None]
-    f = np.array([(4, 5, 6), (4, 6, 7), (0, 1, 5), (0, 5, 4), (1, 2, 6), (1, 6, 5), (2, 3, 7), (2, 7, 6), (3, 0, 4), (3, 4, 7)])
-    fa = (f[None] + np.arange(m)[:, None, None] * 8).reshape(-1, 3)
-    vv = v.reshape(-1, 3)
-    fn = np.cross(vv[fa[0, 1]] - vv[fa[0, 0]], vv[fa[0, 2]] - vv[fa[0, 0]])
-    if fn @ n[0] < 0:
-        fa = fa[:, ::-1]
-    B.add("plastic", vv, fa, occlude=False)

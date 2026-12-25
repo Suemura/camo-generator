@@ -975,6 +975,99 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       },
     ],
   },
+  bme: {
+    summary: {
+      ja: "フランス軍が 2022 年に発表した汎用迷彩。名称は「多環境迷彩」を意味する。森林用と砂漠用に分かれていた従来の 2 種類を 1 つに置き換えるもので、部隊への支給は 2024 年 12 月開始と報じられた。",
+      en: "A general-purpose camouflage unveiled by the French military in 2022. The name means “multi-environment camouflage”. It replaces separate woodland and desert patterns, with issue to units reported to begin in December 2024.",
+    },
+    trivia: {
+      ja: "自然物のような形に混じる三角形は、「スコルピオン」迷彩から着想を得たもの。色数は 6 色とされ、雪の多い地域向けの版も予定されていると報じられた。",
+      en: "The triangles among its natural shapes were inspired by the “Scorpion” camouflage. It is described as a six-color design, and a version for snowy areas was reported to be planned.",
+    },
+    sources: [
+      {
+        label: "Forces Operations Blog (2024-11-22)",
+        url: "https://www.forcesoperations.com/debut-de-deploiement-imminent-pour-le-bariolage-multi-environnement/",
+      },
+      {
+        label: "Zone Militaire (2022-05-12)",
+        url: "https://www.opex360.com/2022/05/12/larmee-de-terre-adopte-un-bariolage-passif-multi-environnement-pour-les-treillis-de-ses-soldats/",
+      },
+      {
+        label: "Terre Mag (ministère des Armées)",
+        url: "https://www.terremag.defense.gouv.fr/enquetes/tim-vous-explique/le-bariolage-multi-environnement-bientot-en-dotation-dans-larmee-de",
+      },
+    ],
+  },
+  m2015hu: {
+    summary: {
+      ja: "2015 年に設計され、2016 年からハンガリー国防軍に導入された 7 色迷彩。幅広い環境や季節で使えることを狙っている。",
+      en: "A seven-color camouflage designed in 2015 and introduced into the Hungarian Defence Forces from 2016. It is meant to work across a wide range of terrain and seasons.",
+    },
+    trivia: {
+      ja: "「HunCam」とも呼ばれる。開発ではマルチカムの配色が参考にされたとされるが、柄は複製ではないと評されている。",
+      en: "It is also known as “HunCam”. MultiCam's colors are said to have informed its development, though a reviewer describes the pattern as influenced by MultiCam rather than a copy.",
+    },
+    sources: [
+      wikipedia("Hungarian_camouflage_pattern_2015M"),
+      {
+        label: "Joint Forces News: Hungarian 2015M Camouflage Pattern",
+        url: "https://www.joint-forces.com/kit-camo/68234-hungarian-2015m-camouflage-pattern",
+      },
+    ],
+  },
+  mkk38: {
+    summary: {
+      ja: "ソ連が 1938 年に導入し、最初に量産した迷彩服とされる MKK の柄。狙撃兵・工兵・空挺・偵察などの部隊が第二次世界大戦を通じて使った。",
+      en: "The pattern of the MKK, introduced in 1938 and described as the first mass-produced Soviet camouflage uniform. Snipers, engineers, airborne and reconnaissance units used it through the Second World War.",
+    },
+    trivia: {
+      ja: "MKK は服の名前で、柄は形から「アメーバ」と呼ばれる。配色は工場によって違い、季節向けの版もあったとみられる。これはカーキ地に赤褐色の版にあたる。登場の時期は資料で割れ、アメーバ形の柄自体は 1920 年代の迷彩服にもあったとする資料もある。",
+      en: "MKK names the garment; the pattern is called “amoeba” for its shapes. Colors varied by factory, and evidence suggests seasonal versions as well; this is the red-brown on khaki version. Sources differ on its origin, and one traces amoeba shapes to camouflage robes of the 1920s.",
+    },
+    sources: [
+      camopedia("USSR"),
+      {
+        label: "Istochnik: Camouflage Uniforms",
+        url: "https://istochnik.us/camouflage-uniforms/",
+      },
+    ],
+  },
+  m89yu: {
+    summary: {
+      ja: "ユーゴスラビア人民軍 (JNA) の 5 色迷彩で、通称は「オークリーフ」（オークの葉）。1989 年に作られ、1990 年に支給が始まった。連邦の解体後もセルビア側の部隊が 2003 年ごろまで使った。",
+      en: "A five-color pattern of the Yugoslav People's Army (JNA), nicknamed “oak leaf”. It was designed in 1989 and first issued in 1990. After the federation broke up, Serbian forces kept using it until around 2003.",
+    },
+    trivia: {
+      ja: "1993 年に採用された M93 は新しい型の野戦服で、柄は M89 と同じ版で刷られている。軍用のほかに、内務省 (MUP) の特別警察が着た青い配色もあった。",
+      en: "The M93, adopted in 1993, was a new series of field uniforms printed from the same screens as the M89. There was also a blue version, worn by the Interior Ministry (MUP) special police.",
+    },
+    sources: [
+      camopedia("Yugoslavia"),
+      camopedia("Serbia"),
+      {
+        label: "Joint Forces News: Serbian M-MDU-10 Camo",
+        url: "https://www.joint-forces.com/kit-camo/28956-serbian-m-mdu-10-camo-unficyp",
+      },
+    ],
+  },
+  mmdu02: {
+    summary: {
+      ja: "セルビアで 2001 年ごろに登場した、M89「オークリーフ」の配色替え。緑の 1 つが明るいタンに置き換わった。第 63 空挺旅団などが最初に使ったが、Camopedia は、製造費が高く正式には採用されなかったとしている。",
+      en: "A recoloring of the M89 “oak leaf” that appeared in Serbia around 2001, with one of the greens replaced by light tan. The 63rd Parachute Brigade was among its first users, but according to Camopedia it was never officially adopted because it was expensive to produce.",
+    },
+    trivia: {
+      ja: "名前は「2002 年型 迷彩柄 制服」にあたるセルビア語の略。後に配色を変えたものも作られ、2010 年にはこの柄を縮めてピクセル化した M-MDU-10 が登場した。",
+      en: "The name abbreviates the Serbian for “Model 2002 camouflage design uniform”. A second color variation followed, and in 2010 the pattern was scaled down and pixelated to make M-MDU-10.",
+    },
+    sources: [
+      camopedia("Serbia"),
+      {
+        label: "Joint Forces News: Serbian M-MDU-10 Camo",
+        url: "https://www.joint-forces.com/kit-camo/28956-serbian-m-mdu-10-camo-unficyp",
+      },
+    ],
+  },
   vz95: {
     summary: {
       ja: "チェコ軍が 1995 年から導入した野戦・勤務服「vz.95」の森林用の柄。Camopedia は、チェコスロバキア時代の 1985 年に設計された「リーフ」柄の配色違いとし、元の柄は米国の ERDL の影響を受けたとみている。チェコの軍事サイト Armádní noviny は、色だけでなく斑の形にも手が入ったとしている。",
@@ -1070,6 +1163,11 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["vsr93", "flora98"],
   ["nfp_green", "nfp_navy"],
   ["berezka", "ttsko84"],
+  ["cce", "bme"],
+  ["m2015hu", "multicam"],
+  ["mkk38", "ttsmkk44"],
+  ["m89yu", "mmdu02"],
+  ["mmdu02", "m10rs"],
   ["erdl", "vz95"],
 ];
 

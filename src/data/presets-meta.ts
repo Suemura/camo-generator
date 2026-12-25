@@ -994,6 +994,66 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "1980s",
     svg: false,
   },
+  bme: {
+    label: { ja: "BME 風 (フランス)", en: "BME-inspired (France)" },
+    note: {
+      ja: "2020 年代。濃淡のあるベージュの地に、横へ流れる青緑・茶・白の塊と細い枝。小さな三角片が混じる",
+      en: "2020s. Blue-green, brown and white shapes and thin branches flow sideways over shaded beige, with small triangles",
+    },
+    country: "fr",
+    group: "other",
+    env: ["transitional", "forest", "arid", "urban"],
+    era: "2020s",
+    svg: false,
+  },
+  m2015hu: {
+    label: { ja: "2015M 風 (ハンガリー)", en: "2015M-inspired (Hungary)" },
+    note: {
+      ja: "2010 年代 7 色。タンとオリーブの面に、緑と銅茶の角張った塊、途切れた焦げ茶の枝、クリームの小片が重なる",
+      en: "2010s 7 colors. Angular green and copper shapes, broken dark brown branches and small cream chips over tan and olive",
+    },
+    country: "hu",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "2010s",
+    svg: false,
+  },
+  mkk38: {
+    label: { ja: "MKK アメーバ風 (ソ連 1938)", en: "MKK “Amoeba”-inspired (USSR 1938)" },
+    note: {
+      ja: "1938 年〜 2 色。カーキの無地に、先の丸い突起を四方へ伸ばした赤褐色の大きな塊が離れて並ぶ",
+      en: "1938– 2 colors. Large red-brown blobs with round-tipped lobes sit apart on plain khaki",
+    },
+    country: "ru",
+    group: "other",
+    env: ["forest", "transitional"],
+    era: "1930s",
+    svg: false,
+  },
+  m89yu: {
+    label: { ja: "M89 オークリーフ風 (ユーゴスラビア)", en: "M89 Oak Leaf-inspired (Yugoslavia)" },
+    note: {
+      ja: "1990 年〜 5 色。浅い切れ込みの並ぶ大きな塊が、どの色も同じくらいの面積で噛み合う",
+      en: "1990– 5 colors. Large, shallowly notched shapes interlock, each color covering a similar area",
+    },
+    country: "yu",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1990s",
+    svg: false,
+  },
+  mmdu02: {
+    label: { ja: "M-MDU-02 風 (セルビア)", en: "M-MDU-02-inspired (Serbia)" },
+    note: {
+      ja: "2000 年代初め〜 5 色。M89 オークリーフと同じ形の色替えで、タンと茶と黒が目立つ",
+      en: "Early 2000s– 5 colors. The M89 oak leaf shapes recolored, with prominent tan, brown and black",
+    },
+    country: "rs",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "2000s",
+    svg: false,
+  },
   vz95: {
     label: { ja: "vz.95 風 (チェコ)", en: "vz. 95-inspired (Czech Republic)" },
     note: {

@@ -42,7 +42,8 @@ export type PresetEra =
   | "1980s"
   | "1990s"
   | "2000s"
-  | "2010s";
+  | "2010s"
+  | "2020s";
 
 export const ERA_LABEL: Record<PresetEra, L10n> = {
   "1920s": { ja: "1920 年代", en: "1920s" },
@@ -54,6 +55,7 @@ export const ERA_LABEL: Record<PresetEra, L10n> = {
   "1990s": { ja: "1990 年代", en: "1990s" },
   "2000s": { ja: "2000 年代", en: "2000s" },
   "2010s": { ja: "2010 年代", en: "2010s" },
+  "2020s": { ja: "2020 年代", en: "2020s" },
 };
 export const ALL_ERAS = Object.keys(ERA_LABEL) as PresetEra[];
 
@@ -942,6 +944,30 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     group: "woodland",
     env: ["forest", "transitional"],
     era: "1990s",
+    svg: false,
+  },
+  nfp_green: {
+    label: { ja: "NFP グリーン風 (オランダ)", en: "NFP Green-inspired (Netherlands)" },
+    note: {
+      ja: "2010 年代〜 8 色。四角い画素を使わず、丸みのある小斑の集まりだけで大小の塊を作る",
+      en: "2010s– 8 colors. Small rounded specks, never square pixels, gather into shapes of every size",
+    },
+    country: "nl",
+    group: "woodland",
+    env: ["forest", "urban"],
+    era: "2010s",
+    svg: false,
+  },
+  nfp_navy: {
+    label: { ja: "NFP ネイビー風 (オランダ海軍)", en: "NFP Navy-inspired (Dutch Navy)" },
+    note: {
+      ja: "2020 年代〜 8 色。NFP グリーンと同じ図案の艦上用配色。青の濃淡にグレーベージュの小斑が散る",
+      en: "2020s– 8 colors. NFP Green recolored for shipboard use, with grey-beige specks over shades of blue",
+    },
+    country: "nl",
+    group: "other",
+    env: ["marine"],
+    era: "2020s",
     svg: false,
   },
 };

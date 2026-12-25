@@ -36,6 +36,7 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   小石ホワイト: "Pebble White",
   ライム: "Lime",
   クリーム: "Cream",
+  オレンジ: "Orange",
   オレンジブラウン: "Orange Brown",
   ミッドブラウン: "Mid Brown",
   グレーベージュ: "Grey Beige",
@@ -60,6 +61,8 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   ベージュ: "Beige",
   ダークグレー: "Dark Grey",
   チャコールグレー: "Charcoal Grey",
+  チャコールグリーン: "Charcoal Green",
+  チャコールブラウン: "Charcoal Brown",
   オリーブ: "Olive",
   ライトセージ: "Light Sage",
   バークブラウン: "Bark Brown",
@@ -81,6 +84,11 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   ネイビー: "Navy",
   グレーブラウン: "Grey Brown",
   イエローグリーン: "Yellow Green",
+  ダークベージュ: "Dark Beige",
+  パープル: "Purple",
+  ダークタン: "Dark Tan",
+  カッパーブラウン: "Copper Brown",
+  サンドイエロー: "Sand Yellow",
 };
 
 /** 色役割名の表示。en で未定義なら ja 名をそのまま返す (URL 由来のカスタム名など) */

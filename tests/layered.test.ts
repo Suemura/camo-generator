@@ -228,3 +228,85 @@ describe("soldier2000 (塊の群れと小斑)", () => {
     expect(() => withMarks((m) => [...m.slice(4), ...m.slice(0, 4)], 1, 1)).toThrow("末尾");
   });
 });
+
+describe("flachentarn58 (ちぎれた縁と、寸法の丸めに強い配置)", () => {
+  const SEEDS = [1234, 777, 211025];
+  const gen = (w: number, h: number, seed: number, scale: number, opt = {}) =>
+    generate("flachentarn58", w, h, seed, scale, opt).index;
+
+  it.each([
+    [512, 512, 0.7],
+    [512, 512, 1],
+    [512, 512, 2],
+    [512, 1024, 1],
+    [1024, 512, 1],
+  ])("%s×%s ×%s: 面積比が参照の実測に近い", (w, h, scale) => {
+    for (const seed of SEEDS) {
+      const n = [0, 0, 0, 0];
+      for (const v of gen(w, h, seed, scale)) n[v]++;
+      [0.32, 0.39, 0.22, 0.07].forEach((want, c) => {
+        expect(Math.abs(n[c] / (w * h) - want), `seed ${seed} 色 ${c}`).toBeLessThan(0.06);
+      });
+    }
+  });
+
+  it("progress の有無で index が変わらない", () => {
+    for (const seed of SEEDS)
+      expect(gen(512, 512, seed, 1, { progress: () => {} })).toEqual(gen(512, 512, seed, 1));
+  });
+
+  // 縮小プレビューは高さの丸めで縦横比がわずかに変わる。配置まで変わると 2 割以上の画素が違う絵になる
+  it.each([
+    [1024, 1024, 1],
+    [1240, 1754, 1],
+    [1240, 1754, 5],
+    [1200, 630, 4],
+  ])("%s×%s ×%s: 長辺 768px のプレビューと書き出しが同じ絵になる", (W, H, scale) => {
+    const k = 768 / Math.max(W, H);
+    const w = Math.round(W * k);
+    const h = Math.round(H * k);
+    const a = gen(w, h, 777, scale);
+    const b = gen(W, H, 777, scale);
+    let diff = 0;
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const q = Math.floor(((y + 0.5) * H) / h) * W + Math.floor(((x + 0.5) * W) / w);
+        if (a[y * w + x] !== b[q]) diff++;
+      }
+    expect(diff / (w * h)).toBeLessThan(0.05);
+  });
+
+  it("frill が縁を細かくちぎり、面積は変えない", () => {
+    const P = PRESETS.flachentarn58;
+    const measure = () => {
+      const m = gen(512, 512, 1234, 1);
+      let edge = 0;
+      let ground = 0;
+      m.forEach((v, i) => {
+        if (v === 0) ground++;
+        if (i % 512 < 511 && v !== m[i + 1]) edge++;
+      });
+      return { edge, ground: ground / m.length };
+    };
+    const on = measure();
+    PRESETS.flachentarn58 = {
+      ...P,
+      marks: (P.marks as object[]).map((M) => ({ ...M, frill: undefined })),
+    };
+    try {
+      const off = measure();
+      expect(on.edge).toBeGreaterThan(off.edge * 1.4);
+      expect(Math.abs(on.ground - off.ground)).toBeLessThan(0.05);
+    } finally {
+      PRESETS.flachentarn58 = P;
+    }
+  });
+
+  it("frill / bare / snap を使うのは flachentarn58 だけ", () => {
+    for (const k of keys) {
+      const P = PRESETS[k];
+      const uses = P.snap || (P.marks as { frill?: 1; bare?: 1 }[]).some((M) => M.frill || M.bare);
+      expect(!!uses, k).toBe(k === "flachentarn58");
+    }
+  });
+});

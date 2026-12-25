@@ -125,6 +125,7 @@ export const USE_LABEL: Record<string, L10n> = {
     ja: "ダラー・ムンガリル (インドネシア)",
     en: "Darah Mengalir (Indonesia)",
   },
+  "camo-flachentarn58": { ja: "フレッヒェンタルン (東ドイツ)", en: "Flächentarn (East Germany)" },
   "camo-cce": { ja: "CCE (フランス)", en: "CCE (France)" },
   "camo-jasdf_digital": { ja: "空自デジタル迷彩", en: "JASDF Digital" },
 };

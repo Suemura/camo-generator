@@ -66,7 +66,8 @@ export type PresetKey =
   | "abu"
   | "soldier2000"
   | "sumpfmuster43"
-  | "darah64";
+  | "darah64"
+  | "flachentarn58";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;

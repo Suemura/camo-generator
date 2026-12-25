@@ -67,7 +67,9 @@ describe("genSpots", () => {
         const edges = layers.flatMap((l) => (l.fuse && l.halo ? [l.halo.color] : []));
         // 重なりの色 (overprint) は層を持たず、2 つの版の交わりとして現れる
         const overlaps = ((P.overprint ?? []) as number[][]).map((o) => o[2]);
-        const colors = [...layers.flatMap((l) => l.color ?? []), ...edges, ...overlaps].sort((a, b) => a - b);
+        const colors = [...layers.flatMap((l) => l.color ?? []), ...edges, ...overlaps].sort(
+          (a, b) => a - b,
+        );
         expect(colors).toEqual(Array.from({ length: nSrc - 1 }, (_, i) => i + 1));
       });
       if (remap) {

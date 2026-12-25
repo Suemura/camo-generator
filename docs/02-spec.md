@@ -241,7 +241,7 @@ src/
   components/      ControlPanel/, Preview/, Preview3D/, PaletteLibrary/, ExportPanel/ ...
   data/            palette-library.json, presets-meta.ts (サムネ・表記名), preset-stories.ts (由来の説明・関連迷彩)
   i18n/            types.ts, ja.ts, en.ts, t.ts, index.tsx, color-roles.ts (UI 国際化)
-  styles/          tokens/ (§6), base/, themes/
+  styles/          tokens/ (§6), base/, ui.scss
   app/             App.tsx, About.tsx
 tools/             render.mjs (検証ハーネス、prototype から移動), gen-tokens.mjs, gen-src.mjs, 3d/ (3D モデルの Blender 生成と背景写真の加工)
 public/3d/         *.glb と {forest,desert}.{webp,hdr} (tools/3d 生成), fabric_normal.jpg, fabric_rough.jpg
@@ -305,7 +305,7 @@ UI の見た目と規則の正本は `.agents/skills/design-system/SKILL.md`。�
 
 ### 6.1 無彩色の UI
 
-UI は白・黒・グレーだけで作り、色を持つのは迷彩に限る。背景や操作部に色相があると、隣の迷彩の色が違って見えるため。
+UI は白・黒・グレーで作り、有彩色は迷彩と、成功・警告・エラーの表示だけに使う。背景や操作部に色相があると、隣の迷彩の色が違って見えるため。
 
 ### 6.2 トークン: SCSS map → CSS カスタムプロパティ
 

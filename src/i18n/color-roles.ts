@@ -73,6 +73,7 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   ダークパープル: "Dark Purple",
   オーカー: "Ochre",
   エメラルドグリーン: "Emerald Green",
+  ペールグレーグリーン: "Pale Grey Green",
   ボトルグリーン: "Bottle Green",
   ネイビー: "Navy",
   グレーブラウン: "Grey Brown",

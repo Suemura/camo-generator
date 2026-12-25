@@ -9,7 +9,7 @@ colors:
 typography:
   body:
     fontFamily: "Murecho Variable"
-  sourceScale: "12/14/16/18/24/30/36"
+  sourceScale: "12/14/16/18/24/30/36/42"
 rounded:
   sm: 0px
   md: 0px

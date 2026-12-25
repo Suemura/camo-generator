@@ -1,18 +1,17 @@
-.layout {
-  display: grid;
-  grid-template: "header header" auto "panel preview" 1fr / var(--panel-width) 1fr;
-  height: 100%;
-}
-.panel { grid-area: panel; display: flex; flex-direction: column; padding: 0 var(--space-3); border-right: var(--border-rule); overflow-y: auto; background: var(--color-bg); }
-.panel > .tabs { display: none; flex: none; margin: var(--space-2) 0 0; > button { flex: 1; } }
-.sections { display: flex; flex-direction: column; }
+// 上から 布 / 開いているパネル / 耳の刷り文字 / 帯。布は残りの高さを全部使う
+.layout { display: flex; flex-direction: column; height: 100dvh; min-height: 600px; }
+.cloth { position: relative; flex: 1 1 0; min-height: 200px; }
+.panel { flex: 0 1 auto; min-height: 0; padding: var(--space-2) var(--space-4) var(--space-3); overflow-y: auto; background: var(--color-bg); border-bottom: var(--border-rule);
+  &:focus-visible { box-shadow: none; } }
+// 広い画面では、開いたボタンがそのまま「閉じる」になるので見出しの行は要らない
+.panelHead { display: none; align-items: center; justify-content: space-between; margin-bottom: var(--space-1);
+  h2 { font-size: var(--text-xl); font-weight: 900; } }
+.band { flex: none; }
 
-@media (max-width: 1023px) {
-  .layout { grid-template: "header" auto "preview" minmax(280px, 48vh) "panel" 1fr / 1fr; }
-  .panel { border-right: 0; border-top: var(--border-rule); }
-  .panel > .tabs { display: flex; }
-  .sections > [data-section] { display: none; }
-  .sections[data-tab="pattern"] > [data-section="pattern"],
-  .sections[data-tab="palette"] > [data-section="palette"],
-  .sections[data-tab="export"] > [data-section="export"] { display: block; }
+@media (max-width: 1279px) { .layout { min-height: 680px; } }
+@media (max-width: 699px) {
+  // 狭い画面ではパネルが帯と入れ替わる
+  .panel { max-height: 64dvh; padding: var(--space-1) var(--space-2) var(--space-2); border-bottom: 0; order: 1; }
+  .panelHead { display: flex; }
+  .layout[data-panel] .band { display: none; }
 }

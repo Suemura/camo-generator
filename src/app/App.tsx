@@ -1,25 +1,24 @@
 // メイン 1 画面 (docs/02-spec.md §2)。/about のみ別ページ。
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ColorPanel } from "@/components/ColorPanel";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { ExportSection } from "@/components/ExportSection";
+import { ExportPanel } from "@/components/ExportPanel";
 import { ExtractDialog } from "@/components/ExtractDialog";
-import { FabricSection } from "@/components/FabricSection";
-import { Header } from "@/components/Header";
-import { PaletteLibraryDrawer } from "@/components/PaletteLibraryDrawer";
-import { PaletteSection } from "@/components/PaletteSection";
-import { PatternSection } from "@/components/PatternSection";
-import { Preview, type ViewMode } from "@/components/Preview";
-import { ShareSection } from "@/components/ShareSection";
+import { FabricPanel } from "@/components/FabricPanel";
+import { fits, PREVIEW_EDGE, Preview, type Tagged, type ViewMode } from "@/components/Preview";
+import { Sample } from "@/components/Sample";
+import { PANEL_ID, type Panel, Selvage, Ticker } from "@/components/Selvage";
 import { ToastProvider, useToast } from "@/components/Toast";
-import { PRESETS } from "@/core/camo.js";
+import { TopBar } from "@/components/TopBar";
 import { PRESET_META } from "@/data/presets-meta";
-import { I18nProvider, useI18n } from "@/i18n";
-import { colorRole } from "@/i18n/color-roles";
+import { I18nProvider, type MessageKey, useI18n } from "@/i18n";
+import { areaShares } from "@/lib/area";
 import { downloadBlob, exportFilename, exportRaster, type Format, gridToSvg } from "@/lib/export";
 import { generateAsync, generateScaled } from "@/lib/generate";
-import { tileSizeMm } from "@/lib/preview3d-math";
+import { type Model3D, tileSizeMm } from "@/lib/preview3d-math";
 import { canShareUrl, copyLink, shareImage } from "@/lib/share";
-import { type AppState, effectivePalette } from "@/lib/state";
+import { slotsOf } from "@/lib/slots";
+import { type AppState, defaultPalette, effectivePalette } from "@/lib/state";
 import { outputPx } from "@/lib/units";
 import { About } from "./About";
 import styles from "./App.module.scss";
@@ -44,7 +43,11 @@ export function App() {
   );
 }
 
-type Tab = "pattern" | "palette" | "export";
+const PANEL_TITLE: Record<Panel, MessageKey> = {
+  color: "palette.title",
+  fabric: "fabric.title",
+  export: "export.title",
+};
 
 function Generator() {
   const [state, update] = useUrlState();
@@ -52,8 +55,11 @@ function Generator() {
   const { theme, toggle } = useTheme();
   const toast = useToast();
   const [mode, setMode] = useState<ViewMode>("single");
-  const [tab, setTab] = useState<Tab>("pattern");
-  const [librarySlot, setLibrarySlot] = useState<number | null>(null);
+  // 3D モデル (表示モードと同様に URL には含めない)
+  const [model, setModel] = useState<Model3D>("jacket");
+  const [res, setRes] = useState<Tagged | null>(null);
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const [picked, setPicked] = useState(0);
   const [extractOpen, setExtractOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [busyProgress, setBusyProgress] = useState<number | null>(null);
@@ -61,14 +67,52 @@ function Generator() {
   const [slotIds, setSlotIds] = useState<(string | undefined)[]>([]);
 
   const palette = effectivePalette(state);
-  const updatePalette = useCallback(
+  const slots = slotsOf(state, slotIds, lang);
+  const slot = Math.min(picked, slots.length - 1); // 色数の少ない柄に替えたとき
+  const change = useCallback(
     (patch: Partial<AppState>) => {
       if ("palette" in patch || "preset" in patch) setSlotIds([]);
       update(patch);
     },
     [update],
   );
-  const slotNames = PRESETS[state.preset].colors.map((c) => colorRole(c.name, lang));
+
+  const setColor = (hex: string, id?: string) => {
+    const next = [...palette];
+    next[slot] = hex.toLowerCase();
+    setSlotIds((ids) => {
+      const n = [...ids];
+      n[slot] = id;
+      return n;
+    });
+    const def = defaultPalette(state.preset);
+    update({ palette: next.every((c, i) => c === def[i].toLowerCase()) ? null : next });
+  };
+
+  const shares = useMemo(
+    () => (fits(res, state) ? areaShares(res, res.colors) : null),
+    [res, state.preset],
+  );
+
+  // パネルを開いたら中へ、閉じたら開いたときのボタンへフォーカスを移す (狭い画面ではボタンごと入れ替わる)
+  const panelRef = useRef<HTMLElement>(null);
+  const lastPanel = useRef<Panel | null>(null);
+  useEffect(() => {
+    if (!panel) {
+      // 押したときの activeElement は使わない (Safari はボタンを押してもフォーカスしない)
+      if (lastPanel.current)
+        document.querySelector<HTMLElement>(`[data-opens="${lastPanel.current}"]`)?.focus();
+      return;
+    }
+    lastPanel.current = panel;
+    panelRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      // 上に重なったダイアログの Esc は、そのダイアログだけを閉じる。先に判定するため capture で受ける
+      if (e.key === "Escape" && !document.querySelector('[aria-modal="true"]')) setPanel(null);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [panel]);
 
   const renderFull = useCallback(async () => {
     const px = outputPx(state);
@@ -164,103 +208,105 @@ function Generator() {
     }
   }, [state, palette, toast, t, pick]);
 
-  const shareAvailable = canShareUrl();
+  const px = outputPx(state);
+  const tile = tileSizeMm(state);
+  const size = state.unit === "px" ? "" : `${state.w} × ${state.h} ${state.unit}, `;
 
   return (
-    <div className={styles.layout}>
-      <Header
-        theme={theme}
-        onToggleTheme={toggle}
-        onCopyLink={onCopyLink}
-        onShare={shareAvailable ? onShare : undefined}
-        busy={!!busy}
-      />
-      <Preview state={state} mode={mode} onMode={setMode} busy={busy} busyProgress={busyProgress} />
-      <aside className={styles.panel} aria-label={t("app.settings")}>
-        <div className={`${styles.tabs} seg`} role="tablist" aria-label={t("app.settingsTabs")}>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "pattern"}
-            aria-pressed={tab === "pattern"}
-            onClick={() => setTab("pattern")}
-          >
-            {t("app.tab.pattern")}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "palette"}
-            aria-pressed={tab === "palette"}
-            onClick={() => setTab("palette")}
-          >
-            {t("app.tab.palette")}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "export"}
-            aria-pressed={tab === "export"}
-            onClick={() => setTab("export")}
-          >
-            {t("app.tab.export")}
-          </button>
-        </div>
-        <div className={styles.sections} data-tab={tab}>
-          <div data-section="pattern">
-            <PatternSection state={state} onChange={updatePalette} />
+    <div className={styles.layout} data-panel={panel ?? undefined}>
+      <main className={styles.cloth}>
+        <Preview
+          state={state}
+          mode={mode}
+          model={model}
+          res={res}
+          onRes={setRes}
+          busy={busy}
+          busyProgress={busyProgress}
+        />
+        <TopBar
+          mode={mode}
+          onMode={setMode}
+          model={model}
+          onModel={setModel}
+          onCopyLink={onCopyLink}
+          theme={theme}
+          onToggleTheme={toggle}
+        />
+      </main>
+      {panel && (
+        <section
+          key={panel}
+          ref={panelRef}
+          id={PANEL_ID}
+          className={styles.panel}
+          aria-label={t(PANEL_TITLE[panel])}
+          tabIndex={-1}
+        >
+          <div className={styles.panelHead}>
+            <h2>{t(PANEL_TITLE[panel])}</h2>
+            <button type="button" className="link" onClick={() => setPanel(null)}>
+              {t("common.close")}
+            </button>
           </div>
-          <div data-section="palette">
-            <PaletteSection
-              state={state}
-              slotIds={slotIds}
-              onChange={updatePalette}
-              onPickerChange={(i, hex) => {
-                const next = [...palette];
-                next[i] = hex.toLowerCase();
-                setSlotIds((ids) => {
-                  const n = [...ids];
-                  n[i] = undefined;
-                  return n;
-                });
-                update({ palette: next });
-              }}
-              onOpenLibrary={setLibrarySlot}
-              onOpenExtract={() => setExtractOpen(true)}
+          {panel === "color" && (
+            <ColorPanel
+              slots={slots}
+              slot={slot}
+              onSlot={setPicked}
+              onHex={(hex) => setColor(hex)}
+              onLibrary={(c) => setColor(c.hex, c.id)}
+              onResetSlot={() => setColor(defaultPalette(state.preset)[slot])}
+              onResetAll={() => change({ palette: null })}
+              onExtract={() => setExtractOpen(true)}
             />
-            <FabricSection state={state} onChange={update} />
-          </div>
-          <div data-section="export">
-            <ExportSection state={state} onChange={update} onExport={onExport} busy={!!busy} />
-            <ShareSection
+          )}
+          {panel === "fabric" && (
+            <FabricPanel
+              state={state}
+              shownEdge={mode === "tile" ? PREVIEW_EDGE : PREVIEW_EDGE * 2}
+              onChange={update}
+            />
+          )}
+          {panel === "export" && (
+            <ExportPanel
+              state={state}
+              sample={<Sample state={state} res={res} />}
+              onChange={update}
+              onExport={onExport}
               onCopyLink={onCopyLink}
-              onShare={shareAvailable ? onShare : undefined}
+              onShare={canShareUrl() ? onShare : undefined}
               busy={!!busy}
             />
-          </div>
-        </div>
-      </aside>
-      <PaletteLibraryDrawer
-        open={librarySlot !== null}
-        slotName={librarySlot !== null ? slotNames[librarySlot] : ""}
-        onClose={() => setLibrarySlot(null)}
-        currentId={librarySlot !== null ? slotIds[librarySlot] : undefined}
-        onPick={(color) => {
-          if (librarySlot === null) return;
-          const next = [...palette];
-          next[librarySlot] = color.hex.toLowerCase();
-          setSlotIds((ids) => {
-            const n = [...ids];
-            n[librarySlot] = color.id;
-            return n;
-          });
-          update({ palette: next });
-          setLibrarySlot(null);
-        }}
+          )}
+        </section>
+      )}
+      <Ticker
+        state={state}
+        extra={[
+          `${size}${px.w} × ${px.h} px`,
+          mode === "3d"
+            ? `Repeat ${Math.round(tile.w)} × ${Math.round(tile.h)} mm`
+            : `${slots.length} colors`,
+        ]}
       />
+      <div className={styles.band}>
+        <Selvage
+          state={state}
+          onChange={change}
+          slots={slots}
+          slot={slot}
+          onSlot={setPicked}
+          shares={shares}
+          panel={panel}
+          onPanel={setPanel}
+          theme={theme}
+          onToggleTheme={toggle}
+        />
+      </div>
       <ExtractDialog
         open={extractOpen}
-        slotNames={slotNames}
+        slotNames={slots.map((x) => x.role)}
         onClose={() => setExtractOpen(false)}
         onApply={(colors) => {
           setSlotIds([]);

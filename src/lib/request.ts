@@ -1,5 +1,5 @@
 // アプリ状態 → 生成要求。画面・書き出し・共有画像は画素数だけが違い、同じ基準寸法 ref を渡すので同じ絵になる
-// (docs/02-spec.md §3.8)。生成要求を個別に組み立てると ref が抜けて絵がずれるので、必ずここを通す。
+// (docs/02-spec.md §3.10)。生成要求を個別に組み立てると ref が抜けて絵がずれるので、必ずここを通す。
 import { PRESETS } from "@/core/camo.js";
 import { type GenerateRequest, previewSize, referenceSize, shareSize } from "./generate";
 import type { AppState } from "./state";

@@ -4383,6 +4383,46 @@ const INK = {
     }
     return out;
   },
+  // 指をそろえた塊 (スペインの砂漠アメーバ系): 曲がる太い胴の片側から、先の丸い指が何本も同じ向き (上か下) へ並んで伸びる。
+  // 指の間は奥の丸い湾になる。limb の腕は 1 本ずつ別の向きへ出るので、手足の生えた形になり、指の並びに見えない。
+  // angle: 胴の向きの範囲、finger: 胴の縁から先の指の長さ、fr: 指の半径、bay: 指どうしの隙間、lean: 指の向きの縦からの傾きの最大、
+  // drip: 反対側へ垂れる細い指の数
+  glove(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), out = [];
+    const a0 = randRange(r, L.angle[0], L.angle[1]), bow = randRange(r, -1, 1)*(L.bend ?? .8), n = Math.max(3, Math.round(len/(th*1.1)));
+    const pts = [], rad = [], dirs = [], turn = r()*6.28;
+    let x = 0, y = 0;
+    for(let i=0;i<=n;i++){
+      const a = a0 + bow*(i/n - .5) + .45*Math.sin(turn + i*1.7);
+      if(i){ x += Math.cos(a)*len/n; y += Math.sin(a)*len/n; }
+      pts.push([x, y]); dirs.push(a); rad.push(th*(i===0 || i===n ? randRange(r, .5, .8) : randRange(r, .65, 1.3)));
+    }
+    for(const p of pts){ p[0] -= x/2; p[1] -= y/2; }
+    inkLine(pts, rad, out);
+    // 指 1 本。付け根は胴の中に置いて太くし、付け根どうしの間を丸い湾にする。先は少し膨らむか細る
+    // 胴に対して斜めに出る指は、縁に届くまでの距離が長い。その分を足さないと胴に埋まって指に見えない
+    const finger = (i, a, l, w) => {
+      const e = Math.min(rad[i]*1.7, rad[i]/Math.max(.1, Math.abs(Math.sin(a - dirs[i])))), c = randRange(r, -.35, .35);
+      const [px, py] = pts[i], at = (d, b) => [px + Math.cos(b)*d, py + Math.sin(b)*d];
+      inkLine([at(e*.3, a), at(e + l*.1, a), at(e + l*.6, a + c*.3), at(e + l, a + c*.6)],
+              [w*1.35, w*1.15, w*randRange(r, .8, 1), w*randRange(r, .6, 1.1)], out);
+    };
+    // 指の向き: 縦から lean 以内。胴に沿う向きになったら、胴から 0.75 rad 離れるまで開く
+    const up = r()<.5 ? -Math.PI/2 : Math.PI/2, away = (a, min) => {
+      const d = Math.atan2(Math.sin(a-a0), Math.cos(a-a0)), side = d < 0 ? -1 : 1;
+      return a0 + side*Math.max(min, Math.min(Math.PI-min, Math.abs(d)));
+    };
+    const dir = away(up + randRange(r, -1, 1)*(L.lean ?? .5), .75), across = Math.abs(Math.sin(dir-a0));
+    // 胴に沿って、指の幅と隙間の分だけ進みながら植える。所々を抜いて、櫛のような等間隔にしない
+    for(let s=randRange(r, 0, .12)*len;s<=len;){
+      const w = randRange(r, L.fr[0], L.fr[1]), i = Math.min(n, Math.round(s/len*n));
+      if(r() < .85) finger(i, dir + randRange(r, -.16, .16), randRange(r, L.finger[0], L.finger[1]), w);
+      s += Math.max(len/n, (2*w + randRange(r, L.bay[0], L.bay[1]))/across);
+    }
+    for(let k=Math.floor((L.drip ?? 0) + r());k>0;k--)
+      finger((r()*(n+1))|0, dir + Math.PI + randRange(r, -.4, .4), randRange(r, L.finger[0], L.finger[1]), L.fr[0]*randRange(r, .7, 1));
+    return inkThin(out);
+  },
   // アメーバ (ソ連 MKK 系): 短く曲がった太い胴の全周から、先の丸い突起が並んで伸びる。突起は付け根が細く先が膨らむので、
   // 突起の間の湾は口が狭く奥が丸い。胴を円にすると花やヒトデに見えるので、長さを持たせて曲げる。
   // step: 突起の間隔 (胴の縁に沿った du)、arm: 胴の縁から頭の中心までの長さ、head: 頭の半径、bay: 突起の頭どうしの隙間の下限、

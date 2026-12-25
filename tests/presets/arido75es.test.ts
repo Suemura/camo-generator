@@ -1,0 +1,93 @@
+// 指をそろえた塊 (INK.glove) と、黄色の版への重ね刷り。スナップショットが見ない性質を固定する:
+//   - 赤茶と黄土の胴から指が出て、間に湾が残る
+//   - 橙と芥子色は、黄色の版がある所にだけ出る。重なりの色を外しても、赤茶と黄土の版の形は変わらない
+//   - 面積比が実測に追従し、どのシードでも主な色が欠けない
+import { describe, expect, it } from "vitest";
+import { generate, PRESETS, type Preset } from "../../src/core/camo.js";
+import { testSamePictureMore } from "../helpers/same-picture";
+
+const KEY = "arido75es";
+const SEEDS = [1234, 777, 211025];
+const W = 256;
+const P = PRESETS[KEY] as Preset;
+const MARKS = P.marks as { draw: { ink: string }[] }[];
+
+function gen(seed: number, scale: number, over: object = {}): Uint8Array {
+  PRESETS[KEY] = { ...P, ...over };
+  try {
+    return generate(KEY, W, W, seed, scale).index;
+  } finally {
+    PRESETS[KEY] = P;
+  }
+}
+const share = (a: Uint8Array, colors: number[]) =>
+  a.reduce((n, v) => n + (colors.includes(v) ? 1 : 0), 0) / a.length;
+/** 版の縁の長さ (隣と属否が変わる画素の組の数) */
+const edge = (a: Uint8Array, colors: number[]) => {
+  const on = (x: number, y: number) => colors.includes(a[(y % W) * W + (x % W)]);
+  let n = 0;
+  for (let y = 0; y < W; y++)
+    for (let x = 0; x < W; x++) n += +(on(x, y) !== on(x + 1, y)) + +(on(x, y) !== on(x, y + 1));
+  return n;
+};
+const YELLOW = [1, 4, 6];
+const RED = [3, 4, 7];
+const OCHRE = [5, 6, 8];
+
+describe("arido75es の指をそろえた塊と重ね刷り", () => {
+  it("版ごとの面積が実測に近い (30 シードの平均)", () => {
+    const sum = [0, 0, 0, 0];
+    for (let seed = 1; seed <= 30; seed++) {
+      const a = gen(seed, 1);
+      [[0], [2], RED, [...OCHRE, 7]].forEach((c, i) => {
+        sum[i] += share(a, c) / 30;
+      });
+    }
+    [0.42, 0.08, 0.24, 0.25].forEach((v, i) => {
+      expect(Math.abs(sum[i] - v), `版 ${i}`).toBeLessThan(0.03);
+    });
+  });
+
+  it("どのシードでも地・黄・緑・赤茶・黄土が残る", () => {
+    for (const scale of [0.7, 1])
+      for (let seed = 1; seed <= 30; seed++) {
+        const a = gen(seed, scale);
+        for (const c of [0, 1, 2, 3, 5])
+          expect(share(a, [c]), `seed ${seed} / scale ${scale} / 色 ${c}`).toBeGreaterThan(0.01);
+      }
+  }, 60_000);
+
+  it("指を無くすと、赤茶と黄土の縁が短くなる (12 シードの合計)", () => {
+    const stub = MARKS.map((m) => ({
+      ...m,
+      draw: m.draw.map((d) => (d.ink === "glove" ? { ...d, finger: [0, 0], drip: 0 } : d)),
+    }));
+    let full = 0;
+    let bare = 0;
+    for (let seed = 1; seed <= 12; seed++) {
+      const a = gen(seed, 1);
+      const b = gen(seed, 1, { marks: stub });
+      full += edge(a, RED) + edge(a, OCHRE);
+      bare += edge(b, RED) + edge(b, OCHRE);
+    }
+    expect(full / bare).toBeGreaterThan(1.1);
+  });
+
+  for (const seed of SEEDS) {
+    it(`seed ${seed}: 橙と芥子色は黄色の版の上にだけ出て、赤茶の形を変えない`, () => {
+      const a = gen(seed, 1, { minFrag: 0 });
+      const yellow = gen(seed, 1, { minFrag: 0, marks: MARKS.slice(0, 2) });
+      const plain = gen(seed, 1, { minFrag: 0, overprint: [] });
+      let stray = 0;
+      let moved = 0;
+      a.forEach((v, i) => {
+        if (YELLOW.includes(v) && yellow[i] !== 1) stray++;
+        if (RED.includes(v) !== (plain[i] === 3)) moved++;
+      });
+      expect(stray).toBe(0);
+      expect(moved).toBe(0);
+    });
+  }
+
+  testSamePictureMore(KEY);
+});

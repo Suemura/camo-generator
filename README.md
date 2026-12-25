@@ -134,4 +134,4 @@ MARPAT、MultiCam などの名称は、それぞれの権利者の商標です�
 - 3D プレビューの背景: Poly Haven「[Forest Slope](https://polyhaven.com/a/forest_slope)」（Andreas Mischok）「[Goegap](https://polyhaven.com/a/goegap)」（Greg Zaal）（いずれも CC0、加工して使用）
 - 3D 描画: [three.js](https://threejs.org/)（MIT）
 - `prototype/experimental/` の一部: [camogen](https://github.com/glederrey/camogen)（MIT）のアルゴリズムを参考
-- UI デザイン: [awesome-design-skills](https://github.com/bergside/awesome-design-skills) の「spacious」（MIT）を基に作成
+- フォント: [Murecho](https://github.com/positype/Murecho-Project)（SIL OFL 1.1）

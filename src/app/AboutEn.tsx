@@ -88,14 +88,12 @@ export function AboutEn() {
         The sRGB values of standard colors such as FS 595 / RAL / BS 381C / RLM are based on
         conversions of the FED-STD-595C colorimetric data published by the GSA and on the published
         charts of each standard. Model paint numbers are listed for reference only. See{" "}
-        <span className="mono">{CREDITS.paletteSourcesDoc}</span> in the repository for details.
+        <span>{CREDITS.paletteSourcesDoc}</span> in the repository for details.
       </p>
 
       <h2>Design</h2>
       <p>
-        The UI design system is based on &ldquo;spacious&rdquo; (MIT) from{" "}
-        <a href={LINKS.awesomeDesignSkills}>{CREDITS.awesomeDesignSkills}</a>. Fonts: Open Sans /
-        Montserrat / IBM Plex Mono (SIL OFL, self-hosted).
+        The typeface is <a href={LINKS.murecho}>{CREDITS.murecho}</a> (SIL OFL, self-hosted).
       </p>
     </>
   );

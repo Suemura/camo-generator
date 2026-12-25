@@ -5,7 +5,7 @@ export { PRESETS, type PresetKey } from "../presets/generated/presets.js";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "cells" | "rain" | "grid" | "worm" | "layered" | "vine" | "drip" | "mottle";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "cells" | "rain" | "grid" | "worm" | "layered" | "vine" | "branch" | "drip" | "mottle" | "burst";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;
@@ -65,8 +65,12 @@ export function flowField(
 /** 幾何分割の本体。stipple などの単一の knob を外した出力と比較するテスト用 */
 export function genSplinter(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 export function genSpots(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
+/** 枝分かれする帯の本体。テストで単一の版だけを描く用途に公開している */
+export function genBranch(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 /** 滴る版の本体。テストで黒や歯を外した出力と比較する用途に公開している */
 export function genDrip(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
+/** 弾ける斑の本体。筋などの単一の knob を外した出力と比較するテスト用 */
+export function genBurst(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 /** 2 色 lo < hi の中間を表す index (step 1..11、大きいほど hi 寄り)。n = 色数 (7 以下) */
 export function blendIndex(n: number, lo: number, hi: number, step: number): number;
 export function toRGBA(res: GenResult, palette: string[]): Uint8ClampedArray<ArrayBuffer>;

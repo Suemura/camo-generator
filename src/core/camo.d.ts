@@ -79,7 +79,11 @@ export type PresetKey =
   | "ttsko84"
   | "bme"
   | "m2015hu"
-  | "mkk38";
+  | "mkk38"
+  | "m89yu"
+  | "mmdu02"
+  | "vz95"
+  | "vz60";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;

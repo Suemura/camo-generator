@@ -1040,6 +1040,54 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "1930s",
     svg: false,
   },
+  m89yu: {
+    label: { ja: "M89 オークリーフ風 (ユーゴスラビア)", en: "M89 Oak Leaf-inspired (Yugoslavia)" },
+    note: {
+      ja: "1990 年〜 5 色。浅い切れ込みの並ぶ大きな塊が、どの色も同じくらいの面積で噛み合う",
+      en: "1990– 5 colors. Large, shallowly notched shapes interlock, each color covering a similar area",
+    },
+    country: "yu",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1990s",
+    svg: false,
+  },
+  mmdu02: {
+    label: { ja: "M-MDU-02 風 (セルビア)", en: "M-MDU-02-inspired (Serbia)" },
+    note: {
+      ja: "2000 年代初め〜 5 色。M89 オークリーフと同じ形の色替えで、タンと茶と黒が目立つ",
+      en: "Early 2000s– 5 colors. The M89 oak leaf shapes recolored, with prominent tan, brown and black",
+    },
+    country: "rs",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "2000s",
+    svg: false,
+  },
+  vz95: {
+    label: { ja: "vz.95 風 (チェコ)", en: "vz. 95-inspired (Czech Republic)" },
+    note: {
+      ja: "1995 年〜 4 色。縦に噛み合うオリーブと茶の面に、枝分かれする明緑と黒が載る",
+      en: "1995– 4 colors. Branching light green and black shapes over vertically interlocking olive and brown areas",
+    },
+    country: "cz",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1990s",
+    svg: false,
+  },
+  vz60: {
+    label: { ja: "vz.60 Mlok 風 (チェコスロバキア)", en: "vz. 60 Mlok-inspired (Czechoslovakia)" },
+    note: {
+      ja: "1960 年〜 5 色。黒い面の上に、緑の大きな塊と 2 色の黄の帯が並び、砂色の帯の中にはタンの島が載る",
+      en: "1960– 5 colors. Large green patches and bands of two yellows over black, with tan islands inside the sand-yellow bands",
+    },
+    country: "cs",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1960s",
+    svg: false,
+  },
 };
 
 export const PRESET_KEYS = Object.keys(PRESET_META) as PresetKey[];

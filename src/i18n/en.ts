@@ -21,6 +21,7 @@ export const en: Record<MessageKey, string> = {
   "app.busy.encoding": "Encoding…",
   "app.busy.shareImage": "Rendering image for sharing…",
   "app.toast.exported": "Exported {name}",
+  "app.toast.exportCanceled": "Export canceled",
   "app.toast.exportFailed": "Export failed: {message}",
   "app.toast.linkCopied": "Link copied",
   "app.toast.copyFailed": "Could not copy",

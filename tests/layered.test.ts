@@ -618,12 +618,97 @@ describe("ttsko84 (枝の太い帯)", () => {
     }
   });
 
-  it("limb の armR を使うのは ttsko84 だけ", () => {
+  it("limb の armR を使うのは ttsko84 / vz95 / vz60 だけ", () => {
     for (const k of keys) {
       const uses = (PRESETS[k].marks as { draw?: { armR?: 1 }[] }[]).some((M) =>
         M.draw?.some((D) => D.armR),
       );
-      expect(uses, k).toBe(k === "ttsko84");
+      expect(uses, k).toBe(["ttsko84", "vz95", "vz60"].includes(k));
+    }
+  });
+});
+
+describe("vz60 (黒地に大きな塊と、砂色の内側の島)", () => {
+  const SEEDS = [1234, 777, 211025];
+  const P = PRESETS.vz60;
+  const area = (w: number, h: number, seed: number, scale: number) => {
+    const { index } = generate("vz60", w, h, seed, scale);
+    const n = [0, 0, 0, 0, 0];
+    for (const v of index) n[v]++;
+    return n.map((c) => c / index.length);
+  };
+
+  it("5 色だけを使い、面積比が参照に近い", () => {
+    for (const seed of SEEDS) {
+      const a = area(256, 256, seed, 1);
+      expect(a.reduce((x, y) => x + y)).toBeCloseTo(1);
+      [0.48, 0.22, 0.165, 0.105, 0.035].forEach((v, c) => {
+        expect(Math.abs(a[c] - v), `seed ${seed} color ${c}`).toBeLessThan(0.06);
+      });
+    }
+  });
+
+  it("低スケール・横長・縦長でも 5 色が残り、1 色に偏らない", () => {
+    for (const seed of SEEDS)
+      for (const [w, h, scale] of [
+        [256, 256, 0.4],
+        [256, 256, 0.7],
+        [384, 128, 0.7],
+        [128, 384, 0.7],
+        [256, 256, 10],
+      ]) {
+        const a = area(w, h, seed, scale);
+        expect(Math.min(...a), `${seed} ${w}x${h} ×${scale}`).toBeGreaterThan(0);
+        expect(Math.max(...a), `${seed} ${w}x${h} ×${scale}`).toBeLessThan(0.7);
+      }
+  });
+
+  // 横長の低スケールでは、砂色の小片が後の欠片除去で消え、島だけが別の色の上に残りうる
+  it.each([
+    [256, 256, 1],
+    [384, 128, 0.7],
+  ])("タンの島は砂色の内側だけに載る (%dx%d ×%d)", (w, h, scale) => {
+    // 29: 載せる前の小片除去 (rim) が無いと、横長で島がはみ出すシード
+    for (const seed of [...SEEDS, 1, 2, 3, 4, 5, 6, 29]) {
+      const m = generate("vz60", w, h, seed, scale).index;
+      let stray = 0;
+      m.forEach((v, i) => {
+        if (v !== 4) return;
+        const x = i % w;
+        const y = Math.floor(i / w);
+        for (const j of [
+          y * w + ((x + 1) % w),
+          y * w + ((x + w - 1) % w),
+          ((y + 1) % h) * w + x,
+          ((y + h - 1) % h) * w + x,
+        ])
+          if (m[j] !== 2 && m[j] !== 4) stray++;
+      });
+      expect(stray, `seed ${seed}`).toBe(0);
+    }
+  });
+
+  it("least が無いと、横長の低スケールでタンが消えるシードがある", () => {
+    PRESETS.vz60 = {
+      ...P,
+      marks: (P.marks as object[]).map((M) => ({ ...M, least: undefined })),
+    };
+    try {
+      const gone = [1, 2, 3, 4, 5, 6].filter((s) => area(384, 128, s, 0.7)[4] === 0);
+      expect(gone.length).toBeGreaterThan(0);
+      PRESETS.vz60 = P;
+      for (const s of gone) expect(area(384, 128, s, 0.7)[4]).toBeGreaterThan(0);
+    } finally {
+      PRESETS.vz60 = P;
+    }
+  });
+
+  it("least / rim を使うのは vz60 だけ", () => {
+    for (const k of keys) {
+      const uses = (PRESETS[k].marks as { least?: number; rim?: number }[]).some(
+        (M) => M.least || M.rim,
+      );
+      expect(uses, k).toBe(k === "vz60");
     }
   });
 });
@@ -763,5 +848,69 @@ describe("mkk38 (突起のある大きな塊)", () => {
       // 周長² ÷ 面積 (塊 1 個あたり)。画素の辺で数えた円は 20 前後で、突起が多いほど増える
       expect(edge ** 2 / area / blobs, `seed ${seed}`).toBeGreaterThan(45);
     }
+  });
+});
+
+describe("m89yu / mmdu02 (同じ図案の色替え)", () => {
+  const SEEDS = [1234, 777, 211025];
+  const gen = (key: "m89yu" | "mmdu02", seed: number, scale: number) =>
+    generate(key, 256, 256, seed, scale).index;
+
+  it("2 つは同じ形で、色だけが違う", () => {
+    for (const seed of SEEDS) expect(gen("mmdu02", seed, 1)).toEqual(gen("m89yu", seed, 1));
+    expect(PRESETS.mmdu02.colors).not.toEqual(PRESETS.m89yu.colors);
+  });
+
+  it("5 色だけを使い、どの色も面積がほぼ揃う", () => {
+    for (const seed of SEEDS) {
+      const m = gen("m89yu", seed, 1);
+      const area = [0, 0, 0, 0, 0];
+      for (const v of m) area[v]++;
+      expect(area.reduce((a, b) => a + b)).toBe(m.length);
+      [0.19, 0.24, 0.19, 0.2, 0.18].forEach((v, c) => {
+        expect(Math.abs(area[c] / m.length - v), `seed ${seed} color ${c}`).toBeLessThan(0.07);
+      });
+    }
+  });
+
+  it("どのスケールでも 5 色が残る", () => {
+    for (const seed of SEEDS)
+      for (const scale of [0.4, 0.7, 2, 5, 10])
+        expect(new Set(gen("m89yu", seed, scale)).size, `${seed} ×${scale}`).toBe(5);
+  });
+});
+
+describe("vz95 (縦に噛み合う面と、枝分かれする図形)", () => {
+  const SEEDS = [1234, 777, 211025];
+  const gen = (seed: number, scale: number) => generate("vz95", 256, 256, seed, scale).index;
+
+  it("4 色だけを使い、面積比が参照に近い", () => {
+    for (const seed of SEEDS) {
+      const m = gen(seed, 1);
+      const area = [0, 0, 0, 0];
+      for (const v of m) area[v]++;
+      expect(area[0] + area[1] + area[2] + area[3]).toBe(m.length);
+      [0.36, 0.31, 0.11, 0.21].forEach((v, c) => {
+        expect(Math.abs(area[c] / m.length - v), `seed ${seed} color ${c}`).toBeLessThan(0.07);
+      });
+    }
+  });
+
+  it("どのスケールでも 4 色が残る", () => {
+    for (const seed of SEEDS)
+      for (const scale of [0.4, 0.7, 2, 5, 10])
+        expect(new Set(gen(seed, scale)).size, `${seed} ×${scale}`).toBe(4);
+  });
+
+  // 今の比は 3.2。onBrown か avoid を外すと 2.3 に下がる
+  it("明緑の輪郭は、茶よりオリーブに多く接する (onBrown / avoid)", () => {
+    const touch = [0, 0, 0, 0];
+    for (const seed of SEEDS) {
+      const m = gen(seed, 1);
+      m.forEach((v, i) => {
+        if (v === 2 && i % 256 !== 255 && m[i + 1] !== 2) touch[m[i + 1]]++;
+      });
+    }
+    expect(touch[1]).toBeGreaterThan(touch[0] * 2.7);
   });
 });

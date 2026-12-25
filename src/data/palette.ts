@@ -117,6 +117,10 @@ export const USE_LABEL: Record<string, L10n> = {
   "camo-puma89": { ja: "wz.89 プーマ (ポーランド)", en: "wz. 89 Puma (Poland)" },
   "camo-moro68": { ja: "wz.68 Moro (ポーランド)", en: "wz. 68 Moro (Poland)" },
   "camo-soldier2000": { ja: "ソルジャー 2000 (南アフリカ)", en: "Soldier 2000 (South Africa)" },
+  "camo-sumpfmuster43": {
+    ja: "ズンプフムスター 43 (ドイツ)",
+    en: "Sumpfmuster 43 (Germany)",
+  },
   "camo-cce": { ja: "CCE (フランス)", en: "CCE (France)" },
   "camo-jasdf_digital": { ja: "空自デジタル迷彩", en: "JASDF Digital" },
 };

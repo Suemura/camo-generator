@@ -7832,5 +7832,73 @@
     "note": "最も明るい大きな面。写真ではほぼ無彩色に写る",
     "noteEn": "The large, lightest areas. Photographs as nearly neutral",
     "source": "app プリセット実測値 (src/core/camo.js)。node tools/extract-palette.mjs refs/private/wavepat.jpg 5 --max-edge=600 --core=1 --median=3 --chroma=2 --crop=0,326,600,274。参照は Camopedia の布地写真 (Rok42.jpg、https://www.camopedia.org/index.php/South_Korea、権利表記なし) で、公的な測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m64pt-sand",
+    "name": "M1964 縦リザード サンド",
+    "nameEn": "M1964 Vertical Lizard Sand",
+    "std": "M1964 縦リザード (実測)",
+    "stdEn": "M1964 Vertical Lizard (measured)",
+    "code": "m64pt-1",
+    "hex": "#dbc38f",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-m64pt", "uniform"],
+      "country": ["pt"]
+    },
+    "note": "地色。文献では「ペールグリーン」とされるが、参照の布では黄みの砂色",
+    "noteEn": "Ground color. Described as pale green in the literature, but a yellowish sand on the reference cloth",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m64pt.jpg 4 --core=2 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Portugal」の布地写真 (https://www.camopedia.org/index.php/Portugal の Portugal2.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m64pt-redbrown",
+    "name": "M1964 縦リザード レッドブラウン",
+    "nameEn": "M1964 Vertical Lizard Red Brown",
+    "std": "M1964 縦リザード (実測)",
+    "stdEn": "M1964 Vertical Lizard (measured)",
+    "code": "m64pt-2",
+    "hex": "#935f58",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-m64pt", "uniform"],
+      "country": ["pt"]
+    },
+    "note": "縦の縞と、右下がりの太い帯。Camopedia は紫がかった茶と説明する",
+    "noteEn": "Vertical stripes and broad bands falling to the right. Camopedia describes it as purplish brown",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m64pt.jpg 4 --core=2 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Portugal」の布地写真 (https://www.camopedia.org/index.php/Portugal の Portugal2.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m64pt-green",
+    "name": "M1964 縦リザード グリーン",
+    "nameEn": "M1964 Vertical Lizard Green",
+    "std": "M1964 縦リザード (実測)",
+    "stdEn": "M1964 Vertical Lizard (measured)",
+    "code": "m64pt-3",
+    "hex": "#7d7662",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-m64pt", "uniform"],
+      "country": ["pt"]
+    },
+    "note": "縦の縞。参照の布では灰みが強い",
+    "noteEn": "Vertical stripes. Quite greyish on the reference cloth",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m64pt.jpg 4 --core=2 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Portugal」の布地写真 (https://www.camopedia.org/index.php/Portugal の Portugal2.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m64pt-darkbrown",
+    "name": "M1964 縦リザード ダークブラウン",
+    "nameEn": "M1964 Vertical Lizard Dark Brown",
+    "std": "M1964 縦リザード (実測)",
+    "stdEn": "M1964 Vertical Lizard (measured)",
+    "code": "m64pt-4",
+    "hex": "#71544c",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-m64pt", "uniform"],
+      "country": ["pt"]
+    },
+    "note": "赤褐色と緑が重なった所の色",
+    "noteEn": "Where the red-brown and the green overlap",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m64pt.jpg 4 --core=2 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Portugal」の布地写真 (https://www.camopedia.org/index.php/Portugal の Portugal2.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
   }
 ]

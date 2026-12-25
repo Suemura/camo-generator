@@ -88,7 +88,8 @@ export type PresetKey =
   | "xingkong21"
   | "mitchell53"
   | "m2008tr"
-  | "wavepat";
+  | "wavepat"
+  | "m64pt";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;

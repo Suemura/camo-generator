@@ -112,3 +112,6 @@ export function serializeState(s: AppState): string {
   const str = q.toString();
   return str ? `?${str}` : "";
 }
+
+/** 開いたときに復元される状態のクエリへ揃える。範囲外の値や表記ゆれを含むクエリを同じ項目として扱うため */
+export const normalizeQuery = (q: string): string => serializeState(parseState(q));

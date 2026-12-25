@@ -1,5 +1,5 @@
 // メイン 1 画面 (docs/02-spec.md §2)。/about のみ別ページ。
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ExportSection } from "@/components/ExportSection";
 import { ExtractDialog } from "@/components/ExtractDialog";
@@ -8,6 +8,7 @@ import { PaletteLibraryDrawer } from "@/components/PaletteLibraryDrawer";
 import { PaletteSection } from "@/components/PaletteSection";
 import { PatternSection } from "@/components/PatternSection";
 import { Preview, type ViewMode } from "@/components/Preview";
+import { SavedBar, SavedDrawer } from "@/components/Saved";
 import { ShareSection } from "@/components/ShareSection";
 import { ToastProvider, useToast } from "@/components/Toast";
 import { PRESETS } from "@/core/camo.js";
@@ -16,11 +17,13 @@ import { I18nProvider, useI18n } from "@/i18n";
 import { colorRole } from "@/i18n/color-roles";
 import { downloadBlob, exportFilename, exportRaster, type Format, gridToSvg } from "@/lib/export";
 import { generateAsync } from "@/lib/generate";
+import type { SavedEntry } from "@/lib/saved";
 import { canShareUrl, copyLink, shareImage } from "@/lib/share";
-import { type AppState, effectivePalette } from "@/lib/state";
+import { type AppState, effectivePalette, normalizeQuery, serializeState } from "@/lib/state";
 import { outputPx } from "@/lib/units";
 import { About } from "./About";
 import styles from "./App.module.scss";
+import { useSaved } from "./useSaved";
 import { useTheme } from "./useTheme";
 import { useUrlState } from "./useUrlState";
 
@@ -45,7 +48,11 @@ export function App() {
 type Tab = "pattern" | "palette" | "export";
 
 function Generator() {
-  const [state, update] = useUrlState();
+  const [state, update, openQuery] = useUrlState();
+  const query = normalizeQuery(serializeState(state));
+  const saved = useSaved(query);
+  const [savedOpen, setSavedOpen] = useState(false);
+  const savedTrigger = useRef<HTMLButtonElement>(null);
   const { t, lang, pick } = useI18n();
   const { theme, toggle } = useTheme();
   const toast = useToast();
@@ -151,6 +158,14 @@ function Generator() {
     }
   }, [state, palette, toast, t, pick]);
 
+  const closeSaved = useCallback(() => {
+    setSavedOpen(false);
+    savedTrigger.current?.focus();
+  }, []);
+  const setFavorite = (entry: SavedEntry, on: boolean) => {
+    if (!saved.setFavorite(entry, on)) toast(t("saved.notSaved"), "error");
+  };
+
   const shareAvailable = canShareUrl();
 
   return (
@@ -192,6 +207,13 @@ function Generator() {
             {t("app.tab.export")}
           </button>
         </div>
+        <SavedBar
+          favorite={saved.favorites.some((e) => e.q === query)}
+          onFavorite={(on) => setFavorite({ q: query, t: Date.now() }, on)}
+          onOpen={() => setSavedOpen(true)}
+          open={savedOpen}
+          trigger={savedTrigger}
+        />
         <div className={styles.sections} data-tab={tab}>
           <div data-section="pattern">
             <PatternSection state={state} onChange={updatePalette} />
@@ -225,6 +247,23 @@ function Generator() {
           </div>
         </div>
       </aside>
+      {savedOpen && (
+        <SavedDrawer
+          history={saved.history}
+          favorites={saved.favorites}
+          persisted={saved.persisted}
+          current={query}
+          onPick={(q) => {
+            setSlotIds([]);
+            openQuery(q);
+            closeSaved();
+          }}
+          onFavorite={setFavorite}
+          onRemove={saved.removeHistory}
+          onClear={saved.clearHistory}
+          onClose={closeSaved}
+        />
+      )}
       <PaletteLibraryDrawer
         open={librarySlot !== null}
         slotName={librarySlot !== null ? slotNames[librarySlot] : ""}

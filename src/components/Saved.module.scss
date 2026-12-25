@@ -1,0 +1,20 @@
+// ドロワーの構造は PaletteLibraryDrawer.module.scss と同じ (backdrop + 右からのドロワー)
+.bar { flex: none; padding-top: var(--space-2); }
+.starOn { color: var(--color-accent); }
+.backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.35); border: 0; z-index: 40; cursor: default; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); background: var(--color-bg); border-left: 1px solid var(--color-border); z-index: 41; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); overflow: hidden; box-shadow: -8px 0 32px rgba(0,0,0,.15); > * { flex-shrink: 0; } }
+.head { display: flex; align-items: center; justify-content: space-between; }
+.drawer .tabs { display: flex; > button { flex: 1; min-height: var(--touch-target); } }
+.note { margin: 0; font-size: var(--text-xs); line-height: 1.5; color: var(--color-fg-muted); }
+.note:global(.warn) { color: var(--color-warning); }
+.empty { margin: 0; font-size: var(--text-sm); color: var(--color-fg-muted); }
+.list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1 1 0; display: flex; flex-direction: column; gap: var(--space-0_5); }
+.row { display: flex; align-items: center; flex: none; border: 1px solid transparent; border-radius: var(--radius-md);
+  &:hover { background: var(--color-bg-elevated); border-color: var(--color-border); }
+  &.current { border-color: var(--color-accent); } }
+.item { display: flex; align-items: center; gap: var(--space-1_5); flex: 1; min-width: 0; padding: var(--space-1); border: 0; border-radius: var(--radius-md); background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.thumb { width: 64px; height: 64px; flex: none; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--color-slot-border); background: var(--color-bg-elevated); }
+.meta { display: flex; flex-direction: column; gap: var(--space-0_5); min-width: 0; }
+.name { font-size: var(--text-sm); font-weight: 600; }
+.sub { display: flex; flex-wrap: wrap; column-gap: var(--space-1_5); font-size: var(--text-xs); color: var(--color-fg-muted); > span { white-space: nowrap; } }
+.swatches { display: flex; flex-wrap: wrap; gap: var(--space-0_5); }

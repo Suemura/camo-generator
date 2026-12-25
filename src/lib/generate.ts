@@ -105,6 +105,9 @@ export function generateAsync(req: GenerateRequest, onProgress?: Progress): Prom
   });
 }
 
+/** メインのプレビューの長辺上限 */
+export const PREVIEW_EDGE = 768;
+
 /** プレビュー用: 出力比率を保ちつつ長辺を上限に収める */
 export function previewSize(w: number, h: number, maxEdge: number): { w: number; h: number } {
   const k = Math.min(1, maxEdge / Math.max(w, h));

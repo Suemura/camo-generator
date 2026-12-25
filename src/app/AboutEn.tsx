@@ -24,7 +24,8 @@ export function AboutEn() {
       <p>
         Generation, export, and palette extraction from images all run inside your browser. No
         images or settings are ever sent to a server. A share URL contains only the numeric values
-        of the pattern, seed, colors, and size.
+        of the pattern, seed, colors, and size. History and favorites are stored only in this
+        browser.
       </p>
 
       <h2>3D preview assets</h2>

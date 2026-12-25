@@ -4,6 +4,7 @@
 // 新しい系統の迷彩を追加するときは専用のソースマップをここから生成する。
 //
 // usage: node tools/gen-src.mjs <image> <out.js> <k> <PREFIX> [--resize=N] [--blur=SIGMA] [--flatten=SIGMA]
+//        [--median=N] [--chroma=W] [--thin=N]
 //   例: node tools/gen-src.mjs refs/private/dcu.png src/core/dcusrc.js 3 DCU
 //   --resize=N: 読み込み時に長辺 N px へ縮小してから量子化する（既定: 原寸）。
 //     参照が高解像度の写真だと RLE のラン数が増えてソースマップが肥大するため、
@@ -12,6 +13,11 @@
 //     スウォッチではなく布地の写真を参照にすると、織り目（ツイルの斜め筋）が色の分散として
 //     効いて k-means が「設計色」ではなく明度で切ってしまう（陸自 2 型では茶が緑に吸収された）。
 //     織り目の周期より少し大きい sigma でぼかすと設計色に収束し、RLE のラン数も減る。
+//   --median=N: 量子化の前に N×N のメディアンフィルタをかける（既定: なし）。--blur と違って輪郭を
+//     鈍らせず織り目だけを落とすので、版と版の境目に中間色の縁が出にくい。
+//   --chroma=W: RGB ではなく Lab で量子化し、色度 (a, b) を明度の W 倍に重く見る（既定: RGB）。
+//     明度が近く色相で分かれる版（ベジェタート砂漠版の白とタン）は、照明ムラの分散に負けて
+//     場所ごとに入れ替わる。照明は明度だけを動かすので、色度を重く見れば --flatten なしで分かれる。
 //   --thin=N: 量子化の後、N 回の形態学的収縮で消える連結成分（幅 2N px 未満の細帯）を
 //     近傍の多数色へ吸収する（既定: なし）。布地写真の皺の稜線・影が図案の色として
 //     残るのを消すためで、面積ではなく幅で判定するのでブロブは残る。
@@ -23,11 +29,11 @@
 //   並びの確認用）を出す。パレット既定値そのものは tools/extract-palette.mjs で実測する。
 //
 // 量子化はパレット抽出と同じ固定シード k-means（src/core/kmeans.js）なので、同じ画像なら
-// 常に同じソースマップになる。インデックス値は **明度降順**（0 = 最も明るい色）で、
-// PRESETS.colors の並びと一致させる前提。
+// 常に同じソースマップになる。インデックス値は **明度降順**（0 = 最も明るい色）。
+// PRESETS の colors はこの番号の役割に対応させる。
 
 import { kmeans, lum, rgbToHex } from "../src/core/kmeans.js";
-import { loadRgba } from "./image.mjs";
+import { loadRgba, toLabFeature } from "./image.mjs";
 
 // RLE 1 バイトの内訳は値ビット数 bits で決まる (byte = (値 << (8 - bits)) | ラン長)。
 // 4 値までは 2bit 値 + 6bit ラン (ラン長 63) で、これが既存ソース (m81 / dcu / jgsdf2 / digsrc) の形式。
@@ -68,6 +74,18 @@ if (blurArg && !(blur > 0)) {
   console.error("--blur=SIGMA の SIGMA は正の数");
   process.exit(1);
 }
+const medianArg = flags.find((a) => a.startsWith("--median="));
+const median = medianArg ? Number(medianArg.slice(9)) : undefined;
+if (medianArg && !(Number.isInteger(median) && median > 1)) {
+  console.error("--median=N の N は 2 以上の整数");
+  process.exit(1);
+}
+const chromaArg = flags.find((a) => a.startsWith("--chroma="));
+const chroma = chromaArg ? Number(chromaArg.slice(9)) : undefined;
+if (chromaArg && !(chroma > 0)) {
+  console.error("--chroma=W の W は正の数");
+  process.exit(1);
+}
 if (!file || !out || !prefix) {
   console.error("usage: node tools/gen-src.mjs <image> <out.js> <k> <PREFIX>");
   process.exit(1);
@@ -81,18 +99,22 @@ const { data, w, h } = await loadRgba(file, {
   ...(maxEdge ? { maxEdge } : {}),
   ...(flattenSigma ? { flatten: flattenSigma } : {}),
   ...(blur ? { blur } : {}),
+  ...(median ? { median } : {}),
 });
+// 量子化に使う特徴量。既定は RGB そのもの。--chroma では Lab を 1 バイトずつに詰め、
+// kmeans をそのまま使う
+const feat = chroma ? toLabFeature(data, chroma) : data;
 // kmeans は暗→明で返すので反転して明度降順にする（0 = 地の明るい色）
-const palette = kmeans(data, k)
+const palette = kmeans(feat, k)
   .slice()
-  .sort((a, b) => lum(b) - lum(a));
+  .sort((a, b) => (chroma ? b[0] - a[0] : lum(b) - lum(a)));
 
 const map = new Uint8Array(w * h);
 const counts = new Array(k).fill(0);
 for (let i = 0; i < w * h; i++) {
-  const r = data[i * 4];
-  const g = data[i * 4 + 1];
-  const b = data[i * 4 + 2];
+  const r = feat[i * 4];
+  const g = feat[i * 4 + 1];
+  const b = feat[i * 4 + 2];
   let bi = 0;
   let bd = Number.POSITIVE_INFINITY;
   for (let c = 0; c < k; c++) {
@@ -245,7 +267,7 @@ await writeFile(
   out,
   `// ${prefix} 実物図案の ${k} 値インデックスマップ (RLE + base64)。\n` +
     `// 生成: node tools/gen-src.mjs ${file} ${out} ${k} ${prefix}${flags.length ? ` ${flags.join(" ")}` : ""}\n` +
-    `// 値は明度降順 (0 = 最も明るい色) で PRESETS.${prefix.toLowerCase()}.colors の並びと一致する。\n` +
+    `// 値は明度降順 (0 = 最も明るい色)。PRESETS.${prefix.toLowerCase()}.colors はこの番号の役割に対応させる。\n` +
     `// RLE 1 バイト = (値 << ${8 - bits}) | ラン長 (値 ${bits} bit / ラン最大 ${runMax})。\n` +
     `export const ${prefix}_SRC_W = ${w};\n` +
     `export const ${prefix}_SRC_H = ${h};\n` +
@@ -256,5 +278,9 @@ await writeFile(
 console.error(
   `${file} → ${out}  ${w}×${h}  bits=${bits}  runs=${bytes.length}  base64=${rle.length}B`,
 );
-console.error(`量子化パレット (明度降順): ${palette.map(rgbToHex).join(" ")}`);
+// 表示は常に元画像の色で行う（--chroma のクラスタ中心は Lab なので hex にならない）
+const sums = palette.map(() => [0, 0, 0]);
+for (let i = 0; i < w * h; i++) for (let c = 0; c < 3; c++) sums[map[i]][c] += data[i * 4 + c];
+const shown = chroma ? sums.map((v, j) => v.map((x) => Math.round(x / counts[j]))) : palette;
+console.error(`量子化パレット (明度降順): ${shown.map(rgbToHex).join(" ")}`);
 console.error(`frac: [${counts.map((c) => (c / (w * h)).toFixed(3)).join(", ")}]`);

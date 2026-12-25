@@ -14,7 +14,7 @@ export const LINKS = {
   ccBy20: "https://creativecommons.org/licenses/by/2.0/",
   ccBy30: "https://creativecommons.org/licenses/by/3.0/",
   camogen: "https://github.com/glederrey/camogen",
-  awesomeDesignSkills: "https://github.com/bergside/awesome-design-skills",
+  murecho: "https://github.com/positype/Murecho-Project",
 } as const;
 
 export const CREDITS = {
@@ -36,6 +36,6 @@ export const CREDITS = {
   abuPhotographer: "TravisAF",
   oglNotice: "Contains public sector information licensed under the Open Government Licence v1.0",
   camogen: "camogen",
-  awesomeDesignSkills: "awesome-design-skills",
+  murecho: "Murecho",
   paletteSourcesDoc: "docs/design/palette-library-sources.md",
 } as const;

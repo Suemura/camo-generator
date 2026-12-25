@@ -1169,8 +1169,8 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       en: "A pattern introduced by the Turkish Armed Forces in 2008, also nicknamed “nano”. Its arid colorway combines horizontal shapes in green, khaki and reddish brown, and it is said to have been worn until about 2019.",
     },
     trivia: {
-      ja: "当時の報道では、7 つの地域を写した衛星写真をもとに、スイスの生地会社が柄を起こしたという。一方、柄の開発は TÜBİTAK（トルコ科学技術研究機構）によるとする資料もあり、誰の設計かは説明が分かれる。",
-      en: "Press reports of the time say a Swiss textile company drew the pattern from satellite photos of seven regions. Another source credits its development to TÜBİTAK, Turkey’s scientific research council, so accounts of who designed it differ.",
+      ja: "報道では、TÜBİTAK（トルコ科学技術研究機構）が宇宙から 7 つの地域を撮影し、スイスの生地会社がその写真をもとに柄を起こしたという。TÜBİTAK の開発とだけ記す資料もある。",
+      en: "According to press reports, TÜBİTAK, Turkey’s scientific research council, photographed seven regions from space and a Swiss textile company drew the pattern from those images. Some sources simply credit its development to TÜBİTAK.",
     },
     sources: [
       camopedia("Turkey"),
@@ -1261,7 +1261,6 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["mmdu02", "m10rs"],
   ["erdl", "vz95"],
   ["pla07", "xingkong21"],
-  ["m10rs", "m2008tr"],
 ];
 
 export function relatedPresets(key: PresetKey): PresetKey[] {

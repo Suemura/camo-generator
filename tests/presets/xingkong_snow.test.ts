@@ -1,6 +1,7 @@
 // 弾ける斑の不揃いな飛沫 (genBurst の clump / pale) の不変条件
 import { describe, expect, it } from "vitest";
 import { genBurst, generate, PRESETS } from "../../src/core/camo.js";
+import { libraryByHex } from "../../src/data/palette";
 import { expectSamePicture } from "../helpers/same-picture";
 
 const KEY = "xingkong_snow";
@@ -90,5 +91,10 @@ describe("21 式 雪地 (不揃いな飛沫)", () => {
       const all = genBurst(n, n, seed * 37, 1, { ...P, pale: undefined }).index;
       expect(mixed).not.toEqual(all);
     }
+  });
+
+  it("どの色も、カラーライブラリで自分の迷彩の色として引ける", () => {
+    for (const c of P.colors)
+      expect(libraryByHex(c.hex)?.id, c.name).toMatch(new RegExp(`^${KEY}-`));
   });
 });

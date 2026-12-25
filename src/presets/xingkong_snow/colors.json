@@ -13,7 +13,7 @@
       "std": "21 式 星空迷彩 雪地 (実測)",
       "stdEn": "Type 21 Starry Sky Snow (measured)",
       "code": "xingkong_snow-1",
-      "hex": "#f5f5f5",
+      "hex": "#f6f6f6",
       "tags": {
         "hue": "grey",
         "use": ["camo-xingkong_snow", "uniform"],

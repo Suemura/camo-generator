@@ -4877,7 +4877,7 @@ function genLayered(w, h, seed, scale, P, opt={}){
   const dens = noise(520, 380, 0x61);              // 前景の粗密
   const area = W*H/(1024*1024);
   const inks = P.marks.map(() => new Float32Array(N).fill(-40));
-  // vein {color, r}: 図形ごとの葉脈 (shape.vein)。葉と同じ色の下地が見えている所にだけ刷るので、上に重なる葉に隠れる。
+  // vein {color, r}: 図形ごとの葉脈 (shape.vein)。葉と同じ色の下地が見えている所にだけ刷るので、後に刷る版の葉には隠れる (同じ版の葉どうしでは隠れない)。
   // hair (版の指定): 小枝の細い先。どちらも resize のある版だけで使い、描く格子と縮小プレビューの 1 画素を割って途切れないよう、半径に下限 thin (du) を置く
   const thin = .7*Math.max(sx, sy, previewPx(rw, rh)/ru), veins = P.marks.map(M => M.vein ? new Float32Array(N).fill(-40) : null);
   // plan (du): 配置の判定だけを、出力の画素数に依存しない間隔の格子で行う。描く格子は 1 画素より細かくできず、
@@ -5005,7 +5005,9 @@ function genLayered(w, h, seed, scale, P, opt={}){
       for(let k=0;k<5;k++){
         let on = 0;
         for(let q=0;q<T.length;q++) if(T[q] > 0) on++;
+        const prev = z;
         z = Math.max(M.resize[0], Math.min(M.resize[1], z*Math.sqrt(M.cover*T.length/Math.max(1, on))));
+        if(z === prev) break;   // 上限か下限に張り付いたら、T はもうこの大きさで描いてある
         T.fill(-40);
         for(const [shape, x, y] of held) draw(T, sized(shape, z), x, y, PG);
       }

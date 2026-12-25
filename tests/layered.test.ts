@@ -1271,20 +1271,8 @@ describe("wineleaf53 (切れ込みと葉脈のある葉)", () => {
       PRESETS.wineleaf53 = P;
     }
   };
-  // 葉脈の画素を、つながりごとの大きさにして返す (下の葉の色へ差し替えた絵との差)
-  const veins = (seed: number, scale: number) => {
-    const w = 512;
-    const on = gen(w, seed, scale);
-    const off = gen(w, seed, scale, { marks: marks.map((m) => ({ ...m, vein: undefined })) });
-    const left = new Set<number>();
-    let wrong = 0;
-    on.forEach((v, i) => {
-      if (v === off[i]) return;
-      left.add(i);
-      if (!marks.some((m) => m.vein?.color === v && m.color === off[i])) wrong++;
-    });
-    expect(wrong, `seed ${seed}: 葉の色に合わない葉脈`).toBe(0);
-    const area = left.size / on.length;
+  /** 画素の集まりを、つながり (8 近傍、タイル) ごとの大きさに分け、その中央値を返す */
+  const medianSize = (left: Set<number>, w: number) => {
     const sizes: number[] = [];
     for (const start of left) {
       const todo = [start];
@@ -1300,8 +1288,23 @@ describe("wineleaf53 (切れ込みと葉脈のある葉)", () => {
       }
       sizes.push(n);
     }
-    sizes.sort((a, b) => a - b);
-    return { area, median: sizes[sizes.length >> 1] };
+    return sizes.sort((a, b) => a - b)[sizes.length >> 1];
+  };
+  // 葉脈の面積と、つながりの大きさ (下の葉の色へ差し替えた絵との差)
+  const veins = (seed: number, scale: number) => {
+    const w = 512;
+    const on = gen(w, seed, scale);
+    const off = gen(w, seed, scale, { marks: marks.map((m) => ({ ...m, vein: undefined })) });
+    const left = new Set<number>();
+    let wrong = 0;
+    on.forEach((v, i) => {
+      if (v === off[i]) return;
+      left.add(i);
+      if (!marks.some((m) => m.vein?.color === v && m.color === off[i])) wrong++;
+    });
+    expect(wrong, `seed ${seed}: 葉の色に合わない葉脈`).toBe(0);
+    const area = left.size / on.length;
+    return { area, median: medianSize(left, w) };
   };
 
   it("resize を使うのは mkk38 と wineleaf53 だけ", () => {
@@ -1329,6 +1332,38 @@ describe("wineleaf53 (切れ込みと葉脈のある葉)", () => {
       expect(area, `seed ${seed}`).toBeGreaterThan(lo);
       expect(area, `seed ${seed}`).toBeLessThan(hi);
       expect(median, `seed ${seed}`).toBeGreaterThan(len);
+    }
+  });
+
+  // hair (太さの下限と、細らせないこと) のどちらを外しても、面積は 0.6%、つながりは 3〜4 画素まで減る
+  it("×10 でも小枝が途切れない", () => {
+    const index = gen(512, 777, 10, { marks: marks.map((m) => ({ ...m, vein: undefined })) });
+    const twig = new Set<number>();
+    index.forEach((v, i) => {
+      if (v === 5) twig.add(i);
+    });
+    expect(twig.size / index.length).toBeGreaterThan(0.025);
+    expect(twig.size / index.length).toBeLessThan(0.07);
+    expect(medianSize(twig, 512)).toBeGreaterThan(9);
+  });
+
+  // 色の同じ葉の版を 2 つ重ね、葉脈は下の版にだけ別の色で付ける
+  it("後に刷る葉は、色が同じでも下の葉脈を隠す", () => {
+    const plain = { ...marks[1], avoid: undefined, vein: undefined };
+    const none = { ...plain, draw: [], cover: undefined, resize: undefined };
+    const under = { ...plain, vein: { ...marks[1].vein, color: 4 } };
+    for (const seed of [1234, 777]) {
+      const on = gen(384, seed, 1, { marks: [under, plain] });
+      const top = gen(384, seed, 1, { marks: [none, plain] });
+      let shown = 0;
+      let leaked = 0;
+      on.forEach((v, i) => {
+        if (v !== 4) return;
+        shown++;
+        if (top[i] === 1) leaked++;
+      });
+      expect(shown, `seed ${seed}`).toBeGreaterThan(200);
+      expect(leaked, `seed ${seed}`).toBe(0);
     }
   });
 

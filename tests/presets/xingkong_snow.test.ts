@@ -37,6 +37,16 @@ describe("21 式 雪地 (不揃いな飛沫)", () => {
     }
   });
 
+  it("極端に細長いキャンバスを小さいスケールで出しても、地が残る", () => {
+    // 粒が数百個しか入らず、塗る面積はシードで振れる。斑で埋まらないことだけを見る
+    for (let seed = 1; seed <= 20; seed++) {
+      const { index } = generate(KEY, 4096, 64, seed * 37, 0.4);
+      const a = share(index);
+      expect(a, `seed ${seed * 37}`).toBeGreaterThan(0.01);
+      expect(a, `seed ${seed * 37}`).toBeLessThan(0.25);
+    }
+  });
+
   it.each([0.4, 2, 10])("×%f: 画面と書き出しが同じ絵になる", (scale) => {
     for (const seed of SEEDS) expectSamePicture(KEY, scale, seed);
   });

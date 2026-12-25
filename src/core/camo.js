@@ -3062,9 +3062,11 @@ export function genLayered(w, h, seed, scale, P, opt={}){
 export function genDrip(w, h, seed, scale, P, opt={}){
   const wrap = opt.tileable !== false;
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
-  // 縦横比は長辺 768px のプレビュー寸法に縮めてから 1/24 刻みに丸める。実寸のまま使うと、寸法の端数で個数が変わり
-  // プレビューと書き出しが別の絵になる
-  const shrink = 768/Math.max(w, h), pw = Math.max(1, Math.round(w*shrink)), ph = Math.max(1, Math.round(h*shrink));
+  // 縦横比が僅かでも違うと個数が変わり、別の絵になる。縮小版 (プレビュー・共有画像) を作る側は、元の寸法を opt.full で渡す。
+  // 縮小後の寸法には px への丸めや短辺の下限が掛かり、どんな刻みで丸めても元の縦横比を復元できない寸法が残るため。
+  // full が無い呼び出しでも大半の寸法で揃うよう、長辺 768px に縮めてから 1/24 刻みに丸める
+  const {w: fw, h: fh} = opt.full ?? {w, h};
+  const shrink = 768/Math.max(fw, fh), pw = Math.max(1, Math.round(fw*shrink)), ph = Math.max(1, Math.round(fh*shrink));
   const aspect = Math.round(Math.max(pw, ph)/Math.min(pw, ph)*24)/24, ratio = ph >= pw ? aspect : 1/aspect;
   const W = Math.max(P.view*scale, P.least/Math.min(1, ratio)), H = W*ratio;   // 短辺が図形 1 つ分を下回らないようにする
 
@@ -3087,20 +3089,22 @@ export function genDrip(w, h, seed, scale, P, opt={}){
   };
   const axis = (m) => Float64Array.from({length: m}, (_, q) => (q+.5)*W/m);
 
-  /* --- 線の集合 (黒と粒)。両端で半径の違う線分 [x0, y0, r0, x1, y1, r1] を滑らかにつなぐ --- */
+  /* --- 線の集合 (黒と粒)。両端で半径の違う線分 (x0, y0, r0, x1, y1, r1 を 6 個ずつ並べた配列) を滑らかにつなぐ --- */
   const REACH = 14;   // 輪郭の外側をどこまで計算するか
   const strokes = (segs, soft) => {
     const nb = Math.max(1, Math.ceil(H/64)), bh = H/nb, bins = Array.from({length: nb}, () => []);
-    for(const s of segs){
-      const R = Math.max(s[2], s[5]) + REACH, a = Math.floor((Math.min(s[1], s[4])-R)/bh), b = Math.floor((Math.max(s[1], s[4])+R)/bh);
-      for(let k=a;k<=b;k++) bins[wrapI(k, nb)].push([...s, Math.floor(k/nb)*H]);
+    for(let s=0;s<segs.length;s+=6){   // 帯には番号と周期だけを置く (線は数十万本になりうる)
+      const y0 = segs[s+1], y1 = segs[s+4], R = Math.max(segs[s+2], segs[s+5]) + REACH, a = Math.floor((Math.min(y0, y1)-R)/bh), b = Math.floor((Math.max(y0, y1)+R)/bh);
+      for(let k=a;k<=b;k++) bins[wrapI(k, nb)].push(s, Math.floor(k/nb));
     }
     // out[q] = 横位置 (q+.5)*W/m + dx での、輪郭までの符号付き距離 (内側が正)
     return (Y, out, dx=0) => {
       const m = out.length, step = W/m, y = Y - Math.floor(Y/H)*H;
       out.fill(-REACH);
-      for(const [x0, y0, r0, x1, y1, r1, oy] of bins[Math.min(nb-1, Math.floor(y/bh))]){
-        const py = y + oy, R = Math.max(r0, r1) + REACH;
+      const bin = bins[Math.min(nb-1, Math.floor(y/bh))];
+      for(let c=0;c<bin.length;c+=2){
+        const s = bin[c], x0 = segs[s], y0 = segs[s+1], r0 = segs[s+2], x1 = segs[s+3], y1 = segs[s+4], r1 = segs[s+5];
+        const py = y + bin[c+1]*H, R = Math.max(r0, r1) + REACH;
         if(py < Math.min(y0, y1)-R || py > Math.max(y0, y1)+R) continue;
         const ex = x1-x0, ey = y1-y0, L = ex*ex + ey*ey || 1e-9, qy = py-y0;
         const a = Math.ceil((Math.min(x0, x1)-R-dx)/step-.5), b = Math.min(a+m-1, Math.floor((Math.max(x0, x1)+R-dx)/step-.5));
@@ -3208,7 +3212,7 @@ export function genDrip(w, h, seed, scale, P, opt={}){
       }
       const mark = new Set(), [bx, by] = best;
       for(const s of S){
-        segs.push([s[0]+bx, s[1]+by, s[2], s[3]+bx, s[4]+by, s[5]]);
+        segs.push(s[0]+bx, s[1]+by, s[2], s[3]+bx, s[4]+by, s[5]);
         cells(s, bx, by, Math.max(s[2], s[5])+P.black.room, k => mark.add(k));
       }
       for(const k of mark) if(near[k] < 255) near[k]++;
@@ -3218,18 +3222,22 @@ export function genDrip(w, h, seed, scale, P, opt={}){
 
   /* --- 粒: 群れの場が濃い升にだけ、1〜3 個つながった丸を置く --- */
   const G = P.beads, gx = Math.max(2, Math.round(W/G.cell)), gy = Math.max(2, Math.round(H/G.cell)), herd = noise(G.herd, G.herd, 0xb1);
-  const grit = [], spots = [];
+  const grit = [], thick = new Float64Array(gx*gy), many = Math.max(2, Math.round(gx*gy*G.p));
   for(let j=0;j<gy;j++){
     const f = herd((j+.5)*H/gy);
-    for(let i=0;i<gx;i++) spots.push([f((i+.5)*W/gx) + .22*hash2(i, j, seed ^ 0xb2), i, j]);
+    for(let i=0;i<gx;i++) thick[j*gx+i] = f((i+.5)*W/gx) + .22*hash2(i, j, seed ^ 0xb2);
   }
-  spots.sort((a, b) => b[0]-a[0] || a[2]-b[2] || a[1]-b[1]);
-  for(const [, i, j] of spots.slice(0, Math.max(2, Math.round(spots.length*G.p)))){
+  // 濃い順に many 個。升が 100 万を超えることがあるので、全升を並べ替えず、境の値以上の升だけを拾う
+  const least = Float64Array.from(thick).sort()[gx*gy-many], spots = [];
+  for(let k=0;k<thick.length;k++) if(thick[k] >= least) spots.push(k);
+  spots.sort((a, b) => thick[b]-thick[a] || a-b);
+  for(const k of spots.slice(0, many)){
+    const i = k%gx, j = (k/gx)|0;
     const r = mulberry32((hash2(i, j, seed ^ 0xb3)*4294967296) >>> 0);
     let x = (i + .5 + randRange(r, -.3, .3))*W/gx, y = (j + .5 + randRange(r, -.3, .3))*H/gy;
     for(let k=1 + ((r()*2.2)|0);k>0;k--){
       const a = randRange(r, .2, 2.4), l = randRange(r, 5, 10), x1 = x+Math.cos(a)*l, y1 = y+Math.sin(a)*l;
-      grit.push([x, y, randRange(r, G.r[0], G.r[1]), x1, y1, randRange(r, G.r[0], G.r[1])]);
+      grit.push(x, y, randRange(r, G.r[0], G.r[1]), x1, y1, randRange(r, G.r[0], G.r[1]));
       x = x1; y = y1;
     }
   }
@@ -3246,15 +3254,25 @@ export function genDrip(w, h, seed, scale, P, opt={}){
       dense[j*nx+i] = big(y)(x) + .5*mid(y)(x);
     }
     const thin = quantile(dense, 1-D.fill);
-    // 升ごとに、周囲 3x3 升の丸を周期ぶんずらした座標で並べておく
-    const lists = Array.from({length: nx*ny}, (_, k) => {
-      const i = k%nx, j = (k/nx)|0, o = [];
+    // 升ごとに、周囲 3x3 升の丸を周期ぶんずらした座標で並べる。縦長の高スケールでは升が 100 万に達するので、
+    // 参照された升の段だけを作り、直近の KEEP 段を残して捨てる (歯と歪みで 1 行が参照するのは上下 2 段まで)
+    const KEEP = 16, rows = new Map();
+    const listRow = (j) => {
+      let R = rows.get(j);
+      if(R) return R;
+      if(rows.size >= KEEP) rows.delete(rows.keys().next().value);
+      R = Array.from({length: nx}, (_, i) => listAt(i, j));
+      rows.set(j, R);
+      return R;
+    };
+    const listAt = (i, j) => {
+      const o = [];
       for(let b=j-1;b<=j+1;b++) for(let a=i-1;a<=i+1;a++){
         const q = wrapI(b, ny)*nx + wrapI(a, nx);
         if(dense[q] >= thin) o.push(balls[q*3] + Math.floor(a/nx)*W, balls[q*3+1] + Math.floor(b/ny)*H, balls[q*3+2]);
       }
       return Float64Array.from(o);
-    });
+    };
     // 丸のままだと水玉に見えるので、位置を緩く歪ませる。歪みは丸の並びに掛け、歯は真っ直ぐ縦に残す
     const bend = [noise(34, 34, salt+7), noise(34, 34, salt+8)];
     // 歯: 列の幅は一定で、長さは列ごとに違う。edge の場が濃い所だけ長くなり、残りは滑らかな縁になる
@@ -3262,7 +3280,7 @@ export function genDrip(w, h, seed, scale, P, opt={}){
     // 点 (x, y) の、丸の集まりの輪郭までの距離。cut を超えたと分かった時点で打ち切る
     const value = (x, y, cut) => {
       x -= Math.floor(x/W)*W; y -= Math.floor(y/H)*H;
-      const L = lists[Math.min(ny-1, Math.floor(y/cy))*nx + Math.min(nx-1, Math.floor(x/cx))];
+      const L = listRow(Math.min(ny-1, Math.floor(y/cy)))[Math.min(nx-1, Math.floor(x/cx))];
       let m = -99;
       for(let k=0;k<L.length;k+=3){
         const dx = x-L[k], dy = y-L[k+1], f = L[k+2] - Math.sqrt(dx*dx + dy*dy), z = 6 - Math.abs(f-m);

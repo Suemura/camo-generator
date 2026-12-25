@@ -1317,6 +1317,109 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "1990s",
     svg: false,
   },
+  k17_navy: {
+    label: { ja: "K17 海軍型風 (ベトナム)", en: "K17 Navy-inspired (Vietnam)" },
+    note: {
+      ja: "2017〜 4 色。縦に流れる橙褐色と紺の塊に、淡い水色の島",
+      en: "2017– 4 colors. Upright orange-brown and navy shapes with pale blue islands",
+    },
+    country: "vn",
+    group: "woodland",
+    env: ["marine"],
+    era: "2010s",
+    svg: false,
+  },
+  k17_coast: {
+    label: { ja: "K17 沿岸警備隊型風 (ベトナム)", en: "K17 Coast Guard-inspired (Vietnam)" },
+    note: {
+      ja: "2017〜 4 色。海軍型と同じ縦の塊を、青と青灰で",
+      en: "2017– 4 colors. The Navy version’s upright shapes in blue and blue-grey",
+    },
+    country: "vn",
+    group: "woodland",
+    env: ["marine"],
+    era: "2010s",
+    svg: false,
+  },
+  k07_coast: {
+    // 採用年は不明。資料は 2007 年採用の元の K07 より後とだけ書くので、元の K07 と同じ年代に置く
+    label: { ja: "K07 沿岸警備隊型風 (ベトナム)", en: "K07 Coast Guard-inspired (Vietnam)" },
+    note: {
+      ja: "2007 年以降 4 色。鮮やかな青と水色の、横長のウッドランド",
+      en: "After 2007 4 colors. Wide woodland shapes in vivid blue and light blue",
+    },
+    country: "vn",
+    group: "woodland",
+    env: ["marine"],
+    era: "2000s",
+    svg: false,
+  },
+  pla_ripple: {
+    label: { ja: "ブルーリップル風 (中国海軍)", en: "Blue Ripple-inspired (PLA Navy)" },
+    note: {
+      ja: "1990 年代初め 3 色。淡い灰に、さざ波のような青灰と暗緑の筆跡",
+      en: "Early 1990s 3 colors. Blue-grey ripples and dark green strokes on pale grey",
+    },
+    country: "cn",
+    group: "stroke",
+    env: ["marine"],
+    era: "1990s",
+    svg: false,
+  },
+  pla_oceanic90: {
+    label: {
+      ja: "海洋ウッドランド風 (中国海軍陸戦隊)",
+      en: "Oceanic Woodland-inspired (PLA Marines)",
+    },
+    note: {
+      ja: "1990 年代半ば〜1999 年頃 4 色。丸い輪郭の大きなオリーブと青の塊",
+      en: "Mid-1990s–c. 1999 4 colors. Large, smooth olive and blue shapes",
+    },
+    country: "cn",
+    group: "woodland",
+    env: ["marine"],
+    era: "1990s",
+    svg: false,
+  },
+  doreng_layar: {
+    label: {
+      ja: "ドレン・ラヤル風 (インドネシア海軍)",
+      en: "Doreng Layar-inspired (Indonesian Navy)",
+    },
+    note: {
+      ja: "2011〜 4 色。暗い灰と濃紺の水平な帯に、灰白の帯が散る",
+      en: "2011– 4 colors. Level bands of dark grey and navy with scattered off-white ones",
+    },
+    country: "id",
+    group: "digital",
+    env: ["marine"],
+    era: "2010s",
+    svg: true,
+  },
+  mmpu: {
+    label: { ja: "MMPU 風 (オーストラリア海軍)", en: "MMPU-inspired (Royal Australian Navy)" },
+    note: {
+      ja: "2021〜 6 色。濃淡のある灰の地に、暗い灰とオリーブの小斑",
+      en: "2021– 6 colors. Small dark grey and olive spots on shaded grey",
+    },
+    country: "au",
+    group: "other",
+    env: ["marine"],
+    era: "2020s",
+    svg: false,
+  },
+  mm14_navy: {
+    label: { ja: "MM-14 海軍型風 (ウクライナ)", en: "MM-14 Navy-inspired (Ukraine)" },
+    note: {
+      ja: "2017 年頃〜 4 色。紺の地に、淡い青と黒のピクセルの塊",
+      en: "c. 2017– 4 colors. Pale blue and black pixel clusters on navy",
+    },
+    country: "ua",
+    group: "digital",
+    env: ["marine"],
+    era: "2010s",
+    svg: true,
+  },
 };
 
 export const PRESET_KEYS = Object.keys(PRESET_META) as PresetKey[];

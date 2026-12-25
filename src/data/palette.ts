@@ -164,6 +164,14 @@ export const USE_LABEL: Record<string, L10n> = {
   "camo-pcg_blue": { ja: "フィリピン沿岸警備隊デジタル", en: "Philippine Coast Guard Digital" },
   "camo-dpnu": { ja: "DPNU (オーストラリア海軍)", en: "DPNU (Royal Australian Navy)" },
   "camo-pla99_navy": { ja: "99 式 海洋迷彩 (中国)", en: "Type 99 Navy (China)" },
+  "camo-k17_navy": { ja: "K17 海軍型 (ベトナム)", en: "K17 Navy (Vietnam)" },
+  "camo-k17_coast": { ja: "K17 沿岸警備隊型 (ベトナム)", en: "K17 Coast Guard (Vietnam)" },
+  "camo-k07_coast": { ja: "K07 沿岸警備隊型 (ベトナム)", en: "K07 Coast Guard (Vietnam)" },
+  "camo-pla_ripple": { ja: "ブルーリップル (中国)", en: "Blue Ripple (China)" },
+  "camo-pla_oceanic90": { ja: "海洋ウッドランド (中国)", en: "Oceanic Woodland (China)" },
+  "camo-doreng_layar": { ja: "ドレン・ラヤル (インドネシア)", en: "Doreng Layar (Indonesia)" },
+  "camo-mmpu": { ja: "MMPU (オーストラリア海軍)", en: "MMPU (Royal Australian Navy)" },
+  "camo-mm14_navy": { ja: "MM-14 海軍型 (ウクライナ)", en: "MM-14 Navy (Ukraine)" },
 };
 
 const uniq = (xs: string[]) => Array.from(new Set(xs));

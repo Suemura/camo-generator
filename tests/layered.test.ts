@@ -623,13 +623,24 @@ describe("ttsko84 (枝の太い帯)", () => {
     }
   });
 
-  it("limb の armR を使うのは ttsko84 / vz95 / vz60 / m59es と TAZ 90 の図案だけ", () => {
+  it("limb の armR を使うのは ttsko84 / vz95 / vz60 / m59es / pla_oceanic90 と、TAZ 90・K17 の図案だけ", () => {
     for (const k of keys) {
       const uses = (PRESETS[k].marks as { draw?: { armR?: 1 }[] }[]).some((M) =>
         M.draw?.some((D) => D.armR),
       );
       expect(uses, k).toBe(
-        ["ttsko84", "vz95", "vz60", "m59es", "taz90", "taz07", "mut16"].includes(k),
+        [
+          "ttsko84",
+          "vz95",
+          "vz60",
+          "m59es",
+          "taz90",
+          "taz07",
+          "mut16",
+          "k17_navy",
+          "k17_coast",
+          "pla_oceanic90",
+        ].includes(k),
       );
     }
   });

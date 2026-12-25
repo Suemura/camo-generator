@@ -8750,5 +8750,566 @@
     "note": "最上層の枝。実測では真っ黒ではなく暗い灰",
     "noteEn": "Branches on top. Measured as dark grey rather than pure black",
     "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=3 --max-edge=600 --median=5 --chroma=2 (1 クラスタは透かし)。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China33.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "k17-navy-orange-brown",
+    "name": "K17 海軍型 オレンジブラウン",
+    "nameEn": "K17 Navy Orange Brown",
+    "std": "K17 海軍型 (実測)",
+    "stdEn": "K17 Navy (measured)",
+    "code": "k17_navy-1",
+    "hex": "#ae6937",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-k17_navy", "uniform"],
+      "country": ["vn"]
+    },
+    "note": "縦に流れる広い塊",
+    "noteEn": "Broad upright shapes",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam29.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "k17-navy-navy-blue",
+    "name": "K17 海軍型 ネイビーブルー",
+    "nameEn": "K17 Navy Navy Blue",
+    "std": "K17 海軍型 (実測)",
+    "stdEn": "K17 Navy (measured)",
+    "code": "k17_navy-2",
+    "hex": "#353969",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-k17_navy", "uniform"],
+      "country": ["vn"]
+    },
+    "note": "橙褐色と噛み合う縦の塊。写真では紫に寄る",
+    "noteEn": "Upright shapes interlocking with orange brown. Leans purple in the photo",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam29.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "k17-navy-brown-black",
+    "name": "K17 海軍型 ブラウンブラック",
+    "nameEn": "K17 Navy Brown Black",
+    "std": "K17 海軍型 (実測)",
+    "stdEn": "K17 Navy (measured)",
+    "code": "k17_navy-3",
+    "hex": "#322326",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-k17_navy", "uniform"],
+      "country": ["vn"]
+    },
+    "note": "縦に長い暗い塊。面積は最小",
+    "noteEn": "Long dark upright shapes. Smallest area",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam29.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "k17-navy-pale-blue",
+    "name": "K17 海軍型 ペールブルー",
+    "nameEn": "K17 Navy Pale Blue",
+    "std": "K17 海軍型 (実測)",
+    "stdEn": "K17 Navy (measured)",
+    "code": "k17_navy-4",
+    "hex": "#b9ccd6",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-k17_navy", "uniform"],
+      "country": ["vn"]
+    },
+    "note": "先の尖った縦の筋と丸い島",
+    "noteEn": "Pointed upright streaks and round islands",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam29.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "k17-coast-blue-grey",
+    "name": "K17 沿岸警備隊型 ブルーグレー",
+    "nameEn": "K17 Coast Guard Blue Grey",
+    "std": "K17 沿岸警備隊型 (実測)",
+    "stdEn": "K17 Coast Guard (measured)",
+    "code": "k17_coast-1",
+    "hex": "#5d8194",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-k17_coast", "uniform"],
+      "country": ["vn"]
+    },
+    "note": "最も広い縦の塊",
+    "noteEn": "Largest upright shapes",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam28.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "k17-coast-blue",
+    "name": "K17 沿岸警備隊型 ブルー",
+    "nameEn": "K17 Coast Guard Blue",
+    "std": "K17 沿岸警備隊型 (実測)",
+    "stdEn": "K17 Coast Guard (measured)",
+    "code": "k17_coast-2",
+    "hex": "#053d70",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-k17_coast", "uniform"],
+      "country": ["vn"]
+    },
+    "note": "青灰と噛み合う縦の塊",
+    "noteEn": "Upright shapes interlocking with blue-grey",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam28.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "k17-coast-black",
+    "name": "K17 沿岸警備隊型 ブラック",
+    "nameEn": "K17 Coast Guard Black",
+    "std": "K17 沿岸警備隊型 (実測)",
+    "stdEn": "K17 Coast Guard (measured)",
+    "code": "k17_coast-3",
+    "hex": "#192130",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-k17_coast", "uniform"],
+      "country": ["vn"]
+    },
+    "note": "青みのある暗い塊",
+    "noteEn": "Dark shapes with a blue cast",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam28.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "k17-coast-pale-blue",
+    "name": "K17 沿岸警備隊型 ペールブルー",
+    "nameEn": "K17 Coast Guard Pale Blue",
+    "std": "K17 沿岸警備隊型 (実測)",
+    "stdEn": "K17 Coast Guard (measured)",
+    "code": "k17_coast-4",
+    "hex": "#95b4b9",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-k17_coast", "uniform"],
+      "country": ["vn"]
+    },
+    "note": "先の尖った縦の筋と丸い島",
+    "noteEn": "Pointed upright streaks and round islands",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam28.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "k07-coast-light-blue",
+    "name": "K07 沿岸警備隊型 ライトブルー",
+    "nameEn": "K07 Coast Guard Light Blue",
+    "std": "K07 沿岸警備隊型 (実測)",
+    "stdEn": "K07 Coast Guard (measured)",
+    "code": "k07_coast-1",
+    "hex": "#a8f2ff",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-k07_coast", "uniform"],
+      "country": ["vn"]
+    },
+    "note": "細長い少数の塊。面積は最小",
+    "noteEn": "A few narrow shapes. Smallest area",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam25.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "k07-coast-blue",
+    "name": "K07 沿岸警備隊型 ブルー",
+    "nameEn": "K07 Coast Guard Blue",
+    "std": "K07 沿岸警備隊型 (実測)",
+    "stdEn": "K07 Coast Guard (measured)",
+    "code": "k07_coast-2",
+    "hex": "#3e5ec6",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-k07_coast", "uniform"],
+      "country": ["vn"]
+    },
+    "note": "鮮やかな青の広い面",
+    "noteEn": "Broad areas of vivid blue",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam25.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "k07-coast-khaki-brown",
+    "name": "K07 沿岸警備隊型 カーキブラウン",
+    "nameEn": "K07 Coast Guard Khaki Brown",
+    "std": "K07 沿岸警備隊型 (実測)",
+    "stdEn": "K07 Coast Guard (measured)",
+    "code": "k07_coast-3",
+    "hex": "#a39677",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-k07_coast", "uniform"],
+      "country": ["vn"]
+    },
+    "note": "横長の塊",
+    "noteEn": "Wide shapes",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam25.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "k07-coast-navy-blue",
+    "name": "K07 沿岸警備隊型 ネイビーブルー",
+    "nameEn": "K07 Coast Guard Navy Blue",
+    "std": "K07 沿岸警備隊型 (実測)",
+    "stdEn": "K07 Coast Guard (measured)",
+    "code": "k07_coast-4",
+    "hex": "#3d4471",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-k07_coast", "uniform"],
+      "country": ["vn"]
+    },
+    "note": "最上層の枝状の塊",
+    "noteEn": "Branching shapes on top",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Vietnam」(https://camopedia.org/index.php/Vietnam) の布地写真 Vietnam25.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "pla-ripple-light-grey",
+    "name": "ブルーリップル ライトグレー",
+    "nameEn": "Blue Ripple Light Grey",
+    "std": "ブルーリップル (実測)",
+    "stdEn": "Blue Ripple (measured)",
+    "code": "pla_ripple-1",
+    "hex": "#b4ada0",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-pla_ripple", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "黄みのある灰の地",
+    "noteEn": "Yellowish grey ground",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China62.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "pla-ripple-blue-grey",
+    "name": "ブルーリップル ブルーグレー",
+    "nameEn": "Blue Ripple Blue Grey",
+    "std": "ブルーリップル (実測)",
+    "stdEn": "Blue Ripple (measured)",
+    "code": "pla_ripple-2",
+    "hex": "#636b7b",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-pla_ripple", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "先の尖ったさざ波",
+    "noteEn": "Pointed ripples",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China62.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "pla-ripple-dark-green",
+    "name": "ブルーリップル ダークグリーン",
+    "nameEn": "Blue Ripple Dark Green",
+    "std": "ブルーリップル (実測)",
+    "stdEn": "Blue Ripple (measured)",
+    "code": "pla_ripple-3",
+    "hex": "#4a5147",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-pla_ripple", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "少数の長い筆跡",
+    "noteEn": "A few long strokes",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China62.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "pla-oceanic90-off-white",
+    "name": "海洋ウッドランド オフホワイト",
+    "nameEn": "Oceanic Woodland Off White",
+    "std": "海洋ウッドランド (実測)",
+    "stdEn": "Oceanic Woodland (measured)",
+    "code": "pla_oceanic90-1",
+    "hex": "#e1d8d9",
+    "tags": {
+      "hue": "other",
+      "use": ["camo-pla_oceanic90", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "わずかに赤みのある淡い地",
+    "noteEn": "Very pale ground with a slight pink cast",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China32.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "pla-oceanic90-olive-green",
+    "name": "海洋ウッドランド オリーブグリーン",
+    "nameEn": "Oceanic Woodland Olive Green",
+    "std": "海洋ウッドランド (実測)",
+    "stdEn": "Oceanic Woodland (measured)",
+    "code": "pla_oceanic90-2",
+    "hex": "#4b5339",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-pla_oceanic90", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "横へ伸びる丸い舌",
+    "noteEn": "Rounded tongues stretching sideways",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China32.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "pla-oceanic90-blue",
+    "name": "海洋ウッドランド ブルー",
+    "nameEn": "Oceanic Woodland Blue",
+    "std": "海洋ウッドランド (実測)",
+    "stdEn": "Oceanic Woodland (measured)",
+    "code": "pla_oceanic90-3",
+    "hex": "#466374",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-pla_oceanic90", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "くすんだ青の大きな塊",
+    "noteEn": "Large shapes of muted blue",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China32.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "pla-oceanic90-brown-black",
+    "name": "海洋ウッドランド ブラウンブラック",
+    "nameEn": "Oceanic Woodland Brown Black",
+    "std": "海洋ウッドランド (実測)",
+    "stdEn": "Oceanic Woodland (measured)",
+    "code": "pla_oceanic90-4",
+    "hex": "#3f3537",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-pla_oceanic90", "uniform"],
+      "country": ["cn"]
+    },
+    "note": "最上層のうねる帯と丸い斑",
+    "noteEn": "Winding bands and round spots on top",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China32.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "doreng-layar-grey",
+    "name": "ドレン・ラヤル グレー",
+    "nameEn": "Doreng Layar Grey",
+    "std": "ドレン・ラヤル (実測)",
+    "stdEn": "Doreng Layar (measured)",
+    "code": "doreng_layar-1",
+    "hex": "#434247",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-doreng_layar", "uniform"],
+      "country": ["id"]
+    },
+    "note": "暗い灰の地",
+    "noteEn": "Dark grey ground",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Indonesia」(https://camopedia.org/index.php/Indonesia) の布地写真 Indo57.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "doreng-layar-navy-blue",
+    "name": "ドレン・ラヤル ネイビーブルー",
+    "nameEn": "Doreng Layar Navy Blue",
+    "std": "ドレン・ラヤル (実測)",
+    "stdEn": "Doreng Layar (measured)",
+    "code": "doreng_layar-2",
+    "hex": "#2b3446",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-doreng_layar", "uniform"],
+      "country": ["id"]
+    },
+    "note": "水平な広い帯",
+    "noteEn": "Broad level bands",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Indonesia」(https://camopedia.org/index.php/Indonesia) の布地写真 Indo57.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "doreng-layar-black",
+    "name": "ドレン・ラヤル ブラック",
+    "nameEn": "Doreng Layar Black",
+    "std": "ドレン・ラヤル (実測)",
+    "stdEn": "Doreng Layar (measured)",
+    "code": "doreng_layar-3",
+    "hex": "#28282d",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-doreng_layar", "uniform"],
+      "country": ["id"]
+    },
+    "note": "灰と紺に重なる帯",
+    "noteEn": "Bands over the grey and navy",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Indonesia」(https://camopedia.org/index.php/Indonesia) の布地写真 Indo57.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "doreng-layar-light-grey",
+    "name": "ドレン・ラヤル ライトグレー",
+    "nameEn": "Doreng Layar Light Grey",
+    "std": "ドレン・ラヤル (実測)",
+    "stdEn": "Doreng Layar (measured)",
+    "code": "doreng_layar-4",
+    "hex": "#c1bfbd",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-doreng_layar", "uniform"],
+      "country": ["id"]
+    },
+    "note": "最上層に散る短い帯",
+    "noteEn": "Short bands scattered on top",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「Indonesia」(https://camopedia.org/index.php/Indonesia) の布地写真 Indo57.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "mmpu-grey",
+    "name": "MMPU グレー",
+    "nameEn": "MMPU Grey",
+    "std": "MMPU (実測)",
+    "stdEn": "MMPU (measured)",
+    "code": "mmpu-1",
+    "hex": "#707072",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-mmpu", "uniform"],
+      "country": ["au"]
+    },
+    "note": "地の色",
+    "noteEn": "Ground color",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=8 --core=2 --max-edge=600 --median=5 --chroma=2 (透かしの黄と混色のクラスタは除く)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真 Australia18.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "mmpu-dark-grey",
+    "name": "MMPU ダークグレー",
+    "nameEn": "MMPU Dark Grey",
+    "std": "MMPU (実測)",
+    "stdEn": "MMPU (measured)",
+    "code": "mmpu-2",
+    "hex": "#515152",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-mmpu", "uniform"],
+      "country": ["au"]
+    },
+    "note": "地の暗い側と、密に並ぶ小斑",
+    "noteEn": "Darker side of the ground and dense small spots",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=8 --core=2 --max-edge=600 --median=5 --chroma=2 (透かしの黄と混色のクラスタは除く)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真 Australia18.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "mmpu-light-grey",
+    "name": "MMPU ライトグレー",
+    "nameEn": "MMPU Light Grey",
+    "std": "MMPU (実測)",
+    "stdEn": "MMPU (measured)",
+    "code": "mmpu-3",
+    "hex": "#9a9392",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-mmpu", "uniform"],
+      "country": ["au"]
+    },
+    "note": "地の明るい側",
+    "noteEn": "Lighter side of the ground",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=8 --core=2 --max-edge=600 --median=5 --chroma=2 (透かしの黄と混色のクラスタは除く)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真 Australia18.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "mmpu-pale-grey",
+    "name": "MMPU ペールグレー",
+    "nameEn": "MMPU Pale Grey",
+    "std": "MMPU (実測)",
+    "stdEn": "MMPU (measured)",
+    "code": "mmpu-4",
+    "hex": "#aea39d",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-mmpu", "uniform"],
+      "country": ["au"]
+    },
+    "note": "明るい面の中心と小斑",
+    "noteEn": "Center of the light areas and small spots",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=8 --core=2 --max-edge=600 --median=5 --chroma=2 (透かしの黄と混色のクラスタは除く)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真 Australia18.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "mmpu-olive",
+    "name": "MMPU オリーブ",
+    "nameEn": "MMPU Olive",
+    "std": "MMPU (実測)",
+    "stdEn": "MMPU (measured)",
+    "code": "mmpu-5",
+    "hex": "#5f5d4a",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-mmpu", "uniform"],
+      "country": ["au"]
+    },
+    "note": "群れになる小斑と細い枝",
+    "noteEn": "Clustered small spots and thin twigs",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=8 --core=2 --max-edge=600 --median=5 --chroma=2 (透かしの黄と混色のクラスタは除く)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真 Australia18.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "mmpu-charcoal-grey",
+    "name": "MMPU チャコールグレー",
+    "nameEn": "MMPU Charcoal Grey",
+    "std": "MMPU (実測)",
+    "stdEn": "MMPU (measured)",
+    "code": "mmpu-6",
+    "hex": "#444341",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-mmpu", "uniform"],
+      "country": ["au"]
+    },
+    "note": "最も暗い小斑",
+    "noteEn": "Darkest small spots",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=8 --core=2 --max-edge=600 --median=5 --chroma=2 (透かしの黄と混色のクラスタは除く)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真 Australia18.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "mm14-navy-navy-blue",
+    "name": "MM-14 海軍型 ネイビーブルー",
+    "nameEn": "MM-14 Navy Navy Blue",
+    "std": "MM-14 海軍型 (実測)",
+    "stdEn": "MM-14 Navy (measured)",
+    "code": "mm14_navy-1",
+    "hex": "#253752",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-mm14_navy", "uniform"],
+      "country": ["ua"]
+    },
+    "note": "地の色。面積が最も広い",
+    "noteEn": "Ground color. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --max-edge=3240 --median=5 --chroma=2.5 --flatten=150 --crop=200,650,470,500。参照は Wikimedia Commons「File:Українсько-румунське навчання “Riverine – 2018” (44728724922).jpg」(CC BY-SA 2.0) の着用写真で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "mm14-navy-pale-blue-grey",
+    "name": "MM-14 海軍型 ペールブルーグレー",
+    "nameEn": "MM-14 Navy Pale Blue Grey",
+    "std": "MM-14 海軍型 (実測)",
+    "stdEn": "MM-14 Navy (measured)",
+    "code": "mm14_navy-2",
+    "hex": "#8ea4bf",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-mm14_navy", "uniform"],
+      "country": ["ua"]
+    },
+    "note": "横長の明るい塊",
+    "noteEn": "Wide light clusters",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --max-edge=3240 --median=5 --chroma=2.5 --flatten=150 --crop=200,650,470,500。参照は Wikimedia Commons「File:Українсько-румунське навчання “Riverine – 2018” (44728724922).jpg」(CC BY-SA 2.0) の着用写真で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "mm14-navy-blue-grey",
+    "name": "MM-14 海軍型 ブルーグレー",
+    "nameEn": "MM-14 Navy Blue Grey",
+    "std": "MM-14 海軍型 (実測)",
+    "stdEn": "MM-14 Navy (measured)",
+    "code": "mm14_navy-3",
+    "hex": "#56708d",
+    "tags": {
+      "hue": "blue",
+      "use": ["camo-mm14_navy", "uniform"],
+      "country": ["ua"]
+    },
+    "note": "塊と小片になる中間の青灰",
+    "noteEn": "Mid blue-grey in clusters and small pieces",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --max-edge=3240 --median=5 --chroma=2.5 --flatten=150 --crop=200,650,470,500。参照は Wikimedia Commons「File:Українсько-румунське навчання “Riverine – 2018” (44728724922).jpg」(CC BY-SA 2.0) の着用写真で、布の測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "mm14-navy-black",
+    "name": "MM-14 海軍型 ブラック",
+    "nameEn": "MM-14 Navy Black",
+    "std": "MM-14 海軍型 (実測)",
+    "stdEn": "MM-14 Navy (measured)",
+    "code": "mm14_navy-4",
+    "hex": "#18202b",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-mm14_navy", "uniform"],
+      "country": ["ua"]
+    },
+    "note": "塊と、対角に伸びる鎖",
+    "noteEn": "Clusters and diagonal chains",
+    "source": "app プリセット実測値 (src/core/camo.js)。extract-palette.mjs k=4 --core=2 --max-edge=3240 --median=5 --chroma=2.5 --flatten=150 --crop=200,650,470,500。参照は Wikimedia Commons「File:Українсько-румунське навчання “Riverine – 2018” (44728724922).jpg」(CC BY-SA 2.0) の着用写真で、布の測色値ではない。画像はリポジトリに含めない"
   }
 ]

@@ -2526,6 +2526,10 @@ function assignCellColors(area, adj, n, seed, frac, merge, total){
   return col;
 }
 
+// 画面プレビュー (長辺 768px) の 1px にあたる長さ (px)。細い線や点の下限をこの倍数で決めると、
+// 768px 以上のどの出力でも下限の効き方が同じになり、プレビューと書き出しで線や点の位置が揃う
+function previewPx(w, h){ return Math.max(1, Math.max(w, h) / 768); }
+
 // 雨線 (Regenmuster): スプリンターだけが持つ縦の短い破線。実物は多角形の版とは別に
 // 細い縦線の版を重ね刷りしたもので、遠距離で多角形の輪郭を溶かす役割を持つ。
 // 色は既存のインデックス (実物と同じ緑の版) を使うので色数は増えない。
@@ -3189,8 +3193,12 @@ const INK = {
    P.glint {color, width:[min,max], hair, skew:[x,y], size}: 白い細線。上の色の縁を幅 width の円でなぞり、円の中心を skew だけ
      ずらす。skew の側は太く、反対側は細くなるか途切れる (width の下限が負の所も途切れる)。hair は線が付く所での最小の幅。
      影の版より後に刷り、影の縁にも付く */
+const GLINT_THIN = 3.5;   // 間引きで残す線の、本来の太さの上限 (du)
 function printGlint(out, w, h, u, G, f, wrap){
-  const src = out.slice(), skew = Math.hypot(G.skew[0], G.skew[1])*u, hair = G.hair*u;
+  const src = out.slice(), skew = Math.hypot(G.skew[0], G.skew[1])*u, hair = G.hair*u, px = previewPx(w, h);
+  // 線は px より細くできない。高スケールで白が増えないよう、本来の太さが足りない所は線を付けない。
+  // 768px 未満の出力でも 768px のときと同じ所を間引く (小さい画像だけ線の位置が変わるのを防ぐ)
+  const thin = Math.max(hair, Math.min(Math.max(w, h)/768, GLINT_THIN/.6*u))*.6;
   const nbs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const put = (x, y, c) => {
     if(wrap){ x = wrapI(x, w); y = wrapI(y, h); }
@@ -3205,7 +3213,7 @@ function printGlint(out, w, h, u, G, f, wrap){
   };
   // 輪郭の向きは周りの円周 16 点で見る。隣の画素だけで決めると、階段の段ごとに線が付いたり消えたりして点が散る
   const ring = Array.from({length:16}, (_, k) => {
-    const dx = Math.cos(k*Math.PI/8), dy = Math.sin(k*Math.PI/8), R = Math.max(2, 6*u);
+    const dx = Math.cos(k*Math.PI/8), dy = Math.sin(k*Math.PI/8), R = Math.max(2*px, 6*u);
     return [dx, dy, Math.round(dx*R), Math.round(dy*R)];
   });
   const lower = (x, y, c) => {
@@ -3220,13 +3228,12 @@ function printGlint(out, w, h, u, G, f, wrap){
     let nx = 0, ny = 0;
     for(const [dx, dy, ax, ay] of ring) if(lower(x+ax, y+ay, c)){ nx += dx; ny += dy; }
     const l = Math.hypot(nx, ny);
-    if(r + (l > .01 ? (G.skew[0]*nx + G.skew[1]*ny)/l*u : 0) <= hair*.6) continue;
-    // 線が付く所では、模様をどれだけ細かくしても隣の 1 画素は必ず塗る (1px の線として残す)
-    for(const [dx, dy] of nbs) put(x+dx, y+dy, c);
-    disc(x, y, hair, c);
+    if(r + (l > .01 ? (G.skew[0]*nx + G.skew[1]*ny)/l*u : 0) <= thin) continue;
+    // 線が付く所では、模様をどれだけ細かくしてもプレビューの 1px は必ず塗る
+    disc(x, y, Math.max(px, hair), c);
     // 円の中心は半径より遠くへずらさない。細い所で円が輪郭から離れ、線の端が千切れるのを防ぐ
     const k = Math.min(1, r/skew)*u;
-    if(r > 0) disc(x + G.skew[0]*k, y + G.skew[1]*k, r + .5, c);
+    if(r > 0) disc(x + G.skew[0]*k, y + G.skew[1]*k, r + .5*px, c);
   }
 }
 

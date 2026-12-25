@@ -23,12 +23,26 @@ describe("07 式 寒区雪地 (正方形の粒)", () => {
     }
   });
 
+  it("極端に細長いキャンバスを小さいスケールで出しても、地が残る", () => {
+    // 粒が数百個しか入らず、塗る面積はシードで振れる。斑で埋まらないことだけを見る
+    for (let seed = 1; seed <= 20; seed++) {
+      const { index } = generate(KEY, 4096, 64, seed * 37, 0.4);
+      const a = index.reduce((n, v) => n + v, 0) / index.length;
+      expect(a, `seed ${seed * 37}`).toBeGreaterThan(0.01);
+      expect(a, `seed ${seed * 37}`).toBeLessThan(0.12);
+    }
+  });
+
   it.each([0.4, 2, 10])("×%f: 画面と書き出しが同じ絵になる", (scale) => {
     for (const seed of [1234, 777, 211025]) expectSamePicture(KEY, scale, seed);
   });
 
-  it("index は grid の拡大と一致する (PNG と SVG が同じ絵になる)", () => {
-    const [w, h] = [700, 420];
+  // 書き出しの SVG は、幅を w / gw、高さを h / gh で描く。縦横のセル数の丸めが違う非正方形でも合うこと
+  it.each([
+    [700, 420],
+    [1024, 256],
+    [1000, 1414],
+  ])("%i×%i: index は grid の拡大と一致する (PNG と SVG が同じ絵になる)", (w, h) => {
     const { index, grid: g } = generate(KEY, w, h, 777, 1);
     if (!g) throw new Error("grid が無い");
     expect(g.cellColor.length).toBe(g.gw * g.gh);
@@ -77,6 +91,8 @@ describe("07 式 寒区雪地 (正方形の粒)", () => {
     const seeds = Array.from({ length: 16 }, (_, i) => i * 91 + 5);
     const mean = (lean?: number) => seeds.reduce((a, s) => a + slender(s, lean), 0) / seeds.length;
     expect(mean((P.lobes as { lean: number }).lean)).toBeGreaterThan(mean() * 1.2);
+    // 0 は芯を一直線に並べる指定。角度が NaN になって芯が 1 点に重ならないこと
+    expect(mean(0)).toBeGreaterThan(mean() * 1.2);
   });
 
   it("どの色も、カラーライブラリで自分の迷彩の色として引ける", () => {

@@ -5775,7 +5775,7 @@ export function genBurst(w, h, seed, scale, P, opt={}){
       const r = k ? P.lobes.r[0] + (P.lobes.r[1]-P.lobes.r[0])*rng()**1.5 : P.lobes.r[1], fringe = randRange(rng, ...P.fringe);
       let at = {x: 0, y: 0, dx: 0, dy: 0}, far = -1;
       for(let c=0;c<3 && k;c++){
-        const q = own[Math.floor(rng()*k)], b = rng(), a = lean == null ? b*TAU : axis + (b < .5 ? b*4-1 : TAU/2/lean + b*4-3)*lean, d = randRange(rng, ...P.lobes.step);
+        const q = own[Math.floor(rng()*k)], b = rng(), a = lean == null ? b*TAU : axis + (b < .5 ? 0 : TAU/2) + (b*4%2-1)*lean, d = randRange(rng, ...P.lobes.step);
         const x = q.x + Math.cos(a)*d, y = q.y + Math.sin(a)*d;
         let m = Infinity;
         for(const o of own) m = Math.min(m, Math.hypot(o.x-x, o.y-y));
@@ -5838,13 +5838,11 @@ export function genBurst(w, h, seed, scale, P, opt={}){
     if(sum/F.length > P.area) hi = k; else lo = k;
   }
   if(progress) progress(.2);
-  const F = paint(nx, ny, Math.sqrt(lo*hi)), on = new Uint8Array(nx*ny), px = new Float32Array(nx*ny), py = new Float32Array(nx*ny);
+  const F = paint(nx, ny, Math.sqrt(lo*hi)), on = new Uint8Array(nx*ny);
   const blue = blueNoise();
   for(let q=0;q<on.length;q++){
     const i = q%nx, j = (q/nx)|0;
     on[q] = blue[(j&63)*64 + (i&63)] + P.rough*(hash2(i, j, seed ^ 0x51c3)-.5) < F[q]*(1+P.rough) - P.rough/2 ? 1 : 0;
-    px[q] = i + .5 + P.jitter*(hash2(i, j, seed ^ 0x1f3b) - .5);
-    py[q] = j + .5 + P.jitter*(hash2(i, j, seed ^ 0x2e75) - .5);
   }
   if(progress) progress(.4);
   if(pixel){
@@ -5857,6 +5855,12 @@ export function genBurst(w, h, seed, scale, P, opt={}){
     return {type:'burst', w, h, index: out, grid: {gw: nx, gh: ny, cellPx: w/nx, cellColor: on}};
   }
 
+  const px = new Float32Array(nx*ny), py = new Float32Array(nx*ny);
+  for(let q=0;q<on.length;q++){
+    const i = q%nx, j = (q/nx)|0;
+    px[q] = i + .5 + P.jitter*(hash2(i, j, seed ^ 0x1f3b) - .5);
+    py[q] = j + .5 + P.jitter*(hash2(i, j, seed ^ 0x2e75) - .5);
+  }
   // 粒: 揺らした格子点を、近いほど重く混ぜた多数決で塗る。つながった粒は丸く溶け、孤立した粒も残る
   const out = new Uint8Array(w*h);
   for(let y=0;y<h;y++){

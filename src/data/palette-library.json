@@ -5330,5 +5330,90 @@
     "note": "モーブブラウンとダークマルーンの重なり",
     "noteEn": "Where mauve brown and dark maroon overlap",
     "source": "app プリセット実測値 (src/core/camo.js、参照の原点 (70,95) から 100×100px を切り出し、node tools/extract-palette.mjs <切り出し> 6 --core=2 --max-edge=200 --median=9 --chroma=2)。参照は Wikimedia Commons「Oesterreich Erbsentarn.jpg」(Mediatus、CC BY-SA 3.0。布地のスキャン) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m10rs-khaki",
+    "name": "M-MDU-10 カーキ",
+    "nameEn": "M-MDU-10 Khaki",
+    "std": "M-MDU-10 (実測)",
+    "stdEn": "M-MDU-10 (measured)",
+    "code": "m10rs-1",
+    "hex": "#7e7a61",
+    "tags": {
+      "hue": "tan",
+      "use": ["camo-m10rs", "uniform"],
+      "country": ["rs"]
+    },
+    "note": "最も明るい版。面積は最も小さい",
+    "noteEn": "Lightest color. Smallest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m10rs.jpg 6 --max-edge=600 --blur=2 --chroma=2.5 --core=2)。k=6 のうち 1 つは透かし文字のクラスタで除外。参照は Camopedia「Serbia」の布地写真 (https://www.camopedia.org/images/c/c4/Serbia6.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m10rs-lgreen",
+    "name": "M-MDU-10 ライトグリーン",
+    "nameEn": "M-MDU-10 Light Green",
+    "std": "M-MDU-10 (実測)",
+    "stdEn": "M-MDU-10 (measured)",
+    "code": "m10rs-2",
+    "hex": "#6d7257",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-m10rs", "uniform"],
+      "country": ["rs"]
+    },
+    "note": "カーキと溶け合う明るい緑",
+    "noteEn": "Light green that blends into the khaki",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m10rs.jpg 6 --max-edge=600 --blur=2 --chroma=2.5 --core=2)。k=6 のうち 1 つは透かし文字のクラスタで除外。参照は Camopedia「Serbia」の布地写真 (https://www.camopedia.org/images/c/c4/Serbia6.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m10rs-green",
+    "name": "M-MDU-10 グリーン",
+    "nameEn": "M-MDU-10 Green",
+    "std": "M-MDU-10 (実測)",
+    "stdEn": "M-MDU-10 (measured)",
+    "code": "m10rs-3",
+    "hex": "#535b46",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-m10rs", "uniform"],
+      "country": ["rs"]
+    },
+    "note": "暗い方の緑",
+    "noteEn": "The darker of the two greens",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m10rs.jpg 6 --max-edge=600 --blur=2 --chroma=2.5 --core=2)。k=6 のうち 1 つは透かし文字のクラスタで除外。参照は Camopedia「Serbia」の布地写真 (https://www.camopedia.org/images/c/c4/Serbia6.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m10rs-brown",
+    "name": "M-MDU-10 ブラウン",
+    "nameEn": "M-MDU-10 Brown",
+    "std": "M-MDU-10 (実測)",
+    "stdEn": "M-MDU-10 (measured)",
+    "code": "m10rs-4",
+    "hex": "#4d3c35",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-m10rs", "uniform"],
+      "country": ["rs"]
+    },
+    "note": "大きな塊で載る赤みの茶。最大面積",
+    "noteEn": "Reddish brown in large shapes. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m10rs.jpg 6 --max-edge=600 --blur=2 --chroma=2.5 --core=2)。k=6 のうち 1 つは透かし文字のクラスタで除外。参照は Camopedia「Serbia」の布地写真 (https://www.camopedia.org/images/c/c4/Serbia6.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "m10rs-black",
+    "name": "M-MDU-10 ブラック",
+    "nameEn": "M-MDU-10 Black",
+    "std": "M-MDU-10 (実測)",
+    "stdEn": "M-MDU-10 (measured)",
+    "code": "m10rs-5",
+    "hex": "#313130",
+    "tags": {
+      "hue": "black",
+      "use": ["camo-m10rs", "uniform"],
+      "country": ["rs"]
+    },
+    "note": "ブラウンの上にも重なる最暗色",
+    "noteEn": "Darkest color, also printed over the brown",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/m10rs.jpg 6 --max-edge=600 --blur=2 --chroma=2.5 --core=2)。k=6 のうち 1 つは透かし文字のクラスタで除外。参照は Camopedia「Serbia」の布地写真 (https://www.camopedia.org/images/c/c4/Serbia6.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
   }
 ]

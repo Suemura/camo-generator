@@ -56,7 +56,8 @@ export type PresetKey =
   | "mtp"
   | "telo_mimetico"
   | "jasdf_digital"
-  | "erbsentarn57";
+  | "erbsentarn57"
+  | "m10rs";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;

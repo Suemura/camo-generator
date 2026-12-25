@@ -34,6 +34,7 @@ const SAMPLES = [
     "taz90",
     "cadpat_ar",
     "daguet",
+    "wineleaf53",
   ] as const),
 ] as PresetKey[];
 

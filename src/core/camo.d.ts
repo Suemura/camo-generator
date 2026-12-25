@@ -95,7 +95,8 @@ export type PresetKey =
   | "mut16"
   | "dpdu"
   | "cadpat_ar"
-  | "daguet";
+  | "daguet"
+  | "wineleaf53";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;

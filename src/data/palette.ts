@@ -146,6 +146,7 @@ export const USE_LABEL: Record<string, L10n> = {
   "camo-m59es": { ja: "M59 ロコソ (スペイン)", en: "M59 Rocoso (Spain)" },
   "camo-xingkong21": { ja: "21 式 星空迷彩 (中国)", en: "Type 21 Starry Sky (China)" },
   "camo-mitchell53": { ja: "ミッチェル (米海兵隊)", en: "Mitchell (USMC)" },
+  "camo-wineleaf53": { ja: "ワインリーフ (米海兵隊)", en: "Wine Leaf (USMC)" },
   "camo-wavepat": { ja: "WAVEPAT (韓国海兵隊)", en: "WAVEPAT (ROK Marines)" },
   "camo-m64pt": { ja: "M1964 縦リザード (ポルトガル)", en: "M1964 Vertical Lizard (Portugal)" },
   "camo-taz90": { ja: "TAZ 90 (スイス)", en: "TAZ 90 (Switzerland)" },

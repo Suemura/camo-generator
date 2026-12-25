@@ -4548,6 +4548,66 @@ const INK = {
     }
     return inkThin(out);
   },
+  // 切れ込みのある葉 (ワインリーフ系): 葉軸の両側に裂片を並べ、縁に丸い歯 (teeth: inkFrill の書式) を植える。
+  // 裂片は葉先寄りへ傾けて根元で融け合わせるので、裂片と裂片の間だけが深い切れ込みで残る。葉軸は縦から tilt だけ傾け、上下は半々にする。
+  // len: 葉の長さ、wide: 幅 / 長さ、side: 片側の裂片の数、vary: 裂片を短くする量の最大 / 葉の半幅 (不ぞろいさ)、rib: 葉脈の長さ / 葉の長さ。葉脈は shape.vein に入れ、版の vein が別の色で刷る
+  blade(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), half = len*randRange(r, L.wide[0], L.wide[1])/2, bow = randRange(r, -1, 1)*len*.09;
+    const axis = t => [bow*(1 - 4*(t-.5)*(t-.5)), (t-.5)*len];
+    const body = inkLine([axis(.2), axis(.45), axis(.72)], [half*.28, half*.34, half*.24], []);
+    for(const dir of [-1, 1]){
+      const n = L.side[0] + ((r()*(L.side[1]-L.side[0]+1))|0), pitch = len*.74/n;
+      for(let k=0;k<n;k++){
+        const t = .1 + (k + .5 + randRange(r, -.16, .16))*.74/n, R = pitch*randRange(r, .27, .43);
+        const w = half*(t < .4 ? .74 + .65*t : 1 - .62*(t-.4)/.6)*randRange(r, .84, 1.12) - R*1.1, lift = randRange(r, .25, .7);
+        const [x, y] = axis(t), l = Math.max(R, w - randRange(r, 0, L.vary)*half);
+        const e = [x + dir*l, y + l*lift];
+        inkLine([[x, y - pitch*.1], [x + dir*l*.55, y + l*.55*lift*.6], e], [R*1.15, R*1.1, R*.85], body);
+        // 裂片の先は、大きさの違う 2〜3 の角に分かれる
+        for(let c=-1;c<=1;c++){
+          if(c === 0 && r() < .4) continue;
+          const b = lift + c*randRange(r, .6, 1), g = R*randRange(r, .75, 1.35);
+          inkLine([e, [e[0] + dir*Math.cos(b)*g, e[1] + Math.sin(b)*g]], [R*.6, R*randRange(r, .2, .42)], body);
+        }
+      }
+    }
+    const tip = axis(1), R = half*randRange(r, .2, .28);
+    inkLine([axis(.7), [tip[0]*.5 + randRange(r, -.1, .1)*half, tip[1] - R]], [half*.3, R], body);
+    const a = randRange(r, L.tilt[0], L.tilt[1])*(r()<.5 ? -1 : 1) + (r()<.5 ? Math.PI : 0), c = Math.cos(a), s = Math.sin(a);
+    const turn = q => [q[0]*c - q[1]*s, q[0]*s + q[1]*c, q[2], 1];
+    // 大きな円にほぼ収まる円 (はみ出しが 1 du 未満) は輪郭に効かない。1 枚の円の数を減らし、葉が千枚を超える高スケールの描画を速くする
+    const out = [];
+    for(const q of inkFrill(r, inkThin(body), L.teeth).map(turn).sort((a, b) => b[2]-a[2]))
+      if(!out.some(o => Math.hypot(o[0]-q[0], o[1]-q[1]) + q[2] < o[2] + 1)) out.push(q);
+    if(L.rib){
+      const m = randRange(r, L.rib[0], L.rib[1]), t0 = randRange(r, .08, Math.max(.08, .9 - m)), sway = randRange(r, -.04, .04)*len;
+      out.vein = inkLine([0, .33, .67, 1].map((f, i) => { const q = axis(t0 + m*f); return [q[0] + (i%2 ? sway : 0), q[1]]; }), [1, 1, 1, 1], []).map(turn);
+    }
+    return out;
+  },
+  // 小枝 (ワインリーフ系): 折れながら伸びる枝から、左右交互に細い枝が斜め前へ出る。根元が太く、先は細く尖る
+  twig(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), n = 5, a0 = r()*Math.PI*2, out = [];
+    const run = (x, y, a, l, w, bend, root=1) => {   // 1 本の枝。通った点と向きを返す
+      const pts = [[x, y]], k = Math.max(2, Math.round(l/(len/n)));
+      for(let i=0;i<k;i++){
+        const b = a + bend*(i/k) + (i%2 ? -1 : 1)*randRange(r, .12, .4);
+        pts.push([pts[i][0] + Math.cos(b)*l/k, pts[i][1] + Math.sin(b)*l/k, b]);
+      }
+      inkLine(pts, pts.map((_, i) => w*(1 - .72*i/k)*(i ? 1 : root)*randRange(r, .85, 1.15)), out);
+      return pts;
+    };
+    const stem = run(0, 0, a0, len, th, randRange(r, -.5, .5), .5);
+    let d = r()<.5 ? -1 : 1;
+    for(let i=1;i<n;i++, d=-d){
+      const p = stem[i], b = p[2] + d*randRange(r, .6, 1.1), w = th*(1 - .72*i/n)*.85;
+      const q = run(p[0], p[1], b, len*randRange(r, .26, .46), w, -d*randRange(r, 0, .7));
+      if(r() < (L.fork ?? 0)) run(q[1][0], q[1][1], b + d*randRange(r, .5, 1), len*randRange(r, .1, .18), w*.7, 0);
+    }
+    const mx = stem[n][0]/2, my = stem[n][1]/2;
+    for(const q of out){ q[0] -= mx; q[1] -= my; }
+    return out;
+  },
   // 小斑 (Soldier 2000 系): 楕円・途中で切れた鉤・穴のある輪
   fleck(r, L){
     const R = randRange(r, L.r[0], L.r[1]), a0 = randRange(r, 0, Math.PI*2), out = [], t = r();
@@ -4817,6 +4877,9 @@ function genLayered(w, h, seed, scale, P, opt={}){
   const dens = noise(520, 380, 0x61);              // 前景の粗密
   const area = W*H/(1024*1024);
   const inks = P.marks.map(() => new Float32Array(N).fill(-40));
+  // vein {color, r}: 図形ごとの葉脈 (shape.vein)。葉と同じ色の下地が見えている所にだけ刷るので、後に刷る版の葉には隠れる (同じ版の葉どうしでは隠れない)。
+  // hair (版の指定): 小枝の細い先。どちらも resize のある版だけで使い、描く格子と縮小プレビューの 1 画素を割って途切れないよう、半径に下限 thin (du) を置く
+  const thin = .7*Math.max(sx, sy, previewPx(rw, rh)/ru), veins = P.marks.map(M => M.vein ? new Float32Array(N).fill(-40) : null);
   // plan (du): 配置の判定だけを、出力の画素数に依存しない間隔の格子で行う。描く格子は 1 画素より細かくできず、
   // 高スケールでは縮小プレビューと書き出しで間隔が違う。大きな図形を他の版へ寄せる・避けさせる図案では、
   // その差で候補の順位が入れ替わり、別の絵になる。
@@ -4832,9 +4895,12 @@ function genLayered(w, h, seed, scale, P, opt={}){
       const x = s[0]+ox, y = s[1]+oy, r = s[2], ax = s[3], R = r+18, bx = R*ax;
       for(let j=Math.floor((y-R)/sy);j<=(y+R)/sy;j++){
         if(!wrap && (j<0 || j>=gh)) continue;
+        const row = wrapI(j, gh)*gw, dy = j*sy-y, top = r - Math.abs(dy);
         for(let i=Math.floor((x-bx)/sx);i<=(x+bx)/sx;i++){
           if(!wrap && (i<0 || i>=gw)) continue;
-          const d = r - Math.hypot((i*sx-x)/ax, j*sy-y), k = wrapI(j, gh)*gw + wrapI(i, gw);
+          const k = row + (i >= 0 && i < gw ? i : wrapI(i, gw));
+          if(top <= F[k]) continue;   // 横のずれを足さなくても届かない点は、平方根を計算しない
+          const d = r - Math.hypot((i*sx-x)/ax, dy);
           if(d > F[k]) F[k] = d;
         }
       }
@@ -4939,11 +5005,18 @@ function genLayered(w, h, seed, scale, P, opt={}){
       for(let k=0;k<5;k++){
         let on = 0;
         for(let q=0;q<T.length;q++) if(T[q] > 0) on++;
+        const prev = z;
         z = Math.max(M.resize[0], Math.min(M.resize[1], z*Math.sqrt(M.cover*T.length/Math.max(1, on))));
+        if(z === prev) break;   // 上限か下限に張り付いたら、T はもうこの大きさで描いてある
         T.fill(-40);
         for(const [shape, x, y] of held) draw(T, sized(shape, z), x, y, PG);
       }
-      for(const [shape, x, y] of held) draw(F, sized(shape, z), x, y);
+      for(const [shape, x, y] of held){
+        const S = sized(shape, z);
+        if(M.hair) for(const q of S) q[2] = Math.max(q[2], thin);
+        draw(F, S, x, y);
+        if(M.vein) draw(veins[mi], shape.vein.map(q => [q[0]*z, q[1]*z, Math.max(M.vein.r, thin), 1]), x, y);
+      }
     }
     tick();
   });
@@ -5046,7 +5119,7 @@ function genLayered(w, h, seed, scale, P, opt={}){
     // cover: 輪郭を等距離に太らせる / 細らせて被覆率を寄せる。大きな図形が数個しか入らない図案は、
     // 個数だけで決めると面積比がシードごとに大きく振れる。太らせるのは形が崩れない 12 du まで。
     // 細らせる側は制限しない: 低スケールでは筆 1 本が布より大きく、制限すると 1 色が画面を覆ったままになる
-    if(M.cover){
+    if(M.cover && !M.hair){   // hair: 細らせると枝先が途切れるので、面積は resize だけで合わせる
       const d = Math.min(12, -quantile(F, 1-M.cover));
       for(let k=0;k<N;k++) F[k] += d;
     }
@@ -5060,8 +5133,8 @@ function genLayered(w, h, seed, scale, P, opt={}){
         S[j*gw+i] = B.w + (E[at(i-i0, j-j0)]*(1-a) + E[at(i-i0-1, j-j0)]*a)*(1-b) + (E[at(i-i0, j-j0-1)]*(1-a) + E[at(i-i0-1, j-j0-1)]*a)*b + ripple[j*gw+i]*B.vary;
       iBare = keep(S, 32);
     }
-    layers.push({ ...M, iBare, iEdge: keep(M.dry && side ? dryEdge(E, M.dry) : M.saw && dryK > 0 ? sawEdge(E, M.saw, 0x100 + mi*0x10) : E, 16) });
-    inks[mi] = null;
+    layers.push({ ...M, iBare, iVein: M.vein ? keep(veins[mi], 40) : null, iEdge: keep(M.dry && side ? dryEdge(E, M.dry) : M.saw && dryK > 0 ? sawEdge(E, M.saw, 0x100 + mi*0x10) : E, 16) });
+    inks[mi] = veins[mi] = null;
   });
 
   /* --- 重ね合わせ: 画素ごとに各色の重みを積み、2 色の中間 index に落とす --- */
@@ -5072,6 +5145,7 @@ function genLayered(w, h, seed, scale, P, opt={}){
   // どの画素も 1 色だけを持つことが前提なので、base や to (2 色の混色) とは併用できない
   if(P.flat && P.overprint) for(const L of layers) L.mix = overprintTable(P, L.color);
   const guard = P.marks.some(M => M.on != null) ? new Uint8Array(w*h) : null;   // 小斑と、輪の穴を欠片除去から守る
+  const ribs = layers.some(L => L.iVein != null) ? new Uint8Array(w*h) : null;   // 葉脈の通る画素。値は葉の版の番号 + 1
   const spline = t => [(1-t)*(1-t)*(1-t)/6, (3*t*t*t-6*t*t+4)/6, (-3*t*t*t+3*t*t+3*t+1)/6, t*t*t/6];
   const colI = new Int32Array(w), colB = new Float32Array(w*4);
   for(let x=0;x<w;x++){ const g = x/w*gw; colI[x] = Math.floor(g); colB.set(spline(g-colI[x]), x*4); }
@@ -5115,6 +5189,7 @@ function genLayered(w, h, seed, scale, P, opt={}){
         // halo (幅 du、flat 専用): 先に刷った色との境に、地色の細い線を残す。幅を場 iSoft で変え、線を所々で途切れさせる
         if(al <= 0 && L.halo && wt[0] < 1 && v[L.iEdge] > -L.halo*sstep(-.25, .2, v[iSoft])){ wt.fill(0); wt[0] = 1; }
         if(al <= 0) continue;
+        if(ribs) ribs[y*w+x] = L.iVein != null && v[L.iVein] > 0 ? layers.indexOf(L) + 1 : 0;
         if(L.mix){ const o = L.mix[wt.indexOf(1)]; wt.fill(0); wt[o] = 1; continue; }
         for(let q=0;q<n;q++) wt[q] *= 1-al;
         const t = L.to == null ? 0 : sstep(L.ramp[0], L.ramp[1], v[iTone[L.tone]])*L.ramp[2]*(1-melt);
@@ -5143,6 +5218,11 @@ function genLayered(w, h, seed, scale, P, opt={}){
   // 下限は画面の 2% まで。低スケールの小さい布で、版の唯一の図形まで欠片とみなして消さないため
   const minFrag = P.flat && P.minFrag ? Math.min(P.minFrag*4*u*u, w*h*.02) : 0;
   if(minFrag) for(let p=0;p<8;p++) if(!cleanupFragments(out, w, h, minFrag, wrap, n, guard)) break;
+  // 葉脈も欠片除去の後に刷る。葉が欠片として消えた所には残さない
+  if(ribs) for(let i=0;i<out.length;i++){
+    const L = ribs[i] && layers[ribs[i]-1];
+    if(L && out[i] === L.color) out[i] = L.vein.color;
+  }
   // 縁の版は欠片除去の後に刷る。細い線は面積が小さく、欠片と見分けがつかない
   // 格子上の場を画素の位置で引く (双一次)
   const pick = (f, x, y) => {
@@ -5853,6 +5933,9 @@ const NFP_PATTERN = {
 };
 // ミッチェルの雲の縁。半径 15〜35px (512px・scale 1.0) の弧が並ぶ
 const MITCHELL_ARCS = [{r:[30,70], step:1.3, out:[-.55,.1]}];
+
+// ワインリーフの大きな葉。n は枚数
+const WINE_LEAF = (n, len=[330,460]) => ({ink:'blade', n, len, wide:[.7,.95], side:[3,4], vary:.45, tilt:[.05,.85], rib:[.5,.8], teeth:[{r:[6,15], step:2.3, out:[-.45,.3]}], gap:420, tries:40});
 
 /* スイスの TAZ 90 / TAZ 07 / MUT 16 が共有する図案 (genLayered の平塗り)。資料は 3 つを同じ図案の配色違いとする
    (英語版 Wikipedia の TAZ 90、kamouflage.net)。手元の布の写真は写っている範囲が重ならず、版の位置合わせでは確かめられない。
@@ -8206,7 +8289,7 @@ const PRESETS = {
     colors:[{name:'グリーン', hex:'#4c5c4d'}, {name:'ライトグリーン', hex:'#8f9688'}, {name:'レッドブラウン', hex:'#8c6b63'}, {name:'ダークパープル', hex:'#5c5466'}, {name:'ベージュ', hex:'#cecac7'}],
   },
   mitchell53: {
-    // 米海兵隊の Mitchell (クラウド面)。1953 年型シェルターハーフと 1959 年型ヘルメットカバーの片面。裏の葉の面 (wine leaf) は別の図案。
+    // 米海兵隊の Mitchell (クラウド面)。1953 年型シェルターハーフと 1959 年型ヘルメットカバーの片面。裏の葉の面は wineleaf53。
     // 実物の特徴 (参照の一辺 600px を色分けして測った値):
     //   - どの色も、大小の円弧が連なる入道雲の形。外へは丸く、弧と弧の間は鋭く切れ込む → limb の胴に大きな粒の frill を植える
     //   - 地の淡緑はほとんど隠れ、雲の隙間に内側へ反った小片で残る。焦茶も多くが下に敷かれて同じ形で残る → 焦茶を先に広く敷く
@@ -8440,6 +8523,36 @@ const PRESETS = {
         {ink:'brush', n:1.5, len:[760,1080], r:[46,76], slope:[-.1,.1], bow:.12, lobes:.5, gap:560, tries:60, beside:0}]},
       {color:0, ripple:10, round:3, cover:.035, draw:[
         {ink:'sweep', n:2, len:[150,260], r:[34,52], angle:[-.25,.25], bend:.5, wave:.4, fork:.8, spread:.9, gap:400, tries:80, beside:2}]},
+    ],
+  },
+  wineleaf53: {
+    // 米海兵隊の 1953 年型シェルターハーフと 1959 年型ヘルメットカバーの、葉の面。裏の雲の面は mitchell53。
+    // 実物の特徴 (参照の一辺 600px を色分けして測った値) と、それを担う仕組み:
+    //   - 切れ込みのある大きな葉が、縦から斜め 45 度ほどの向きで散る。全形の見える葉は長さ約 290px、幅約 200px。
+    //     縁には大小の丸い歯が並ぶ → 筆致 blade の裂片と teeth
+    //   - どの葉も、葉脈は中央の 1 本だけ。側脈は無い。太さは 4px 前後で、色は葉の色ごとに決まる
+    //     (オリーブの葉に青緑、青緑の葉に赤茶、茶の葉に黄緑) → 版の vein。黄緑は独立した色とせず、オリーブで刷る
+    //   - 小さいオレンジの葉が、茶の葉に少し重なって載る。葉脈は見えない → beside
+    //   - 赤茶の小枝が地に走り、葉の下へ潜る。根元が太く、先は細い → 筆致 twig を最初に刷る
+    // オリーブと青緑の上下は場所で入れ替わるので、オリーブを青緑の前後 2 回に分けて刷る
+    // 参照は権利表記の無い布地写真なので、ソース図案は作らず目視比較と実測にだけ使う
+    name:'ワインリーフ風 (米海兵隊 1953 リーフ面)', kind:'layered', ref:'wineleaf53',
+    // 実測: 2 つの緑は色が近く、照明のむらで k-means が明暗に割るので、参照を 9px のメディアンでならし、色ごとに選んだ点の Lab 値
+    // (色度 2.5 倍) に最も近い版へ画素を分け、緑は葉 1 枚ごとに葉脈の色でどちらかに決めた。輪郭から 5px 以上内側
+    // (細い赤茶だけ 2px) の中央値を採った (中央の透かしの帯 y 278〜325 を除く)
+    colors:[{name:'ペールグリーン', hex:'#93966b'}, {name:'オリーブグリーン', hex:'#717e53'}, {name:'ブルーグリーン', hex:'#677b5b'}, {name:'ダークブラウン', hex:'#6d6f53'}, {name:'オレンジ', hex:'#a97e44'}, {name:'レッドブラウン', hex:'#926a5a'}],
+    // 面積比の実測: 地 0.28 / オリーブ 0.27 / 青緑 0.25 / 茶 0.14 / オレンジ 0.04 / 赤茶 0.02。cover は後の版に覆われる分を含む
+    flat:true, iso:true, plan:8, minFrag:120,
+    patches:[],
+    marks:[
+      {color:5, ripple:0, round:0, cover:.045, resize:[.8,1.25], hair:true, draw:[
+        {ink:'twig', n:2.6, len:[330,460], r:[9,13], fork:.4, gap:600, tries:30}]},
+      {color:1, ripple:0, round:2, cover:.18, resize:[.85,1.2], avoid:0, vein:{color:2, r:3.4}, draw:[WINE_LEAF(2.2)]},
+      {color:3, ripple:0, round:2, cover:.31, resize:[.85,1.2], avoid:[0,1], vein:{color:1, r:3.4}, draw:[WINE_LEAF(3.6, [270,380])]},
+      {color:4, ripple:0, round:2, cover:.055, resize:[.85,1.2], avoid:0, draw:[
+        {ink:'blade', n:2.2, len:[180,225], wide:[.75,.95], side:[2,3], vary:.45, tilt:[0,.8], teeth:[{r:[4,9], step:2.3, out:[-.45,.3]}], gap:700, tries:40, beside:2}]},
+      {color:2, ripple:0, round:2, cover:.26, resize:[.85,1.2], avoid:[0,3,4], vein:{color:5, r:2.4}, draw:[WINE_LEAF(3.4)]},
+      {color:1, ripple:0, round:2, cover:.17, resize:[.85,1.2], avoid:[0,1,3,4], vein:{color:2, r:3.4}, draw:[WINE_LEAF(2)]},
     ],
   },
 };

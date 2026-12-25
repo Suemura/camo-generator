@@ -32,12 +32,12 @@ Every preset is *inspired by* the characteristics of a real pattern. None is a r
 
 | Family | Presets |
 | --- | --- |
-| Woodland | Woodland (M81) / ERDL (US, lowland and highland) / CCE (France) / Australian DPCU (Auscam) / JGSDF Type 2 (Japan) / Frog Skin (jungle side) / DPM (UK) / Flecktarn (Germany) / M/84 (Denmark) / Flectar-D (Russia) / M05 woodland (Finland) |
+| Woodland | Woodland (M81) / ERDL (US, lowland and highland) / Vegetato (Italy) / wz. 93 Pantera (Poland) / CCE (France) / Australian DPCU (Auscam) / TAZ 83 Alpenflage (Switzerland) / JGSDF Type 2 (Japan) / Frog Skin (jungle side) / DPM (UK) / Flecktarn (Germany) / M/84 (Denmark) / Flectar-D (Russia) / M05 woodland (Finland) |
 | Desert | 3-Color Desert (DCU) / 6-Color Desert (DBDU) / Frog Skin (beach side) / Desert DPM (UK) / Wüstentarn (Germany) / Tibetarn (China) / Arid Flecktarn / M/01 and T/99 (Denmark) |
-| Digital | MARPAT (woodland and desert) / AOR1 / AOR2 / UCP / CADPAT (Canada) / Type 07 Universal and Ocean (China) / EMR (Russia) / NWU Type I (US Navy) / Granite B (South Korea) |
+| Digital | MARPAT (woodland and desert) / AOR1 / AOR2 / UCP / CADPAT (Canada) / Type 07 Universal and Ocean (China) / EMR (Russia) / NWU Type I (US Navy) / MM-14 (Ukraine) / Granite B (South Korea) |
 | Stroke | Tigerstripe / Rhodesian Brushstroke / Lizard TAP47 (France) / Strichtarn (East Germany) |
-| Geometric / linear | Splinter (Germany) / Desert Night Camouflage (US) |
-| Other | MultiCam / OCP (Scorpion W2, US) / Berezka KLMK (Soviet Union) / Schneetarn (snow) / M/84 Urban / M05 snow (Finland) |
+| Geometric / linear | Splinter (Germany) / M90 (Sweden) / Desert Night Camouflage (US) |
+| Other | MultiCam / OCP (Scorpion W2, US) / MTP (UK) / Berezka KLMK (Soviet Union) / Schneetarn (snow) / M/84 Urban / M05 snow (Finland) |
 
 ## How it works
 
@@ -49,9 +49,10 @@ The generator uses a different method depending on what characterizes each patte
 | Cluster growth | Grows clusters on a grid while keeping each color's share of the area | MARPAT, CADPAT, UCP, EMR |
 | Spot placement | Overprints spots on a ground color, one color at a time | Flecktarn, Frog Skin, M05 |
 | Geometric partition | Divides the plane into straight-edged polygons | Splinter |
+| Shard merging | Merges a distorted triangle mesh into bent bands and large patches | M90 |
 | Rain strokes | Scatters short, thin vertical dashes along columns | Strichtarn |
 | Grid with dropouts | Breaks up a uniform grid with dark blotches | Desert Night Camouflage |
-| Layered gradients | Places brushstroke-like shapes over a smoothly shifting ground | MultiCam, OCP |
+| Layered gradients | Places brushstroke-like shapes over a smoothly shifting ground | MultiCam, OCP, MTP |
 
 For how methods are chosen and what was tried along the way, see the [method catalog](docs/01-tech-verification.md) (in Japanese).
 
@@ -105,15 +106,18 @@ MARPAT, MultiCam and other names are trademarks of their respective owners. This
 
 ## Credits
 
-Two of the source pattern files are derived from images that require attribution:
+Three of the source pattern files are derived from images that require attribution:
 
 - `src/core/jgsdf2src.js` (JGSDF Type 2): converted to a reduced set of colors from [迷彩服2型の迷彩パターン.jpg](https://commons.wikimedia.org/wiki/File:%E8%BF%B7%E5%BD%A9%E6%9C%8D2%E5%9E%8B%E3%81%AE%E8%BF%B7%E5%BD%A9%E3%83%91%E3%82%BF%E3%83%BC%E3%83%B3.jpg) (photo by Crescent moon, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/))
 - `src/core/dpmsrc.js` (DPM / Desert DPM): converted to a reduced set of colors from [DPM Combat 95 Camouflage Material MOD 45149982.jpg](https://commons.wikimedia.org/wiki/File:DPM_Combat_95_Camouflage_Material_MOD_45149982.jpg) (photo by Cpl Adrian Harlen RLC, UK MOD). Contains public sector information licensed under the Open Government Licence v1.0
+- `src/core/taz83src.js` (TAZ 83): stitched together from the fabric panels in [Alpenflage pants - front (14439007577).jpg](https://commons.wikimedia.org/wiki/File:Alpenflage_pants_-_front_%2814439007577%29.jpg) and converted to a reduced set of colors (photo by Andrew Toskin, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/))
 
 The following source pattern files are based on public domain or CC0 material:
 
 - `src/core/m81src.js` (Woodland / CCE) and `src/core/dcusrc.js` (DCU / DBDU): US government patterns (public domain)
 - `src/core/erdlsrc.js` (ERDL): swatch images from Wikimedia Commons (by Illegitimate Barrister, public domain)
+- `src/core/vegetatosrc.js` (Vegetato): fabric photo "Vegetato deserto.jpg" from Wikimedia Commons (by Menelicche, public domain)
+- `src/core/wz93src.js` (wz. 93 Pantera): the uniforms in [U.S. Army photo 6904272](https://commons.wikimedia.org/wiki/File:Battle_Group_Poland_US_National_Guard_citizen_soldiers_teach_active_threat_response_(6904272).jpg) (photo by Adrian Patoka, U.S. Army, public domain)
 - `src/core/auscamsrc.js` (Australian DPCU): [DPCU closeup, 2005.jpg](https://commons.wikimedia.org/wiki/File:DPCU_closeup,_2005.jpg) (photo by Larry Edmond, U.S. Army, public domain)
 - `src/core/lizardsrc.js` (Lizard TAP47): [French Lizard Pattern Swatch from the 1950s.png](https://commons.wikimedia.org/wiki/File:French_Lizard_Pattern_Swatch_from_the_1950s.png) (CC0)
 

@@ -6367,5 +6367,56 @@
     "note": "地の上に単独で載る小さい塊。最も暗く、面積は最小",
     "noteEn": "Small isolated patches on the ground color. Darkest and smallest area",
     "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/flachentarn58.jpg 5 --max-edge=800 --core=3 --median=7 --chroma=3。5 色のうち 1 色は画像の透かしなので除く)。参照は Camopedia「DDR3.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/f/f1/DDR3.jpg)"
+  },
+  {
+    "id": "flora98-yellowgreen",
+    "name": "フローラ イエローグリーン",
+    "nameEn": "Flora Yellow Green",
+    "std": "フローラ (実測)",
+    "stdEn": "Flora (measured)",
+    "code": "flora98-1",
+    "hex": "#acb47a",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-flora98", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "地色。最大面積",
+    "noteEn": "Ground color. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、参照中央の透かしの帯 (y 284〜325) を除いた画像に node tools/extract-palette.mjs <画像> 3 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Russia10.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/2/2f/Russia10.jpg)"
+  },
+  {
+    "id": "flora98-darkgreen",
+    "name": "フローラ ダークグリーン",
+    "nameEn": "Flora Dark Green",
+    "std": "フローラ (実測)",
+    "stdEn": "Flora (measured)",
+    "code": "flora98-2",
+    "hex": "#708073",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-flora98", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "横へ長く流れる塊。布の写真の実測で、呼び名より明るく出ている",
+    "noteEn": "Long patches that flow horizontally. Measured from a photo, so it reads lighter than its name",
+    "source": "app プリセット実測値 (src/core/camo.js、参照中央の透かしの帯 (y 284〜325) を除いた画像に node tools/extract-palette.mjs <画像> 3 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Russia10.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/2/2f/Russia10.jpg)"
+  },
+  {
+    "id": "flora98-redbrown",
+    "name": "フローラ レッドブラウン",
+    "nameEn": "Flora Red Brown",
+    "std": "フローラ (実測)",
+    "stdEn": "Flora (measured)",
+    "code": "flora98-3",
+    "hex": "#978171",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-flora98", "uniform"],
+      "country": ["ru"]
+    },
+    "note": "段違いに重なった塊。布の写真の実測で、彩度は低めに出ている",
+    "noteEn": "Stepped, stacked patches. Measured from a photo, so it reads less saturated than its name",
+    "source": "app プリセット実測値 (src/core/camo.js、参照中央の透かしの帯 (y 284〜325) を除いた画像に node tools/extract-palette.mjs <画像> 3 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Russia10.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/2/2f/Russia10.jpg)"
   }
 ]

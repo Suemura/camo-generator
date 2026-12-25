@@ -67,17 +67,31 @@ const maxAreaDiff = (a: number[], b: number[]) => Math.max(...a.map((v, i) => Ma
 const SEEDS = [1234, 777, 211025];
 
 describe("genGrowth の rim", () => {
-  it("rim を持つのは rok_granite だけ", () => {
+  it("rim を持つのは rok_granite と jasdf_digital だけ", () => {
     const withRim = (Object.keys(PRESETS) as PresetKey[]).filter((k) =>
       layersOf(k).some((l) => l.rim),
     );
-    expect(withRim).toEqual(["rok_granite"]);
+    expect(withRim).toEqual(["rok_granite", "jasdf_digital"]);
   });
   it("ベージュの境界の 9 割以上が地になり、rim を外すと下回る", () => {
     const noRim = { ...P, layers: layersOf("rok_granite").map((l) => ({ ...l, rim: undefined })) };
     for (const seed of SEEDS) {
       expect(stats(genGrowth(512, 512, seed, 1, P)).beigeOnGround).toBeGreaterThan(0.9);
       expect(stats(genGrowth(512, 512, seed, 1, noRim)).beigeOnGround).toBeLessThan(0.9);
+    }
+  });
+  it("空自デジタル迷彩の赤茶と黒褐色は互いに触れない", () => {
+    for (const seed of SEEDS) {
+      const { grid } = generate("jasdf_digital", 512, 512, seed, 1);
+      if (!grid) throw new Error("grid が無い");
+      const { gw, gh, cellColor: g } = grid;
+      let touching = 0;
+      for (let i = 0; i < g.length; i++) {
+        const right = Math.floor(i / gw) * gw + ((i + 1) % gw);
+        const down = (i + gw) % (gw * gh);
+        for (const j of [right, down]) if (g[i] + g[j] === 7 && g[i] !== g[j]) touching++;
+      }
+      expect(touching).toBe(0);
     }
   });
   it("rim: 0 は指定なしと同じ出力", () => {
@@ -92,7 +106,7 @@ describe("genGrowth の rim", () => {
 describe("genGrowth の sizeByWidth", () => {
   it("有効なのは rok_granite 以降に足したプリセットだけ (以前のものは共有 URL の絵が変わるので無効のまま)", () => {
     const on = (Object.keys(PRESETS) as PresetKey[]).filter((k) => PRESETS[k].sizeByWidth);
-    expect(on).toEqual(["rok_granite", "m10rs"]);
+    expect(on).toEqual(["rok_granite", "jasdf_digital", "m10rs"]);
   });
   it("正方形では有効・無効の出力が同じ", () => {
     for (const key of ["marpat", "rok_granite"] as const) {

@@ -716,6 +716,34 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "1920s",
     svg: false,
   },
+  jasdf_digital: {
+    // 年は二次資料 (Camopedia) による。基地の格納庫や滑走路を想定した柄とされるので urban
+    label: { ja: "空自デジタル迷彩風 (日本)", en: "JASDF Digital-inspired (Japan)" },
+    note: {
+      ja: "2009 年頃〜 5 色。明るい灰の地に青灰と灰の塊が密に並び、赤茶と黒褐色が少しだけ散る",
+      en: "c. 2009– 5 colors. Dense blue-grey and grey clusters on light grey, with a few red-brown and brown-black patches",
+    },
+    country: "jp",
+    group: "digital",
+    env: ["urban"],
+    era: "2000s",
+    svg: true,
+  },
+  erbsentarn57: {
+    label: {
+      ja: "エルプセンタルン M57 風 (オーストリア)",
+      en: "Erbsentarn M57-inspired (Austria)",
+    },
+    note: {
+      ja: "1957 年〜 7 色（うち 2 色は重なり）。ピンクがかった灰の地に、滑らかな楕円の斑が重なり合う",
+      en: "1957– 7 colors, two of them overlaps. Smooth oval spots overlapping on a pinkish-grey ground",
+    },
+    country: "at",
+    group: "woodland",
+    env: ["forest", "transitional"],
+    era: "1950s",
+    svg: false,
+  },
   m10rs: {
     label: { ja: "M-MDU-10 風 (セルビア)", en: "M-MDU-10-inspired (Serbia)" },
     note: {

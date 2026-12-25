@@ -522,3 +522,45 @@ describe("vsr93 (縦に流れる塊)", () => {
     });
   }
 });
+
+describe("flora98 (横へ流れる塊)", () => {
+  const SEEDS = [1234, 777, 211025];
+  const gen = (w: number, h: number, seed: number, scale: number, opt = {}) =>
+    generate("flora98", w, h, seed, scale, opt).index;
+
+  it.each([
+    [512, 512, 0.4],
+    [512, 512, 0.7],
+    [512, 512, 1],
+    [512, 512, 2],
+    [512, 1024, 1],
+    [1024, 512, 1],
+  ])("%s×%s ×%s: 面積比が参照の実測に近い", (w, h, scale) => {
+    for (const seed of SEEDS) {
+      const n = [0, 0, 0];
+      for (const v of gen(w, h, seed, scale)) n[v]++;
+      [0.43, 0.34, 0.23].forEach((want, c) => {
+        expect(Math.abs(n[c] / (w * h) - want), `seed ${seed} 色 ${c}`).toBeLessThan(0.06);
+      });
+    }
+  });
+
+  it("塊は横に長い (水平に近い境界が垂直に近い境界の約 2 倍)", () => {
+    for (const seed of SEEDS) {
+      const m = gen(512, 512, seed, 1);
+      let horiz = 0;
+      let vert = 0;
+      m.forEach((v, i) => {
+        if (v !== m[(i + 512) % m.length]) horiz++;
+        if (v !== m[i % 512 === 511 ? i - 511 : i + 1]) vert++;
+      });
+      expect(horiz / vert, `seed ${seed}`).toBeGreaterThan(1.6);
+      expect(horiz / vert, `seed ${seed}`).toBeLessThan(2.6);
+    }
+  });
+
+  it("progress の有無で index が変わらない", () => {
+    for (const seed of SEEDS)
+      expect(gen(512, 512, seed, 1, { progress: () => {} })).toEqual(gen(512, 512, seed, 1));
+  });
+});

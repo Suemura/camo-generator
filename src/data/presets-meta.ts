@@ -970,6 +970,18 @@ export const PRESET_META: Record<PresetKey, PresetMeta> = {
     era: "2020s",
     svg: false,
   },
+  flora98: {
+    label: { ja: "フローラ風 (ロシア 1998)", en: "Flora-inspired (Russia, 1998)" },
+    note: {
+      ja: "1998〜 3 色。黄緑の地に、暗緑と赤褐色の塊が横へ流れる。スイカの皮にたとえられる",
+      en: "1998– 3 colors. Dark green and red-brown patches flow horizontally across a yellow-green ground, likened to watermelon rind",
+    },
+    country: "ru",
+    group: "woodland",
+    env: ["forest"],
+    era: "1990s",
+    svg: false,
+  },
 };
 
 export const PRESET_KEYS = Object.keys(PRESET_META) as PresetKey[];

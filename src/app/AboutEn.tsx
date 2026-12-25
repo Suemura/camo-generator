@@ -56,12 +56,17 @@ export function AboutEn() {
         <li>
           The JGSDF Type 2 source map is indexed data derived from{" "}
           <a href={LINKS.wikimediaJgsdfType2}>{CREDITS.jgsdfType2FileTitle}</a> (photo by{" "}
-          {CREDITS.jgsdfType2Photographer}, CC BY 3.0)
+          {CREDITS.jgsdfType2Photographer}, <a href={LINKS.ccBy30}>CC BY 3.0</a>)
         </li>
         <li>
           The DPM / Desert DPM source maps are indexed data derived from{" "}
           <a href={LINKS.wikimediaDpm}>{CREDITS.dpmFileTitle}</a> (photo by{" "}
           {CREDITS.dpmPhotographer}, UK MOD). {CREDITS.oglNotice}
+        </li>
+        <li>
+          The TAZ 83 source map is indexed data stitched together from the fabric in{" "}
+          <a href={LINKS.wikimediaTaz83}>{CREDITS.taz83FileTitle}</a> (photo by{" "}
+          {CREDITS.taz83Photographer}, <a href={LINKS.ccBy20}>CC BY 2.0</a>)
         </li>
         <li>
           The quilting method extends the idea of Efros &amp; Freeman (2001) Image Quilting to

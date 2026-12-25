@@ -52,12 +52,18 @@ export function AboutJa() {
         <li>
           陸自迷彩 2 型のソースマップは{" "}
           <a href={LINKS.wikimediaJgsdfType2}>{CREDITS.jgsdfType2FileTitle}</a> (
-          {CREDITS.jgsdfType2Photographer} 撮影、CC BY 3.0) のインデックス化データ
+          {CREDITS.jgsdfType2Photographer} 撮影、<a href={LINKS.ccBy30}>CC BY 3.0</a>)
+          のインデックス化データ
         </li>
         <li>
           DPM / デザート DPM のソースマップは{" "}
           <a href={LINKS.wikimediaDpm}>{CREDITS.dpmFileTitle}</a> ({CREDITS.dpmPhotographer}{" "}
           撮影、UK MOD) のインデックス化データ。{CREDITS.oglNotice}
+        </li>
+        <li>
+          TAZ 83 のソースマップは <a href={LINKS.wikimediaTaz83}>{CREDITS.taz83FileTitle}</a> (
+          {CREDITS.taz83Photographer} 撮影、<a href={LINKS.ccBy20}>CC BY 2.0</a>)
+          の布地をつなぎ合わせたインデックス化データ
         </li>
         <li>
           クイルト方式は Efros &amp; Freeman (2001) Image Quilting

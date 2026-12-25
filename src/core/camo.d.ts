@@ -96,6 +96,7 @@ export type PresetKey =
   | "dpdu"
   | "cadpat_ar"
   | "daguet"
+  | "wineleaf53"
   | "jmsdf_digital"
   | "rmn_digital"
   | "pcg_blue"

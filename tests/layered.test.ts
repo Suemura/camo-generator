@@ -7,6 +7,7 @@ import {
   genLayered,
   hexToRgb,
   PRESETS,
+  type Preset,
   type PresetKey,
   sawTooth,
   toRGBA,
@@ -794,11 +795,11 @@ describe("m2015hu (硬い境界の重ね刷りと途切れた枝)", () => {
 });
 
 describe("mkk38 (突起のある大きな塊)", () => {
-  it("amoeba / clear / resize を使うのは mkk38 だけ", () => {
-    type M = { resize?: number[]; draw?: { ink: string; clear?: number }[] };
+  it("amoeba / clear を使うのは mkk38 だけ", () => {
+    type M = { draw?: { ink: string; clear?: number }[] };
     const uses = keys.filter((k) =>
-      (PRESETS[k].marks as M[]).some(
-        (m) => m.resize || m.draw?.some((d) => d.ink === "amoeba" || d.clear != null),
+      (PRESETS[k].marks as M[]).some((m) =>
+        m.draw?.some((d) => d.ink === "amoeba" || d.clear != null),
       ),
     );
     expect(uses).toEqual(["mkk38"]);
@@ -1340,6 +1341,193 @@ describe("daguet (太い横縞)", () => {
       });
       expect(cut / on.length, `seed ${seed}`).toBeGreaterThan(0.008);
       expect(cut / on.length, `seed ${seed}`).toBeLessThan(0.07);
+    }
+  });
+});
+
+describe("wineleaf53 (切れ込みと葉脈のある葉)", () => {
+  const SEEDS = [1234, 777, 211025];
+  type Mark = {
+    color: number;
+    vein?: { color: number };
+    hair?: boolean;
+    draw: Record<string, unknown>[];
+  };
+  const marks = PRESETS.wineleaf53.marks as Mark[];
+  const gen = (w: number, seed: number, scale: number, over: Partial<Preset> = {}) => {
+    const P = PRESETS.wineleaf53;
+    PRESETS.wineleaf53 = { ...P, ...over };
+    try {
+      return generate("wineleaf53", w, w, seed, scale).index;
+    } finally {
+      PRESETS.wineleaf53 = P;
+    }
+  };
+  /** 画素の集まりを、つながり (8 近傍、タイル) ごとの大きさに分け、その中央値を返す */
+  const medianSize = (left: Set<number>, w: number) => {
+    const sizes: number[] = [];
+    for (const start of left) {
+      const todo = [start];
+      left.delete(start);
+      let n = 0;
+      for (let p = todo.pop(); p !== undefined; p = todo.pop()) {
+        n++;
+        for (let k = 0; k < 9; k++) {
+          const x = ((p % w) + (k % 3) - 1 + w) % w;
+          const y = (Math.floor(p / w) + Math.floor(k / 3) - 1 + w) % w;
+          if (left.delete(y * w + x)) todo.push(y * w + x);
+        }
+      }
+      sizes.push(n);
+    }
+    return sizes.sort((a, b) => a - b)[sizes.length >> 1];
+  };
+  // 葉脈の面積と、つながりの大きさ (下の葉の色へ差し替えた絵との差)
+  const veins = (seed: number, scale: number) => {
+    const w = 512;
+    const on = gen(w, seed, scale);
+    const off = gen(w, seed, scale, { marks: marks.map((m) => ({ ...m, vein: undefined })) });
+    const left = new Set<number>();
+    let wrong = 0;
+    on.forEach((v, i) => {
+      if (v === off[i]) return;
+      left.add(i);
+      if (!marks.some((m) => m.vein?.color === v && m.color === off[i])) wrong++;
+    });
+    expect(wrong, `seed ${seed}: 葉の色に合わない葉脈`).toBe(0);
+    const area = left.size / on.length;
+    return { area, median: medianSize(left, w) };
+  };
+
+  it("resize を使うのは mkk38 と wineleaf53 だけ", () => {
+    const uses = keys.filter((k) =>
+      ((PRESETS[k].marks ?? []) as { resize?: number[] }[]).some((m) => m.resize),
+    );
+    expect(uses).toEqual(["mkk38", "wineleaf53"]);
+  });
+
+  it("葉脈と小枝の指定を使うのは wineleaf53 だけ", () => {
+    const uses = keys.filter((k) =>
+      ((PRESETS[k].marks ?? []) as Mark[]).some((m) => m.vein || m.hair),
+    );
+    expect(uses).toEqual(["wineleaf53"]);
+  });
+
+  // 半径の下限を外すと、高スケールの葉脈は切れ切れになるか消える
+  it.each([
+    [1, 0.01, 0.022, 120],
+    [5, 0.018, 0.035, 14],
+    [10, 0.03, 0.07, 8],
+  ])("×%s: 葉脈は葉の色ごとに決まった色で、途切れずに見える", (scale, lo, hi, len) => {
+    for (const seed of scale > 5 ? [777] : SEEDS) {
+      const { area, median } = veins(seed, scale);
+      expect(area, `seed ${seed}`).toBeGreaterThan(lo);
+      expect(area, `seed ${seed}`).toBeLessThan(hi);
+      expect(median, `seed ${seed}`).toBeGreaterThan(len);
+    }
+  });
+
+  // hair (太さの下限と、細らせないこと) のどちらを外しても、面積は 0.6%、つながりは 3〜4 画素まで減る
+  it("×10 でも小枝が途切れない", () => {
+    const index = gen(512, 777, 10, { marks: marks.map((m) => ({ ...m, vein: undefined })) });
+    const twig = new Set<number>();
+    index.forEach((v, i) => {
+      if (v === 5) twig.add(i);
+    });
+    expect(twig.size / index.length).toBeGreaterThan(0.025);
+    expect(twig.size / index.length).toBeLessThan(0.07);
+    expect(medianSize(twig, 512)).toBeGreaterThan(9);
+  });
+
+  // 色の同じ葉の版を 2 つ重ね、葉脈は下の版にだけ別の色で付ける
+  it("後に刷る葉は、色が同じでも下の葉脈を隠す", () => {
+    const plain = { ...marks[1], avoid: undefined, vein: undefined };
+    const none = { ...plain, draw: [], cover: undefined, resize: undefined };
+    const under = { ...plain, vein: { ...marks[1].vein, color: 4 } };
+    for (const seed of [1234, 777]) {
+      const on = gen(384, seed, 1, { marks: [under, plain] });
+      const top = gen(384, seed, 1, { marks: [none, plain] });
+      let shown = 0;
+      let leaked = 0;
+      on.forEach((v, i) => {
+        if (v !== 4) return;
+        shown++;
+        if (top[i] === 1) leaked++;
+      });
+      expect(shown, `seed ${seed}`).toBeGreaterThan(200);
+      expect(leaked, `seed ${seed}`).toBe(0);
+    }
+  });
+
+  // 葉を 1 枚だけ刷り、凸包に対する面積 (切れ込みが深いほど小さい) と、縁の細かい凹凸の量を測る
+  const leaf = (seed: number) => {
+    const w = 512;
+    const m = {
+      ...marks[1],
+      vein: undefined,
+      avoid: undefined,
+      cover: undefined,
+      resize: undefined,
+      draw: [{ ...marks[1].draw[0], n: 1 }],
+    };
+    const px = gen(w, seed, 1, { marks: [m] });
+    const range = Array.from({ length: w }, (_, i) => i);
+    const y0 = range.findIndex((y) => range.every((x) => !px[y * w + x]));
+    const x0 = range.findIndex((x) => range.every((y) => !px[y * w + x]));
+    const on = (x: number, y: number) => px[((y + y0) % w) * w + ((x + x0) % w)] > 0;
+    const pts: [number, number][] = [];
+    for (let x = 0; x < w; x++) for (let y = 0; y < w; y++) if (on(x, y)) pts.push([x, y]);
+    const half = (list: [number, number][]) => {
+      const h: [number, number][] = [];
+      for (const q of list) {
+        for (; h.length > 1; h.pop()) {
+          const [a, b] = h.slice(-2);
+          if ((b[0] - a[0]) * (q[1] - a[1]) > (b[1] - a[1]) * (q[0] - a[0])) break;
+        }
+        h.push(q);
+      }
+      return h.slice(0, -1);
+    };
+    const hull = [...half(pts), ...half([...pts].reverse())];
+    const size = hull.reduce((s, a, i) => {
+      const b = hull[(i + 1) % hull.length];
+      return s + (a[0] * b[1] - a[1] * b[0]) / 2;
+    }, 0);
+    // 半径 4px の円の中の多数決と食い違う画素。滑らかな縁ではほとんど出ない
+    let rough = 0;
+    for (let y = 4; y < w - 4; y++)
+      for (let x = 4; x < w - 4; x++) {
+        let n = 0;
+        let all = 0;
+        for (let j = -4; j <= 4; j++)
+          for (let i = -4; i <= 4; i++)
+            if (i * i + j * j <= 16) {
+              all++;
+              if (on(x + i, y + j)) n++;
+            }
+        if (n * 2 > all !== on(x, y)) rough++;
+      }
+    return { solid: pts.length / size, rough: (rough / pts.length) * 1000 };
+  };
+  it("葉には深い切れ込みがあり、縁に歯が並ぶ", () => {
+    const all = Array.from({ length: 8 }, (_, s) => leaf(s + 1));
+    const mean = (k: "solid" | "rough") => all.reduce((s, v) => s + v[k], 0) / all.length;
+    expect(mean("solid")).toBeGreaterThan(0.7);
+    expect(mean("solid")).toBeLessThan(0.84);
+    expect(mean("rough")).toBeGreaterThan(18);
+    expect(mean("rough")).toBeLessThan(32);
+  });
+
+  // 参照の実測: 地 0.28 / オリーブ 0.27 / 青緑 0.25 / 茶 0.14 / オレンジ 0.04 / 赤茶 0.02
+  it.each([0.7, 1, 2])("×%s: 面積比が実測に近く、6 色とも残る", (scale) => {
+    for (const seed of SEEDS) {
+      const index = gen(512, seed, scale);
+      const n = [0, 0, 0, 0, 0, 0];
+      for (const v of index) n[v] += 1 / index.length;
+      [0.28, 0.27, 0.25, 0.14, 0.04, 0.02].forEach((want, c) => {
+        expect(Math.abs(n[c] - want), `seed ${seed} 色 ${c}`).toBeLessThan(c < 4 ? 0.07 : 0.025);
+        expect(n[c], `seed ${seed} 色 ${c}`).toBeGreaterThan(want / 4);
+      });
     }
   });
 });

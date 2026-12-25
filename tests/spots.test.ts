@@ -137,9 +137,15 @@ describe("L.fuse (溶け合う層)", () => {
     const has = KEYS.filter((k) => (PRESETS[k].layers as { fuse?: number }[]).some((l) => l.fuse));
     expect(has).toEqual(["platanenmuster"]);
   });
-  for (const seed of SEEDS) {
-    it(`seed ${seed}: 緑は地に直接触れない (茶の縁が途切れない)`, () => {
-      const { index } = generate("platanenmuster", 512, 512, seed, 1.0);
+  // 縁の幅はスケールに反比例して縮むので、細かい模様で 0px にならないことも見る。
+  // seed 6 × 4 は、暗色に切られた縁の断片が欠片除去で地へ併合されて触れていたケース
+  const edgeCases = [
+    ...SEEDS.flatMap((seed) => [1, 3, 5, 10].map((scale) => ({ seed, scale }))),
+    { seed: 6, scale: 4 },
+  ];
+  for (const { seed, scale } of edgeCases) {
+    it(`seed ${seed} × ${scale}: 緑は地に直接触れない (茶の縁が途切れない)`, () => {
+      const { index } = generate("platanenmuster", 512, 512, seed, scale);
       let touch = 0;
       for (let y = 0; y < 512; y++) {
         for (let x = 0; x < 512; x++) {

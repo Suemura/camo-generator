@@ -2172,7 +2172,9 @@ function eachNear(w, h, s, reach, wrap, fn){
 function fuseLayer(out, w, h, u, L, rng, wrap, seed){
   const field = new Float32Array(w*h).fill(1e6);   // 層の輪郭からの距離。0 以下が本体
   const k = Math.max(1, L.fuse * u), gap = (L.gap ?? 0) * u, H = L.halo, C = L.arm, M = L.mass;
-  const reach = k + (H ? (H.width[1] + Math.hypot(H.shift[0], H.shift[1])) * u : 0) + 2;
+  // 読み取り範囲は 2k。3 個以上が集まる所では、輪郭の少し外にある場も後の部品に引き下げられて輪郭になる。
+  // k で打ち切ると、遠い部品の寄与が途中から欠け、輪郭に 1〜2px の段が出る
+  const reach = 2*k + (H ? (H.width[1] + Math.hypot(H.shift[0], H.shift[1])) * u : 0) + 2;
   const target = L.frac * w * h, parts = [], holes = [];
   let painted = 0;
   const put = (s) => {
@@ -2197,6 +2199,7 @@ function fuseLayer(out, w, h, u, L, rng, wrap, seed){
   };
   if(M){
     // 個数は面積に比例させ、端数は確率で切り上げる (スケールを変えても塊の割合が保たれる)
+    // scale 1 未満では塊の無いシードも出る。必ず 1 個置くと、狭い範囲ほど塊の割合が増えてしまう
     const count = Math.floor(M.n * w * h / (512*512*u*u) + rng());
     for(let m=0;m<count;m++){
       const R = randRange(rng, M.r[0], M.r[1]) * u;
@@ -2270,6 +2273,9 @@ function fuseLayer(out, w, h, u, L, rng, wrap, seed){
     for(let y=0;y<h;y++) for(let x=0;x<w;x++){
       const fx = wrap ? wrapI(x - sx, w) : Math.min(w-1, Math.max(0, x - sx));
       const fy = wrap ? wrapI(y - sy, h) : Math.min(h-1, Math.max(0, y - sy));
+      // 縁はどのスケールでも途切れさせない。幅は u で縮むのにずらす量は整数へ丸まるので、模様を細かくすると
+      // 細い側が 0px になり、本体が地に直接触れる。輪郭のすぐ外 (斜め隣まで届く 1.5px) は必ず縁にする
+      if(field[y*w + x] <= 1.5){ out[y*w + x] = H.color; continue; }
       const f = field[fy*w + fx];
       if(f > H.width[1]*u) continue;
       const v = pvnoise(x/w*nx, y/h*ny, nx, ny, seed ^ 0x3d1f);
@@ -2278,6 +2284,16 @@ function fuseLayer(out, w, h, u, L, rng, wrap, seed){
   }
   for(const s of holes) eachNear(w, h, s, 0, wrap, (i, d) => { if(d <= 0) field[i] = 1e6; });
   for(let i=0;i<field.length;i++) if(field[i] <= 0) out[i] = L.color;
+}
+// 本体 (color) に 4 近傍で触れている地 (0) の画素を縁の色にする
+function keepEdge(out, w, h, color, edge, wrap){
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const i = y*w + x;
+    if(out[i] !== 0) continue;
+    const l = x > 0 ? i-1 : wrap ? i+w-1 : i, r = x < w-1 ? i+1 : wrap ? i-w+1 : i;
+    const t = y > 0 ? i-w : wrap ? i+w*(h-1) : i, b = y < h-1 ? i+w : wrap ? i-w*(h-1) : i;
+    if(out[l] === color || out[r] === color || out[t] === color || out[b] === color) out[i] = edge;
+  }
 }
 // P.layers を版の順に処理する。各層: color (index 値) / frac (塗る面積比。後の版に覆われる分を含む) /
 // r [min,max] (平均半径、512px・scale 1 基準 px) / elong / lobe (高調波振幅の範囲) /
@@ -2370,6 +2386,9 @@ function genSpots(w, h, seed, scale, P, opt={}){
     for(let p=0; p<8; p++){
       if(!cleanupFragments(out, w, h, minArea, wrap, P.colors.length)) break;
     }
+    // 後の版に切られた縁の数 px の断片が欠片として地へ併合されると、そこだけ本体が地に触れる
+    // (scale 4 以上でまれに起きる)。その画素は縁へ戻す
+    for(const L of layers) if(L.fuse && L.halo) keepEdge(out, w, h, L.color, L.halo.color, wrap);
   }
   if(progress) progress(1);
   return {type:'spots', w, h, index: out};

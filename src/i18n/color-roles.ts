@@ -62,6 +62,13 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   ライトセージ: "Light Sage",
   バークブラウン: "Bark Brown",
   ダーククリーム: "Dark Cream",
+  ブルーグレー: "Blue Grey",
+  ピンクグレー: "Pinkish Grey",
+  ピーグリーン: "Pea Green",
+  モーブブラウン: "Mauve Brown",
+  ダークマルーン: "Dark Maroon",
+  重なりグリーン: "Overlap Green",
+  重なりブラウン: "Overlap Brown",
 };
 
 /** 色役割名の表示。en で未定義なら ja 名をそのまま返す (URL 由来のカスタム名など) */

@@ -1,5 +1,7 @@
 // 成長系 (genGrowth) の層オプション。既定では無効で、有効にしたプリセットにだけ効くことを固定する。
 //   rim         — 別の版から指定セル離す (花崗岩デジタルのベージュは地にしか接さない)
+//   fray        — 塊の内部を保ったまま縁だけを角片に崩す (M-MDU-10)
+//   rough       — 成長の進みやすさにむらを付け、輪郭を入り組ませる (M-MDU-10)
 //   sizeByWidth — 塊の大きさを幅基準にし、縦横比を変えても粒度と面積比を保つ
 //   flow        — 塊を flowField の向きへ伸ばす (TTsMKK の斜めの流れ)
 import { describe, expect, it } from "vitest";
@@ -73,17 +75,31 @@ const maxAreaDiff = (a: number[], b: number[]) => Math.max(...a.map((v, i) => Ma
 const SEEDS = [1234, 777, 211025];
 
 describe("genGrowth の rim", () => {
-  it("rim を持つのは rok_granite だけ", () => {
+  it("rim を持つのは rok_granite と jasdf_digital だけ", () => {
     const withRim = (Object.keys(PRESETS) as PresetKey[]).filter((k) =>
       layersOf(k).some((l) => l.rim),
     );
-    expect(withRim).toEqual(["rok_granite"]);
+    expect(withRim).toEqual(["rok_granite", "jasdf_digital"]);
   });
   it("ベージュの境界の 9 割以上が地になり、rim を外すと下回る", () => {
     const noRim = { ...P, layers: layersOf("rok_granite").map((l) => ({ ...l, rim: undefined })) };
     for (const seed of SEEDS) {
       expect(stats(genGrowth(512, 512, seed, 1, P)).beigeOnGround).toBeGreaterThan(0.9);
       expect(stats(genGrowth(512, 512, seed, 1, noRim)).beigeOnGround).toBeLessThan(0.9);
+    }
+  });
+  it("空自デジタル迷彩の赤茶と黒褐色は互いに触れない", () => {
+    for (const seed of SEEDS) {
+      const { grid } = generate("jasdf_digital", 512, 512, seed, 1);
+      if (!grid) throw new Error("grid が無い");
+      const { gw, gh, cellColor: g } = grid;
+      let touching = 0;
+      for (let i = 0; i < g.length; i++) {
+        const right = Math.floor(i / gw) * gw + ((i + 1) % gw);
+        const down = (i + gw) % (gw * gh);
+        for (const j of [right, down]) if (g[i] + g[j] === 7 && g[i] !== g[j]) touching++;
+      }
+      expect(touching).toBe(0);
     }
   });
   it("rim: 0 は指定なしと同じ出力", () => {
@@ -96,9 +112,9 @@ describe("genGrowth の rim", () => {
 });
 
 describe("genGrowth の sizeByWidth", () => {
-  it("有効なのは rok_granite と ttsmkk44 だけ (先にあったプリセットは共有 URL の絵が変わるので無効のまま)", () => {
+  it("有効なのは rok_granite 以降に足したプリセットだけ (以前のものは共有 URL の絵が変わるので無効のまま)", () => {
     const on = (Object.keys(PRESETS) as PresetKey[]).filter((k) => PRESETS[k].sizeByWidth);
-    expect(on).toEqual(["rok_granite", "ttsmkk44"]);
+    expect(on).toEqual(["rok_granite", "jasdf_digital", "m10rs", "ttsmkk44"]);
   });
   it("正方形では有効・無効の出力が同じ", () => {
     for (const key of ["marpat", "rok_granite"] as const) {
@@ -133,6 +149,104 @@ describe("genGrowth の sizeByWidth", () => {
         expect(maxAreaDiff(s.area, sq.area)).toBeLessThan(0.02);
       }
     }
+  });
+});
+
+describe("genGrowth の fray", () => {
+  const M = PRESETS.m10rs;
+  type FrayLayer = { color: number; fray?: Record<string, unknown> };
+  const layers = M.layers as FrayLayer[];
+  const BLACK = 4;
+  const run = (P: typeof M, seed: number, opt = {}) => genGrowth(512, 512, seed, 1, P, opt);
+  // 最後の層 (黒) の崩れだけを、間隔を画面より広げて 1 か所に減らす。それより前の層は同じ出力になる
+  const calm = {
+    ...M,
+    layers: layers.map((l, i) =>
+      i === layers.length - 1 ? { ...l, fray: { ...l.fray, gap: 300 } } : l,
+    ),
+  };
+
+  it("fray / rough を持つのは m10rs だけ", () => {
+    const on = (Object.keys(PRESETS) as PresetKey[]).filter(
+      (k) =>
+        PRESETS[k].kind === "growth" && /"(fray|rough)":/.test(JSON.stringify(PRESETS[k].layers)),
+    );
+    expect(on).toEqual(["m10rs"]);
+  });
+  it("崩れが途切れる長い縁が無く、面積は大きく変わらない", () => {
+    for (const seed of SEEDS) {
+      const a = run(M, seed);
+      const b = run(calm, seed);
+      if (!a.grid || !b.grid) throw new Error("grid が無い");
+      const { gw, gh, cellColor: before } = b.grid;
+      const after = a.grid.cellColor;
+      const R = 10; // 間隔 5 + 角片 5 セル
+      let edge = 0;
+      let frayed = 0;
+      for (let y = R; y < gh - R; y++) {
+        for (let x = R; x < gw - R; x++) {
+          const i = y * gw + x;
+          if (before[i] !== BLACK) continue;
+          if ([i - 1, i + 1, i - gw, i + gw].every((j) => before[j] === BLACK)) continue;
+          edge++;
+          let hit = false;
+          for (let dy = -R; dy <= R && !hit; dy++) {
+            for (let dx = -R; dx <= R && !hit; dx++) {
+              const j = i + dy * gw + dx;
+              hit = before[j] !== after[j];
+            }
+          }
+          if (hit) frayed++;
+        }
+      }
+      expect(frayed / edge).toBeGreaterThan(0.97);
+      expect(Math.abs(stats(a).area[BLACK] - stats(b).area[BLACK])).toBeLessThan(0.05);
+    }
+  });
+  it("rough の強さ 0 は指定なしと同じ出力", () => {
+    const zero = { ...M, layers: layers.map((l) => ({ ...l, rough: { amp: 0, w: 46, h: 26 } })) };
+    const none = { ...M, layers: layers.map((l) => ({ ...l, rough: undefined })) };
+    expect(run(zero, 1234).index).toEqual(run(none, 1234).index);
+  });
+  it("アプリと同じ progress ありの経路で、プレビュー (768px) と書き出し (1024px) のセル格子が一致する", () => {
+    const opt = { progress: () => {} };
+    const small = generate("m10rs", 768, 768, 1234, 1, opt).grid;
+    const large = generate("m10rs", 1024, 1024, 1234, 1, opt).grid;
+    expect(small?.cellColor).toEqual(large?.cellColor);
+  });
+  it("非タイル生成では、画像の端まで続く塗りの切り口を縁とみなさない", () => {
+    // gap 0 / 1 セルの切れ込みだけにすると、縁と判定されたセルがすべて地へ戻る
+    const layer = { ...layers[0], fray: undefined };
+    const fray = { gap: 0, size: 1, walk: 1, notch: 1 };
+    const base = { ...M, growClean: false };
+    let checked = 0;
+    for (const seed of SEEDS) {
+      const opt = { tileable: false };
+      const before = run({ ...base, layers: [layer] }, seed, opt).grid;
+      const after = run({ ...base, layers: [{ ...layer, fray }] }, seed, opt).grid;
+      if (!before || !after) throw new Error("grid が無い");
+      const { gw, gh, cellColor: g } = before;
+      for (let y = 0; y < gh; y++) {
+        for (let x = 0; x < gw; x++) {
+          if (x > 0 && x < gw - 1 && y > 0 && y < gh - 1) continue;
+          const i = y * gw + x;
+          const inner = [
+            x > 0 ? i - 1 : i,
+            x < gw - 1 ? i + 1 : i,
+            y > 0 ? i - gw : i,
+            y < gh - 1 ? i + gw : i,
+          ];
+          if (!inner.every((j) => g[j] === 1)) continue;
+          checked++;
+          expect(after.cellColor[i]).toBe(1);
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(100);
+  });
+  it("非タイル生成でも決定的に動く", () => {
+    const opt = { tileable: false };
+    expect(run(M, 777, opt).index).toEqual(run(M, 777, opt).index);
   });
 });
 

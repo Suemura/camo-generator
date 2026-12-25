@@ -635,6 +635,65 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
     },
     sources: [wikipedia("Telo_mimetico"), camopedia("Italy")],
   },
+  jasdf_digital: {
+    summary: {
+      ja: "航空自衛隊が 2009 年頃 (資料により「2000 年代後半」) から使う、灰色が基調のデジタル迷彩。格納庫やコンクリートの滑走路がある航空基地の中での効果も考えて開発されたとされる。",
+      en: "A grey digital pattern worn by the Japan Air Self-Defense Force since about 2009 (one source says only “the late 2000s”). It is said to have been developed with air bases in mind, with their hangars and concrete runways.",
+    },
+    trivia: {
+      ja: "自衛隊で最初のピクセル柄の迷彩とされる。日本語版 Wikipedia によれば、迷彩服ではなく「作業服改」という作業服の扱い。防衛装備庁の公示にも「作業服改，空」の品名があるが、柄までは書かれていない。",
+      en: "It is regarded as the first pixelated camouflage in the Self-Defense Forces. According to Japanese Wikipedia, the outfit is classed as a work uniform (sagyōfuku-kai), not a camouflage uniform. A notice from the Acquisition, Technology & Logistics Agency lists an item named “sagyōfuku-kai, Air” but does not mention its pattern.",
+    },
+    sources: [
+      camopedia("Japan"),
+      {
+        label: "Arms Web: 航空自衛隊スタイリングカタログ",
+        url: "https://armsweb.jp/report/2549.html",
+      },
+      {
+        label: "Wikipedia (ja): 航空自衛隊の個人装備",
+        url: "https://ja.wikipedia.org/wiki/%E8%88%AA%E7%A9%BA%E8%87%AA%E8%A1%9B%E9%9A%8A%E3%81%AE%E5%80%8B%E4%BA%BA%E8%A3%85%E5%82%99",
+      },
+      {
+        label: "防衛装備庁公示第 268 号 (2025)",
+        url: "https://www.mod.go.jp/atla/souhon/supply/kouji/koubo/06-kouji-268.pdf",
+      },
+    ],
+  },
+  erbsentarn57: {
+    summary: {
+      ja: "オーストリア連邦軍が 1957 年に導入した戦闘服 Kampfanzug 57 の迷彩。それまでの制服 M 56 が、1956 年のハンガリー動乱に伴う出動で実戦に向かないと分かったことがきっかけだった。",
+      en: "The camouflage of the Kampfanzug 57, the combat suit the Austrian army introduced in 1957. The earlier M 56 uniform had proved ill-suited to field use during the 1956 deployment prompted by the Hungarian uprising.",
+    },
+    trivia: {
+      ja: "服の内側は白く、裏返すと冬の迷彩服になった。第二次大戦期のドイツの「エルプセンムスター（豆柄）」の影響を受けているが、その原図を基にしたものではないとされる。",
+      en: "The inside was white, so the suit could be reversed for winter camouflage. The pattern was influenced by Germany's wartime “Erbsenmuster” (pea pattern) but is said not to be based on the original drawings.",
+    },
+    sources: [
+      {
+        label: "Bundesheer: Uniformen seit 1957",
+        url: "https://www.bmlv.gv.at/abzeichen/uniformen_1957.shtml",
+      },
+      camopedia("Austria"),
+    ],
+  },
+  m10rs: {
+    summary: {
+      ja: "セルビア軍が 2010 年秋から使うデジタル迷彩。軍事技術研究所 (VTI) が、先代の M-MDU-02 の柄を縮小して細かく崩し、ピクセル化した。",
+      en: "A digital pattern used by the Serbian Army since fall 2010. The Military Technical Institute (VTI) scaled down, fragmented and pixelated the earlier M-MDU-02.",
+    },
+    trivia: {
+      ja: "もとになった M-MDU-02 はユーゴスラビア時代の M89「オークリーフ」の形を受け継いでいるため、ピクセル化した今の柄にも 1989 年の図案の名残がある。",
+      en: "M-MDU-02 itself kept the shapes of the Yugoslav-era M89 “oak leaf” design, so the pixelated pattern still carries traces of a 1989 print.",
+    },
+    sources: [
+      camopedia("Serbia"),
+      {
+        label: "Joint Forces News: Serbian M-MDU-10 Camo",
+        url: "https://www.joint-forces.com/kit-camo/28956-serbian-m-mdu-10-camo-unficyp",
+      },
+    ],
+  },
   ttsmkk44: {
     summary: {
       ja: "ソ連が第二次世界大戦中の 1944 年に採用した 3 色の迷彩服の柄。戦中から 1950 年代にかけて、主に偵察・狙撃・国境警備の部隊が使ったとされる。ただし、戦場で実際に使われたかは不明とする資料もある。",

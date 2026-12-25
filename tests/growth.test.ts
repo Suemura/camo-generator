@@ -115,7 +115,15 @@ describe("genGrowth の rim", () => {
 describe("genGrowth の sizeByWidth", () => {
   it("有効なのは rok_granite 以降に足したプリセットだけ (以前のものは共有 URL の絵が変わるので無効のまま)", () => {
     const on = (Object.keys(PRESETS) as PresetKey[]).filter((k) => PRESETS[k].sizeByWidth);
-    expect(on).toEqual(["rok_granite", "jasdf_digital", "m10rs", "ttsmkk44", "m2008tr", "wavepat"]);
+    expect(on).toEqual([
+      "rok_granite",
+      "jasdf_digital",
+      "m10rs",
+      "ttsmkk44",
+      "m2008tr",
+      "wavepat",
+      "cadpat_ar",
+    ]);
   });
   it("正方形では有効・無効の出力が同じ", () => {
     for (const key of ["marpat", "rok_granite"] as const) {
@@ -167,12 +175,12 @@ describe("genGrowth の fray", () => {
     ),
   };
 
-  it("fray / rough を持つのは m10rs と m2008tr だけ", () => {
+  it("fray / rough を持つのは m10rs と m2008tr と cadpat_ar だけ", () => {
     const on = (Object.keys(PRESETS) as PresetKey[]).filter(
       (k) =>
         PRESETS[k].kind === "growth" && /"(fray|rough)":/.test(JSON.stringify(PRESETS[k].layers)),
     );
-    expect(on).toEqual(["m10rs", "m2008tr"]);
+    expect(on).toEqual(["m10rs", "m2008tr", "cadpat_ar"]);
   });
   it("崩れが途切れる長い縁が無く、面積は大きく変わらない", () => {
     for (const seed of SEEDS) {
@@ -527,5 +535,100 @@ describe("WAVEPAT 風の波", () => {
     expect(genGrowth(256, 256, 1234, 1, zero).index).toEqual(
       generate("ttsmkk44", 256, 256, 1234, 1).index,
     );
+  });
+});
+
+describe("cadpat_ar (広い 2 色の面と、離れた暗い小片)", () => {
+  const A = PRESETS.cadpat_ar;
+  const layers = A.layers as Record<string, unknown>[];
+  const [, MAUVE, DARK] = [0, 1, 2];
+  /** 面積比、色ごとの最大の塊 (面積比)、1〜2 セルの粒の数 (1000 セルあたり、サンドとモーブ) */
+  const measure = (preset: typeof A, seed: number, scale = 1, w = 512, h = 512) => {
+    const { grid } = genGrowth(w, h, seed, scale, preset);
+    if (!grid) throw new Error("grid が無い");
+    const { gw, gh, cellColor: g } = grid;
+    const area = [0, 0, 0];
+    const largest = [0, 0, 0];
+    let specks = 0;
+    const seen = new Uint8Array(g.length);
+    for (let i = 0; i < g.length; i++) {
+      area[g[i]]++;
+      if (seen[i]) continue;
+      const stack = [i];
+      seen[i] = 1;
+      let size = 0;
+      for (let c = stack.pop(); c !== undefined; c = stack.pop()) {
+        size++;
+        const x = c % gw;
+        const y = Math.floor(c / gw);
+        for (const j of [
+          y * gw + ((x + 1) % gw),
+          y * gw + ((x + gw - 1) % gw),
+          ((y + 1) % gh) * gw + x,
+          ((y + gh - 1) % gh) * gw + x,
+        ]) {
+          if (seen[j] || g[j] !== g[i]) continue;
+          seen[j] = 1;
+          stack.push(j);
+        }
+      }
+      largest[g[i]] = Math.max(largest[g[i]], size);
+      if (size <= 2 && g[i] !== DARK) specks++;
+    }
+    const n = g.length;
+    return {
+      area: area.map((v) => v / n),
+      largest: largest.map((v) => v / n),
+      specks: (specks / n) * 1000,
+    };
+  };
+
+  // 布の写真の実測: サンド 0.49 / モーブ 0.40 / ダークブラウン 0.11
+  it.each([
+    [512, 512, 0.7],
+    [512, 512, 1],
+    [512, 512, 2],
+    [512, 1536, 1],
+    [1536, 512, 1],
+  ])("%s×%s ×%s: 面積比が実測に近い", (w, h, scale) => {
+    for (const seed of SEEDS) {
+      const { area } = measure(A, seed, scale, w, h);
+      expect(maxAreaDiff(area, [0.49, 0.4, 0.11]), `seed ${seed}`).toBeLessThan(0.035);
+    }
+  });
+  it("温帯林型の配色替えではない: モーブは少数の大きな面、ダークブラウンは離れた小片", () => {
+    const tw = PRESETS.cadpat.layers as { min: number; max: number }[];
+    const small = {
+      ...A,
+      layers: layers.map((l, i) => (i ? l : { ...l, min: tw[0].min, max: tw[0].max })),
+    };
+    // 塊を温帯林型の大きさにすると、広い面が無くなり境目が増える
+    const blobs = (preset: typeof A, seed: number) => {
+      const { grid } = genGrowth(512, 512, seed, 1, {
+        ...preset,
+        layers: [(preset.layers as object[])[0]],
+      });
+      if (!grid) throw new Error("grid が無い");
+      const { gw, cellColor: g } = grid;
+      let edge = 0;
+      for (let i = 0; i < g.length; i++) if ((i + 1) % gw && g[i] !== g[i + 1]) edge++;
+      return edge / g.length;
+    };
+    for (const seed of SEEDS) {
+      const { largest } = measure(A, seed);
+      expect(largest[MAUVE], `seed ${seed}`).toBeGreaterThan(0.12);
+      expect(largest[DARK], `seed ${seed}`).toBeGreaterThan(0.004);
+      expect(largest[DARK], `seed ${seed}`).toBeLessThan(0.03);
+      expect(blobs(small, seed) / blobs(A, seed), `seed ${seed}`).toBeGreaterThan(1.4);
+    }
+  });
+  it("境目がほつれ、1〜2 セルの粒が両側に散る (fray を外すと減る)", () => {
+    const plain = { ...A, layers: layers.map((l) => ({ ...l, fray: undefined })) };
+    for (const seed of SEEDS) {
+      const { specks } = measure(A, seed);
+      expect(specks, `seed ${seed}`).toBeGreaterThan(8);
+      expect(specks, `seed ${seed}`).toBeLessThan(17);
+      expect(measure(plain, seed).specks, `seed ${seed}`).toBeLessThan(5);
+    }
   });
 });

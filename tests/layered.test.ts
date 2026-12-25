@@ -4,6 +4,7 @@ import {
   blendIndex,
   type GenResult,
   generate,
+  genLayered,
   hexToRgb,
   PRESETS,
   type PresetKey,
@@ -1248,6 +1249,71 @@ describe("taz90 (縦の鋸歯)", () => {
     for (const w of [512, 768]) {
       const a = generate("taz90", w, w, 777, 1).index;
       expect(generate("taz90", w, w, 777, 1, { progress: () => {} }).index).toEqual(a);
+    }
+  });
+});
+
+describe("daguet (太い横縞)", () => {
+  const SEEDS = [1234, 777, 211025];
+  const D = PRESETS.daguet;
+  const marks = D.marks as { color: number; draw: Record<string, unknown>[] }[];
+  const measure = (preset: typeof D, w: number, h: number, seed: number, scale: number) => {
+    const { index } = genLayered(w, h, seed, scale, preset);
+    const area = [0, 0, 0];
+    let level = 0; // 上下に色が変わる所 (水平な境目)
+    let upright = 0; // 左右に色が変わる所 (垂直な境目)
+    for (let y = 0; y < h - 1; y++)
+      for (let x = 0; x < w - 1; x++) {
+        const c = index[y * w + x];
+        area[c]++;
+        if (c !== index[(y + 1) * w + x]) level++;
+        if (c !== index[y * w + x + 1]) upright++;
+      }
+    return { index, area: area.map((n) => n / ((w - 1) * (h - 1))), level: level / upright };
+  };
+
+  // 参照の図の実測: 明るいベージュ 0.56 / 暗いベージュ 0.18 / 茶 0.26
+  it.each([
+    [384, 384, 0.7, 0.1],
+    [384, 384, 1, 0.08],
+    [384, 384, 2, 0.05],
+    [256, 1024, 1, 0.08],
+    [1024, 256, 1, 0.08],
+  ])("%s×%s ×%s: 面積比が実測に近い", (w, h, scale, tol) => {
+    for (const seed of SEEDS) {
+      const { area } = measure(D, w, h, seed, scale);
+      [0.56, 0.18, 0.26].forEach((want, c) => {
+        expect(Math.abs(area[c] - want), `seed ${seed} 色 ${c}`).toBeLessThan(tol);
+      });
+    }
+  });
+  it("横縞になる: 水平な境目が垂直な境目の約 1.9 倍。傾きを抑えないと崩れる", () => {
+    const loose = {
+      ...D,
+      marks: marks.map((m) => ({
+        ...m,
+        draw: m.draw.map((d) => ({ ...d, slope: [-1.2, 1.2], angle: [-1.5, 1.5] })),
+      })),
+    };
+    for (const seed of SEEDS) {
+      const { level } = measure(D, 384, 384, seed, 1.5);
+      expect(level, `seed ${seed}`).toBeGreaterThan(1.6);
+      expect(level, `seed ${seed}`).toBeLessThan(2.3);
+      expect(measure(loose, 384, 384, seed, 1.5).level, `seed ${seed}`).toBeLessThan(1.4);
+    }
+  });
+  it("帯の縁に、地色の短い抜きが食い込む", () => {
+    // 抜きの版だけを、面積 0 まで細らせて消す (版の数を変えると乱数の種がずれる)
+    const solid = { ...D, marks: marks.map((m) => (m.color ? m : { ...m, cover: 0.0001 })) };
+    for (const seed of SEEDS) {
+      const on = measure(D, 384, 384, seed, 1).index;
+      const off = measure(solid, 384, 384, seed, 1).index;
+      let cut = 0;
+      on.forEach((c, i) => {
+        if (c === 0 && off[i] > 0) cut++;
+      });
+      expect(cut / on.length, `seed ${seed}`).toBeGreaterThan(0.008);
+      expect(cut / on.length, `seed ${seed}`).toBeLessThan(0.07);
     }
   });
 });

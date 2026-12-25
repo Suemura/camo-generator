@@ -618,12 +618,12 @@ describe("ttsko84 (枝の太い帯)", () => {
     }
   });
 
-  it("limb の armR を使うのは ttsko84 だけ", () => {
+  it("limb の armR を使うのは ttsko84 と TAZ 90 の図案だけ", () => {
     for (const k of keys) {
       const uses = (PRESETS[k].marks as { draw?: { armR?: 1 }[] }[]).some((M) =>
         M.draw?.some((D) => D.armR),
       );
-      expect(uses, k).toBe(k === "ttsko84");
+      expect(uses, k).toBe(["ttsko84", "taz90", "taz07", "mut16"].includes(k));
     }
   });
 });

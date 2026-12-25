@@ -21,7 +21,7 @@
       },
       "note": "地色。最大面積",
       "noteEn": "Ground color. Largest area",
-      "source": "app プリセット実測値 (preset.js)。Wikimedia Commons「ALPINE MULTICAM.jpg」(目視と色の実測だけに使用) の平坦な画素の最頻値。公的な測色値ではない。画像はリポジトリに含めない"
+      "source": "app プリセット実測値 (preset.js)。Wikimedia Commons「ALPINE MULTICAM.jpg」(出所はビニールシート販売店 multicamvinyl.com の図柄画像。布の実物ではない。目視と色の実測だけに使用) の平坦な画素の最頻値。公的な測色値ではない。画像はリポジトリに含めない"
     },
     {
       "id": "multicamalpine-lightgrey",
@@ -38,7 +38,7 @@
       },
       "note": "面の濃い側の色。面の中でホワイトへ無段階に抜ける",
       "noteEn": "The dark end of the ground areas, fading smoothly into white",
-      "source": "app プリセット実測値 (preset.js)。Wikimedia Commons「ALPINE MULTICAM.jpg」(目視と色の実測だけに使用) の平坦な画素の最頻値。公的な測色値ではない。画像はリポジトリに含めない"
+      "source": "app プリセット実測値 (preset.js)。Wikimedia Commons「ALPINE MULTICAM.jpg」(出所はビニールシート販売店 multicamvinyl.com の図柄画像。布の実物ではない。目視と色の実測だけに使用) の平坦な画素の最頻値。公的な測色値ではない。画像はリポジトリに含めない"
     },
     {
       "id": "multicamalpine-grey",
@@ -55,7 +55,7 @@
       },
       "note": "前景の筆致と点。最も暗い色",
       "noteEn": "Foreground strokes and dots. Darkest color",
-      "source": "app プリセット実測値 (preset.js)。Wikimedia Commons「ALPINE MULTICAM.jpg」(目視と色の実測だけに使用) の平坦な画素の最頻値。公的な測色値ではない。画像はリポジトリに含めない"
+      "source": "app プリセット実測値 (preset.js)。Wikimedia Commons「ALPINE MULTICAM.jpg」(出所はビニールシート販売店 multicamvinyl.com の図柄画像。布の実物ではない。目視と色の実測だけに使用) の平坦な画素の最頻値。公的な測色値ではない。画像はリポジトリに含めない"
     }
   ]
 }

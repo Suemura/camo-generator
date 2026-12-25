@@ -13,8 +13,8 @@ export default {
   sources: [
     wikipedia("MultiCam"),
     {
-      label: "Wikimedia Commons: ALPINE MULTICAM",
-      url: "https://commons.wikimedia.org/wiki/File:ALPINE_MULTICAM.jpg",
+      label: "Soldier Systems Daily: Crye Precision Releases New MultiCam Patterns",
+      url: "https://soldiersystems.net/2013/11/26/crye-precision-releases-new-multicam-patterns-and-reinvents-website/",
     },
   ],
   related: ["multicam"],

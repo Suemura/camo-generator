@@ -93,9 +93,7 @@ export function AboutEn() {
 
       <h2>Design</h2>
       <p>
-        The UI design system is based on &ldquo;spacious&rdquo; (MIT) from{" "}
-        <a href={LINKS.awesomeDesignSkills}>{CREDITS.awesomeDesignSkills}</a>. Fonts: Open Sans /
-        Montserrat / IBM Plex Mono (SIL OFL, self-hosted).
+        The typeface is <a href={LINKS.murecho}>{CREDITS.murecho}</a> (SIL OFL, self-hosted).
       </p>
     </>
   );

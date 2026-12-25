@@ -6,6 +6,7 @@ import { fabricActive } from "@/lib/fabric";
 import { type AppState, LIMITS, type Unit } from "@/lib/state";
 import { fromPx, outputPx, PAPER_PRESETS, PX_PRESETS, toPx } from "@/lib/units";
 import styles from "./ExportSection.module.scss";
+import { Icon } from "./Icon";
 
 interface Props {
   state: AppState;
@@ -66,9 +67,10 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
           className={`btn icon ${styles.lock}`}
           aria-pressed={lock}
           onClick={() => setLock(!lock)}
+          aria-label={t("export.lockRatio")}
           title={t("export.lockRatio")}
         >
-          {lock ? "🔒" : "🔓"}
+          <Icon name={lock ? "lock" : "unlock"} />
         </button>
         <div className="field">
           <label className="label" htmlFor="outH">

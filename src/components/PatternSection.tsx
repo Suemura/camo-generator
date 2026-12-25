@@ -6,6 +6,7 @@ import { PRESET_META } from "@/data/presets-meta";
 import { pickOr, useI18n } from "@/i18n";
 import { type AppState, LIMITS } from "@/lib/state";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { Icon } from "./Icon";
 import styles from "./PatternSection.module.scss";
 import { PresetPickerDrawer } from "./PresetPickerDrawer";
 
@@ -140,11 +141,12 @@ export function PatternSection({ state, onChange }: Props) {
           </button>
           <button
             type="button"
-            className="btn"
+            className="btn icon"
+            aria-label={t("pattern.random")}
             onClick={() => setSeed(Math.floor(Math.random() * 1_000_000))}
             title={t("pattern.random")}
           >
-            🎲
+            <Icon name="shuffle" />
           </button>
         </div>
       </div>

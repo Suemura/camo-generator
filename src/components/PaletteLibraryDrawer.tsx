@@ -13,6 +13,7 @@ import {
   USE_LABEL,
 } from "@/data/palette";
 import { type L10n, type MessageKey, useI18n } from "@/i18n";
+import { Icon } from "./Icon";
 import styles from "./PaletteLibraryDrawer.module.scss";
 
 interface Props {
@@ -119,7 +120,7 @@ export function PaletteLibraryDrawer({ open, slotName, currentId, onPick, onClos
             onClick={onClose}
             aria-label={t("common.close")}
           >
-            ✕
+            <Icon name="close" />
           </button>
         </header>
         <input

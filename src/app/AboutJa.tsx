@@ -88,9 +88,7 @@ export function AboutJa() {
 
       <h2>デザイン</h2>
       <p>
-        UI デザインシステムは <a href={LINKS.awesomeDesignSkills}>{CREDITS.awesomeDesignSkills}</a>{" "}
-        の「spacious」(MIT) に基づきます。フォント: Open Sans / Montserrat / IBM Plex Mono (SIL
-        OFL、自前配信)。
+        フォントは <a href={LINKS.murecho}>{CREDITS.murecho}</a> (SIL OFL、自前配信) です。
       </p>
     </>
   );

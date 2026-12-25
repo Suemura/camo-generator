@@ -3,6 +3,7 @@ import { type DragEvent, useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n";
 import { extractPalette } from "@/lib/extract";
 import styles from "./ExtractDialog.module.scss";
+import { Icon } from "./Icon";
 
 interface Props {
   open: boolean;
@@ -82,7 +83,7 @@ export function ExtractDialog({ open, slotNames, onApply, onClose }: Props) {
             onClick={onClose}
             aria-label={t("common.close")}
           >
-            ✕
+            <Icon name="close" />
           </button>
         </header>
         <button

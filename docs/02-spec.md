@@ -224,7 +224,7 @@ URL クエリが正本。状態変更は `history.replaceState` で即時反映�
 |------|------|------|
 | フレームワーク | **React 19 + Vite 6 + TypeScript**（SPA） | サーバー処理が一切ない。Next.js の SSR / RSC / ルーティングは不要で、ビルド・デプロイの複雑さだけ増える。Vite は Worker・動的 import・SCSS を標準サポート |
 | 状態管理 | `useReducer` + URL 同期フック | 状態は 1 画面分。URL が正本なのでストアより「URL ⇄ state」の 1 本道を作る方が単純。必要になれば Zustand |
-| スタイル | **SCSS（`sass-embedded`）+ CSS Modules** | デザイントークンを SCSS map で持ち CSS カスタムプロパティを生成（§6）。Tailwind は spacious のトークンを二重管理することになるため不採用 |
+| スタイル | **SCSS（`sass-embedded`）+ CSS Modules** | デザイントークンを SCSS map で持ち CSS カスタムプロパティを生成（§6）。Tailwind はトークンを二重管理することになるため不採用 |
 | 生成コア | `prototype/camo.js` をそのまま `src/core/` へ移動、`.ts` 化は型定義（`.d.ts`）の追加のみ | 「browser / Node 共用、依存ゼロ」の制約を維持。render.mjs の検証ループも続ける |
 | ルーティング | なし（`/about` のみ静的 2 ページ目 or モーダル） | 1 画面構成 |
 | テスト | **Vitest** | 決定性テスト: 各プリセット × 固定シードで `index` マップのハッシュをスナップショット。タイリングの境界連続性テスト（左端列と右端列の隣接を検証）。UI は最小限 |
@@ -245,10 +245,10 @@ src/
   app/             App.tsx, About.tsx
 tools/             render.mjs (検証ハーネス、prototype から移動), gen-tokens.mjs, gen-src.mjs, 3d/ (3D モデルの Blender 生成と背景写真の加工)
 public/3d/         *.glb と {forest,desert}.{webp,hdr} (tools/3d 生成), fabric_normal.jpg, fabric_rough.jpg
-.agents/skills/design-system/SKILL.md  spacious (共通デザインルールの正本)
+.agents/skills/design-system/SKILL.md  UI デザイン規約の正本
 AGENTS.md / .agents/                  共通規約・開発手順・役割
 .claude/ / .codex/                    製品固有の設定と読込入口
-docs/design/spacious-DESIGN.md          spacious トークンの原本
+docs/design/DESIGN.md                 トークンの素の値の原本
 ```
 
 `prototype/` は生成コアをインライン展開する現役の検証環境として維持する。`node prototype/build.mjs` で再ビルドし、参照画像付きの `index.local.html` はローカル比較だけに使う。詳細は `docs/04-add-preset.md` §5。
@@ -299,78 +299,22 @@ docs/design/spacious-DESIGN.md          spacious トークンの原本
 
 ---
 
-## 6. デザインシステム: spacious の取り込み
+## 6. デザインシステム
 
-### 6.1 取り込み方（調査結果）
+UI の見た目と規則の正本は `.agents/skills/design-system/SKILL.md`。ここには技術的な決定だけを置く。
 
-- 配布元: [bergside/awesome-design-skills](https://github.com/bergside/awesome-design-skills)（MIT）。`skills/spacious/SKILL.md`（LLM 向けルール）と `DESIGN.md`（トークン定義、YAML frontmatter）の 2 ファイル
-- 初回取得には `npx typeui.sh pull spacious -p claude-code -f skill` を使用した。現在の正本は `.agents/skills/design-system/SKILL.md`。Claude 側は同ファイルへの相対 symlink を使い、Codex と共用する。再取得は一時ディレクトリで行い、生成されたマーカー内の差分を正本へ反映する。CLI に symlink を置き換えさせず、プロジェクト固有の追記を保持する
-- `DESIGN.md` は CLI がプロジェクト直下に置こうとするため、手動で `docs/design/spacious-DESIGN.md` に保存した（トークンの原本）
-- 更新: `SKILL.md` は `TYPEUI_SH_MANAGED_START/END` マーカー内が CLI 管理領域。プロジェクト固有の追記（迷彩ジェネレータの UI 語彙、「〜風」表記ルール、キャンバス周辺の配色ルール等）はマーカーの**外**に書く。再 pull しても消えない
+### 6.1 無彩色の UI
 
-### 6.2 spacious の中身と、足りないもの
+UI は白・黒・グレーだけで作り、色を持つのは迷彩に限る。背景や操作部に色相があると、隣の迷彩の色が違って見えるため。
 
-spacious が定義しているのは以下だけで、コンポーネント仕様やダーク配色は含まない。
+### 6.2 トークン: SCSS map → CSS カスタムプロパティ
 
-- 色: primary `#3B82F6` / secondary `#8B5CF6` / success `#16A34A` / warning `#D97706` / danger `#DC2626` / surface `#FFFFFF` / text `#111827`
-- 文字: Open Sans（本文）/ Montserrat（見出し）/ IBM Plex Mono（ラベル・数値）。スケール 12/14/16/18/24/30/36
-- 余白: 8pt グリッド。角丸 sm 4px / md 8px
-- ルール: セマンティックトークン優先、状態を明示、WCAG 2.2 AA、44px タッチターゲット、reduced-motion 対応
+SCSS 変数だけではビルド時に値が消え、実行時のテーマ切替ができない。トークンは SCSS map で一元管理し、CSS カスタムプロパティとして出力して、コンポーネントは `var(--…)` だけを参照する。
 
-したがって次を**自作**する必要がある。
+- `docs/design/DESIGN.md` の frontmatter → `tools/gen-tokens.mjs` → `_primitives.scss`（生成物、手で編集しない）
+- `_semantic.scss` が役割名を割り当てる（`$static` とライト / ダークの 2 map）。部分的な色変更は 1 行、テーマ追加は 1 エントリ
+- `_emit.scss` が `:root` / `[data-theme="dark"]` に書き出す
 
-- ニュートラルスケール（surface / text の間の階調。境界線・無効状態・二次テキスト用）
-- **ダークテーマ配色**（spacious はライトのみ）
-- 迷彩ジェネレータ固有: プレビュー背景（チェッカー / 中性グレー）、カラースロットの枠、キャンバス周辺は彩度を持たせない（迷彩色の見えを汚さないため）
+### 6.3 フォント
 
-### 6.3 実装方式: SCSS map → CSS カスタムプロパティ
-
-要件「後からテーマ切替・部分的な色変更をしやすく」を満たすには、SCSS 変数だけでは不足する（ビルド時に値が消え、実行時切替ができない）。**トークンは SCSS map で一元管理し、CSS カスタムプロパティとして出力、コンポーネントは `var(--…)` だけを参照**する。
-
-```
-src/styles/tokens/
-  _primitives.scss   spacious 原本値（色・フォント・スケール）。DESIGN.md から生成。手で触らない
-  _semantic.scss     役割名 → プリミティブの対応（light / dark の 2 map）
-  _emit.scss         map を :root / [data-theme="dark"] に @each で書き出す
-  index.scss         公開エントリ（@use "tokens" で mixin と関数を提供）
-```
-
-- `_primitives.scss` は `tools/gen-tokens.mjs` が `docs/design/spacious-DESIGN.md` の frontmatter から生成する。spacious が更新されたら再生成
-- `_semantic.scss` の例:
-
-```scss
-$themes: (
-  light: (
-    color-bg: primitives.$surface,
-    color-fg: primitives.$text,
-    color-fg-muted: primitives.$neutral-600,
-    color-border: primitives.$neutral-200,
-    color-accent: primitives.$primary,
-    color-preview-bg: primitives.$neutral-100,
-  ),
-  dark: (
-    color-bg: primitives.$neutral-950,
-    color-fg: primitives.$neutral-50,
-    /* … */
-  ),
-);
-```
-
-- コンポーネント側は `color: var(--color-fg); padding: var(--space-3);` のみ。プリミティブ直接参照は Biome / stylelint 相当のルールで禁止
-- 部分的な色変更 = `_semantic.scss` の 1 行変更。テーマ追加 = map に 1 エントリ追加
-- LLM 向けルールと実装を一致させるため、`SKILL.md` のマーカー外に「トークン名一覧は `src/styles/tokens/_semantic.scss` を正とする。生値を書かない」と追記する
-
-### 6.4 フォント配信の比較
-
-Open Sans / Montserrat / IBM Plex Mono はいずれも SIL OFL で自前配信可。
-
-| 観点 | Google Fonts（CDN） | 自前配信（`@fontsource/*`） |
-|------|------|------|
-| 導入手間 | `<link>` 1 行 | `pnpm add @fontsource/open-sans` + `import` 1 行。Vite がハッシュ付きで `dist/` に同梱 |
-| CSP | `fonts.googleapis.com` / `fonts.gstatic.com` を許可する必要あり | `self` のみで閉じられる |
-| プライバシー | 閲覧者 IP が Google に送られる。EU では GDPR 訴訟事例（2022 ミュンヘン地裁）あり | 第三者送信なし。`/about` の「サーバーへ送信しない」表記と整合 |
-| 表示速度 | 別ドメインへの接続が 1 往復増える。フォント自体はキャッシュされにくい（ブラウザのキャッシュ分離で他サイトと共有されない） | 同一オリジン。preload 可 |
-| オフライン（将来 PWA #11） | 別途キャッシュ戦略が必要 | そのまま動く |
-| フォント更新 | 自動 | パッケージ更新 |
-
-決定: **自前配信**。手間はほぼ同じで、CSP・プライバシー・将来の PWA すべてで有利。
+Murecho の可変フォント 1 種（SIL OFL）を `@fontsource-variable/murecho` で自前配信する。CSP を `self` で閉じられ、閲覧者の IP を第三者に送らず、`/about` の「サーバーへ送信しない」表記と矛盾しない。日本語は文字範囲ごとに分割されており、画面に出る文字の分だけ読み込まれる。

@@ -12,9 +12,11 @@ import { LIZARD_SRC_W, LIZARD_SRC_H, LIZARD_SRC_RLE } from './lizardsrc.js';
 import { ERDL_SRC_W, ERDL_SRC_H, ERDL_SRC_RLE } from './erdlsrc.js';
 import { VEGETATO_SRC_W, VEGETATO_SRC_H, VEGETATO_SRC_RLE } from './vegetatosrc.js';
 import { WZ93_SRC_W, WZ93_SRC_H, WZ93_SRC_RLE } from './wz93src.js';
+import { TAZ83_SRC_W, TAZ83_SRC_H, TAZ83_SRC_BITS, TAZ83_SRC_RLE } from './taz83src.js';
 // 静的 import の目安: m81src (24KB) / dcusrc (18KB) / jgsdf2src (24KB) / dpmsrc (22KB) /
 // auscamsrc (20KB) / tigerstripesrc (45KB) / brushstrokesrc (46KB) / lizardsrc (47KB) / erdlsrc (52KB) /
-// vegetatosrc (45KB) / wz93src (21KB) は数十 KB オーダーで初期バンドルへの影響が小さいため静的 import する。
+// taz83src (58KB) / vegetatosrc (45KB) / wz93src (21KB) は
+// 数十 KB オーダーで初期バンドルへの影響が小さいため静的 import する。
 // AOR1/AOR2 の実物マップ (digsrc.js, 約 280KB) は 1 桁大きく初期バンドルを膨らませるため、
 // 利用側が動的 import して registerSources() で渡す (ブラウザ: src/lib/generate.ts、Node: tools/render.mjs)。
 
@@ -731,6 +733,7 @@ const SRCS = {
   erdl: () => decodeSrc('erdl', ERDL_SRC_RLE, ERDL_SRC_W, ERDL_SRC_H), // 52KB
   vegetato: () => decodeSrc('vegetato', VEGETATO_SRC_RLE, VEGETATO_SRC_W, VEGETATO_SRC_H), // 45KB
   wz93: () => decodeSrc('wz93', WZ93_SRC_RLE, WZ93_SRC_W, WZ93_SRC_H), // 21KB
+  taz83: () => decodeSrc('taz83', TAZ83_SRC_RLE, TAZ83_SRC_W, TAZ83_SRC_H, TAZ83_SRC_BITS), // 6 値なので 3bit RLE。58KB
 };
 // 外部ソースマップの登録: registerSources(await import('./digsrc.js'))
 export function registerSources(mod){
@@ -1166,12 +1169,16 @@ export function genQuilt(w, h, seed, scale, P, opt={}){
   // 「く」の字に折れて長距離の流れが壊れる (ブロブ図案では傾きに意味がないので問題にならない)。
   // mx·my = +1 に固定すれば傾きの符号が保たれ、反転の多様性 (4 通り中 2 通り) は残る。
   const slopeLock = P.slopeLock === true;
+  // P.upright: 上下反転を禁じる (既定 false)。
+  // 意図: TAZ 83 の版は縁の櫛歯 (毛羽) が必ず下を向く。上下を返したパッチが混ざると櫛歯が上にも
+  // 生え、実物の「垂れ下がる」向きが失われる。左右反転は向きを変えないので残す。
   const pick = (rng2, spanX, spanY) => {
     const fx = Math.min(spanX, (SWm-2)/2), fy = Math.min(spanY, (SHm-2)/2);
     // rng2 の消費順 (sx → sy → mx → my) は変えない。順序を入れ替えると既存プリセットの出力が変わる
     const sx = randRange(rng2, fx, SWm-1-fx), sy = randRange(rng2, fy, SHm-1-fy);
     const mx = rng2()<0.5 ? -1 : 1;
-    return { sx, sy, mx, my: slopeLock ? mx : (rng2()<0.35 ? -1 : 1), cx: 0, cy: 0 };
+    const my = slopeLock ? mx : (rng2()<0.35 ? -1 : 1);   // 消費列は P.upright でも変えない
+    return { sx, sy, mx, my: P.upright === true ? 1 : my, cx: 0, cy: 0 };
   };
   // 完走の参照がソース範囲内か (範囲外は折返し鏡映になるので完走を諦めて撤回する)
   const srcIn = (p, x, y) => {
@@ -3399,6 +3406,41 @@ export const PRESETS = {
       {name:'オレンジブラウン', hex:'#a87c4f'},
       {name:'ミッドブラウン',  hex:'#765d3e'},
       {name:'ダークグリーン',  hex:'#2d4d57'},
+    ],
+  },
+  taz83: {
+    // TAZ 83 (スイス、通称アルペンフラージュ)。実物の特徴:
+    //   - 6 色。タンの地に緑・赤・赤茶の斑、大きな黒、白の小斑
+    //   - 赤がほかのどの森林迷彩より鮮やかで、緑・黒と直接ぶつかる
+    //   - 緑・赤・赤茶の斑は下端だけが櫛の歯のように毛羽立つ。黒は毛羽が無く、下端が指状に垂れる
+    //   - 白は小さな豆形。面積は 2% に満たないが、2〜3 個ずつ固まって目を引く
+    // Issue #57 の「地 + genSpots」の 2 層は採らない: 櫛歯の縁と、垂れ下がる黒は解析形状の斑では出ない
+    name: 'TAZ 83 アルペンフラージュ風', kind: 'quilt', src: 'taz83', ref: 'taz83',
+    // ソース図案: Wikimedia Commons「Alpenflage pants - front (14439007577).jpg」(Andrew Toskin、CC BY 2.0)。
+    // CC0 の TAZ-83 fullsize.jpg は雨具で、白の版が読み取れず皺と退色も強いので使わない (docs/01「参照画像」)。
+    //   1. ズボンの布片 4 枚 (写真の右腰・左右の腿・右脛) には同じ図案の別の部分が写っている。ポケットと縫い目を
+    //      避けて切り出し、SIFT の対応点で重ね、織りの向きを垂直に直して 790x1500px の 1 枚につなぐ
+    //   2. Lab で 6 版へ割り当て (版ごとの中央値で初期化した k-means)、版の境の混色が作る細い縁取りを
+    //      幅で落とし、0.9 倍の色分け画像 taz83_map.png にする
+    //   3. node tools/gen-src.mjs refs/private/taz83_map.png src/core/taz83src.js 6 TAZ83
+    // kBase 1.25: 512px に片脚の幅ほどの範囲が入り、黒の大きな塊が 3〜4 個見える。
+    //   1.4 を超えると scale 1 でも多数決ミップが働いて櫛歯が潰れる
+    // patchR 160: 220 だと同じ塊が鏡像で並んで見え、130 だと黒が細切れになる
+    // upright: 櫛歯と黒の垂れの向きをそろえる
+    // fragK 0.5: 既定の欠片除去だと scale 3 で白が半減する (0.017 → 0.008)。白と赤の小斑を残す
+    kBase: 1.25, patchR: 160, organic: true, upright: true, fragK: 0.5,
+    // frac はソース図案の実測面積比。divw: 白と赤茶は面積が小さく、重み 1 では候補選択で負けて痩せる
+    frac: [0.016, 0.228, 0.179, 0.174, 0.099, 0.304], divw: [6, 1, 1, 1, 1.4, 1],
+    // 実測: つないだ写真から外周の欠けを除いた範囲 (refs/private/taz83.png) に対して
+    //   node tools/extract-palette.mjs refs/private/taz83.png 6 --core --blur=1.5 --max-edge=950
+    // 「白」は実物でも黄緑寄りの淡色
+    colors: [
+      {name:'ホワイト',       hex:'#bee8ab'},
+      {name:'タン',           hex:'#b49450'},
+      {name:'グリーン',       hex:'#346f38'},
+      {name:'レッド',         hex:'#ba2336'},
+      {name:'レッドブラウン', hex:'#7b3833'},
+      {name:'ブラック',       hex:'#363538'},
     ],
   },
   splinter: {

@@ -49,6 +49,7 @@ export const COLOR_ROLE_EN: Record<string, string> = {
   ピンクブラウン: "Pink Brown",
   ペールイエロー: "Pale Yellow",
   ホワイト: "White",
+  レッド: "Red",
   ミッドグレー: "Mid Grey",
   ダークグレー: "Dark Grey",
   チャコールグレー: "Charcoal Grey",

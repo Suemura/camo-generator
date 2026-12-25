@@ -36,11 +36,11 @@ function smallComponents(index: Uint8Array, w: number, h: number, max: number): 
 }
 
 describe("クイルトの任意オプション", () => {
-  it("topTurn / fragK を持つのは vegetato だけ", () => {
+  it("topTurn / fragK を持つのは vegetato と taz83 だけ", () => {
     const keys = (Object.keys(PRESETS) as PresetKey[]).filter(
       (k) => PRESETS[k].topTurn !== undefined || PRESETS[k].fragK !== undefined,
     );
-    expect(keys).toEqual(["vegetato"]);
+    expect(keys).toEqual(["vegetato", "taz83"]);
   });
 
   it("vegetato は既定の下限 (110px²) 未満の飛沫を残し、woodland は残さない", () => {

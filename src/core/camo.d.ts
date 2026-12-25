@@ -24,6 +24,7 @@ export type PresetKey =
   | "dpm"
   | "ddpm"
   | "auscam"
+  | "taz83"
   | "tigerstripe"
   | "brushstroke"
   | "lizard"

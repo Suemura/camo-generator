@@ -1042,6 +1042,9 @@ describe("mitchell53 (円弧の連なる雲形)", () => {
     const lined = withMarks((m) => ({ ...m, halo: 3 }), stray);
     // 後刷りの塊が、先に刷った塊の線を片側だけ隠す所には残る
     expect(now).toBeLessThan(lined * 0.7);
+    // 線そのものが消えていないこと
+    const none = withMarks((m) => ({ ...m, halo: 0 }), stray);
+    expect(now).toBeGreaterThan(none * 2);
   });
 
   it("frill が、縁に鋭く切れ込む弧を並べる", () => {

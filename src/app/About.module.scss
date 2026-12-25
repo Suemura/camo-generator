@@ -1,8 +1,8 @@
 .about { max-width: 720px; margin: 0 auto; padding: var(--space-4) var(--space-3) var(--space-8); display: flex; flex-direction: column; gap: var(--space-2); line-height: 1.7;
-  h1 { font-size: var(--text-3xl); margin-top: var(--space-2); }
-  h2 { font-size: var(--text-lg); margin-top: var(--space-3); }
+  h1 { font-weight: 900; font-size: var(--text-3xl); margin-top: var(--space-2); }
+  h2 { font-weight: 800; font-size: var(--text-lg); margin-top: var(--space-3); }
   p, li { font-size: var(--text-sm); color: var(--color-fg); }
-  a { color: var(--color-accent); }
+  a { color: inherit; text-underline-offset: 3px; &:hover { color: var(--color-fg-muted); } }
   .bar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
 }
-.credits em { color: var(--color-warning); font-style: normal; }
+.credits em { font-weight: 700; font-style: normal; }

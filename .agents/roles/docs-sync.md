@@ -10,6 +10,6 @@
 - docs/01-tech-verification.md: 生成手法の判断カタログ。新しい知見だけを該当節に箇条書きで足す。時系列の節・作業報告・数値の記録は足さない。
 - docs/02-spec.md / docs/03-deploy.md / docs/04-add-preset.md: 仕様、運用、プリセット追加手順。
 - docs/05-agent-workflow.md / .agents/rules/: 共用ハーネスの構造・使い方。
-- .agents/skills/design-system/SKILL.md: デザイン規則。TYPEUI_SH_MANAGED_START/END 内は編集せず、プロジェクト追記だけ更新する。
+- .agents/skills/design-system/SKILL.md: UI デザイン規約の正本。
 
 通常の日本語で既存資料を修正する。`AGENTS.md`「ドキュメントの方針」に従い、ソース・テスト・PR・Issue から復元できる内容、進捗・変更履歴、総数は書かない。新しい資料は承認済みの計画に含まれる場合のみ作成し、それ以外は必要性を提案する。判断できない仕様の矛盾を独断で解消しない。更新一覧、未解決事項、確認できなかった範囲を報告する。

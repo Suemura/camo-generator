@@ -43,7 +43,7 @@ describe("i18n 辞書", () => {
   it("t() は {param} を置換し、未指定の param は残す", () => {
     expect(t("ja", "app.busy.generating", { w: 10, h: 20 })).toBe("10×20 px を生成中…");
     expect(t("en", "app.toast.exported", { name: "a.png" })).toBe("Exported a.png");
-    expect(t("en", "export.width", {})).toBe("Width ({unit})");
+    expect(t("en", "library.count", {})).toBe("{n} colors");
   });
 
   it("ソースが参照するキーは辞書にあり、辞書のキーはすべて参照される", () => {

@@ -1,12 +1,12 @@
-// プレビュー: 出力比率を保った縮小生成を表示。単一 / タイル 2×2 / 3D。
+// 布: 生成した柄を画面いっぱいに敷く。一枚布 (出力 1 枚を画面に合わせて拡大) / タイル (縮めて並べる) / 3D。
 // 実物リファレンスとの比較はアプリ外 (tools/render.mjs --compare、refs/README.md)。
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type GenResult, PRESETS } from "@/core/camo.js";
-import { type MessageKey, useI18n } from "@/i18n";
+import { useI18n } from "@/i18n";
 import { drawToCanvas } from "@/lib/export";
-import type { FabricLayer } from "@/lib/fabric";
+import { type FabricLayer, fabricActive } from "@/lib/fabric";
 import { generateAsync } from "@/lib/generate";
-import { MODELS_3D, type Model3D, scale2x, textureRepeat, tileSizeMm } from "@/lib/preview3d-math";
+import { type Model3D, scale2x, textureRepeat, tileSizeMm } from "@/lib/preview3d-math";
 import { generateRequest } from "@/lib/request";
 import { type AppState, effectivePalette } from "@/lib/state";
 import { outputPx } from "@/lib/units";
@@ -14,36 +14,42 @@ import styles from "./Preview.module.scss";
 import { Preview3D } from "./Preview3D";
 
 export type ViewMode = "single" | "tile" | "3d";
+/** タイル表示の 1 枚の長辺 (CSS px)。狭い画面でも継ぎ目が縦横に見える大きさにする */
+export const tileEdge = (width: number) => (width < 700 ? 192 : 384);
 
-const MODEL_LABEL: Record<Model3D, MessageKey> = {
-  jacket: "preview.jacket",
-  helmet: "preview.helmet",
-  backpack: "preview.backpack",
-  cloth: "preview.cloth",
-  sphere: "preview.sphere",
-};
-
-type Tagged = GenResult & { preset: string; colors: number; seed: number };
+export type Tagged = GenResult & { preset: string; colors: number; seed: number };
 
 interface Props {
   state: AppState;
   mode: ViewMode;
-  onMode: (m: ViewMode) => void;
+  model: Model3D;
+  /** 表示中の形状。面積の帯と書き出しの見本が使う */
+  res: Tagged | null;
+  onRes: (res: Tagged) => void;
   busy?: string | null;
   /** 書き出し等の外部処理の進捗 0..1 (null で非表示) */
   busyProgress?: number | null;
 }
 
-export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
+/** 布の質感は着色後に重ねる。むらのシードは表示中の形状に合わせる (生成中に古い形状のむらだけが先に変わらないように) */
+export function useFabricLayer(state: AppState, res: Tagged | null): FabricLayer {
+  const tile = useMemo(() => tileSizeMm(state), [state.w, state.h, state.unit, state.dpi]);
+  const seed = res?.seed ?? state.seed;
+  return useMemo(() => ({ settings: state.fabric, seed, tile }), [state.fabric, seed, tile]);
+}
+
+/** 旧プリセットの形状に新パレットを当てない (色数不一致で落ちる) */
+export const fits = (res: Tagged | null, state: AppState): res is Tagged =>
+  !!res && res.preset === state.preset && effectivePalette(state).length >= res.colors;
+
+export function Preview({ state, mode, model, res, onRes, busy, busyProgress }: Props) {
   const { t } = useI18n();
+  const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [res, setRes] = useState<Tagged | null>(null);
-  const [ms, setMs] = useState(0);
   const [generating, setGenerating] = useState(false);
   const [progress, setProgress] = useState(0);
   const [coarse, setCoarse] = useState(false);
-  // 3D モデル (表示モードと同様に URL には含めない)
-  const [model, setModel] = useState<Model3D>("jacket");
+  const [area, setArea] = useState({ w: 0, h: 0 });
   const out = outputPx(state);
   const pal = effectivePalette(state);
 
@@ -62,19 +68,15 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
         // 1. 粗いプレビュー (数十 ms) を先に出してフリーズ感を消す
         const coarseRes = await generateAsync(generateRequest(state, "coarse"));
         if (!alive) return;
-        setRes({ ...coarseRes, ...tag });
+        onRes({ ...coarseRes, ...tag });
         setCoarse(true);
         // 2. 本プレビュー (進捗つき)
-        const t0 = performance.now();
         const r = await generateAsync(
           generateRequest(state, "preview"),
           (f) => alive && setProgress(f),
         );
         if (!alive) return;
-        setMs(Math.round(performance.now() - t0));
-        setRes({ ...r, ...tag });
-        setCoarse(false);
-        setGenerating(false);
+        onRes({ ...r, ...tag });
       } catch (e) {
         // 失敗 (Worker/メイン双方の確保失敗、チャンク取得失敗など) は粗い結果を残しつつバッジを畳む
         if (alive) console.error(e);
@@ -89,120 +91,93 @@ export function Preview({ state, mode, onMode, busy, busyProgress }: Props) {
       alive = false;
       clearTimeout(timer);
     };
-  }, [state.preset, state.seed, state.scale, state.tileable, out.w, out.h]);
+  }, [state.preset, state.seed, state.scale, state.tileable, out.w, out.h, onRes]);
 
-  // 布の質感は着色後に重ねる。寸法は 3D と同じ mm なので、書き出しと細かさが揃う。
-  // むらのシードは表示中の形状に合わせる (生成中に古い形状のむらだけが先に変わらないように)
-  const tile = useMemo(() => tileSizeMm(state), [state.w, state.h, state.unit, state.dpi]);
-  const seed = res?.seed ?? state.seed;
-  const fabric = useMemo<FabricLayer>(
-    () => ({ settings: state.fabric, seed, tile }),
-    [state.fabric, seed, tile],
-  );
+  // タイルは画面の画素に合わせて並べるので、布の寸法を追う
+  useEffect(() => {
+    const el = root.current;
+    if (!el || mode !== "tile") return;
+    const ro = new ResizeObserver(() => setArea({ w: el.clientWidth, h: el.clientHeight }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [mode]);
 
-  // 着色・描画
+  const fabric = useFabricLayer(state, res);
+  const shape = fits(res, state) ? res : null;
+  // 画面いっぱいに広げると粗さが見えるので、輪郭を整えて 2 倍にする。形は変わらない
+  const fine = useMemo(() => (shape && mode !== "tile" ? scale2x(shape) : null), [shape, mode]);
+  const drawn = useRef<GenResult | null>(null);
+
+  // 着色・描画。3D の着色は Preview3D 側
   useEffect(() => {
     const el = canvas.current;
-    // 旧プリセットの形状に新パレットを当てない (色数不一致で落ちる)
-    if (!el || !res || res.preset !== state.preset || pal.length < res.colors) return;
-    if (mode === "3d") return; // 2D canvas は DOM に無い。着色は Preview3D 側
+    if (!el || mode === "3d") return;
     if (mode === "tile") {
+      if (!shape || !area.w || !area.h) return;
       const tmp = document.createElement("canvas");
-      drawToCanvas(res, pal, tmp, fabric);
-      el.width = res.w * 2;
-      el.height = res.h * 2;
+      drawToCanvas(shape, pal, tmp, fabric);
+      const dpr = window.devicePixelRatio || 1;
+      el.width = Math.round(area.w * dpr);
+      el.height = Math.round(area.h * dpr);
+      drawn.current = null;
       const ctx = el.getContext("2d");
-      if (!ctx) return;
-      const pattern = ctx.createPattern(tmp, "repeat");
-      if (pattern) {
-        ctx.fillStyle = pattern;
-        ctx.fillRect(0, 0, el.width, el.height);
-      }
-    } else {
-      drawToCanvas(res, pal, el, fabric);
+      const pattern = ctx?.createPattern(tmp, "repeat");
+      if (!ctx || !pattern) return;
+      const k = (tileEdge(area.w) * dpr) / Math.max(shape.w, shape.h);
+      pattern.setTransform(new DOMMatrix().scale(k));
+      ctx.imageSmoothingQuality = "high";
+      ctx.fillStyle = pattern;
+      ctx.fillRect(0, 0, el.width, el.height);
+      return;
     }
-  }, [res, pal, mode, state.preset, fabric]);
+    if (!fine) return;
+    const draw = () => {
+      drawn.current = fine;
+      drawToCanvas(fine, pal, el, fabric);
+    };
+    if (drawn.current !== fine || !fabricActive(fabric.settings)) {
+      draw();
+      return;
+    }
+    // 質感は 2 倍に拡大した画素ぶんの計算になるので、色や強さを動かしている間は積まず、止まった値で 1 回描く
+    const timer = setTimeout(draw, 80);
+    return () => clearTimeout(timer);
+  }, [shape, fine, pal, mode, fabric, area]);
 
-  // 3D 用: 旧プリセットの形状に新パレットを当てない (2D と同じガード)
-  const fits = res && res.preset === state.preset && pal.length >= res.colors;
-  const texRes = useMemo(() => (mode === "3d" && fits ? scale2x(res) : null), [mode, fits, res]);
-  const repeat = useMemo(() => textureRepeat(tile), [tile]);
-
-  const physical =
-    state.unit !== "px" ? `${state.w}×${state.h} ${state.unit} @ ${state.dpi} dpi → ` : "";
+  const repeat = useMemo(() => textureRepeat(fabric.tile), [fabric.tile]);
 
   return (
-    <section className={styles.preview} aria-label={t("preview.aria")}>
-      <div className={styles.toolbar}>
-        <div className="seg" role="group" aria-label={t("preview.viewMode")}>
-          <button type="button" aria-pressed={mode === "single"} onClick={() => onMode("single")}>
-            {t("preview.single")}
-          </button>
-          <button type="button" aria-pressed={mode === "tile"} onClick={() => onMode("tile")}>
-            {t("preview.tile")}
-          </button>
-          <button type="button" aria-pressed={mode === "3d"} onClick={() => onMode("3d")}>
-            3D
-          </button>
-        </div>
-        {mode === "3d" && (
-          <div className="seg" role="group" aria-label={t("preview.model")}>
-            {MODELS_3D.map((m) => (
-              <button key={m} type="button" aria-pressed={model === m} onClick={() => setModel(m)}>
-                {t(MODEL_LABEL[m])}
-              </button>
-            ))}
-          </div>
-        )}
-        <p className={`${styles.status} ${mode === "3d" ? styles.status3d : ""} mono`}>
-          {physical}
-          {out.w}×{out.h} px{out.over && <span className="warn"> {t("preview.over")}</span>} ·{" "}
-          {t("preview.label")} {res?.w ?? "–"}×{res?.h ?? "–"} · {ms} ms
-          {mode === "3d" &&
-            ` · ${t("preview.tileSize")} ${Math.round(tile.w)}×${Math.round(tile.h)} mm`}
-        </p>
-      </div>
-      <div className={`${styles.stage} ${mode === "3d" ? styles.stage3d : ""}`}>
-        <div
-          className={`${styles.frame} ${mode === "3d" ? styles.frame3d : ""}`}
-          style={mode === "3d" ? undefined : { aspectRatio: `${out.w} / ${out.h}` }}
-        >
-          {mode === "3d" ? (
-            <Preview3D
-              res={texRes}
-              palette={pal}
-              model={model}
-              repeat={repeat}
-              fabric={fabric}
-              fileName={`camo-${state.preset}-${state.seed}`}
-            />
-          ) : (
-            <canvas ref={canvas} className={styles.canvas} aria-label={t("preview.canvas")} />
-          )}
-          {busy && (
-            <div className={styles.overlay} role="status" aria-live="polite">
-              <span className={styles.spinner} aria-hidden="true" />
-              <span>{busy}</span>
-              {busyProgress != null && (
-                <span className={styles.bar} aria-hidden="true">
-                  <span style={{ width: `${Math.round(busyProgress * 100)}%` }} />
-                </span>
-              )}
-            </div>
-          )}
-          {!busy && generating && (
-            <div className={styles.badge} role="status" aria-live="polite">
-              <span className={styles.spinner} aria-hidden="true" />
-              <span>{coarse ? t("preview.generatingHi") : t("preview.generating")}</span>
-              {coarse && (
-                <span className="mono" aria-hidden="true">
-                  {Math.round(progress * 100)}%
-                </span>
-              )}
-            </div>
+    <section ref={root} className={styles.preview} aria-label={t("preview.aria")}>
+      {mode === "3d" ? (
+        <Preview3D
+          res={fine}
+          palette={pal}
+          model={model}
+          repeat={repeat}
+          fabric={fabric}
+          fileName={`camo-${state.preset}-${state.seed}`}
+        />
+      ) : (
+        <canvas ref={canvas} className={styles.canvas} aria-label={t("preview.canvas")} />
+      )}
+      {busy && (
+        <div className={styles.overlay} role="status" aria-live="polite">
+          <span className={styles.spinner} aria-hidden="true" />
+          <span>{busy}</span>
+          {busyProgress != null && (
+            <span className={styles.bar} aria-hidden="true">
+              <span style={{ width: `${Math.round(busyProgress * 100)}%` }} />
+            </span>
           )}
         </div>
-      </div>
+      )}
+      {!busy && generating && (
+        <div className={`${styles.badge} ${mode === "3d" ? styles.badge3d : ""}`} role="status">
+          <span className={styles.spinner} aria-hidden="true" />
+          <span>{coarse ? t("preview.generatingHi") : t("preview.generating")}</span>
+          {coarse && <span aria-hidden="true">{Math.round(progress * 100)}%</span>}
+        </div>
+      )}
     </section>
   );
 }

@@ -1,0 +1,61 @@
+{
+  "uses": {
+    "camo-m84": {
+      "ja": "M/84 系 (デンマーク・ロシア)",
+      "en": "M/84 family (Denmark / Russia)"
+    }
+  },
+  "colors": [
+    {
+      "id": "m84-black",
+      "name": "M/84 ブラック",
+      "nameEn": "M/84 Black",
+      "std": "M/84 (実測)",
+      "stdEn": "M/84 (measured)",
+      "code": "m84-1",
+      "hex": "#231e1a",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-m84", "uniform"],
+        "country": ["dk"]
+      },
+      "note": "独図案の地色スロット (約 22%)。明度が反転する",
+      "noteEn": "Ground color slot of the German pattern (about 22%). Lightness is inverted",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/m84.jpeg 3 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "m84-olive",
+      "name": "M/84 ミッドオリーブ",
+      "nameEn": "M/84 Mid Olive",
+      "std": "M/84 (実測)",
+      "stdEn": "M/84 (measured)",
+      "code": "m84-2",
+      "hex": "#4e741f",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-m84", "uniform"],
+        "country": ["dk"]
+      },
+      "note": "グリーン + レッドブラウン版の統合 (約 54%)",
+      "noteEn": "Merger of the green and red-brown plates (about 54%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/m84.jpeg 3 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "m84-lgreen",
+      "name": "M/84 ライトグリーン",
+      "nameEn": "M/84 Light Green",
+      "std": "M/84 (実測)",
+      "stdEn": "M/84 (measured)",
+      "code": "m84-3",
+      "hex": "#9bc44f",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-m84", "uniform"],
+        "country": ["dk"]
+      },
+      "note": "ダークグリーン + ブラック版の統合 (約 25%)",
+      "noteEn": "Merger of the dark green and black plates (about 25%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/m84.jpeg 3 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    }
+  ]
+}

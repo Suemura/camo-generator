@@ -1,0 +1,112 @@
+{
+  "uses": {
+    "camo-mmpu": {
+      "ja": "MMPU (オーストラリア海軍)",
+      "en": "MMPU (Royal Australian Navy)"
+    }
+  },
+  "colors": [
+    {
+      "id": "mmpu-grey",
+      "name": "MMPU グレー",
+      "nameEn": "MMPU Grey",
+      "std": "MMPU (実測)",
+      "stdEn": "MMPU (measured)",
+      "code": "mmpu-1",
+      "hex": "#707072",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-mmpu", "uniform"],
+        "country": ["au"]
+      },
+      "note": "地の色",
+      "noteEn": "Ground color",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --core=2 --max-edge=600 --median=5 --chroma=2 (透かしの黄と混色のクラスタは除く)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真 Australia18.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "mmpu-dark-grey",
+      "name": "MMPU ダークグレー",
+      "nameEn": "MMPU Dark Grey",
+      "std": "MMPU (実測)",
+      "stdEn": "MMPU (measured)",
+      "code": "mmpu-2",
+      "hex": "#515152",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-mmpu", "uniform"],
+        "country": ["au"]
+      },
+      "note": "地の暗い側と、密に並ぶ小斑",
+      "noteEn": "Darker side of the ground and dense small spots",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --core=2 --max-edge=600 --median=5 --chroma=2 (透かしの黄と混色のクラスタは除く)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真 Australia18.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "mmpu-light-grey",
+      "name": "MMPU ライトグレー",
+      "nameEn": "MMPU Light Grey",
+      "std": "MMPU (実測)",
+      "stdEn": "MMPU (measured)",
+      "code": "mmpu-3",
+      "hex": "#9a9392",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-mmpu", "uniform"],
+        "country": ["au"]
+      },
+      "note": "地の明るい側",
+      "noteEn": "Lighter side of the ground",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --core=2 --max-edge=600 --median=5 --chroma=2 (透かしの黄と混色のクラスタは除く)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真 Australia18.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "mmpu-pale-grey",
+      "name": "MMPU ペールグレー",
+      "nameEn": "MMPU Pale Grey",
+      "std": "MMPU (実測)",
+      "stdEn": "MMPU (measured)",
+      "code": "mmpu-4",
+      "hex": "#aea39d",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-mmpu", "uniform"],
+        "country": ["au"]
+      },
+      "note": "明るい面の中心と小斑",
+      "noteEn": "Center of the light areas and small spots",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --core=2 --max-edge=600 --median=5 --chroma=2 (透かしの黄と混色のクラスタは除く)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真 Australia18.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "mmpu-olive",
+      "name": "MMPU オリーブ",
+      "nameEn": "MMPU Olive",
+      "std": "MMPU (実測)",
+      "stdEn": "MMPU (measured)",
+      "code": "mmpu-5",
+      "hex": "#5f5d4a",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-mmpu", "uniform"],
+        "country": ["au"]
+      },
+      "note": "群れになる小斑と細い枝",
+      "noteEn": "Clustered small spots and thin twigs",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --core=2 --max-edge=600 --median=5 --chroma=2 (透かしの黄と混色のクラスタは除く)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真 Australia18.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "mmpu-charcoal-grey",
+      "name": "MMPU チャコールグレー",
+      "nameEn": "MMPU Charcoal Grey",
+      "std": "MMPU (実測)",
+      "stdEn": "MMPU (measured)",
+      "code": "mmpu-6",
+      "hex": "#444341",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-mmpu", "uniform"],
+        "country": ["au"]
+      },
+      "note": "最も暗い小斑",
+      "noteEn": "Darkest small spots",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --core=2 --max-edge=600 --median=5 --chroma=2 (透かしの黄と混色のクラスタは除く)。参照は Camopedia「Australia」(https://camopedia.org/index.php/Australia) の布地写真 Australia18.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

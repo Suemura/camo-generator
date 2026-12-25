@@ -21,8 +21,8 @@
 // 縮尺は render.mjs --compare と同じ「参照を出力サイズに cover」で換算する (4:3 の写真を 512×512 に
 // 並べると 0.667 倍。0.5 倍ではない)。
 
-import { generate, PRESETS } from "../src/core/camo.js";
 import { kmeans, lum } from "../src/core/kmeans.js";
+import { generate, PRESETS } from "./core.mjs";
 import { loadRgba } from "./image.mjs";
 
 const argv = process.argv.slice(2);

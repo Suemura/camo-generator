@@ -1,0 +1,55 @@
+{
+  "colors": [
+    {
+      "id": "m01dk-green",
+      "name": "M/01 オリーブグリーン",
+      "nameEn": "M/01 Olive Green",
+      "std": "M/01 (実測)",
+      "stdEn": "M/01 (measured)",
+      "code": "m01dk-1",
+      "hex": "#415a35",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-m84", "uniform"],
+        "country": ["dk"]
+      },
+      "note": "独図案の地色スロット (約 22%)",
+      "noteEn": "Ground color slot of the German pattern (about 22%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/m01dk.jpeg 3 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "m01dk-tan",
+      "name": "M/01 タン",
+      "nameEn": "M/01 Tan",
+      "std": "M/01 (実測)",
+      "stdEn": "M/01 (measured)",
+      "code": "m01dk-2",
+      "hex": "#baaf9d",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-m84", "uniform"],
+        "country": ["dk"]
+      },
+      "note": "グリーン + レッドブラウン版の統合 (約 54%)",
+      "noteEn": "Merger of the green and red-brown plates (about 54%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/m01dk.jpeg 3 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "m01dk-brown",
+      "name": "M/01 レッドブラウン",
+      "nameEn": "M/01 Red Brown",
+      "std": "M/01 (実測)",
+      "stdEn": "M/01 (measured)",
+      "code": "m01dk-3",
+      "hex": "#8d452d",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-m84", "uniform"],
+        "country": ["dk"]
+      },
+      "note": "ダークグリーン + ブラック版の統合 (約 25%)",
+      "noteEn": "Merger of the dark green and black plates (about 25%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/m01dk.jpeg 3 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    }
+  ]
+}

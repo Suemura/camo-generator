@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-mm14_navy": {
+      "ja": "MM-14 海軍型 (ウクライナ)",
+      "en": "MM-14 Navy (Ukraine)"
+    }
+  },
+  "colors": [
+    {
+      "id": "mm14-navy-navy-blue",
+      "name": "MM-14 海軍型 ネイビーブルー",
+      "nameEn": "MM-14 Navy Navy Blue",
+      "std": "MM-14 海軍型 (実測)",
+      "stdEn": "MM-14 Navy (measured)",
+      "code": "mm14_navy-1",
+      "hex": "#253752",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-mm14_navy", "uniform"],
+        "country": ["ua"]
+      },
+      "note": "地の色。面積が最も広い",
+      "noteEn": "Ground color. Largest area",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --core=2 --max-edge=3240 --median=5 --chroma=2.5 --flatten=150 --crop=200,650,470,500。参照は Wikimedia Commons「File:Українсько-румунське навчання “Riverine – 2018” (44728724922).jpg」(CC BY-SA 2.0) の着用写真で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "mm14-navy-pale-blue-grey",
+      "name": "MM-14 海軍型 ペールブルーグレー",
+      "nameEn": "MM-14 Navy Pale Blue Grey",
+      "std": "MM-14 海軍型 (実測)",
+      "stdEn": "MM-14 Navy (measured)",
+      "code": "mm14_navy-2",
+      "hex": "#8ea4bf",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-mm14_navy", "uniform"],
+        "country": ["ua"]
+      },
+      "note": "横長の明るい塊",
+      "noteEn": "Wide light clusters",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --core=2 --max-edge=3240 --median=5 --chroma=2.5 --flatten=150 --crop=200,650,470,500。参照は Wikimedia Commons「File:Українсько-румунське навчання “Riverine – 2018” (44728724922).jpg」(CC BY-SA 2.0) の着用写真で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "mm14-navy-blue-grey",
+      "name": "MM-14 海軍型 ブルーグレー",
+      "nameEn": "MM-14 Navy Blue Grey",
+      "std": "MM-14 海軍型 (実測)",
+      "stdEn": "MM-14 Navy (measured)",
+      "code": "mm14_navy-3",
+      "hex": "#56708d",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-mm14_navy", "uniform"],
+        "country": ["ua"]
+      },
+      "note": "塊と小片になる中間の青灰",
+      "noteEn": "Mid blue-grey in clusters and small pieces",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --core=2 --max-edge=3240 --median=5 --chroma=2.5 --flatten=150 --crop=200,650,470,500。参照は Wikimedia Commons「File:Українсько-румунське навчання “Riverine – 2018” (44728724922).jpg」(CC BY-SA 2.0) の着用写真で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "mm14-navy-black",
+      "name": "MM-14 海軍型 ブラック",
+      "nameEn": "MM-14 Navy Black",
+      "std": "MM-14 海軍型 (実測)",
+      "stdEn": "MM-14 Navy (measured)",
+      "code": "mm14_navy-4",
+      "hex": "#18202b",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-mm14_navy", "uniform"],
+        "country": ["ua"]
+      },
+      "note": "塊と、対角に伸びる鎖",
+      "noteEn": "Clusters and diagonal chains",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --core=2 --max-edge=3240 --median=5 --chroma=2.5 --flatten=150 --crop=200,650,470,500。参照は Wikimedia Commons「File:Українсько-румунське навчання “Riverine – 2018” (44728724922).jpg」(CC BY-SA 2.0) の着用写真で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-emr": {
+      "ja": "EMR",
+      "en": "EMR"
+    }
+  },
+  "colors": [
+    {
+      "id": "emr-khaki",
+      "name": "EMR カーキ",
+      "nameEn": "EMR Khaki",
+      "std": "EMR (実測)",
+      "stdEn": "EMR (measured)",
+      "code": "emr-1",
+      "hex": "#7d7d50",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-emr", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "EMR (デジタルフローラ) の明色 (約 43%)。ダークグリーンとほぼ同面積で噛み合い、地色が定まらない見えを作る",
+      "noteEn": "Light color of EMR (Digital Flora) (about 43%). Interlocks with the dark green at nearly equal area, producing a look with no fixed ground color",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/emr.png 4 --max-edge=2320 --core=2。参照画像は Wikimedia Commons 「Russian Armed Forces EMR patten.png」CC0)"
+    },
+    {
+      "id": "emr-dgreen",
+      "name": "EMR ダークグリーン",
+      "nameEn": "EMR Dark Green",
+      "std": "EMR (実測)",
+      "stdEn": "EMR (measured)",
+      "code": "emr-2",
+      "hex": "#434e38",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-emr", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "EMR の濃緑 (約 42%)。縦方向に伸びる微細クラスタを作る",
+      "noteEn": "Dark green of EMR (about 42%). Forms fine clusters stretched vertically",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/emr.png 4 --max-edge=2320 --core=2。参照画像は Wikimedia Commons 「Russian Armed Forces EMR patten.png」CC0)"
+    },
+    {
+      "id": "emr-brown",
+      "name": "EMR ブラウン",
+      "nameEn": "EMR Brown",
+      "std": "EMR (実測)",
+      "stdEn": "EMR (measured)",
+      "code": "emr-3",
+      "hex": "#513d32",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-emr", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "EMR の茶 (約 10%)。緑の縁に沿う細片として出る",
+      "noteEn": "Brown of EMR (about 10%). Appears as slivers along the edges of the green",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/emr.png 4 --max-edge=2320 --core=2。参照画像は Wikimedia Commons 「Russian Armed Forces EMR patten.png」CC0)"
+    },
+    {
+      "id": "emr-black",
+      "name": "EMR ブラック",
+      "nameEn": "EMR Black",
+      "std": "EMR (実測)",
+      "stdEn": "EMR (measured)",
+      "code": "emr-4",
+      "hex": "#302d31",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-emr", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "EMR の最暗色 (約 6%)。4 色中最小で、微細な点として散る",
+      "noteEn": "Darkest color of EMR (about 6%). Smallest of the four, scattered as fine dots",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/emr.png 4 --max-edge=2320 --core=2。参照画像は Wikimedia Commons 「Russian Armed Forces EMR patten.png」CC0)"
+    }
+  ]
+}

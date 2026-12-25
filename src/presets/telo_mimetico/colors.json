@@ -1,0 +1,61 @@
+{
+  "uses": {
+    "camo-telo_mimetico": {
+      "ja": "テロ・ミメティコ (イタリア M1929)",
+      "en": "Telo mimetico (Italy M1929)"
+    }
+  },
+  "colors": [
+    {
+      "id": "telo_mimetico-brown",
+      "name": "テロ・ミメティコ ブラウン",
+      "nameEn": "Telo mimetico Brown",
+      "std": "テロ・ミメティコ (実測)",
+      "stdEn": "Telo mimetico (measured)",
+      "code": "telo_mimetico-1",
+      "hex": "#7d5a46",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-telo_mimetico", "uniform"],
+        "country": ["it"]
+      },
+      "note": "地を流れる大きな塊と、緑へ伸びる腕",
+      "noteEn": "Large flowing shapes and the arms reaching into the green",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/telo_mimetico.jpg 3 --core --max-edge=1000)。参照は Wikimedia Commons「Wartime Italian M1929.jpg」(Thimbleweed、CC BY-SA 3.0。実物から図案と色を描き起こした画像) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "telo_mimetico-green",
+      "name": "テロ・ミメティコ グリーン",
+      "nameEn": "Telo mimetico Green",
+      "std": "テロ・ミメティコ (実測)",
+      "stdEn": "Telo mimetico (measured)",
+      "code": "telo_mimetico-2",
+      "hex": "#8d8970",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-telo_mimetico", "uniform"],
+        "country": ["it"]
+      },
+      "note": "灰みの緑。最大面積。1960 年代以降の版はより黄みの緑",
+      "noteEn": "Greyish green. Largest area. Prints from the 1960s on use a yellower green",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/telo_mimetico.jpg 3 --core --max-edge=1000)。参照は Wikimedia Commons「Wartime Italian M1929.jpg」(Thimbleweed、CC BY-SA 3.0。実物から図案と色を描き起こした画像) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "telo_mimetico-sand",
+      "name": "テロ・ミメティコ サンド",
+      "nameEn": "Telo mimetico Sand",
+      "std": "テロ・ミメティコ (実測)",
+      "stdEn": "Telo mimetico (measured)",
+      "code": "telo_mimetico-3",
+      "hex": "#9c8448",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-telo_mimetico", "uniform"],
+        "country": ["it"]
+      },
+      "note": "大きな島状の斑。黄土色寄り",
+      "noteEn": "Large island-like patches. Close to ochre",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/telo_mimetico.jpg 3 --core --max-edge=1000)。参照は Wikimedia Commons「Wartime Italian M1929.jpg」(Thimbleweed、CC BY-SA 3.0。実物から図案と色を描き起こした画像) で、測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

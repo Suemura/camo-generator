@@ -7,6 +7,8 @@ dist/
 out/
 .wrangler/
 src/styles/tokens/_primitives.scss
+src/presets/generated/
+prototype/index.html
 *.tsbuildinfo
 .claude/settings.local.json
 .claude/worktrees/

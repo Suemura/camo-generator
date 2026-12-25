@@ -1,0 +1,44 @@
+{
+  "uses": {
+    "camo-ddpm": {
+      "ja": "デザート DPM (DDPM)",
+      "en": "Desert DPM (DDPM)"
+    }
+  },
+  "colors": [
+    {
+      "id": "ddpm-sand",
+      "name": "DDPM サンド",
+      "nameEn": "DDPM Sand",
+      "std": "DDPM (実測)",
+      "stdEn": "DDPM (measured)",
+      "code": "ddpm-1",
+      "hex": "#d5d5c9",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-ddpm"],
+        "country": ["uk"]
+      },
+      "note": "英軍デザート DPM の地色。2 色構成の明色",
+      "noteEn": "Ground color of British Desert DPM. The light color of the two-color scheme",
+      "source": "app プリセット実測値 (preset.js、Wikimedia Commons File:Desert pattern camouflage material MOD 45148363.jpg (OGL v1.0) から k-means 抽出。node tools/extract-palette.mjs refs/ddpm.jpg 2 --core)"
+    },
+    {
+      "id": "ddpm-brown",
+      "name": "DDPM ブラウン",
+      "nameEn": "DDPM Brown",
+      "std": "DDPM (実測)",
+      "stdEn": "DDPM (measured)",
+      "code": "ddpm-2",
+      "hex": "#7a5825",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-ddpm"],
+        "country": ["uk"]
+      },
+      "note": "英軍デザート DPM のブラウン (実測 55%)",
+      "noteEn": "Brown of British Desert DPM (measured 55%)",
+      "source": "同上"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-taz90": {
+      "ja": "TAZ 90 (スイス)",
+      "en": "TAZ 90 (Switzerland)"
+    }
+  },
+  "colors": [
+    {
+      "id": "taz90-tan",
+      "name": "TAZ 90 タン",
+      "nameEn": "TAZ 90 Tan",
+      "std": "TAZ 90 (実測)",
+      "stdEn": "TAZ 90 (measured)",
+      "code": "taz90-1",
+      "hex": "#c1a880",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-taz90", "uniform"],
+        "country": ["ch"]
+      },
+      "note": "地色。最大面積",
+      "noteEn": "Ground color. Largest area",
+      "source": "app プリセット実測値 (preset.js)。node tools/extract-palette.mjs refs/private/taz90.jpg 4 --core --max-edge=960 --median=5 --chroma=3。参照は Camopedia「Switzerland」(Swiss7.jpg、権利表記なし、https://www.camopedia.org/index.php/Switzerland) の布の写真で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "taz90-redbrown",
+      "name": "TAZ 90 レッドブラウン",
+      "nameEn": "TAZ 90 Red Brown",
+      "std": "TAZ 90 (実測)",
+      "stdEn": "TAZ 90 (measured)",
+      "code": "taz90-2",
+      "hex": "#875855",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-taz90", "uniform"],
+        "country": ["ch"]
+      },
+      "note": "縁が縦の鋸歯になる塊",
+      "noteEn": "Patches with upright saw-tooth edges",
+      "source": "app プリセット実測値 (preset.js)。node tools/extract-palette.mjs refs/private/taz90.jpg 4 --core --max-edge=960 --median=5 --chroma=3。参照は Camopedia「Switzerland」(Swiss7.jpg、権利表記なし、https://www.camopedia.org/index.php/Switzerland) の布の写真で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "taz90-navy",
+      "name": "TAZ 90 ネイビー",
+      "nameEn": "TAZ 90 Navy",
+      "std": "TAZ 90 (実測)",
+      "stdEn": "TAZ 90 (measured)",
+      "code": "taz90-3",
+      "hex": "#4b4656",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-taz90", "uniform"],
+        "country": ["ch"]
+      },
+      "note": "縁が縦の鋸歯になる塊。二次資料は黒と呼ぶが、参照の布では紫がかった濃紺に写る",
+      "noteEn": "Patches with upright saw-tooth edges. Sources call it black, but the reference fabric shows a purplish navy",
+      "source": "app プリセット実測値 (preset.js)。node tools/extract-palette.mjs refs/private/taz90.jpg 4 --core --max-edge=960 --median=5 --chroma=3。参照は Camopedia「Switzerland」(Swiss7.jpg、権利表記なし、https://www.camopedia.org/index.php/Switzerland) の布の写真で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "taz90-green",
+      "name": "TAZ 90 グリーン",
+      "nameEn": "TAZ 90 Green",
+      "std": "TAZ 90 (実測)",
+      "stdEn": "TAZ 90 (measured)",
+      "code": "taz90-4",
+      "hex": "#808853",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-taz90", "uniform"],
+        "country": ["ch"]
+      },
+      "note": "最上層の、先の丸い腕を伸ばす塊",
+      "noteEn": "Round-tipped branching patches on top",
+      "source": "app プリセット実測値 (preset.js)。node tools/extract-palette.mjs refs/private/taz90.jpg 4 --core --max-edge=960 --median=5 --chroma=3。参照は Camopedia「Switzerland」(Swiss7.jpg、権利表記なし、https://www.camopedia.org/index.php/Switzerland) の布の写真で、測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

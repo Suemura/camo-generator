@@ -30,16 +30,16 @@ The interface is available in Japanese and English, with light and dark themes.
 
 ## Supported patterns
 
-Every preset is *inspired by* the characteristics of a real pattern. None is a reproduction of an official design.
+Every preset is *inspired by* the characteristics of a real pattern. None is a reproduction of an official design. There are more than 100; browse them all by decade in the app.
 
-| Family | Presets |
+| Family | Examples |
 | --- | --- |
-| Woodland | Woodland (M81) / ERDL (US, lowland and highland) / Vegetato (Italy) / wz. 93 Pantera (Poland) / CCE (France) / Australian DPCU (Auscam) and DPNU (navy) / Type 99 Navy and Oceanic Woodland (Chinese navy) / K17 Navy and Coast Guard, K07 Coast Guard (Vietnam) / TAZ 83 Alpenflage (Switzerland) / TAZ 90 and MUT 16 (Switzerland) / JGSDF Type 2 (Japan) / Frog Skin (jungle side) / DPM (UK) / Flecktarn (Germany) / M/84 (Denmark) / Flectar-D (Russia) / M05 woodland (Finland) / Telo mimetico (Italy) / Erbsentarn M57 (Austria) / Plane tree pattern, summer side (Germany, 1937) / Erbsenmuster 44 (Germany) / Soldier 2000 (South Africa) / M/98 (Norway) / Leibermuster 45 (Germany) / JGSDF Type 1 (Japan) / Jigsaw m/56 (Belgium) / Flächentarn (East Germany) / VSR-93 (Russia) / NFP Green (Netherlands) / Flora (Russia, 1998) / TTsKO (Soviet Union, 1984) / 2015M (Hungary) / M89 Oak Leaf (Yugoslavia) / M-MDU-02 (Serbia) / vz. 95 (Czech Republic) / vz. 60 Mlok (Czechoslovakia) / M59 Rocoso (Spain) / Mitchell, clouds side, and Wine Leaf (USMC, 1953) |
-| Desert | 3-Color Desert (DCU) / 6-Color Desert (DBDU) / Frog Skin (beach side) / Desert DPM (UK) / Wüstentarn (Germany) / Tibetarn (China) / Arid Flecktarn / M/01 and T/99 (Denmark) / TAZ 07 (Switzerland) / DPDU (Australia) / Daguet (France) |
-| Digital | MARPAT (woodland and desert) / AOR1 / AOR2 / UCP / CADPAT (temperate woodland and arid, Canada) / Type 07 Universal, Ocean, Arid, Woodland, and Urban (China) / EMR (standard and desert, Russia) / NWU Type I (US Navy) / MM-14 (Ukraine, Army and Navy) / Doreng Layar (Indonesian Navy) / Granite B (South Korea) / JASDF Digital and JMSDF Digital (Japan) / Royal Malaysian Navy Digital / Philippine Coast Guard Digital / M-MDU-10 (Serbia) / M2008 Nano (Turkey) / ABU (US Air Force) / Type 21 Starry Sky (China) / WAVEPAT (ROK Marine Corps) |
-| Stroke | Tigerstripe / Rhodesian Brushstroke / Lizard TAP47 (France) / Strichtarn (East Germany) / wz. 68 Moro (Poland) / Loreng Darah Mengalir (Indonesia) / M1964 Vertical Lizard (Portugal) / Blue Ripple (Chinese navy) |
-| Geometric / linear | Splinter and Sumpfmuster 43 (Germany) / M90 (Sweden) / Desert Night Camouflage (US) |
-| Other | MultiCam / OCP (Scorpion W2, US) / MTP (UK) / MMPU (Royal Australian Navy) / BME (France) / Berezka KLMK (Soviet Union) / MKK “Amoeba” (Soviet Union, 1938) / TTsMKK (Soviet Union, 1944) / Schneetarn (snow) / M/84 Urban / M05 snow (Finland) / wz. 89 Puma (Poland) / NFP Navy (Dutch Navy) |
+| Woodland | Woodland (M81) / ERDL (US) / CCE (France) / DPM (UK) / Flecktarn (Germany) / JGSDF Type 2 (Japan) / TAZ 90 (Switzerland) |
+| Desert | 3-Color Desert (DCU) / 6-Color Desert (DBDU) / Desert DPM (UK) / Wüstentarn (Germany) / Daguet (France) |
+| Digital | MARPAT / AOR1 / AOR2 / UCP / CADPAT (Canada) / Type 07 (China) / EMR (Russia) / JASDF and JMSDF Digital (Japan) |
+| Stroke | Tigerstripe / Rhodesian Brushstroke / Lizard TAP47 (France) / Strichtarn (East Germany) |
+| Geometric / linear | Splinter (Germany) / M90 (Sweden) / Desert Night Camouflage (US) |
+| Other | MultiCam / OCP (US) / MTP (UK) / Berezka KLMK (Soviet Union) / Schneetarn (snow) |
 
 ## How it works
 
@@ -74,7 +74,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-To try only the generation algorithms without running the app, download [`prototype/index.html`](prototype/index.html) and open it in a browser.
+To try only the generation algorithms without running the app, run `node prototype/build.mjs` and open the generated `prototype/index.html` in a browser.
 
 ## Development
 

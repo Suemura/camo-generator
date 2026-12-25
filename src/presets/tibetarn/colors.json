@@ -1,0 +1,95 @@
+{
+  "uses": {
+    "camo-tibetarn": {
+      "ja": "Tibetarn (中国 高原)",
+      "en": "Tibetarn (China, plateau)"
+    }
+  },
+  "colors": [
+    {
+      "id": "tibetarn-pale",
+      "name": "Tibetarn ペールブルーグレー",
+      "nameEn": "Tibetarn Pale Blue Grey",
+      "std": "Tibetarn (実測)",
+      "stdEn": "Tibetarn (measured)",
+      "code": "tibetarn-1",
+      "hex": "#dce4e8",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-tibetarn", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "独図案の地色スロット (約 22%)",
+      "noteEn": "Ground color slot of the German pattern (about 22%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/tibetarn.png 5 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "tibetarn-grey",
+      "name": "Tibetarn グレー",
+      "nameEn": "Tibetarn Grey",
+      "std": "Tibetarn (実測)",
+      "stdEn": "Tibetarn (measured)",
+      "code": "tibetarn-2",
+      "hex": "#a7b3b8",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-tibetarn", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "グリーン版に相当するスロット (約 24%)",
+      "noteEn": "Slot corresponding to the green plate (about 24%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/tibetarn.png 5 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "tibetarn-brown",
+      "name": "Tibetarn ミッドブラウン",
+      "nameEn": "Tibetarn Mid Brown",
+      "std": "Tibetarn (実測)",
+      "stdEn": "Tibetarn (measured)",
+      "code": "tibetarn-3",
+      "hex": "#5a3f2e",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-tibetarn", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "レッドブラウン版に相当し最大面積 (約 30%)",
+      "noteEn": "Corresponds to the red-brown plate; largest area (about 30%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/tibetarn.png 5 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "tibetarn-orange",
+      "name": "Tibetarn オレンジブラウン",
+      "nameEn": "Tibetarn Orange Brown",
+      "std": "Tibetarn (実測)",
+      "stdEn": "Tibetarn (measured)",
+      "code": "tibetarn-4",
+      "hex": "#98450e",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-tibetarn", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "ダークグリーン版に相当 (約 18%)。明度が反転する",
+      "noteEn": "Corresponds to the dark green plate (about 18%). Lightness is inverted",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/tibetarn.png 5 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "tibetarn-black",
+      "name": "Tibetarn ブラック",
+      "nameEn": "Tibetarn Black",
+      "std": "Tibetarn (実測)",
+      "stdEn": "Tibetarn (measured)",
+      "code": "tibetarn-5",
+      "hex": "#211d1a",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-tibetarn", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "ブラック版 (約 6%)",
+      "noteEn": "Black plate (about 6%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/tibetarn.png 5 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    }
+  ]
+}

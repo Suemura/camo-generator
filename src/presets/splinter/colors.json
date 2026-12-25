@@ -1,0 +1,61 @@
+{
+  "uses": {
+    "camo-splinter": {
+      "ja": "スプリンター (Splittertarn)",
+      "en": "Splinter (Splittertarn)"
+    }
+  },
+  "colors": [
+    {
+      "id": "splinter-tan",
+      "name": "スプリンター ライトタン",
+      "nameEn": "Splinter Light Tan",
+      "std": "スプリンター (実測)",
+      "stdEn": "Splinter (measured)",
+      "code": "sp-1",
+      "hex": "#dbb78c",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-splinter", "uniform"],
+        "country": ["de"]
+      },
+      "note": "地色 (実測 27%)。多角形の間を埋める最も明るい版",
+      "noteEn": "Ground color (measured 27%). The lightest plate, filling the gaps between the polygons",
+      "source": "参照画像 (refs/private/splinter.webp) を k-means (k=4, --core=2) で量子化した実測値。規格値ではない"
+    },
+    {
+      "id": "splinter-green",
+      "name": "スプリンター グリーン",
+      "nameEn": "Splinter Green",
+      "std": "スプリンター (実測)",
+      "stdEn": "Splinter (measured)",
+      "code": "sp-2",
+      "hex": "#9f9d70",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-splinter", "uniform"],
+        "country": ["de"]
+      },
+      "note": "多角形の一方 (実測 31%)。雨線 (Regenmuster) も同じ版で刷られる",
+      "noteEn": "One of the polygon colors (measured 31%). The rain lines (Regenmuster) are printed from the same plate",
+      "source": "参照画像 (refs/private/splinter.webp) を k-means (k=4, --core=2) で量子化した実測値。規格値ではない"
+    },
+    {
+      "id": "splinter-brown",
+      "name": "スプリンター ブラウン",
+      "nameEn": "Splinter Brown",
+      "std": "スプリンター (実測)",
+      "stdEn": "Splinter (measured)",
+      "code": "sp-3",
+      "hex": "#876246",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-splinter", "uniform"],
+        "country": ["de"]
+      },
+      "note": "多角形のもう一方 (実測 42%)。面積が最大",
+      "noteEn": "The other polygon color (measured 42%). Largest area",
+      "source": "参照画像 (refs/private/splinter.webp) を k-means (k=4, --core=2) で量子化した実測値。規格値ではない"
+    }
+  ]
+}

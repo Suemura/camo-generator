@@ -1,17 +1,10 @@
-// prototype/index.html は src/core/* のインライン展開ビルドで、精度検証用 Artifact の実体でもある。
-// 再ビルドを忘れると古い生成コアが焼き付いたまま残り、検証環境とアプリの出力がずれる
-// （実際に古い pasteBlob が残っていたことがある）。
-// 生成コアを変えたら `node prototype/build.mjs` → Artifact 再デプロイまでを必ず行う。
-import { readFileSync } from "node:fs";
+// prototype/build.mjs は src/core/* と src/presets/* を 1 つの HTML にインライン展開する。
+// 精度検証用 Artifact の実体なので、展開漏れがあると検証環境だけが壊れる。
 import { describe, expect, it } from "vitest";
-import { buildIndexHtml, indexPath } from "../prototype/build.mjs";
+import { buildIndexHtml } from "../prototype/build.mjs";
+import { PRESETS as corePresets } from "../src/core/camo.js";
 
 describe("検証プロトタイプの同期", () => {
-  it("prototype/index.html が src/core/* の現状と一致する (node prototype/build.mjs で再ビルドする)", () => {
-    expect(readFileSync(indexPath, "utf8")).toBe(buildIndexHtml());
-  });
-
-  // 上の比較は buildIndexHtml() の出力どうしなので、ソース図案の埋め込み漏れは検出できない。
   // 埋め込んだ生成コアを単体で評価し、漏れがあれば ReferenceError になることを利用する
   it("埋め込んだ生成コアだけで全プリセットを generate() できる", () => {
     const html = buildIndexHtml("");
@@ -22,6 +15,7 @@ describe("検証プロトタイプの同期", () => {
       `${html.slice(start, end)}\nreturn { PRESETS, generate };`,
     )() as typeof import("../src/core/camo.js");
 
+    expect(PRESETS).toEqual(corePresets);
     for (const key of Object.keys(PRESETS) as (keyof typeof PRESETS)[]) {
       expect(() => generate(key, 64, 64, 1234, 1.0), key).not.toThrow();
     }

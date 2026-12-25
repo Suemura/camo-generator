@@ -1,0 +1,72 @@
+{
+  "colors": [
+    {
+      "id": "dpm-sand",
+      "name": "DPM サンド",
+      "nameEn": "DPM Sand",
+      "std": "DPM (実測)",
+      "stdEn": "DPM (measured)",
+      "code": "dpm-1",
+      "hex": "#d8a858",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-dpm"],
+        "country": ["uk"]
+      },
+      "note": "英軍 DPM (Combat 95) の地色。参照が布地写真なので照明ムラを平坦化した上での実測",
+      "noteEn": "Ground color of British DPM (Combat 95). Measured after flattening lighting unevenness, since the reference is a fabric photo",
+      "source": "app プリセット実測値 (preset.js、Wikimedia Commons File:DPM Combat 95 Camouflage Material MOD 45149982.jpg (OGL v1.0) から k-means 抽出。tools/gen-src.mjs --resize=800 --blur=1.5 --flatten=250 の量子化重心)"
+    },
+    {
+      "id": "dpm-green",
+      "name": "DPM グリーン",
+      "nameEn": "DPM Green",
+      "std": "DPM (実測)",
+      "stdEn": "DPM (measured)",
+      "code": "dpm-2",
+      "hex": "#616022",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-dpm"],
+        "country": ["uk"]
+      },
+      "note": "英軍 DPM のミッドグリーン。最大面積 (実測 29%)",
+      "noteEn": "Mid green of British DPM. Largest area (measured 29%)",
+      "source": "同上"
+    },
+    {
+      "id": "dpm-brown",
+      "name": "DPM ブラウン",
+      "nameEn": "DPM Brown",
+      "std": "DPM (実測)",
+      "stdEn": "DPM (measured)",
+      "code": "dpm-3",
+      "hex": "#50311d",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-dpm"],
+        "country": ["uk"]
+      },
+      "note": "英軍 DPM のダークブラウン (実測 33%)",
+      "noteEn": "Dark brown of British DPM (measured 33%)",
+      "source": "同上"
+    },
+    {
+      "id": "dpm-black",
+      "name": "DPM ブラック",
+      "nameEn": "DPM Black",
+      "std": "DPM (実測)",
+      "stdEn": "DPM (measured)",
+      "code": "dpm-4",
+      "hex": "#28221f",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-dpm"],
+        "country": ["uk"]
+      },
+      "note": "英軍 DPM の黒。細長い筆跡として他色の上に乗る (実測 21%)",
+      "noteEn": "Black of British DPM. Sits over the other colors as long, thin brushstrokes (measured 21%)",
+      "source": "同上"
+    }
+  ]
+}

@@ -10,7 +10,7 @@ description: PR 作業ブランチへ origin/main を merge して競合を解�
 1. `git worktree list --porcelain` と PR の headRefName を照合して作業場所を選ぶ。Issue 番号からパスを組み立てない。未コミット変更・進行中の別操作・locked worktree があれば保護し、勝手な stash、reset、unlock はしない。別 worktree で使用中のブランチを二重 checkout しない。
 2. worktree の依存とマージドライバを `pnpm install --frozen-lockfile` で準備し、`git fetch origin` 後に `git merge origin/main`。rebase／force push は使用しない。失敗した場合は状態を調べ、残っている競合を正確に把握する。
 3. 双方の変更意図を履歴と仕様から理解して統合する。
-   - `.gitattributes` の union は正しさを保証しない。スナップショットを検証し、`prototype/refs.js` は空を保つ。`prototype/index.html` は ours で残っても `node prototype/build.mjs` で再生成する。
+   - プリセットの追加どうしは新規ファイルだけなので衝突しない。分割前のブランチが `camo.js` の `PRESETS`・`presets-meta.ts`・`preset-stories.ts`・`palette-library.json` などに足したエントリは、`src/presets/<key>/` へ移す（`docs/04-add-preset.md` §2）。`prototype/index.html` と `src/presets/generated/` は git 管理外なので、削除側を採る。`prototype/refs.js` は空を保つ。
    - 文書は重複を統合する。`docs/01-tech-verification.md` は同じ節の箇条書きを両側残し、重複する知見は 1 つにまとめる。
    - `package.json` の双方の変更を統合し、lockfile は手編集しない。origin/main 側の lockfile を基点に、統合した依存関係が異なる場合だけ `pnpm install` で再解決し、無関係な更新がないか確認する。その後は frozen install で整合性を確認する。
    - 生成器・URL 状態・トークンは両方の意図を保つ。URL の往復テストも残す。生成トークンは `pnpm tokens` で再生成する。

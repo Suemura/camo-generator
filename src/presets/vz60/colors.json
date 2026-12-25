@@ -1,0 +1,95 @@
+{
+  "uses": {
+    "camo-vz60": {
+      "ja": "vz.60 Mlok (チェコスロバキア)",
+      "en": "vz. 60 Mlok (Czechoslovakia)"
+    }
+  },
+  "colors": [
+    {
+      "id": "vz60-black",
+      "name": "vz.60 Mlok ブラック",
+      "nameEn": "vz. 60 Mlok Black",
+      "std": "vz.60 Mlok (実測)",
+      "stdEn": "vz. 60 Mlok (measured)",
+      "code": "vz60-1",
+      "hex": "#3d2f32",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-vz60", "uniform"],
+        "country": ["cs"]
+      },
+      "note": "つながって他の色を囲む面。面積は最大。写真では黒褐色に写る",
+      "noteEn": "Connected areas that surround the other colors. Largest area. Looks brownish black in the photo",
+      "source": "app プリセット実測値 (preset.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=9 --chroma=10)。参照は Camopedia「Czechoslovakia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/2/22/Czechoslovakia4.jpg)"
+    },
+    {
+      "id": "vz60-olivegreen",
+      "name": "vz.60 Mlok オリーブグリーン",
+      "nameEn": "vz. 60 Mlok Olive Green",
+      "std": "vz.60 Mlok (実測)",
+      "stdEn": "vz. 60 Mlok (measured)",
+      "code": "vz60-2",
+      "hex": "#747d46",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-vz60", "uniform"],
+        "country": ["cs"]
+      },
+      "note": "大きな塊。2 番目に広い",
+      "noteEn": "Large patches. Second largest area",
+      "source": "app プリセット実測値 (preset.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=9 --chroma=10)。参照は Camopedia「Czechoslovakia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/2/22/Czechoslovakia4.jpg)"
+    },
+    {
+      "id": "vz60-sandyellow",
+      "name": "vz.60 Mlok サンドイエロー",
+      "nameEn": "vz. 60 Mlok Sand Yellow",
+      "std": "vz.60 Mlok (実測)",
+      "stdEn": "vz. 60 Mlok (measured)",
+      "code": "vz60-3",
+      "hex": "#e0bd70",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-vz60", "uniform"],
+        "country": ["cs"]
+      },
+      "note": "うねる帯。内側にタンの島が載る",
+      "noteEn": "Winding bands with tan islands inside",
+      "source": "app プリセット実測値 (preset.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=9 --chroma=10)。参照は Camopedia「Czechoslovakia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/2/22/Czechoslovakia4.jpg)"
+    },
+    {
+      "id": "vz60-paleyellow",
+      "name": "vz.60 Mlok ペールイエロー",
+      "nameEn": "vz. 60 Mlok Pale Yellow",
+      "std": "vz.60 Mlok (実測)",
+      "stdEn": "vz. 60 Mlok (measured)",
+      "code": "vz60-4",
+      "hex": "#d7d179",
+      "tags": {
+        "hue": "other",
+        "use": ["camo-vz60", "uniform"],
+        "country": ["cs"]
+      },
+      "note": "サンドイエローに接する、まとまった塊。最も明るい",
+      "noteEn": "Compact patches next to the sand yellow. Lightest color",
+      "source": "app プリセット実測値 (preset.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=9 --chroma=10)。参照は Camopedia「Czechoslovakia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/2/22/Czechoslovakia4.jpg)"
+    },
+    {
+      "id": "vz60-tan",
+      "name": "vz.60 Mlok タン",
+      "nameEn": "vz. 60 Mlok Tan",
+      "std": "vz.60 Mlok (実測)",
+      "stdEn": "vz. 60 Mlok (measured)",
+      "code": "vz60-5",
+      "hex": "#cb976c",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-vz60", "uniform"],
+        "country": ["cs"]
+      },
+      "note": "サンドイエローの内側だけに載る小さな島。面積は最小",
+      "noteEn": "Small islands found only inside the sand yellow. Smallest area",
+      "source": "app プリセット実測値 (preset.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=9 --chroma=10)。参照は Camopedia「Czechoslovakia4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/2/22/Czechoslovakia4.jpg)"
+    }
+  ]
+}

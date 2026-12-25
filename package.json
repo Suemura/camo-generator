@@ -5,17 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "pnpm tokens && tsc -b && vite build",
-    "typecheck": "tsc -b",
+    "build": "pnpm tokens && pnpm typecheck && vite build",
+    "typecheck": "pnpm presets && tsc -b",
     "preview": "vite preview",
     "tokens": "node tools/gen-tokens.mjs",
+    "presets": "node tools/gen-presets.mjs",
     "test": "vitest run",
     "check": "biome check .",
     "render": "node tools/render.mjs",
     "extract-palette": "node tools/extract-palette.mjs",
     "thumbs": "node tools/gen-thumbs.mjs",
     "deploy": "pnpm build && wrangler deploy",
-    "prepare": "git rev-parse --is-inside-work-tree >/dev/null 2>&1 && git config core.hooksPath .githooks && git config merge.ours.driver true || true"
+    "prepare": "node tools/gen-presets.mjs && (git rev-parse --is-inside-work-tree >/dev/null 2>&1 && git config core.hooksPath .githooks || true)"
   },
   "dependencies": {
     "@fontsource/shippori-antique-b1": "^5.3.1",

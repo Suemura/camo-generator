@@ -157,7 +157,7 @@ URL クエリが正本。状態変更は `history.replaceState` で即時反映�
 
 ### 3.3 パレットライブラリ（A5）
 
-データは静的 JSON（`src/data/palette-library.json`）。1 エントリ:
+データは静的 JSON（共通の色は `src/data/palette-library.json`、プリセットの実測色は `src/presets/<key>/colors.json`）。1 エントリ:
 
 ```json
 {
@@ -205,7 +205,7 @@ URL クエリが正本。状態変更は `history.replaceState` で即時反映�
 - URL クエリには含めない（テーマと同じ扱い。共有 URL は閲覧者の言語で表示）
 - データ側ラベル（プリセット名・国・色・用途・年代等）は二言語同居 `{ ja, en }` 形式で定義し、UI は `pick(l10n)` で選ぶ
 - Error 文言（エクスポート関連の技術エラー）は英語の技術用語に統一し、翻訳しない（UI 側 toast が包む）
-- `src/core/camo.js` の色役割名（日本語）は `src/i18n/color-roles.ts` の対応表で英語化する。camo.js 自体は変更しない（新しい色役割名を追加したら対応表にも追加。欠落はテストが検出）
+- プリセットの色役割名（日本語）は `src/i18n/color-roles.ts` の対応表と、各プリセットの `meta.ts` の `colorNames` で英語化する（欠落はテストが検出）
 
 ### 3.8 パフォーマンス目標
 
@@ -259,7 +259,8 @@ src/
   workers/         palette-extract.worker.ts, generate.worker.ts
   lib/             state.ts（URL 状態）, png.ts, share.ts, export.ts, area.ts, slots.ts, scene3d.ts, scene3d-stage.ts, preview3d-math.ts, webgl.ts ...
   components/      TopBar, Selvage（下端の帯）, ColorPanel, FabricPanel, ExportPanel, Preview, Preview3D ...
-  data/            palette-library.json, presets-meta.ts (サムネ・表記名), preset-stories.ts (由来の説明・関連迷彩)
+  presets/         <key>/ (プリセット 1 件分のデータ), _shared/ (共有図案), generated/ (一覧。git 管理外)
+  data/            palette-library.json, presets-meta.ts (絞り込みの軸), preset-stories.ts (関連迷彩)
   i18n/            types.ts, ja.ts, en.ts, t.ts, index.tsx, color-roles.ts (UI 国際化)
   styles/          tokens/ (§6), base/, ui.scss
   app/             App.tsx, About.tsx

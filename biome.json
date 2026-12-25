@@ -8,6 +8,8 @@
       "*.ts",
       "*.json",
       "!src/core",
+      "!src/presets/**/*.js",
+      "!src/presets/generated",
       "!prototype",
       "!!.claude/worktrees",
       "!!.codex/worktrees",

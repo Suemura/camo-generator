@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-erbsenmuster44": {
+      "ja": "エルプセンムスター 44 (ドイツ 1944)",
+      "en": "Erbsenmuster 44 (Germany 1944)"
+    }
+  },
+  "colors": [
+    {
+      "id": "erbsenmuster44-darkbrown",
+      "name": "エルプセンムスター 44 ダークブラウン",
+      "nameEn": "Erbsenmuster 44 Dark Brown",
+      "std": "エルプセンムスター 44 (実測)",
+      "stdEn": "Erbsenmuster 44 (measured)",
+      "code": "erbsenmuster44-1",
+      "hex": "#5c4d44",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-erbsenmuster44", "uniform"],
+        "country": ["de"]
+      },
+      "note": "地色。最大面積",
+      "noteEn": "Ground color. Largest area",
+      "source": "app プリセット実測値 (preset.js)。実物布地の写真 (Camopedia「Erbsenmuster.png」https://camopedia.org/index.php/Germany_(Third_Reich) ) から透かしの帯 (y 275〜330) を除き、node tools/extract-palette.mjs <結合画像> 4 --median=7 --chroma=3 --core --max-edge=600 で抽出。測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "erbsenmuster44-darkgreen",
+      "name": "エルプセンムスター 44 ダークグリーン",
+      "nameEn": "Erbsenmuster 44 Dark Green",
+      "std": "エルプセンムスター 44 (実測)",
+      "stdEn": "Erbsenmuster 44 (measured)",
+      "code": "erbsenmuster44-2",
+      "hex": "#334243",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-erbsenmuster44", "uniform"],
+        "country": ["de"]
+      },
+      "note": "最も大きな塊と小斑。写真では青みに寄る",
+      "noteEn": "Largest patches and small dots. Leans blue in the photo",
+      "source": "app プリセット実測値 (preset.js)。実物布地の写真 (Camopedia「Erbsenmuster.png」https://camopedia.org/index.php/Germany_(Third_Reich) ) から透かしの帯 (y 275〜330) を除き、node tools/extract-palette.mjs <結合画像> 4 --median=7 --chroma=3 --core --max-edge=600 で抽出。測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "erbsenmuster44-lightbrown",
+      "name": "エルプセンムスター 44 ライトブラウン",
+      "nameEn": "Erbsenmuster 44 Light Brown",
+      "std": "エルプセンムスター 44 (実測)",
+      "stdEn": "Erbsenmuster 44 (measured)",
+      "code": "erbsenmuster44-3",
+      "hex": "#a48a79",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-erbsenmuster44", "uniform"],
+        "country": ["de"]
+      },
+      "note": "ピンクがかった淡色。塊と小斑の両方に使う",
+      "noteEn": "Pinkish light tone, used for both patches and dots",
+      "source": "app プリセット実測値 (preset.js)。実物布地の写真 (Camopedia「Erbsenmuster.png」https://camopedia.org/index.php/Germany_(Third_Reich) ) から透かしの帯 (y 275〜330) を除き、node tools/extract-palette.mjs <結合画像> 4 --median=7 --chroma=3 --core --max-edge=600 で抽出。測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "erbsenmuster44-green",
+      "name": "エルプセンムスター 44 グリーン",
+      "nameEn": "Erbsenmuster 44 Green",
+      "std": "エルプセンムスター 44 (実測)",
+      "stdEn": "Erbsenmuster 44 (measured)",
+      "code": "erbsenmuster44-4",
+      "hex": "#7d8066",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-erbsenmuster44", "uniform"],
+        "country": ["de"]
+      },
+      "note": "面積が最も小さい。文献にある 2 段の緑は写真では分けられなかった",
+      "noteEn": "Smallest area. The two greens named in the literature could not be separated in the photo",
+      "source": "app プリセット実測値 (preset.js)。実物布地の写真 (Camopedia「Erbsenmuster.png」https://camopedia.org/index.php/Germany_(Third_Reich) ) から透かしの帯 (y 275〜330) を除き、node tools/extract-palette.mjs <結合画像> 4 --median=7 --chroma=3 --core --max-edge=600 で抽出。測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

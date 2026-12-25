@@ -1,0 +1,95 @@
+{
+  "uses": {
+    "camo-m89yu": {
+      "ja": "M89 オークリーフ (ユーゴスラビア)",
+      "en": "M89 Oak Leaf (Yugoslavia)"
+    }
+  },
+  "colors": [
+    {
+      "id": "m89yu-khakigreen",
+      "name": "M89 カーキグリーン",
+      "nameEn": "M89 Khaki Green",
+      "std": "M89 (実測)",
+      "stdEn": "M89 (measured)",
+      "code": "m89yu-1",
+      "hex": "#919874",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-m89yu", "uniform"],
+        "country": ["yu"]
+      },
+      "note": "黄みのある緑。M-MDU-02 ではタンになる版",
+      "noteEn": "Yellowish green. This screen is tan in M-MDU-02",
+      "source": "app プリセット実測値 (preset.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Yugo4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/0/0b/Yugo4.jpg)"
+    },
+    {
+      "id": "m89yu-palegreen",
+      "name": "M89 ペールグリーン",
+      "nameEn": "M89 Pale Green",
+      "std": "M89 (実測)",
+      "stdEn": "M89 (measured)",
+      "code": "m89yu-2",
+      "hex": "#b5c7a8",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-m89yu", "uniform"],
+        "country": ["yu"]
+      },
+      "note": "最も明るい版。M-MDU-02 のセージグリーンにあたる",
+      "noteEn": "Lightest color. Corresponds to sage green in M-MDU-02",
+      "source": "app プリセット実測値 (preset.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Yugo4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/0/0b/Yugo4.jpg)"
+    },
+    {
+      "id": "m89yu-green",
+      "name": "M89 グリーン",
+      "nameEn": "M89 Green",
+      "std": "M89 (実測)",
+      "stdEn": "M89 (measured)",
+      "code": "m89yu-3",
+      "hex": "#6a8159",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-m89yu", "uniform"],
+        "country": ["yu"]
+      },
+      "note": "最も緑の濃い版",
+      "noteEn": "The most saturated green",
+      "source": "app プリセット実測値 (preset.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Yugo4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/0/0b/Yugo4.jpg)"
+    },
+    {
+      "id": "m89yu-brownblack",
+      "name": "M89 ブラウンブラック",
+      "nameEn": "M89 Brown Black",
+      "std": "M89 (実測)",
+      "stdEn": "M89 (measured)",
+      "code": "m89yu-4",
+      "hex": "#5e5950",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-m89yu", "uniform"],
+        "country": ["yu"]
+      },
+      "note": "最も暗い版。資料は黒と呼ぶが、この布では暗い灰茶。M-MDU-02 ではブラウンになる版",
+      "noteEn": "Darkest color. Sources call it black, but it reads as dark grey-brown on this fabric. This screen is brown in M-MDU-02",
+      "source": "app プリセット実測値 (preset.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Yugo4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/0/0b/Yugo4.jpg)"
+    },
+    {
+      "id": "m89yu-redbrown",
+      "name": "M89 レッドブラウン",
+      "nameEn": "M89 Red Brown",
+      "std": "M89 (実測)",
+      "stdEn": "M89 (measured)",
+      "code": "m89yu-5",
+      "hex": "#7f5d53",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-m89yu", "uniform"],
+        "country": ["yu"]
+      },
+      "note": "M-MDU-02 ではブラックになる版",
+      "noteEn": "This screen is black in M-MDU-02",
+      "source": "app プリセット実測値 (preset.js、参照から中央の透かしの帯 y 284〜327 を除いて上下をつないだ画像に node tools/extract-palette.mjs <画像> 5 --core=3 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Yugo4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/0/0b/Yugo4.jpg)"
+    }
+  ]
+}

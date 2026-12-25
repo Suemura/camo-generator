@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-rmn_digital": {
+      "ja": "マレーシア海軍デジタル",
+      "en": "Malaysian Navy Digital"
+    }
+  },
+  "colors": [
+    {
+      "id": "rmn-digital-grey-brown",
+      "name": "マレーシア海軍 グレーブラウン",
+      "nameEn": "RMN Grey Brown",
+      "std": "マレーシア海軍 (実測)",
+      "stdEn": "RMN (measured)",
+      "code": "rmn_digital-1",
+      "hex": "#a5988c",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-rmn_digital", "uniform"],
+        "country": ["my"]
+      },
+      "note": "オフホワイトと入り組む地の色",
+      "noteEn": "Ground color interlocking with off-white",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2 --crop=0,0,600,270 (ネイビーブルーのみ --core=1 --max-edge=600 --chroma=1.5 --crop=400,370,200,130)。参照は Camopedia「Malaysia」(https://camopedia.org/index.php/Malaysia) の布地写真 Malaysia22.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "rmn-digital-off-white",
+      "name": "マレーシア海軍 オフホワイト",
+      "nameEn": "RMN Off White",
+      "std": "マレーシア海軍 (実測)",
+      "stdEn": "RMN (measured)",
+      "code": "rmn_digital-2",
+      "hex": "#d3d2ca",
+      "tags": {
+        "hue": "other",
+        "use": ["camo-rmn_digital", "uniform"],
+        "country": ["my"]
+      },
+      "note": "最も明るい版",
+      "noteEn": "Lightest layer",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2 --crop=0,0,600,270 (ネイビーブルーのみ --core=1 --max-edge=600 --chroma=1.5 --crop=400,370,200,130)。参照は Camopedia「Malaysia」(https://camopedia.org/index.php/Malaysia) の布地写真 Malaysia22.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "rmn-digital-blue",
+      "name": "マレーシア海軍 ブルー",
+      "nameEn": "RMN Blue",
+      "std": "マレーシア海軍 (実測)",
+      "stdEn": "RMN (measured)",
+      "code": "rmn_digital-3",
+      "hex": "#73849e",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-rmn_digital", "uniform"],
+        "country": ["my"]
+      },
+      "note": "全面に散る大小の塊",
+      "noteEn": "Clusters of all sizes across the pattern",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2 --crop=0,0,600,270 (ネイビーブルーのみ --core=1 --max-edge=600 --chroma=1.5 --crop=400,370,200,130)。参照は Camopedia「Malaysia」(https://camopedia.org/index.php/Malaysia) の布地写真 Malaysia22.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "rmn-digital-navy-blue",
+      "name": "マレーシア海軍 ネイビーブルー",
+      "nameEn": "RMN Navy Blue",
+      "std": "マレーシア海軍 (実測)",
+      "stdEn": "RMN (measured)",
+      "code": "rmn_digital-4",
+      "hex": "#565f7c",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-rmn_digital", "uniform"],
+        "country": ["my"]
+      },
+      "note": "小さな塊。面積は最小",
+      "noteEn": "Small clusters. Smallest area",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2 --crop=0,0,600,270 (ネイビーブルーのみ --core=1 --max-edge=600 --chroma=1.5 --crop=400,370,200,130)。参照は Camopedia「Malaysia」(https://camopedia.org/index.php/Malaysia) の布地写真 Malaysia22.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

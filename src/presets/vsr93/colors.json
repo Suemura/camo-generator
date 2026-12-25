@@ -1,0 +1,61 @@
+{
+  "uses": {
+    "camo-vsr93": {
+      "ja": "VSR-93 (ロシア)",
+      "en": "VSR-93 (Russia)"
+    }
+  },
+  "colors": [
+    {
+      "id": "vsr93-tan",
+      "name": "VSR-93 タン",
+      "nameEn": "VSR-93 Tan",
+      "std": "VSR-93 (実測)",
+      "stdEn": "VSR-93 (measured)",
+      "code": "vsr93-1",
+      "hex": "#bab396",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-vsr93", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "地色。縦の帯と、緑の中の小さい島として見える",
+      "noteEn": "Ground color. Shows as vertical bands and small islands inside the green",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <透かしの帯 y 284〜330 を除いた refs/private/vsr93.jpg> 3 --core --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Russia1.jpg」(https://www.camopedia.org/images/7/7f/Russia1.jpg、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "vsr93-green",
+      "name": "VSR-93 グリーン",
+      "nameEn": "VSR-93 Green",
+      "std": "VSR-93 (実測)",
+      "stdEn": "VSR-93 (measured)",
+      "code": "vsr93-2",
+      "hex": "#90a075",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-vsr93", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "最大面積。縦に長い塊がつながった面",
+      "noteEn": "Largest area. Vertical shapes joined into broad patches",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <透かしの帯 y 284〜330 を除いた refs/private/vsr93.jpg> 3 --core --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Russia1.jpg」(https://www.camopedia.org/images/7/7f/Russia1.jpg、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "vsr93-brown",
+      "name": "VSR-93 ブラウン",
+      "nameEn": "VSR-93 Brown",
+      "std": "VSR-93 (実測)",
+      "stdEn": "VSR-93 (measured)",
+      "code": "vsr93-3",
+      "hex": "#947e72",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-vsr93", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "最上層。二股に分かれた縦長の塊",
+      "noteEn": "Topmost layer. Forked vertical shapes",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <透かしの帯 y 284〜330 を除いた refs/private/vsr93.jpg> 3 --core --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Russia1.jpg」(https://www.camopedia.org/images/7/7f/Russia1.jpg、権利表記なし。布地の写真) で、測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

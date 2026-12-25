@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-jmsdf_digital": {
+      "ja": "海自デジタル迷彩",
+      "en": "JMSDF Digital"
+    }
+  },
+  "colors": [
+    {
+      "id": "jmsdf-digital-violet-blue",
+      "name": "海自デジタル パープルブルー",
+      "nameEn": "JMSDF Digital Violet Blue",
+      "std": "海自デジタル (実測)",
+      "stdEn": "JMSDF Digital (measured)",
+      "code": "jmsdf_digital-1",
+      "hex": "#5c5375",
+      "tags": {
+        "hue": "other",
+        "use": ["camo-jmsdf_digital", "uniform"],
+        "country": ["jp"]
+      },
+      "note": "地の色。面積が最も広い",
+      "noteEn": "Ground color. Largest area",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --core=1 --max-edge=600 --median=3 --chroma=2 --flatten=80 --crop=0,0,600,290。参照は Camopedia「Japan」(https://camopedia.org/index.php/Japan) の布地写真 Japan10.jpg で、布の測色値ではない。紫への色かぶりの有無は未確認。画像はリポジトリに含めない"
+    },
+    {
+      "id": "jmsdf-digital-blue-grey",
+      "name": "海自デジタル ブルーグレー",
+      "nameEn": "JMSDF Digital Blue Grey",
+      "std": "海自デジタル (実測)",
+      "stdEn": "JMSDF Digital (measured)",
+      "code": "jmsdf_digital-2",
+      "hex": "#757a99",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-jmsdf_digital", "uniform"],
+        "country": ["jp"]
+      },
+      "note": "横に長く連なる塊",
+      "noteEn": "Long sideways clusters",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --core=1 --max-edge=600 --median=3 --chroma=2 --flatten=80 --crop=0,0,600,290。参照は Camopedia「Japan」(https://camopedia.org/index.php/Japan) の布地写真 Japan10.jpg で、布の測色値ではない。紫への色かぶりの有無は未確認。画像はリポジトリに含めない"
+    },
+    {
+      "id": "jmsdf-digital-pale-blue",
+      "name": "海自デジタル ペールブルー",
+      "nameEn": "JMSDF Digital Pale Blue",
+      "std": "海自デジタル (実測)",
+      "stdEn": "JMSDF Digital (measured)",
+      "code": "jmsdf_digital-3",
+      "hex": "#abb0cc",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-jmsdf_digital", "uniform"],
+        "country": ["jp"]
+      },
+      "note": "青灰の塊に沿う細い筋",
+      "noteEn": "Thin streaks along the blue-grey clusters",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --core=1 --max-edge=600 --median=3 --chroma=2 --flatten=80 --crop=0,0,600,290。参照は Camopedia「Japan」(https://camopedia.org/index.php/Japan) の布地写真 Japan10.jpg で、布の測色値ではない。紫への色かぶりの有無は未確認。画像はリポジトリに含めない"
+    },
+    {
+      "id": "jmsdf-digital-dark-grey",
+      "name": "海自デジタル ダークグレー",
+      "nameEn": "JMSDF Digital Dark Grey",
+      "std": "海自デジタル (実測)",
+      "stdEn": "JMSDF Digital (measured)",
+      "code": "jmsdf_digital-4",
+      "hex": "#3f3c4c",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-jmsdf_digital", "uniform"],
+        "country": ["jp"]
+      },
+      "note": "地に散る短い片",
+      "noteEn": "Short pieces scattered on the ground",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --core=1 --max-edge=600 --median=3 --chroma=2 --flatten=80 --crop=0,0,600,290。参照は Camopedia「Japan」(https://camopedia.org/index.php/Japan) の布地写真 Japan10.jpg で、布の測色値ではない。紫への色かぶりの有無は未確認。画像はリポジトリに含めない"
+    }
+  ]
+}

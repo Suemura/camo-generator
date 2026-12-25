@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-brushstroke": {
+      "ja": "ローデシアン・ブラッシュストローク",
+      "en": "Rhodesian Brushstroke"
+    }
+  },
+  "colors": [
+    {
+      "id": "brushstroke-sand",
+      "name": "ブラッシュストローク サンド",
+      "nameEn": "Brushstroke Sand",
+      "std": "ローデシアン・ブラッシュストローク (実測)",
+      "stdEn": "Rhodesian Brushstroke (measured)",
+      "code": "brush-1",
+      "hex": "#cab17b",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-brushstroke", "uniform"],
+        "country": ["rh"]
+      },
+      "note": "地色 (実測 31%)。筆跡の間から広く見える",
+      "noteEn": "Ground color (measured 31%). Widely visible between the brushstrokes",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/brushstroke.jpg 4 --max-edge=960 --core=2。既定の --max-edge=256 では毛先のかすれが周囲と混色して 4 色とも中間色に寄るため原寸で測る)"
+    },
+    {
+      "id": "brushstroke-green",
+      "name": "ブラッシュストローク グリーン",
+      "nameEn": "Brushstroke Green",
+      "std": "ローデシアン・ブラッシュストローク (実測)",
+      "stdEn": "Rhodesian Brushstroke (measured)",
+      "code": "brush-2",
+      "hex": "#686947",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-brushstroke", "uniform"],
+        "country": ["rh"]
+      },
+      "note": "斜めに掃いた筆跡の一方 (実測 26%)",
+      "noteEn": "One of the diagonally swept brushstrokes (measured 26%)",
+      "source": "同上"
+    },
+    {
+      "id": "brushstroke-brown",
+      "name": "ブラッシュストローク ブラウン",
+      "nameEn": "Brushstroke Brown",
+      "std": "ローデシアン・ブラッシュストローク (実測)",
+      "stdEn": "Rhodesian Brushstroke (measured)",
+      "code": "brush-3",
+      "hex": "#775539",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-brushstroke", "uniform"],
+        "country": ["rh"]
+      },
+      "note": "筆跡のもう一方 (実測 30%)",
+      "noteEn": "The other brushstroke color (measured 30%)",
+      "source": "同上"
+    },
+    {
+      "id": "brushstroke-darkolive",
+      "name": "ブラッシュストローク ダークオリーブ",
+      "nameEn": "Brushstroke Dark Olive",
+      "std": "ローデシアン・ブラッシュストローク (実測)",
+      "stdEn": "Rhodesian Brushstroke (measured)",
+      "code": "brush-4",
+      "hex": "#5a5b3b",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-brushstroke", "uniform"],
+        "country": ["rh"]
+      },
+      "note": "グリーンをブラウンに重ね刷りした部分 (実測 14%)。この色が無いとブラウン面が広がりすぎる",
+      "noteEn": "Where green is overprinted on brown (measured 14%). Without this color the brown areas spread too far",
+      "source": "同上"
+    }
+  ]
+}

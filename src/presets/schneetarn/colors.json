@@ -1,0 +1,55 @@
+{
+  "colors": [
+    {
+      "id": "schneetarn-black",
+      "name": "Schneetarn ブラック",
+      "nameEn": "Schneetarn Black",
+      "std": "Schneetarn (実測)",
+      "stdEn": "Schneetarn (measured)",
+      "code": "schneetarn-1",
+      "hex": "#231e1b",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-m84", "uniform"],
+        "country": ["de"]
+      },
+      "note": "独図案の地色スロット (約 22%)",
+      "noteEn": "Ground color slot of the German pattern (about 22%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/schneetarn.jpg 3 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "schneetarn-white",
+      "name": "Schneetarn ホワイト",
+      "nameEn": "Schneetarn White",
+      "std": "Schneetarn (実測)",
+      "stdEn": "Schneetarn (measured)",
+      "code": "schneetarn-2",
+      "hex": "#fefefe",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-m84", "uniform"],
+        "country": ["de"]
+      },
+      "note": "グリーン + レッドブラウン版の統合 (約 54%)",
+      "noteEn": "Merger of the green and red-brown plates (about 54%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/schneetarn.jpg 3 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "schneetarn-olive",
+      "name": "Schneetarn ダークオリーブ",
+      "nameEn": "Schneetarn Dark Olive",
+      "std": "Schneetarn (実測)",
+      "stdEn": "Schneetarn (measured)",
+      "code": "schneetarn-3",
+      "hex": "#405a35",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-m84", "uniform"],
+        "country": ["de"]
+      },
+      "note": "ダークグリーン + ブラック版の統合 (約 25%)",
+      "noteEn": "Merger of the dark green and black plates (about 25%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/schneetarn.jpg 3 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    }
+  ]
+}

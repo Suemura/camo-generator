@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { PRESETS } from "../src/core/camo.js";
 import { COUNTRY_LABEL } from "../src/data/countries";
 import { HUE_LABEL, LIBRARY, USE_LABEL } from "../src/data/palette";
-import { ENV_LABEL, ERA_LABEL, PRESET_GROUPS } from "../src/data/presets-meta";
+import { ENV_LABEL, ERA_LABEL, PRESET_GROUPS, PRESET_META } from "../src/data/presets-meta";
 import { COLOR_ROLE_EN, colorRole } from "../src/i18n/color-roles";
 import type { L10n } from "../src/i18n/types";
 import { LANGS } from "../src/i18n/types";
@@ -30,6 +30,13 @@ describe("色役割名 (color-roles)", () => {
     expect(orphans).toEqual([]);
   });
 
+  // 並行する PR が同じ名前を別々の英語名で足しても、ファイルが分かれているので衝突として現れない
+  it("プリセットごとの colorNames の英語名が、表とほかのプリセットに一致する", () => {
+    for (const [key, m] of Object.entries(PRESET_META))
+      for (const [ja, en] of Object.entries(m.colorNames ?? {}))
+        expect(COLOR_ROLE_EN[ja], `${key}: ${ja}`).toBe(en);
+  });
+
   it("未定義の名前は en でもそのまま返す", () => {
     expect(colorRole("カスタム色", "en")).toBe("カスタム色");
   });
@@ -46,7 +53,14 @@ describe("タグ軸ラベル", () => {
   it.each(Object.entries(COUNTRY_LABEL))("COUNTRY_LABEL.%s", (_k, l) => expectL10n(l));
 });
 
-describe("カラーライブラリ (palette-library.json)", () => {
+describe("カラーライブラリ (palette-library.json と各プリセットの colors.json)", () => {
+  it("id が重複しない", () => {
+    const ids = LIBRARY.map((c) => c.id);
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+  });
+  it("tags.hue が定義済み", () => {
+    expect(LIBRARY.filter((c) => !HUE_LABEL[c.tags.hue]).map((c) => c.id)).toEqual([]);
+  });
   const uses = Array.from(new Set(LIBRARY.flatMap((c) => c.tags.use)));
   it.each(uses)("tags.use %s に USE_LABEL がある", (use) => {
     expect(USE_LABEL[use]).toBeDefined();

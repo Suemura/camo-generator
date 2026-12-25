@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-pla_oceanic90": {
+      "ja": "海洋ウッドランド (中国)",
+      "en": "Oceanic Woodland (China)"
+    }
+  },
+  "colors": [
+    {
+      "id": "pla-oceanic90-off-white",
+      "name": "海洋ウッドランド オフホワイト",
+      "nameEn": "Oceanic Woodland Off White",
+      "std": "海洋ウッドランド (実測)",
+      "stdEn": "Oceanic Woodland (measured)",
+      "code": "pla_oceanic90-1",
+      "hex": "#e1d8d9",
+      "tags": {
+        "hue": "other",
+        "use": ["camo-pla_oceanic90", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "わずかに赤みのある淡い地",
+      "noteEn": "Very pale ground with a slight pink cast",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China32.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "pla-oceanic90-olive-green",
+      "name": "海洋ウッドランド オリーブグリーン",
+      "nameEn": "Oceanic Woodland Olive Green",
+      "std": "海洋ウッドランド (実測)",
+      "stdEn": "Oceanic Woodland (measured)",
+      "code": "pla_oceanic90-2",
+      "hex": "#4b5339",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-pla_oceanic90", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "横へ伸びる丸い舌",
+      "noteEn": "Rounded tongues stretching sideways",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China32.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "pla-oceanic90-blue",
+      "name": "海洋ウッドランド ブルー",
+      "nameEn": "Oceanic Woodland Blue",
+      "std": "海洋ウッドランド (実測)",
+      "stdEn": "Oceanic Woodland (measured)",
+      "code": "pla_oceanic90-3",
+      "hex": "#466374",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-pla_oceanic90", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "くすんだ青の大きな塊",
+      "noteEn": "Large shapes of muted blue",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China32.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "pla-oceanic90-brown-black",
+      "name": "海洋ウッドランド ブラウンブラック",
+      "nameEn": "Oceanic Woodland Brown Black",
+      "std": "海洋ウッドランド (実測)",
+      "stdEn": "Oceanic Woodland (measured)",
+      "code": "pla_oceanic90-4",
+      "hex": "#3f3537",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-pla_oceanic90", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "最上層のうねる帯と丸い斑",
+      "noteEn": "Winding bands and round spots on top",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China32.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

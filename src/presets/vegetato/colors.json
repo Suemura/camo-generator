@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-vegetato": {
+      "ja": "ベジェタート (イタリア)",
+      "en": "Vegetato (Italy)"
+    }
+  },
+  "colors": [
+    {
+      "id": "vegetato-khaki",
+      "name": "ベジェタート カーキ",
+      "nameEn": "Vegetato Khaki",
+      "std": "ベジェタート (実測)",
+      "stdEn": "Vegetato (measured)",
+      "code": "vegetato-1",
+      "hex": "#e1dcc5",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-vegetato", "uniform"],
+        "country": ["it"]
+      },
+      "note": "輪郭のはっきりした明るい塊。最も明るい色",
+      "noteEn": "Bright, crisp-edged patches. Lightest color",
+      "source": "app プリセット実測値 (preset.js)。Wikimedia Commons の布写真「Vegetato.jpg」Public domain (Menelicche) を Lab の k-means (k=4) で分け、領域内部の中央値を採った値 (コマンドは PRESETS.vegetato のコメント)。公的な測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Vegetato.jpg)"
+    },
+    {
+      "id": "vegetato-brown",
+      "name": "ベジェタート ブラウン",
+      "nameEn": "Vegetato Brown",
+      "std": "ベジェタート (実測)",
+      "stdEn": "Vegetato (measured)",
+      "code": "vegetato-2",
+      "hex": "#a17a6a",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-vegetato", "uniform"],
+        "country": ["it"]
+      },
+      "note": "グリーンと食い込み合う赤みの茶",
+      "noteEn": "Reddish brown interlocking with the green",
+      "source": "app プリセット実測値 (preset.js)。Wikimedia Commons の布写真「Vegetato.jpg」Public domain (Menelicche) を Lab の k-means (k=4) で分け、領域内部の中央値を採った値 (コマンドは PRESETS.vegetato のコメント)。公的な測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Vegetato.jpg)"
+    },
+    {
+      "id": "vegetato-green",
+      "name": "ベジェタート グリーン",
+      "nameEn": "Vegetato Green",
+      "std": "ベジェタート (実測)",
+      "stdEn": "Vegetato (measured)",
+      "code": "vegetato-3",
+      "hex": "#959166",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-vegetato", "uniform"],
+        "country": ["it"]
+      },
+      "note": "最大面積のオリーブグリーン",
+      "noteEn": "Olive green. Largest area",
+      "source": "app プリセット実測値 (preset.js)。Wikimedia Commons の布写真「Vegetato.jpg」Public domain (Menelicche) を Lab の k-means (k=4) で分け、領域内部の中央値を採った値 (コマンドは PRESETS.vegetato のコメント)。公的な測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Vegetato.jpg)"
+    },
+    {
+      "id": "vegetato-darkbrown",
+      "name": "ベジェタート ダークブラウン",
+      "nameEn": "Vegetato Dark Brown",
+      "std": "ベジェタート (実測)",
+      "stdEn": "Vegetato (measured)",
+      "code": "vegetato-4",
+      "hex": "#644b5f",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-vegetato", "uniform"],
+        "country": ["it"]
+      },
+      "note": "最後に刷る大きな塊。参照写真では紫がかって写る",
+      "noteEn": "Large patches printed last. Looks purplish in the reference photo",
+      "source": "app プリセット実測値 (preset.js)。Wikimedia Commons の布写真「Vegetato.jpg」Public domain (Menelicche) を Lab の k-means (k=4) で分け、領域内部の中央値を採った値 (コマンドは PRESETS.vegetato のコメント)。公的な測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Vegetato.jpg)"
+    }
+  ]
+}

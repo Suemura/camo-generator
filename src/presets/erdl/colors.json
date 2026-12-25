@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-erdl": {
+      "ja": "ERDL (米国)",
+      "en": "ERDL (US)"
+    }
+  },
+  "colors": [
+    {
+      "id": "erdl-lightgreen",
+      "name": "ERDL ライトグリーン",
+      "nameEn": "ERDL Light Green",
+      "std": "ERDL lowland (実測)",
+      "stdEn": "ERDL lowland (measured)",
+      "code": "erdl-1",
+      "hex": "#778a5d",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-erdl", "uniform"],
+        "country": ["us"]
+      },
+      "note": "緑優勢版 (lowland) の葉のハイライト (約 21%)",
+      "noteEn": "Leaf highlights of the green-dominant (lowland) version (about 21%)",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs refs/private/erdl.png 4 --max-edge=1100 --core=2`。参照画像は Wikimedia Commons「Green-dominant \"lowland\" ERDL camouflage pattern swatch.svg」パブリックドメイン (Illegitimate Barrister) を幅 1608px の PNG にし 1600×700 を切り出したもの。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "erdl-brown",
+      "name": "ERDL ブラウン (lowland)",
+      "nameEn": "ERDL Brown (lowland)",
+      "std": "ERDL lowland (実測)",
+      "stdEn": "ERDL lowland (measured)",
+      "code": "erdl-2",
+      "hex": "#5c5946",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-erdl", "uniform"],
+        "country": ["us"]
+      },
+      "note": "緑優勢版 (lowland) の茶 (約 32%)",
+      "noteEn": "Brown of the green-dominant (lowland) version (about 32%)",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs refs/private/erdl.png 4 --max-edge=1100 --core=2`。参照画像は Wikimedia Commons「Green-dominant \"lowland\" ERDL camouflage pattern swatch.svg」パブリックドメイン (Illegitimate Barrister) を幅 1608px の PNG にし 1600×700 を切り出したもの。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "erdl-green",
+      "name": "ERDL グリーン (lowland)",
+      "nameEn": "ERDL Green (lowland)",
+      "std": "ERDL lowland (実測)",
+      "stdEn": "ERDL lowland (measured)",
+      "code": "erdl-3",
+      "hex": "#4b5e48",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-erdl", "uniform"],
+        "country": ["us"]
+      },
+      "note": "緑優勢版 (lowland) の濃緑 (約 30%)",
+      "noteEn": "Dark green of the green-dominant (lowland) version (about 30%)",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs refs/private/erdl.png 4 --max-edge=1100 --core=2`。参照画像は Wikimedia Commons「Green-dominant \"lowland\" ERDL camouflage pattern swatch.svg」パブリックドメイン (Illegitimate Barrister) を幅 1608px の PNG にし 1600×700 を切り出したもの。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "erdl-black",
+      "name": "ERDL ブラック",
+      "nameEn": "ERDL Black",
+      "std": "ERDL lowland / highland (実測)",
+      "stdEn": "ERDL lowland / highland (measured)",
+      "code": "erdl-4",
+      "hex": "#393d3c",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-erdl", "uniform"],
+        "country": ["us"]
+      },
+      "note": "枝状の黒 (約 17%)。両版で共通",
+      "noteEn": "Branch-like black (about 17%). Shared by both versions",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs refs/private/erdl.png 4 --max-edge=1100 --core=2`。参照画像は Wikimedia Commons「Green-dominant \"lowland\" ERDL camouflage pattern swatch.svg」パブリックドメイン (Illegitimate Barrister) を幅 1608px の PNG にし 1600×700 を切り出したもの。画像はリポジトリに含めない)"
+    }
+  ]
+}

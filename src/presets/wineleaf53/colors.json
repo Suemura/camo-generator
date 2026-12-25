@@ -1,0 +1,112 @@
+{
+  "uses": {
+    "camo-wineleaf53": {
+      "ja": "ワインリーフ (米海兵隊)",
+      "en": "Wine Leaf (USMC)"
+    }
+  },
+  "colors": [
+    {
+      "id": "wineleaf53-palegreen",
+      "name": "ワインリーフ ペールグリーン",
+      "nameEn": "Wine Leaf Pale Green",
+      "std": "ワインリーフ (実測)",
+      "stdEn": "Wine Leaf (measured)",
+      "code": "wineleaf53-1",
+      "hex": "#93966b",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-wineleaf53"],
+        "country": ["us"]
+      },
+      "note": "地の色。葉の隙間に残る",
+      "noteEn": "Ground color, left between the leaves",
+      "source": "app プリセット実測値 (preset.js、参照を 9px のメディアンでならし、色ごとに選んだ点の Lab 値に最も近い版へ画素を分け、緑は葉ごとに 2 色へ振り分けて、輪郭から 5px 以上内側 (細い赤茶は 2px) の中央値を採った。中央の透かしの帯 y 278〜325 は除く)。参照は Camopedia「Usa15.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/8/8e/Usa15.jpg)"
+    },
+    {
+      "id": "wineleaf53-olive",
+      "name": "ワインリーフ オリーブグリーン",
+      "nameEn": "Wine Leaf Olive Green",
+      "std": "ワインリーフ (実測)",
+      "stdEn": "Wine Leaf (measured)",
+      "code": "wineleaf53-2",
+      "hex": "#717e53",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-wineleaf53"],
+        "country": ["us"]
+      },
+      "note": "葉の色。茶の葉の葉脈にも使う",
+      "noteEn": "Leaf color, also used for the midribs of the brown leaves",
+      "source": "app プリセット実測値 (preset.js、参照を 9px のメディアンでならし、色ごとに選んだ点の Lab 値に最も近い版へ画素を分け、緑は葉ごとに 2 色へ振り分けて、輪郭から 5px 以上内側 (細い赤茶は 2px) の中央値を採った。中央の透かしの帯 y 278〜325 は除く)。参照は Camopedia「Usa15.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/8/8e/Usa15.jpg)"
+    },
+    {
+      "id": "wineleaf53-bluegreen",
+      "name": "ワインリーフ ブルーグリーン",
+      "nameEn": "Wine Leaf Blue Green",
+      "std": "ワインリーフ (実測)",
+      "stdEn": "Wine Leaf (measured)",
+      "code": "wineleaf53-3",
+      "hex": "#677b5b",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-wineleaf53"],
+        "country": ["us"]
+      },
+      "note": "葉の色。オリーブグリーンの葉の葉脈にも使う",
+      "noteEn": "Leaf color, also used for the midribs of the olive green leaves",
+      "source": "app プリセット実測値 (preset.js、参照を 9px のメディアンでならし、色ごとに選んだ点の Lab 値に最も近い版へ画素を分け、緑は葉ごとに 2 色へ振り分けて、輪郭から 5px 以上内側 (細い赤茶は 2px) の中央値を採った。中央の透かしの帯 y 278〜325 は除く)。参照は Camopedia「Usa15.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/8/8e/Usa15.jpg)"
+    },
+    {
+      "id": "wineleaf53-darkbrown",
+      "name": "ワインリーフ ダークブラウン",
+      "nameEn": "Wine Leaf Dark Brown",
+      "std": "ワインリーフ (実測)",
+      "stdEn": "Wine Leaf (measured)",
+      "code": "wineleaf53-4",
+      "hex": "#6d6f53",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-wineleaf53"],
+        "country": ["us"]
+      },
+      "note": "葉の色。緑の葉の下に敷かれることが多い",
+      "noteEn": "Leaf color, often lying beneath the green leaves",
+      "source": "app プリセット実測値 (preset.js、参照を 9px のメディアンでならし、色ごとに選んだ点の Lab 値に最も近い版へ画素を分け、緑は葉ごとに 2 色へ振り分けて、輪郭から 5px 以上内側 (細い赤茶は 2px) の中央値を採った。中央の透かしの帯 y 278〜325 は除く)。参照は Camopedia「Usa15.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/8/8e/Usa15.jpg)"
+    },
+    {
+      "id": "wineleaf53-orange",
+      "name": "ワインリーフ オレンジ",
+      "nameEn": "Wine Leaf Orange",
+      "std": "ワインリーフ (実測)",
+      "stdEn": "Wine Leaf (measured)",
+      "code": "wineleaf53-5",
+      "hex": "#a97e44",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-wineleaf53"],
+        "country": ["us"]
+      },
+      "note": "小さな葉の色",
+      "noteEn": "Color of the small leaves",
+      "source": "app プリセット実測値 (preset.js、参照を 9px のメディアンでならし、色ごとに選んだ点の Lab 値に最も近い版へ画素を分け、緑は葉ごとに 2 色へ振り分けて、輪郭から 5px 以上内側 (細い赤茶は 2px) の中央値を採った。中央の透かしの帯 y 278〜325 は除く)。参照は Camopedia「Usa15.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/8/8e/Usa15.jpg)"
+    },
+    {
+      "id": "wineleaf53-redbrown",
+      "name": "ワインリーフ レッドブラウン",
+      "nameEn": "Wine Leaf Red Brown",
+      "std": "ワインリーフ (実測)",
+      "stdEn": "Wine Leaf (measured)",
+      "code": "wineleaf53-6",
+      "hex": "#926a5a",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-wineleaf53"],
+        "country": ["us"]
+      },
+      "note": "小枝の色。ブルーグリーンの葉の葉脈にも使う",
+      "noteEn": "Twig color, also used for the midribs of the blue green leaves",
+      "source": "app プリセット実測値 (preset.js、参照を 9px のメディアンでならし、色ごとに選んだ点の Lab 値に最も近い版へ画素を分け、緑は葉ごとに 2 色へ振り分けて、輪郭から 5px 以上内側 (細い赤茶は 2px) の中央値を採った。中央の透かしの帯 y 278〜325 は除く)。参照は Camopedia「Usa15.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/8/8e/Usa15.jpg)"
+    }
+  ]
+}

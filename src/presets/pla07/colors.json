@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-pla07": {
+      "ja": "07 式",
+      "en": "Type 07"
+    }
+  },
+  "colors": [
+    {
+      "id": "pla07-lgray",
+      "name": "07 式 通用迷彩 ライトグレー",
+      "nameEn": "Type 07 Universal Light Grey",
+      "std": "07 式 (実測)",
+      "stdEn": "Type 07 (measured)",
+      "code": "type07-1",
+      "hex": "#d8d7dc",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-pla07", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "07 式通用迷彩の地色 (約 42%)。他の 3 色との明度差が大きく、遠目のコントラストを作る",
+      "noteEn": "Ground color of Type 07 (PLA) universal camouflage (about 42%). Large lightness gap from the other three colors, creating contrast at a distance",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/pla07.jpg 4 --max-edge=873 --core=2。ブラウンのみ JPEG のリンギングを避けるため筆致内部の中央値で実測。参照画像は Wikimedia Commons 「Type 07 universal.jpg」CC BY-SA 4.0)"
+    },
+    {
+      "id": "pla07-green",
+      "name": "07 式 通用迷彩 グリーン",
+      "nameEn": "Type 07 Universal Green",
+      "std": "07 式 (実測)",
+      "stdEn": "Type 07 (measured)",
+      "code": "type07-2",
+      "hex": "#48594f",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-pla07", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "07 式通用迷彩の主色 (約 36%)。青みのある濃緑",
+      "noteEn": "Main color of Type 07 (PLA) universal camouflage (about 36%). A bluish dark green",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/pla07.jpg 4 --max-edge=873 --core=2。ブラウンのみ JPEG のリンギングを避けるため筆致内部の中央値で実測。参照画像は Wikimedia Commons 「Type 07 universal.jpg」CC BY-SA 4.0)"
+    },
+    {
+      "id": "pla07-brown",
+      "name": "07 式 通用迷彩 ブラウン",
+      "nameEn": "Type 07 Universal Brown",
+      "std": "07 式 (実測)",
+      "stdEn": "Type 07 (measured)",
+      "code": "type07-3",
+      "hex": "#605645",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-pla07", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "07 式通用迷彩の茶 (約 10%)。緑と地色の境界を縫う細い帯として出る暗いオリーブブラウン",
+      "noteEn": "Brown of Type 07 (PLA) universal camouflage (about 10%). A dark olive brown appearing as thin bands stitching the boundary between the green and the ground",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/pla07.jpg 4 --max-edge=873 --core=2。ブラウンのみ JPEG のリンギングを避けるため筆致内部の中央値で実測。参照画像は Wikimedia Commons 「Type 07 universal.jpg」CC BY-SA 4.0)"
+    },
+    {
+      "id": "pla07-black",
+      "name": "07 式 通用迷彩 ブラック",
+      "nameEn": "Type 07 Universal Black",
+      "std": "07 式 (実測)",
+      "stdEn": "Type 07 (measured)",
+      "code": "type07-4",
+      "hex": "#292d30",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-pla07", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "07 式通用迷彩の最暗色 (約 10%)。緑の塊の内側に落ちる",
+      "noteEn": "Darkest color of Type 07 (PLA) universal camouflage (about 10%). Falls inside the green clusters",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/pla07.jpg 4 --max-edge=873 --core=2。ブラウンのみ JPEG のリンギングを避けるため筆致内部の中央値で実測。参照画像は Wikimedia Commons 「Type 07 universal.jpg」CC BY-SA 4.0)"
+    }
+  ]
+}

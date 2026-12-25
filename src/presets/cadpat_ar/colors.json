@@ -1,0 +1,61 @@
+{
+  "uses": {
+    "camo-cadpat_ar": {
+      "ja": "CADPAT AR",
+      "en": "CADPAT AR"
+    }
+  },
+  "colors": [
+    {
+      "id": "cadpat_ar-sand",
+      "name": "CADPAT AR サンド",
+      "nameEn": "CADPAT AR Sand",
+      "std": "CADPAT AR (実測)",
+      "stdEn": "CADPAT AR (measured)",
+      "code": "cadpat_ar-1",
+      "hex": "#b09474",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-cadpat_ar", "uniform"],
+        "country": ["ca"]
+      },
+      "note": "地色。最大面積",
+      "noteEn": "Ground color. Largest area",
+      "source": "app プリセット実測値 (preset.js)。node tools/extract-palette.mjs refs/private/cadpat_ar.jpg 3 --max-edge=600 --median=5 --chroma=3 --core=2。参照は Camopedia「Canada」(Canada6.jpg、権利表記なし、https://www.camopedia.org/index.php/Canada) の布の写真で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "cadpat_ar-mauve",
+      "name": "CADPAT AR モーブブラウン",
+      "nameEn": "CADPAT AR Mauve Brown",
+      "std": "CADPAT AR (実測)",
+      "stdEn": "CADPAT AR (measured)",
+      "code": "cadpat_ar-2",
+      "hex": "#947160",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-cadpat_ar", "uniform"],
+        "country": ["ca"]
+      },
+      "note": "地色と入り組む大きな塊",
+      "noteEn": "Large areas interlocking with the ground color",
+      "source": "app プリセット実測値 (preset.js)。node tools/extract-palette.mjs refs/private/cadpat_ar.jpg 3 --max-edge=600 --median=5 --chroma=3 --core=2。参照は Camopedia「Canada」(Canada6.jpg、権利表記なし、https://www.camopedia.org/index.php/Canada) の布の写真で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "cadpat_ar-dbrown",
+      "name": "CADPAT AR ダークブラウン",
+      "nameEn": "CADPAT AR Dark Brown",
+      "std": "CADPAT AR (実測)",
+      "stdEn": "CADPAT AR (measured)",
+      "code": "cadpat_ar-3",
+      "hex": "#683f2e",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-cadpat_ar", "uniform"],
+        "country": ["ca"]
+      },
+      "note": "2 色の上に散る小片",
+      "noteEn": "Small patches scattered over the other two colors",
+      "source": "app プリセット実測値 (preset.js)。node tools/extract-palette.mjs refs/private/cadpat_ar.jpg 3 --max-edge=600 --median=5 --chroma=3 --core=2。参照は Camopedia「Canada」(Canada6.jpg、権利表記なし、https://www.camopedia.org/index.php/Canada) の布の写真で、測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

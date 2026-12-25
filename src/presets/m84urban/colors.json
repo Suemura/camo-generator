@@ -1,0 +1,55 @@
+{
+  "colors": [
+    {
+      "id": "m84urban-pale",
+      "name": "M/84 アーバン ペールグレー",
+      "nameEn": "M/84 Urban Pale Grey",
+      "std": "M/84 アーバン (実測)",
+      "stdEn": "M/84 Urban (measured)",
+      "code": "m84urban-1",
+      "hex": "#cac1b2",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-m84", "uniform"],
+        "country": ["dk"]
+      },
+      "note": "独図案の地色スロット (約 22%)",
+      "noteEn": "Ground color slot of the German pattern (about 22%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/m84urban.jpg 3 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "m84urban-grey",
+      "name": "M/84 アーバン ミッドグレー",
+      "nameEn": "M/84 Urban Mid Grey",
+      "std": "M/84 アーバン (実測)",
+      "stdEn": "M/84 Urban (measured)",
+      "code": "m84urban-2",
+      "hex": "#817873",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-m84", "uniform"],
+        "country": ["dk"]
+      },
+      "note": "グリーン + レッドブラウン版の統合 (約 54%)",
+      "noteEn": "Merger of the green and red-brown plates (about 54%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/m84urban.jpg 3 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "m84urban-black",
+      "name": "M/84 アーバン ブラック",
+      "nameEn": "M/84 Urban Black",
+      "std": "M/84 アーバン (実測)",
+      "stdEn": "M/84 Urban (measured)",
+      "code": "m84urban-3",
+      "hex": "#211d1a",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-m84", "uniform"],
+        "country": ["dk"]
+      },
+      "note": "ダークグリーン + ブラック版の統合 (約 25%)",
+      "noteEn": "Merger of the dark green and black plates (about 25%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/m84urban.jpg 3 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    }
+  ]
+}

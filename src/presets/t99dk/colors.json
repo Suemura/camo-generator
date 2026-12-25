@@ -1,0 +1,55 @@
+{
+  "colors": [
+    {
+      "id": "t99dk-sage",
+      "name": "T/99 セージグリーン",
+      "nameEn": "T/99 Sage Green",
+      "std": "T/99 (実測)",
+      "stdEn": "T/99 (measured)",
+      "code": "t99dk-1",
+      "hex": "#627864",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-m84", "uniform"],
+        "country": ["dk"]
+      },
+      "note": "独図案の地色スロット (約 22%)",
+      "noteEn": "Ground color slot of the German pattern (about 22%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/t99dk.jpg 3 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "t99dk-offwhite",
+      "name": "T/99 オフホワイト",
+      "nameEn": "T/99 Off White",
+      "std": "T/99 (実測)",
+      "stdEn": "T/99 (measured)",
+      "code": "t99dk-2",
+      "hex": "#e5e4e0",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-m84", "uniform"],
+        "country": ["dk"]
+      },
+      "note": "グリーン + レッドブラウン版の統合 (約 54%)",
+      "noteEn": "Merger of the green and red-brown plates (about 54%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/t99dk.jpg 3 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "t99dk-pink",
+      "name": "T/99 ピンクブラウン",
+      "nameEn": "T/99 Pink Brown",
+      "std": "T/99 (実測)",
+      "stdEn": "T/99 (measured)",
+      "code": "t99dk-3",
+      "hex": "#c48c72",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-m84", "uniform"],
+        "country": ["dk"]
+      },
+      "note": "ダークグリーン + ブラック版の統合 (約 25%)",
+      "noteEn": "Merger of the dark green and black plates (about 25%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/t99dk.jpg 3 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    }
+  ]
+}

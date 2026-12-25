@@ -46,7 +46,7 @@ describe("PRESET_META", () => {
 
 describe("PRESET_STORIES (由来の説明)", () => {
   it("全プリセットに過不足なく説明がある", () => {
-    // 足りないときは src/data/preset-stories.ts に追加する (docs/04-add-preset.md §2)
+    // 足りないときは src/presets/<key>/story.ts を書く (docs/04-add-preset.md §2)
     expect(Object.keys(PRESET_STORIES).sort()).toEqual([...PRESET_KEYS].sort());
   });
 

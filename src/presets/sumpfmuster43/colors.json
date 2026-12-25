@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-sumpfmuster43": {
+      "ja": "ズンプフムスター 43 (ドイツ)",
+      "en": "Sumpfmuster 43 (Germany)"
+    }
+  },
+  "colors": [
+    {
+      "id": "sumpfmuster43-tan",
+      "name": "ズンプフムスター 43 タン",
+      "nameEn": "Sumpfmuster 43 Tan",
+      "std": "ズンプフムスター 43 (実測)",
+      "stdEn": "Sumpfmuster 43 (measured)",
+      "code": "sumpfmuster43-1",
+      "hex": "#a98f64",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-sumpfmuster43", "uniform"],
+        "country": ["de"]
+      },
+      "note": "地色。無地の面と、多角形の縁の帯に出る",
+      "noteEn": "Ground color. Shows as plain areas and as the border band of the polygons",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 3 --core --max-edge=600 --median=7 --chroma=3 --blur=1.5)。参照は Camopedia「Sumpfmuster43.png」(https://www.camopedia.org/images/a/af/Sumpfmuster43.png、実物布地の写真、権利表記なし) から中央の透かしの帯 (y 284〜330) を除いたもので、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "sumpfmuster43-green",
+      "name": "ズンプフムスター 43 グリーン",
+      "nameEn": "Sumpfmuster 43 Green",
+      "std": "ズンプフムスター 43 (実測)",
+      "stdEn": "Sumpfmuster 43 (measured)",
+      "code": "sumpfmuster43-2",
+      "hex": "#8c805a",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-sumpfmuster43", "uniform"],
+        "country": ["de"]
+      },
+      "note": "最大面積の直線多角形と、縁の点。黄色寄りのくすんだ緑",
+      "noteEn": "Straight-edged polygons covering the largest area, plus the border dots. A dull, yellowish green",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 3 --core --max-edge=600 --median=7 --chroma=3 --blur=1.5)。参照は Camopedia「Sumpfmuster43.png」(https://www.camopedia.org/images/a/af/Sumpfmuster43.png、実物布地の写真、権利表記なし) から中央の透かしの帯 (y 284〜330) を除いたもので、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "sumpfmuster43-redbrown",
+      "name": "ズンプフムスター 43 レッドブラウン",
+      "nameEn": "Sumpfmuster 43 Red Brown",
+      "std": "ズンプフムスター 43 (実測)",
+      "stdEn": "Sumpfmuster 43 (measured)",
+      "code": "sumpfmuster43-3",
+      "hex": "#7b5c43",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-sumpfmuster43", "uniform"],
+        "country": ["de"]
+      },
+      "note": "帯の内側に収まる小さめの多角形",
+      "noteEn": "Smaller polygons set inside the border band",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 3 --core --max-edge=600 --median=7 --chroma=3 --blur=1.5)。参照は Camopedia「Sumpfmuster43.png」(https://www.camopedia.org/images/a/af/Sumpfmuster43.png、実物布地の写真、権利表記なし) から中央の透かしの帯 (y 284〜330) を除いたもので、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "sumpfmuster43-darkolive",
+      "name": "ズンプフムスター 43 ダークオリーブ",
+      "nameEn": "Sumpfmuster 43 Dark Olive",
+      "std": "ズンプフムスター 43 (実測)",
+      "stdEn": "Sumpfmuster 43 (measured)",
+      "code": "sumpfmuster43-4",
+      "hex": "#64543a",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-sumpfmuster43", "uniform"],
+        "country": ["de"]
+      },
+      "note": "全面に重なる細い縦線",
+      "noteEn": "Thin vertical strokes over the whole pattern",
+      "source": "app プリセット実測値 (preset.js、細くて k-means では分離しないため、左右 5px より 22% 以上暗い画素の中央値、縦 7px 平均)。参照は Camopedia「Sumpfmuster43.png」(https://www.camopedia.org/images/a/af/Sumpfmuster43.png、実物布地の写真、権利表記なし) から中央の透かしの帯 (y 284〜330) を除いたもので、測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

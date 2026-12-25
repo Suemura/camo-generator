@@ -20,4 +20,4 @@
 
 ## ファイル名
 
-プリセットキー（`src/core/camo.js` の `PRESETS` のキー）と一致させる。`m81` ではなく `woodland`。
+プリセットキー（`src/presets/` のディレクトリ名）と一致させる。`m81` ではなく `woodland`。

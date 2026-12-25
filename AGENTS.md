@@ -8,6 +8,7 @@ Claude Code / Codex 共通の作業規約。実装・コミット・PR の文書
 
 - `src/core/camo.js` は browser / Node 共用の ES module、外部依存ゼロ、JS のまま。型は `camo.d.ts`。生成経路に `Math.random` など非決定要素を持ち込まない。
 - `generate()` の形状（色インデックス）と `toRGBA()` の着色を分離する。パレット変更で形状を変えない。
+- プリセットは 1 件 1 ディレクトリ（`src/presets/<key>/`）。追加時に共有ファイルへ追記しない。全プリセットを列挙するファイルを git に置かない（並行する PR が必ず衝突する）。
 - 大きな `digsrc.js` は動的 import + `registerSources()` を維持する。
 - 状態の正本は URL クエリ。既存の共有 URL との互換性を保つ。
 - UI の色・余白は定義済み `var(--…)` のみ。`_primitives.scss` は生成物で編集禁止。色は `_semantic.scss`、新しい余白は同ファイルの `$static` に定義する。
@@ -42,12 +43,12 @@ Claude Code / Codex 共通の作業規約。実装・コミット・PR の文書
 ドキュメントはソース・テスト・PR・Issue から復元できないものだけを置く。二重管理は必ず食い違い、食い違った時点で読む価値が消える。
 
 - 書かない: 作業報告（「検証した」「不変を確認した」）、日付・Issue / PR 番号つきの時系列ログ、進捗表・フェーズ表、残課題、総数などの数値（「100 色以上」で足りる）、ソースを読めば分かる構造の説明。
-- 置き場所: パラメータの値と根拠は `PRESETS` のコメント。検証したシード・スケール・面積比・性能は PR 本文。残課題は Issue。生成手法の知見（症状 → 原因 → 対策、捨てた案、実測の罠）は `docs/01-tech-verification.md` の該当節に箇条書き 1 つ。カラーライブラリの出典は各エントリの `source`。
+- 置き場所: パラメータの値と根拠は `src/presets/<key>/preset.js` のコメント。検証したシード・スケール・面積比・性能は PR 本文。残課題は Issue。生成手法の知見（症状 → 原因 → 対策、捨てた案、実測の罠）は `docs/01-tech-verification.md` の該当節に箇条書き 1 つ。カラーライブラリの出典は各エントリの `source`。
 - 新しい文書・新しい節を作る前に「既存のどこに 1 行足せば足りるか」を先に問う。変更ログ専用の文書・節は作らない。
 
 ## コマンドと検証
 
-Node.js 22 以上 / pnpm 10。`pnpm install --frozen-lockfile` で依存を導入する。worktree 作成後も必須（prepare が Git hooks と `merge.ours.driver` を設定）。
+Node.js 22 以上 / pnpm 10。`pnpm install --frozen-lockfile` で依存を導入する。worktree 作成後も必須（prepare が Git hooks の設定とプリセット一覧の生成を行う）。
 
 ```bash
 pnpm dev --port 5199

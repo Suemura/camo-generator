@@ -11,8 +11,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { generate, PRESETS, registerSources, toRGBA } from "../src/core/camo.js";
 import * as digsrc from "../src/core/digsrc.js";
+import { generate, PRESETS, registerSources, toRGBA } from "./core.mjs";
 
 registerSources(digsrc);
 

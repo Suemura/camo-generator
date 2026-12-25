@@ -1,0 +1,95 @@
+{
+  "uses": {
+    "camo-6color-desert": {
+      "ja": "6 色デザート (チョコチップ)",
+      "en": "6-color desert (chocolate chip)"
+    }
+  },
+  "colors": [
+    {
+      "id": "dbdu-ltan379",
+      "name": "DBDU ライトタン (Light Tan 379)",
+      "nameEn": "DBDU Light Tan (Light Tan 379)",
+      "std": "DBDU (実測)",
+      "stdEn": "DBDU (measured)",
+      "code": "379",
+      "hex": "#e5d5cd",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-6color-desert"],
+        "country": ["us"]
+      },
+      "note": "6 カラーデザート (DBDU) の「小石」の白。黒で縁取られてブロブ内部に散る",
+      "noteEn": "The white of the \"pebbles\" in 6-Color Desert (DBDU). Outlined in black and scattered inside the blobs",
+      "source": "app プリセット実測値 (preset.js、Wikimedia Commons 参照画像から k-means 抽出)。色番号は Natick color designation (Evaluation of Desert Camouflage Uniforms by Ground Observers, U.S. Army Belvoir RD&E Center / Natick RD&E Center, §2.1 Test Uniforms, https://commons.wikimedia.org/wiki/File:Evaluation_of_Desert_Camouflage_Uniforms_by_Ground_Observers.pdf)"
+    },
+    {
+      "id": "dbdu-tan380",
+      "name": "DBDU ペールタン (Tan 380)",
+      "nameEn": "DBDU Pale Tan (Tan 380)",
+      "std": "DBDU (実測)",
+      "stdEn": "DBDU (measured)",
+      "code": "380",
+      "hex": "#c6b5a4",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-6color-desert"],
+        "country": ["us"]
+      },
+      "note": "6 カラーデザート (DBDU) の地色。参照画像が退色しており Khaki 384 との分離はできていない",
+      "noteEn": "Ground color of 6-Color Desert (DBDU). The reference image is faded, so it could not be separated from Khaki 384",
+      "source": "app プリセット実測値 (preset.js、Wikimedia Commons 参照画像から k-means 抽出)。色番号は Natick color designation (Evaluation of Desert Camouflage Uniforms by Ground Observers, U.S. Army Belvoir RD&E Center / Natick RD&E Center, §2.1 Test Uniforms, https://commons.wikimedia.org/wiki/File:Evaluation_of_Desert_Camouflage_Uniforms_by_Ground_Observers.pdf)"
+    },
+    {
+      "id": "dbdu-lbrown381",
+      "name": "DBDU ライトブラウン (Light Brown 381)",
+      "nameEn": "DBDU Light Brown (Light Brown 381)",
+      "std": "DBDU (実測)",
+      "stdEn": "DBDU (measured)",
+      "code": "381",
+      "hex": "#9a766b",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-6color-desert"],
+        "country": ["us"]
+      },
+      "note": "6 カラーデザート (DBDU) の明るいブラウン。二色のブラウン帯の明色側",
+      "noteEn": "Light brown of 6-Color Desert (DBDU). The lighter of the two brown bands",
+      "source": "app プリセット実測値 (preset.js、Wikimedia Commons 参照画像から k-means 抽出)。色番号は Natick color designation (Evaluation of Desert Camouflage Uniforms by Ground Observers, U.S. Army Belvoir RD&E Center / Natick RD&E Center, §2.1 Test Uniforms, https://commons.wikimedia.org/wiki/File:Evaluation_of_Desert_Camouflage_Uniforms_by_Ground_Observers.pdf)"
+    },
+    {
+      "id": "dbdu-dbrown382",
+      "name": "DBDU ダークブラウン (Dark Brown 382)",
+      "nameEn": "DBDU Dark Brown (Dark Brown 382)",
+      "std": "DBDU (実測)",
+      "stdEn": "DBDU (measured)",
+      "code": "382",
+      "hex": "#704c44",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-6color-desert"],
+        "country": ["us"]
+      },
+      "note": "6 カラーデザート (DBDU) の暗いブラウン。二色のブラウン帯の暗色側",
+      "noteEn": "Dark brown of 6-Color Desert (DBDU). The darker of the two brown bands",
+      "source": "app プリセット実測値 (preset.js、Wikimedia Commons 参照画像から k-means 抽出)。色番号は Natick color designation (Evaluation of Desert Camouflage Uniforms by Ground Observers, U.S. Army Belvoir RD&E Center / Natick RD&E Center, §2.1 Test Uniforms, https://commons.wikimedia.org/wiki/File:Evaluation_of_Desert_Camouflage_Uniforms_by_Ground_Observers.pdf)"
+    },
+    {
+      "id": "dbdu-black383",
+      "name": "DBDU ブラック (Black 383)",
+      "nameEn": "DBDU Black (Black 383)",
+      "std": "DBDU (実測)",
+      "stdEn": "DBDU (measured)",
+      "code": "383",
+      "hex": "#1d1f23",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-6color-desert"],
+        "country": ["us"]
+      },
+      "note": "6 カラーデザート (DBDU) の小石の縁。実物では小石の全周ではなく片側に寄って三日月状に出る",
+      "noteEn": "Pebble outline of 6-Color Desert (DBDU). On the real pattern it appears as a crescent on one side rather than around the whole pebble",
+      "source": "app プリセット実測値 (preset.js、Wikimedia Commons 参照画像から k-means 抽出)。色番号は Natick color designation (Evaluation of Desert Camouflage Uniforms by Ground Observers, U.S. Army Belvoir RD&E Center / Natick RD&E Center, §2.1 Test Uniforms, https://commons.wikimedia.org/wiki/File:Evaluation_of_Desert_Camouflage_Uniforms_by_Ground_Observers.pdf)"
+    }
+  ]
+}

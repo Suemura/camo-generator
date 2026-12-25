@@ -1,0 +1,55 @@
+{
+  "colors": [
+    {
+      "id": "flectar-d-black",
+      "name": "Flectar-D ブラック",
+      "nameEn": "Flectar-D Black",
+      "std": "Flectar-D (実測)",
+      "stdEn": "Flectar-D (measured)",
+      "code": "flectar-d-1",
+      "hex": "#231e1b",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-m84", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "独図案の地色スロット (約 22%)",
+      "noteEn": "Ground color slot of the German pattern (about 22%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/flectar_d.png 3 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "flectar-d-green",
+      "name": "Flectar-D ミッドグリーン",
+      "nameEn": "Flectar-D Mid Green",
+      "std": "Flectar-D (実測)",
+      "stdEn": "Flectar-D (measured)",
+      "code": "flectar-d-2",
+      "hex": "#5c843e",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-m84", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "グリーン + レッドブラウン版の統合 (約 54%)",
+      "noteEn": "Merger of the green and red-brown plates (about 54%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/flectar_d.png 3 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "flectar-d-pale",
+      "name": "Flectar-D ペールイエロー",
+      "nameEn": "Flectar-D Pale Yellow",
+      "std": "Flectar-D (実測)",
+      "stdEn": "Flectar-D (measured)",
+      "code": "flectar-d-3",
+      "hex": "#e2e8ba",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-m84", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "ダークグリーン + ブラック版の統合 (約 25%)",
+      "noteEn": "Merger of the dark green and black plates (about 25%)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/flectar_d.png 3 --core=2。版と色の対応はドイツ配色版 (Commons「Belgian Flecktarn.png」) との画素単位の交差集計で決めた。参照画像は Wikimedia Commons CC BY-SA 4.0 / Skjoldbro。画像はリポジトリに含めない)"
+    }
+  ]
+}

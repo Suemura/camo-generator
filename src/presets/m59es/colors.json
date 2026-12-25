@@ -1,0 +1,163 @@
+{
+  "uses": {
+    "camo-m59es": {
+      "ja": "M59 ロコソ (スペイン)",
+      "en": "M59 Rocoso (Spain)"
+    }
+  },
+  "colors": [
+    {
+      "id": "m59es-tan",
+      "name": "M59 タン",
+      "nameEn": "M59 Tan",
+      "std": "M59 ロコソ (実測)",
+      "stdEn": "M59 Rocoso (measured)",
+      "code": "m59es-1",
+      "hex": "#daaf8e",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-m59es", "uniform"],
+        "country": ["es"]
+      },
+      "note": "地色。最大面積。所々で刷られずに布の白が残る",
+      "noteEn": "Ground color and largest area, with gaps that leave the white cloth bare",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 10 --core=2 --max-edge=600 --median=5 --chroma=3)。参照は Camopedia「Spain4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/a/aa/Spain4.jpg)"
+    },
+    {
+      "id": "m59es-offwhite",
+      "name": "M59 オフホワイト",
+      "nameEn": "M59 Off White",
+      "std": "M59 ロコソ (実測)",
+      "stdEn": "M59 Rocoso (measured)",
+      "code": "m59es-2",
+      "hex": "#fdfbea",
+      "tags": {
+        "hue": "other",
+        "use": ["camo-m59es", "uniform"],
+        "country": ["es"]
+      },
+      "note": "地色を抜いた短い横線と、少数の大きい抜き。布の白",
+      "noteEn": "Short horizontal dashes and a few larger gaps in the ground color. The white of the cloth",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 10 --core=2 --max-edge=600 --median=5 --chroma=3)。参照は Camopedia「Spain4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/a/aa/Spain4.jpg)"
+    },
+    {
+      "id": "m59es-olivegreen",
+      "name": "M59 オリーブグリーン",
+      "nameEn": "M59 Olive Green",
+      "std": "M59 ロコソ (実測)",
+      "stdEn": "M59 Rocoso (measured)",
+      "code": "m59es-3",
+      "hex": "#ada469",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-m59es", "uniform"],
+        "country": ["es"]
+      },
+      "note": "先の尖った小さめの塊。タンの上に刷った緑",
+      "noteEn": "Smaller pointed patches. The green as printed over tan",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 10 --core=2 --max-edge=600 --median=5 --chroma=3)。参照は Camopedia「Spain4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/a/aa/Spain4.jpg)"
+    },
+    {
+      "id": "m59es-lime",
+      "name": "M59 ライム",
+      "nameEn": "M59 Lime",
+      "std": "M59 ロコソ (実測)",
+      "stdEn": "M59 Rocoso (measured)",
+      "code": "m59es-4",
+      "hex": "#cadd6d",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-m59es", "uniform"],
+        "country": ["es"]
+      },
+      "note": "白い抜きに緑が重なった所",
+      "noteEn": "Where the green crosses the white gaps",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 10 --core=2 --max-edge=600 --median=5 --chroma=3)。参照は Camopedia「Spain4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/a/aa/Spain4.jpg)"
+    },
+    {
+      "id": "m59es-redbrown",
+      "name": "M59 レッドブラウン",
+      "nameEn": "M59 Red Brown",
+      "std": "M59 ロコソ (実測)",
+      "stdEn": "M59 Rocoso (measured)",
+      "code": "m59es-5",
+      "hex": "#b07463",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-m59es", "uniform"],
+        "country": ["es"]
+      },
+      "note": "太くつながる塊。タンの上に刷った赤",
+      "noteEn": "Broad connected patches. The red as printed over tan",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 10 --core=2 --max-edge=600 --median=5 --chroma=3)。参照は Camopedia「Spain4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/a/aa/Spain4.jpg)"
+    },
+    {
+      "id": "m59es-orange",
+      "name": "M59 オレンジ",
+      "nameEn": "M59 Orange",
+      "std": "M59 ロコソ (実測)",
+      "stdEn": "M59 Rocoso (measured)",
+      "code": "m59es-6",
+      "hex": "#d67f62",
+      "tags": {
+        "hue": "other",
+        "use": ["camo-m59es", "uniform"],
+        "country": ["es"]
+      },
+      "note": "白い抜きに赤が重なった所",
+      "noteEn": "Where the red crosses the white gaps",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 10 --core=2 --max-edge=600 --median=5 --chroma=3)。参照は Camopedia「Spain4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/a/aa/Spain4.jpg)"
+    },
+    {
+      "id": "m59es-brown",
+      "name": "M59 ブラウン",
+      "nameEn": "M59 Brown",
+      "std": "M59 ロコソ (実測)",
+      "stdEn": "M59 Rocoso (measured)",
+      "code": "m59es-7",
+      "hex": "#a98972",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-m59es", "uniform"],
+        "country": ["es"]
+      },
+      "note": "緑と赤が重なった所。最も狭い部類",
+      "noteEn": "Where green and red overlap. Among the smallest areas",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 1 --median=3 --crop=132,440,14,10 で重なりの内側だけを測定)。参照は Camopedia「Spain4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/a/aa/Spain4.jpg)"
+    },
+    {
+      "id": "m59es-charcoalgreen",
+      "name": "M59 チャコールグリーン",
+      "nameEn": "M59 Charcoal Green",
+      "std": "M59 ロコソ (実測)",
+      "stdEn": "M59 Rocoso (measured)",
+      "code": "m59es-8",
+      "hex": "#767b6e",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-m59es", "uniform"],
+        "country": ["es"]
+      },
+      "note": "指を出す大きな塊。タンの上に刷った黒",
+      "noteEn": "Large fingered patches. The black as printed over tan",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 10 --core=2 --max-edge=600 --median=5 --chroma=3)。参照は Camopedia「Spain4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/a/aa/Spain4.jpg)"
+    },
+    {
+      "id": "m59es-charcoalbrown",
+      "name": "M59 チャコールブラウン",
+      "nameEn": "M59 Charcoal Brown",
+      "std": "M59 ロコソ (実測)",
+      "stdEn": "M59 Rocoso (measured)",
+      "code": "m59es-9",
+      "hex": "#756965",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-m59es", "uniform"],
+        "country": ["es"]
+      },
+      "note": "黒が赤に重なった所",
+      "noteEn": "Where the black crosses the red",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 10 --core=2 --max-edge=600 --median=5 --chroma=3)。参照は Camopedia「Spain4.jpg」(権利表記なし) の布の写真で、測色値ではない。画像はリポジトリに含めない (https://www.camopedia.org/images/a/aa/Spain4.jpg)"
+    }
+  ]
+}

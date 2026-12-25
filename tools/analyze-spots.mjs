@@ -22,8 +22,8 @@
 //   2. clump のスケール追従は「clump 層の塊り比が、clump なし層と同じ割合で scale とともに動くか」で見る。
 //      clump 層だけ塊り比が動かなければ密度場がキャンバス固定になっている
 
-import { generate, PRESETS } from "../src/core/camo.js";
 import { kmeans } from "../src/core/kmeans.js";
+import { generate, PRESETS } from "./core.mjs";
 import { loadRgba } from "./image.mjs";
 
 const WINDOWS = [8, 16, 32, 64, 128];

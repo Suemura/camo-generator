@@ -1,0 +1,44 @@
+{
+  "uses": {
+    "camo-berezka": {
+      "ja": "ベリョースカ (KLMK)",
+      "en": "Berezka (KLMK)"
+    }
+  },
+  "colors": [
+    {
+      "id": "berezka-green",
+      "name": "ベリョースカ グリーン",
+      "nameEn": "Berezka Green",
+      "std": "ベリョースカ (実測)",
+      "stdEn": "Berezka (measured)",
+      "code": "berezka-1",
+      "hex": "#5b7457",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-berezka", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "KLMK オーバーオールの地色 (約 77%)。2 色中の大面積側",
+      "noteEn": "Ground color of the KLMK coverall (about 77%). The larger of the two colors",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/berezka.jpg 2 --blur=2 --core=3。--blur は布地の織り目、--core は輪郭の混色を除くため。参照画像は Wikimedia Commons 「Камуфляж Берёзка.jpg」CC BY-SA 4.0)"
+    },
+    {
+      "id": "berezka-pale",
+      "name": "ベリョースカ ペールグレー",
+      "nameEn": "Berezka Pale Grey",
+      "std": "ベリョースカ (実測)",
+      "stdEn": "Berezka (measured)",
+      "code": "berezka-2",
+      "hex": "#b0b4b6",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-berezka", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "葉形シルエットの明色 (約 23%)。人型の輪郭を破断させる役割で、色で溶け込ませる意図がない",
+      "noteEn": "Light color of the leaf-shaped silhouettes (about 23%). Its role is to break up the human outline, with no intent to blend by color",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/berezka.jpg 2 --blur=2 --core=3。参照画像は Wikimedia Commons 「Камуфляж Берёзка.jpg」CC BY-SA 4.0)"
+    }
+  ]
+}

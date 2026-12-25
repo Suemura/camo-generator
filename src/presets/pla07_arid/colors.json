@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-pla07-arid": {
+      "ja": "07 式 荒漠",
+      "en": "Type 07 Arid"
+    }
+  },
+  "colors": [
+    {
+      "id": "pla07-arid-tan",
+      "name": "07 式 荒漠迷彩 タン",
+      "nameEn": "Type 07 Arid Tan",
+      "std": "07 式 (実測)",
+      "stdEn": "Type 07 (measured)",
+      "code": "type07a-1",
+      "hex": "#976945",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-pla07-arid", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "地色。通用型のライトグレーに対応する",
+      "noteEn": "Ground color. Corresponds to the light grey of the universal pattern",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/pla07_arid.jpg 4 --max-edge=1172 --core=2。参照画像は Wikimedia Commons 「Type 07 arid.jpg」CC BY-SA 4.0 (GTRus)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "pla07-arid-darkbrown",
+      "name": "07 式 荒漠迷彩 ダークブラウン",
+      "nameEn": "Type 07 Arid Dark Brown",
+      "std": "07 式 (実測)",
+      "stdEn": "Type 07 (measured)",
+      "code": "type07a-2",
+      "hex": "#66412f",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-pla07-arid", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "主版の塊。通用型のグリーンに対応する",
+      "noteEn": "Main clusters. Corresponds to the green of the universal pattern",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/pla07_arid.jpg 4 --max-edge=1172 --core=2。参照画像は Wikimedia Commons 「Type 07 arid.jpg」CC BY-SA 4.0 (GTRus)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "pla07-arid-khaki",
+      "name": "07 式 荒漠迷彩 ライトカーキ",
+      "nameEn": "Type 07 Arid Light Khaki",
+      "std": "07 式 (実測)",
+      "stdEn": "Type 07 (measured)",
+      "code": "type07a-3",
+      "hex": "#cfb69a",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-pla07-arid", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "最明色の細い帯。通用型のブラウンに対応し、明度が反転する",
+      "noteEn": "Lightest color, in thin bands. Corresponds to the brown of the universal pattern, with lightness inverted",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/pla07_arid.jpg 4 --max-edge=1172 --core=2。参照画像は Wikimedia Commons 「Type 07 arid.jpg」CC BY-SA 4.0 (GTRus)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "pla07-arid-black",
+      "name": "07 式 荒漠迷彩 ブラック",
+      "nameEn": "Type 07 Arid Black",
+      "std": "07 式 (実測)",
+      "stdEn": "Type 07 (measured)",
+      "code": "type07a-4",
+      "hex": "#2a2b2f",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-pla07-arid", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "最暗色。主版の内側に落ちる",
+      "noteEn": "Darkest color. Falls inside the main clusters",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/pla07_arid.jpg 4 --max-edge=1172 --core=2。参照画像は Wikimedia Commons 「Type 07 arid.jpg」CC BY-SA 4.0 (GTRus)。画像はリポジトリに含めない)"
+    }
+  ]
+}

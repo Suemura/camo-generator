@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-mut16": {
+      "ja": "MUT 16 (スイス)",
+      "en": "MUT 16 (Switzerland)"
+    }
+  },
+  "colors": [
+    {
+      "id": "mut16-tan",
+      "name": "MUT 16 タン",
+      "nameEn": "MUT 16 Tan",
+      "std": "MUT 16 (実測)",
+      "stdEn": "MUT 16 (measured)",
+      "code": "mut16-1",
+      "hex": "#877053",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-mut16", "uniform"],
+        "country": ["ch"]
+      },
+      "note": "4 色のうち最も明るい色",
+      "noteEn": "Lightest of the four colors",
+      "source": "app プリセット実測値 (preset.js)。node tools/extract-palette.mjs refs/private/mut16.jpg 4 --core --max-edge=960 --median=5 --chroma=3。参照は Camopedia「Switzerland」(Swiss14.jpg、権利表記なし、https://www.camopedia.org/index.php/Switzerland) の布の写真で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "mut16-khaki",
+      "name": "MUT 16 カーキブラウン",
+      "nameEn": "MUT 16 Khaki Brown",
+      "std": "MUT 16 (実測)",
+      "stdEn": "MUT 16 (measured)",
+      "code": "mut16-2",
+      "hex": "#67523a",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-mut16", "uniform"],
+        "country": ["ch"]
+      },
+      "note": "縁が縦の鋸歯になる塊",
+      "noteEn": "Patches with upright saw-tooth edges",
+      "source": "app プリセット実測値 (preset.js)。node tools/extract-palette.mjs refs/private/mut16.jpg 4 --core --max-edge=960 --median=5 --chroma=3。参照は Camopedia「Switzerland」(Swiss14.jpg、権利表記なし、https://www.camopedia.org/index.php/Switzerland) の布の写真で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "mut16-brown",
+      "name": "MUT 16 ダークブラウン",
+      "nameEn": "MUT 16 Dark Brown",
+      "std": "MUT 16 (実測)",
+      "stdEn": "MUT 16 (measured)",
+      "code": "mut16-3",
+      "hex": "#372520",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-mut16", "uniform"],
+        "country": ["ch"]
+      },
+      "note": "TAZ 90 の黒に代わる暗い茶",
+      "noteEn": "Dark brown in place of the TAZ 90 black",
+      "source": "app プリセット実測値 (preset.js)。node tools/extract-palette.mjs refs/private/mut16.jpg 4 --core --max-edge=960 --median=5 --chroma=3。参照は Camopedia「Switzerland」(Swiss14.jpg、権利表記なし、https://www.camopedia.org/index.php/Switzerland) の布の写真で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "mut16-green",
+      "name": "MUT 16 グリーン",
+      "nameEn": "MUT 16 Green",
+      "std": "MUT 16 (実測)",
+      "stdEn": "MUT 16 (measured)",
+      "code": "mut16-4",
+      "hex": "#4d522e",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-mut16", "uniform"],
+        "country": ["ch"]
+      },
+      "note": "最上層の、先の丸い腕を伸ばす塊",
+      "noteEn": "Round-tipped branching patches on top",
+      "source": "app プリセット実測値 (preset.js)。node tools/extract-palette.mjs refs/private/mut16.jpg 4 --core --max-edge=960 --median=5 --chroma=3。参照は Camopedia「Switzerland」(Swiss14.jpg、権利表記なし、https://www.camopedia.org/index.php/Switzerland) の布の写真で、測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

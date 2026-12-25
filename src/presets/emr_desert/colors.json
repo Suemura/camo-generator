@@ -1,0 +1,61 @@
+{
+  "uses": {
+    "camo-emr-desert": {
+      "ja": "EMR デザート",
+      "en": "EMR Desert"
+    }
+  },
+  "colors": [
+    {
+      "id": "emr-desert-sand",
+      "name": "EMR デザート サンド",
+      "nameEn": "EMR Desert Sand",
+      "std": "EMR (実測)",
+      "stdEn": "EMR (measured)",
+      "code": "emrd-1",
+      "hex": "#cbb288",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-emr-desert", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "地色。4 色版のカーキに対応する",
+      "noteEn": "Ground color. Corresponds to the khaki of the four-color version",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/emr_desert.png 3 --max-edge=2880 --core=2。参照画像は Wikimedia Commons 「Desert E.M.R. camouflage pattern of the Russian Armed Forces.png」CC0 (Youri BRIAND)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "emr-desert-pinkbrown",
+      "name": "EMR デザート ピンクブラウン",
+      "nameEn": "EMR Desert Pink Brown",
+      "std": "EMR (実測)",
+      "stdEn": "EMR (measured)",
+      "code": "emrd-2",
+      "hex": "#b87f63",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-emr-desert", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "4 色版のダークグリーンに対応する",
+      "noteEn": "Corresponds to the dark green of the four-color version",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/emr_desert.png 3 --max-edge=2880 --core=2。参照画像は Wikimedia Commons 「Desert E.M.R. camouflage pattern of the Russian Armed Forces.png」CC0 (Youri BRIAND)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "emr-desert-brown",
+      "name": "EMR デザート ブラウン",
+      "nameEn": "EMR Desert Brown",
+      "std": "EMR (実測)",
+      "stdEn": "EMR (measured)",
+      "code": "emrd-3",
+      "hex": "#9a6d4e",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-emr-desert", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "4 色版のブラウンとブラックをまとめた 1 色",
+      "noteEn": "One color replacing both the brown and the black of the four-color version",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/emr_desert.png 3 --max-edge=2880 --core=2。参照画像は Wikimedia Commons 「Desert E.M.R. camouflage pattern of the Russian Armed Forces.png」CC0 (Youri BRIAND)。画像はリポジトリに含めない)"
+    }
+  ]
+}

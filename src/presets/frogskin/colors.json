@@ -1,0 +1,95 @@
+{
+  "uses": {
+    "camo-frogskin": {
+      "ja": "フロッグスキン (M1942)",
+      "en": "Frog Skin (M1942)"
+    }
+  },
+  "colors": [
+    {
+      "id": "frogskin-lgreen",
+      "name": "フロッグスキン ライトグリーン",
+      "nameEn": "Frog Skin Light Green",
+      "std": "フロッグスキン (実測)",
+      "stdEn": "Frog Skin (measured)",
+      "code": "m1942-1",
+      "hex": "#93a587",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-frogskin", "uniform"],
+        "country": ["us"]
+      },
+      "note": "M1942 フロッグスキン グリーン面の地色。最大面積を占める淡い緑",
+      "noteEn": "Ground color of the green side of M1942 Frog Skin. A pale green occupying the largest area",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/frogskin.jpg 12 --core=2 --max-edge=610 --blur=2。参照画像は Wikimedia Commons 「Frog Skin camouflage pattern.jpg」CC BY-SA 3.0)"
+    },
+    {
+      "id": "frogskin-lime",
+      "name": "フロッグスキン ライム",
+      "nameEn": "Frog Skin Lime",
+      "std": "フロッグスキン (実測)",
+      "stdEn": "Frog Skin (measured)",
+      "code": "m1942-2",
+      "hex": "#85926c",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-frogskin", "uniform"],
+        "country": ["us"]
+      },
+      "note": "地色の上に大きく広がる二層目の緑。斑点ではなく地の色むらとして刷られる",
+      "noteEn": "Second-layer green spreading widely over the ground color. Printed as mottling of the ground rather than as spots",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/frogskin.jpg 12 --core=2 --max-edge=610 --blur=2。参照画像は Wikimedia Commons 「Frog Skin camouflage pattern.jpg」CC BY-SA 3.0)"
+    },
+    {
+      "id": "frogskin-tan",
+      "name": "フロッグスキン タン",
+      "nameEn": "Frog Skin Tan",
+      "std": "フロッグスキン (実測)",
+      "stdEn": "Frog Skin (measured)",
+      "code": "m1942-3",
+      "hex": "#978d70",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-frogskin", "uniform"],
+        "country": ["us"]
+      },
+      "note": "最小面積の淡い斑。実物では褐色の斑に沿った細い三日月として現れることが多い",
+      "noteEn": "Smallest-area pale spots. On the real pattern they often appear as thin crescents along the brown spots",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/frogskin.jpg 12 --core=2 --max-edge=610 --blur=2。参照画像は Wikimedia Commons 「Frog Skin camouflage pattern.jpg」CC BY-SA 3.0)"
+    },
+    {
+      "id": "frogskin-dgreen",
+      "name": "フロッグスキン ダークグリーン",
+      "nameEn": "Frog Skin Dark Green",
+      "std": "フロッグスキン (実測)",
+      "stdEn": "Frog Skin (measured)",
+      "code": "m1942-4",
+      "hex": "#576b44",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-frogskin", "uniform"],
+        "country": ["us"]
+      },
+      "note": "中サイズの濃緑の斑。ブラウンの斑と接して対になることが多い",
+      "noteEn": "Mid-sized dark green spots. Often paired against the brown spots",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/frogskin.jpg 12 --core=2 --max-edge=610 --blur=2。参照画像は Wikimedia Commons 「Frog Skin camouflage pattern.jpg」CC BY-SA 3.0)"
+    },
+    {
+      "id": "frogskin-brown",
+      "name": "フロッグスキン ブラウン",
+      "nameEn": "Frog Skin Brown",
+      "std": "フロッグスキン (実測)",
+      "stdEn": "Frog Skin (measured)",
+      "code": "m1942-5",
+      "hex": "#7e6043",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-frogskin", "uniform"],
+        "country": ["us"]
+      },
+      "note": "最大の斑で全面積の約 3 割。捺染のロール方向 (布の経方向) に縦長に伸びる",
+      "noteEn": "The largest spots, about 30% of the total area. Elongated along the print roller direction (fabric warp)",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/frogskin.jpg 12 --core=2 --max-edge=610 --blur=2。参照画像は Wikimedia Commons 「Frog Skin camouflage pattern.jpg」CC BY-SA 3.0)"
+    }
+  ]
+}

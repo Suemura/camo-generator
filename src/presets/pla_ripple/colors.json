@@ -1,0 +1,61 @@
+{
+  "uses": {
+    "camo-pla_ripple": {
+      "ja": "ブルーリップル (中国)",
+      "en": "Blue Ripple (China)"
+    }
+  },
+  "colors": [
+    {
+      "id": "pla-ripple-light-grey",
+      "name": "ブルーリップル ライトグレー",
+      "nameEn": "Blue Ripple Light Grey",
+      "std": "ブルーリップル (実測)",
+      "stdEn": "Blue Ripple (measured)",
+      "code": "pla_ripple-1",
+      "hex": "#b4ada0",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-pla_ripple", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "黄みのある灰の地",
+      "noteEn": "Yellowish grey ground",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China62.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "pla-ripple-blue-grey",
+      "name": "ブルーリップル ブルーグレー",
+      "nameEn": "Blue Ripple Blue Grey",
+      "std": "ブルーリップル (実測)",
+      "stdEn": "Blue Ripple (measured)",
+      "code": "pla_ripple-2",
+      "hex": "#636b7b",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-pla_ripple", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "先の尖ったさざ波",
+      "noteEn": "Pointed ripples",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China62.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "pla-ripple-dark-green",
+      "name": "ブルーリップル ダークグリーン",
+      "nameEn": "Blue Ripple Dark Green",
+      "std": "ブルーリップル (実測)",
+      "stdEn": "Blue Ripple (measured)",
+      "code": "pla_ripple-3",
+      "hex": "#4a5147",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-pla_ripple", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "少数の長い筆跡",
+      "noteEn": "A few long strokes",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --core=2 --max-edge=600 --median=5 --chroma=2。参照は Camopedia「China」(https://camopedia.org/index.php/China) の布地写真 China62.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

@@ -844,6 +844,34 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
     },
     sources: [wikipedia("Leibermuster"), camopedia("Germany_(Third_Reich)")],
   },
+  nfp_green: {
+    summary: {
+      ja: "オランダ応用科学研究機構（TNO）と国防省が共同で開発した迷彩。それまで軍が使っていた複数の迷彩を置き換えるために作られ、グリーンはヨーロッパの森林と市街地を想定する。",
+      en: "Developed by the research organisation TNO and the Dutch Ministry of Defence to replace the various patterns the Dutch military had been using. The green version is meant for woods and urban areas in Europe.",
+    },
+    trivia: {
+      ja: "NFP は「Netherlands Fractal Pattern」の略。さまざまな土地の背景写真をもとに設計され、開発には 10 年以上かかった。他国の迷彩と見分けがつくことも、選定の条件だった。",
+      en: "NFP stands for “Netherlands Fractal Pattern”. It was designed from photographs of many kinds of terrain and took more than ten years to develop. Being distinct from other countries' patterns was one of the selection criteria.",
+    },
+    sources: [wikipedia("Netherlands_Fractal_Pattern")],
+  },
+  nfp_navy: {
+    summary: {
+      ja: "NFP のうち、艦艇で働く要員のための配色。ベルギー海軍も 2021 年からオランダの被服計画に加わり、同じ迷彩を採用した。",
+      en: "The NFP color scheme for personnel serving aboard ships. The Belgian Navy joined the Dutch clothing project in 2021 and adopted the same pattern.",
+    },
+    trivia: {
+      ja: "オランダ国防省が公開した見本を重ねると、斑の形と位置はグリーンとほぼ一致し、違うのは色だけ。グリーンでは目立たない灰茶の小斑が、こちらでは明るいベージュになっている。",
+      en: "In the swatches published by the Dutch Ministry of Defence, the specks line up almost exactly with the green version; only the colors differ. The grey-brown specks that barely show in green become a bright beige here.",
+    },
+    sources: [
+      wikipedia("Netherlands_Fractal_Pattern"),
+      {
+        label: "Wikimedia Commons",
+        url: "https://commons.wikimedia.org/wiki/File:M19_NFP_Blue_-_Dutch_pattern.jpg",
+      },
+    ],
+  },
 };
 
 /** 関連する迷彩の組 (原型と派生、配色違い、置き換え、強い影響)。どちらの詳細画面にも互いを出すので片方向だけ書く */
@@ -907,6 +935,7 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["abu", "ocp"],
   ["splinter", "sumpfmuster43"],
   ["leibermuster45", "taz83"],
+  ["nfp_green", "nfp_navy"],
 ];
 
 export function relatedPresets(key: PresetKey): PresetKey[] {

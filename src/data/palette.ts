@@ -131,6 +131,7 @@ export const USE_LABEL: Record<string, L10n> = {
   },
   "camo-cce": { ja: "CCE (フランス)", en: "CCE (France)" },
   "camo-jasdf_digital": { ja: "空自デジタル迷彩", en: "JASDF Digital" },
+  "camo-nfp": { ja: "NFP (オランダ)", en: "NFP (Netherlands)" },
   "camo-m98no": { ja: "M/98 (ノルウェー)", en: "M/98 (Norway)" },
 };
 

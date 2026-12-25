@@ -68,11 +68,13 @@ export type PresetKey =
   | "sumpfmuster43"
   | "darah64"
   | "m98no"
-  | "leibermuster45";
+  | "leibermuster45"
+  | "nfp_green"
+  | "nfp_navy";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "cells" | "rain" | "grid" | "worm" | "layered" | "vine" | "drip";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "cells" | "rain" | "grid" | "worm" | "layered" | "vine" | "drip" | "mottle";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;

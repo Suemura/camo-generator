@@ -36,7 +36,7 @@ Every preset is *inspired by* the characteristics of a real pattern. None is a r
 | Woodland | Woodland (M81) / ERDL (US, lowland and highland) / Vegetato (Italy) / wz. 93 Pantera (Poland) / CCE (France) / Australian DPCU (Auscam) / TAZ 83 Alpenflage (Switzerland) / JGSDF Type 2 (Japan) / Frog Skin (jungle side) / DPM (UK) / Flecktarn (Germany) / M/84 (Denmark) / Flectar-D (Russia) / M05 woodland (Finland) / Telo mimetico (Italy) / Erbsentarn M57 (Austria) / Plane tree pattern, summer side (Germany, 1937) / Erbsenmuster 44 (Germany) |
 | Desert | 3-Color Desert (DCU) / 6-Color Desert (DBDU) / Frog Skin (beach side) / Desert DPM (UK) / Wüstentarn (Germany) / Tibetarn (China) / Arid Flecktarn / M/01 and T/99 (Denmark) |
 | Digital | MARPAT (woodland and desert) / AOR1 / AOR2 / UCP / CADPAT (Canada) / Type 07 Universal, Ocean, Arid, Woodland, and Urban (China) / EMR (standard and desert, Russia) / NWU Type I (US Navy) / MM-14 (Ukraine) / Granite B (South Korea) / JASDF Digital (Japan) / M-MDU-10 (Serbia) |
-| Stroke | Tigerstripe / Rhodesian Brushstroke / Lizard TAP47 (France) / Strichtarn (East Germany) |
+| Stroke | Tigerstripe / Rhodesian Brushstroke / Lizard TAP47 (France) / Strichtarn (East Germany) / wz. 68 Moro (Poland) |
 | Geometric / linear | Splinter (Germany) / M90 (Sweden) / Desert Night Camouflage (US) |
 | Other | MultiCam / OCP (Scorpion W2, US) / MTP (UK) / Berezka KLMK (Soviet Union) / TTsMKK (Soviet Union, 1944) / Schneetarn (snow) / M/84 Urban / M05 snow (Finland) / wz. 89 Puma (Poland) |
 
@@ -53,6 +53,7 @@ The generator uses a different method depending on what characterizes each patte
 | Shard merging | Merges a distorted triangle mesh into bent bands and large patches | M90 |
 | Scale partition | Divides the plane into rounded scales around unevenly spaced points, separated by a light mesh | wz. 89 Puma |
 | Rain strokes | Scatters short, thin vertical dashes along columns | Strichtarn |
+| Worm stripes | Stretches evenly spaced noise vertically into short stripes that join and fork | wz. 68 Moro |
 | Grid with dropouts | Breaks up a uniform grid with dark blotches | Desert Night Camouflage |
 | Layered gradients | Places brushstroke-like shapes over a smoothly shifting ground | MultiCam, OCP, MTP, Telo mimetico (flat colors) |
 

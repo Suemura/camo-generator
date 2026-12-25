@@ -5636,5 +5636,39 @@
     "note": "鱗を区切る明るい網目",
     "noteEn": "The light mesh between the scales",
     "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/puma89.jpg 2 --core=2 --max-edge=960 --blur=3 --flatten=200)。参照は Wikimedia Commons の布写真「Kamuflaż wz. 89 \"Puma\".jpg」(MAx 92、CC BY-SA 3.0) で、公的な測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Kamufla%C5%BC_wz._89_%22Puma%22.jpg)"
+  },
+  {
+    "id": "moro68-greygreen",
+    "name": "wz.68 Moro グレーグリーン",
+    "nameEn": "wz. 68 Moro Grey Green",
+    "std": "wz.68 Moro (実測)",
+    "stdEn": "wz. 68 Moro (measured)",
+    "code": "moro68-1",
+    "hex": "#c3c2b7",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-moro68", "uniform"],
+      "country": ["pl"]
+    },
+    "note": "陸軍版の地色。最大面積。緑みの弱い明るい灰色",
+    "noteEn": "Ground color of the army version, with the largest area. A light grey with a faint green tint",
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/moro68_2.jpg の x140 y330 幅440 高250 を切り出し、node tools/extract-palette.mjs <切り出し> 2 --max-edge=600 --core=1)。参照は Camopedia「Poland」の布地写真 Poland19.jpg (https://www.camopedia.org/index.php/Poland) で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "moro68-darkgrey",
+    "name": "wz.68 Moro ダークグレー",
+    "nameEn": "wz. 68 Moro Dark Grey",
+    "std": "wz.68 Moro (実測)",
+    "stdEn": "wz. 68 Moro (measured)",
+    "code": "moro68-2",
+    "hex": "#626359",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-moro68", "uniform"],
+      "country": ["pl"]
+    },
+    "note": "虫食い状の短線。暗緑と書く資料もある",
+    "noteEn": "Worm-like short lines. Some sources call it dark green",
+    "source": "app プリセット実測値 (src/core/camo.js、refs/private/moro68_2.jpg の x140 y330 幅440 高250 を切り出し、node tools/extract-palette.mjs <切り出し> 2 --max-edge=600 --core=1)。参照は Camopedia「Poland」の布地写真 Poland19.jpg (https://www.camopedia.org/index.php/Poland) で、測色値ではない。画像はリポジトリに含めない"
   }
 ]

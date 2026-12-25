@@ -3183,6 +3183,144 @@ export function genGrid(w, h, seed, scale, P, opt={}){
   return {type:'grid', w, h, index, grid:{gw, gh, cellPx: w/gw, cellColor: grid}};
 }
 
+/* ================= 虫食い縞図案 (genWorm、wz.68 Moro 系) ================= */
+// ポーランドの wz.68 Moro: 明るい地に、虫食い状の暗い短線が一方向へ密に並ぶ 2 色図案。
+// 実物で見える特徴と、それを担う仕組み (長さの単位は縞の間隔 = 1 ピッチ):
+//   - 縞は平行だが周期はすぐに乱れ、端が隣とつながったり二股に分かれたりする
+//     → 白色ノイズを横方向だけ帯域制限 (細い山 − 広い山) し、縦方向に len だけ引き伸ばして閾値で切る。
+//       帯域が 1 つに絞られた場は縞の間隔がそろい、縞のずれる所が連結と分岐になる。
+//       genWoodland / genDigital (退役) の fbm 閾値は幅の違う成分が混ざるのでこの形にならない
+//   - 線の縁は数珠のようにこぶ立ち、線の間に小さな点、線の中に小さな穴が散る
+//     → 向きを持たない細かい帯域のノイズ (lump) を rough の強さで足す
+//   - 線の向きは場所ごとに少し傾き、ゆるく波打つ → 低周波ノイズで横へずらして読む (sway / wave)。
+//     横方向の波長を縦の 2 倍に取るのは、ずらし量が横に急変すると縞の間隔が伸び縮みして太い塊ができるため
+// 場は 1 ピッチ = WORM_CELLS セルの格子で作り、画素へは 2 次 B スプラインで補間する。格子はピッチ数
+// (wormGrid) だけで決まるので、768px のプレビューと大きな書き出しで形が変わらず、輪郭も階段化しない。
+// 四則演算と平方根しか使わない (Math.sin などはエンジンによって末尾の桁が違い得る)。opt.baseMax は参照しない
+const WORM_CELLS = 8;
+const WORM_MIN_PX = 4;      // 1 ピッチの下限 (線幅が約 2px)。これより細かいと線が画素ノイズに潰れる
+const WORM_EDGE = 768;      // 格子を決める基準の長辺。src/components/Preview.tsx の PREVIEW_EDGE と同じ値にする
+// 縞の本数 (横 nx / 縦 ny)。書き出しの画素数から直接決めると、プレビュー寸法の丸めだけで ny が 1 ずれ、
+// 別の絵になることがある。そこで src/lib/generate.ts の previewSize と同じ式で長辺を WORM_EDGE に縮め、
+// その寸法から決める。細かさの下限もこの寸法で見るので、上限に当たる scale でもプレビューと一致する。
+// 絵が一致しないことがある条件:
+//   - 長辺が WORM_EDGE 未満の画像どうし、またはそれと大きい画像。192px の粗いプレビューは ×1 でも本数の上限に当たる
+//   - 縦横比が 12:1 を超える (previewSize が短辺を 64px に引き上げ、プレビューの縦横比自体が変わる)
+//   - 書き出しを長辺 2048px に縮めた共有画像。2 回丸めるので、WORM_EDGE に縮めた短辺が 1px ずれ、かつ本数の
+//     四捨五入もまたぐと 1 本ずれる。UI の用紙・生地では Letter (短辺 593.45) だけが当たり、多くの scale でずれる
+export function wormGrid(w, h, scale, P){
+  const k = Math.min(1, WORM_EDGE / Math.max(w, h));
+  const cw = Math.max(1, Math.round(w*k)), ch = Math.max(1, Math.round(h*k));
+  const nx = Math.max(2, Math.round(Math.min(512*scale/P.pitch, cw/WORM_MIN_PX)));
+  return {nx, ny: Math.max(2, Math.round(nx*ch/cw))};
+}
+// 半径 r セル、総和 1 の釣鐘形 (1-t^2)^3
+function wormKernel(r){
+  const n = Math.ceil(r) - 1, k = new Float32Array(2*n+1);
+  let s = 0;
+  for(let i=-n;i<=n;i++){ const t = 1 - (i/r)*(i/r); k[i+n] = t*t*t; s += k[i+n]; }
+  for(let i=0;i<k.length;i++) k[i] /= s;
+  return k;
+}
+// 周期境界の 1 次元畳み込み (縦 / 横)
+function wormBlur(src, W, H, r, vertical){
+  const k = wormKernel(r), n = k.length >> 1, dst = new Float32Array(W*H);
+  if(vertical){
+    for(let y=0;y<H;y++) for(let i=-n;i<=n;i++){
+      const a = y*W, b = wrapI(y+i, H)*W, c = k[i+n];
+      for(let x=0;x<W;x++) dst[a+x] += c * src[b+x];
+    }
+  } else {
+    const line = new Float32Array(W + 2*n);
+    for(let y=0;y<H;y++){
+      for(let x=-n;x<W+n;x++) line[x+n] = src[y*W + wrapI(x, W)];
+      for(let x=0;x<W;x++){
+        let s = 0;
+        for(let i=0;i<k.length;i++) s += k[i] * line[x+i];
+        dst[y*W+x] = s;
+      }
+    }
+  }
+  return dst;
+}
+// a − b を標準偏差 1 にそろえる
+function wormBand(a, b){
+  let s = 0;
+  for(let i=0;i<a.length;i++){ a[i] -= b[i]; s += a[i]*a[i]; }
+  s = Math.sqrt(s / a.length) || 1;
+  for(let i=0;i<a.length;i++) a[i] /= s;
+  return a;
+}
+// 閾値の両側それぞれで、min セル未満の孤立した点を反対側へ倒す (画素化したとき 1px の砂粒になる)
+function wormDespeckle(f, W, H, thr, min){
+  const seen = new Uint8Array(f.length), list = [];
+  for(let s=0;s<f.length;s++){
+    if(seen[s]) continue;
+    const on = f[s] > thr;
+    list.length = 0; list.push(s); seen[s] = 1;
+    for(let q=0;q<list.length;q++){
+      const i = list[q], x = i % W, y = (i-x)/W;
+      for(let d=0;d<4;d++){
+        const j = d === 0 ? y*W + wrapI(x+1, W) : d === 1 ? y*W + wrapI(x-1, W)
+                : d === 2 ? wrapI(y+1, H)*W + x : wrapI(y-1, H)*W + x;
+        if(!seen[j] && f[j] > thr === on){ seen[j] = 1; list.push(j); }
+      }
+    }
+    if(list.length < min) for(const i of list) f[i] = on ? thr - 0.1 : thr + 0.1;
+  }
+}
+export function genWorm(w, h, seed, scale, P, opt={}){
+  const wrap = opt.tileable !== false;
+  const progress = typeof opt.progress === 'function' ? opt.progress : null;
+  // ピッチ数はキャンバスを厳密に割り切る (トーラス上で縞が閉じる)
+  const q = WORM_CELLS, {nx, ny} = wormGrid(w, h, scale, P);
+  // 非タイル生成では周囲に余白 M セルを足して作り、畳み込みの回り込みが画面に入らないようにする
+  const M = wrap ? 0 : Math.ceil(q * (Math.max(P.len, P.wide, 2*P.lump) + P.sway/2)) + 2;
+  const gw = nx*q, gh = ny*q, W = gw + 2*M, H = gh + 2*M;
+  const noise = salt => {
+    const f = new Float32Array(W*H);
+    for(let y=0,i=0;y<H;y++) for(let x=0;x<W;x++,i++) f[i] = hash2(x-M, y-M, seed ^ salt) - 0.5;
+    return f;
+  };
+  const strip = wormBlur(noise(0x51f3), W, H, P.len*q, true);
+  const field = wormBand(wormBlur(strip, W, H, P.line*q, false), wormBlur(strip, W, H, P.wide*q, false));
+  if(progress) progress(0.3);
+  const grain = noise(0x2b7d);
+  const iso = r => wormBlur(wormBlur(grain, W, H, r, true), W, H, r, false);
+  const lump = wormBand(iso(P.lump*q), iso(2*P.lump*q));
+  for(let i=0;i<field.length;i++) field[i] += P.rough * lump[i];
+  if(progress) progress(0.6);
+  // 面積比は分位点で合わせる (シードで振れない)
+  const thr = quantile(field, 1 - P.dark);
+  wormDespeckle(field, W, H, thr, P.minCells);
+  if(progress) progress(0.7);
+  // ずらしは波長の違う 2 段の平均。1 段だと格子の行にそろって折れ目が並び、横の帯に見える
+  const bends = [1, 1.6].map((m, i) => ({
+    nx: Math.max(2, Math.round(nx / (2*m*P.wave))), ny: Math.max(2, Math.round(ny / (m*P.wave))), seed: seed ^ (0x77a1 + i)}));
+  const bend = (u, v) => {
+    let s = 0;
+    for(const b of bends) s += wrap ? pvnoise(u*b.nx, v*b.ny, b.nx, b.ny, b.seed) : vnoise(u*b.nx, v*b.ny, b.seed);
+    return (s/2 - 0.5) * P.sway * q;
+  };
+  const out = new Uint8Array(w*h), row = new Float32Array(W);   // 0 = 地色
+  const at = wrap ? wrapI : (v, n) => v < 0 ? 0 : v >= n ? n-1 : v;
+  for(let y=0;y<h;y++){
+    const v = (y + 0.5) / h, gy = v*gh - 0.5 + M, iy = Math.floor(gy + 0.5), fy = gy - iy;
+    const a0 = 0.5*(0.5-fy)*(0.5-fy), a2 = 0.5*(0.5+fy)*(0.5+fy), a1 = 1 - a0 - a2;
+    const r0 = at(iy-1, H)*W, r1 = at(iy, H)*W, r2 = at(iy+1, H)*W;
+    for(let x=0;x<W;x++) row[x] = a0*field[r0+x] + a1*field[r1+x] + a2*field[r2+x];
+    for(let x=0;x<w;x++){
+      const u = (x + 0.5) / w;
+      const gx = u*gw - 0.5 + M + bend(u, v), ix = Math.floor(gx + 0.5), fx = gx - ix;
+      const b0 = 0.5*(0.5-fx)*(0.5-fx), b2 = 0.5*(0.5+fx)*(0.5+fx);
+      if(b0*row[at(ix-1, W)] + (1-b0-b2)*row[at(ix, W)] + b2*row[at(ix+1, W)] > thr) out[y*w+x] = 1;
+    }
+    if(progress && (y & 63) === 63) progress(0.7 + 0.3*y/h);
+  }
+  if(progress) progress(1);
+  return {type:'worm', w, h, index: out};
+}
+
 /* ================= 多層グラデーション (マルチカム系) ================= */
 // 実物の識別点は「輪郭はくっきり、面の中は無段階に色が移る」こと。離散色の帯では階調が等高線に見えるため、
 // index の n 以上を「2 色の中間」に割り当てて階調を表す: 組 (lo < hi) を辞書順に並べ、各組 BLEND_STEPS 段。
@@ -5448,6 +5586,21 @@ export const PRESETS = {
     // 織り目の明暗が 2 色の差より大きく、ぼかさないと織り目の明部と暗部に割れる
     colors:[{name:'ダークグリーン', hex:'#726c59'}, {name:'ライトカーキ', hex:'#928869'}],
   },
+  // wz.68 Moro 風 (ポーランド陸軍、通称 worm)。細かい虫食い状の短線が全面を埋める 2 色図案。識別点:
+  //   - 短線は縦 (布の経糸方向) にそろい、少し波打ち、所々で隣とつながったり二股に分かれたりする
+  //   - 線と地の幅がほぼ等しく、濃淡の差も小さいので、遠目には無地に見える
+  // 寸法の単位はピッチ (縞の間隔)。線幅・線の長さ・面積比は接写 (Commons の Nadruk MORA WP WLąd、1 ピッチ約 37px) と
+  // 布の全体写真 (Camopedia の Poland19、1 ピッチ約 6px) の 2 値化で測った値に合わせた。暗色の面積比は 2 枚とも 0.40〜0.42。
+  // どちらの写真にも物差しが無いため、512px あたりの本数 (pitch) は図案の読みやすさで決めている
+  moro68: {
+    name:'wz.68 Moro 風 (ポーランド)', kind:'worm', ref:'moro68',
+    // 実測: refs/private/moro68_2.jpg の x140 y330 幅440 高250 (透かしと縫い目を避けた範囲) を切り出し、
+    // node tools/extract-palette.mjs <切り出し> 2 --max-edge=600 --core=1
+    // 陸軍版の色は「灰緑の地に暗灰 / 暗緑の斑」と説明され (Camopedia、Spider's Web)、この写真と合う。
+    // 接写は全体が青く転び、同じ撮影者の空軍・海軍版でも黒が灰色に浮くので、色の根拠にしない
+    colors:[{name:'グレーグリーン', hex:'#c3c2b7'}, {name:'ダークグレー', hex:'#626359'}],
+    pitch:10, dark:.42, line:.43, wide:1.3, len:.95, lump:.3, rough:.64, minCells:5, sway:2.6, wave:5,
+  },
 };
 
 /* ================= 生成入口 ================= */
@@ -5464,6 +5617,7 @@ export function generate(key, w, h, seed, scale, opt={}){
     case 'cells':  return genCells(w, h, seed, scale, P, opt);
     case 'rain':   return genRain(w, h, seed, scale, P, opt);
     case 'grid':   return genGrid(w, h, seed, scale, P, opt);
+    case 'worm':   return genWorm(w, h, seed, scale, P, opt);
     case 'layered': return genLayered(w, h, seed, scale, P, opt);
     default: throw new Error('unknown kind: ' + P.kind);
   }

@@ -54,11 +54,12 @@ export type PresetKey =
   | "multicam"
   | "ocp"
   | "mtp"
-  | "telo_mimetico";
+  | "telo_mimetico"
+  | "leibermuster45";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "rain" | "grid" | "layered";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "rain" | "grid" | "layered" | "drip";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;
@@ -91,6 +92,7 @@ export function registerSources(mod: {
 export function hasSources(key: PresetKey): boolean;
 export function generate(key: PresetKey, w: number, h: number, seed: number, scale: number, opt?: GenerateOptions): GenResult;
 /** 斑点配置エンジン本体。テストで P.dots など単一の knob を外した出力と比較する用途に公開している */
+export function genDrip(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 export function genGrowth(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 export function genSpots(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 /** 2 色 lo < hi の中間を表す index (step 1..11、大きいほど hi 寄り)。n = 色数 (7 以下) */

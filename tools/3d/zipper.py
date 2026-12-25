@@ -109,8 +109,8 @@ def bartack(B, a, b, n, width=0.0022, pitch=0.0011):
     s = unit(np.cross(n, b - a)) * width / 2
     p = a + (b - a) * np.linspace(0, 1, k + 1)[:, None] + s * np.where(np.arange(k + 1) % 2, 1, -1)[:, None]
     for q, r in zip(p, p[1:]):
-        l = np.linalg.norm(r - q)
-        B.stitches(np.array([q, r + (r - q) * 0.01]), np.array([n, n]), pitch=l, dash=l * 0.98, width=0.0007)
+        l = np.linalg.norm(r - q)  # stitches は 0.2 ピッチ目から縫い始めるので、その分手前から渡す
+        B.stitches(np.array([q - (r - q) * 0.2, r]), np.array([n, n]), pitch=l, dash=l * 0.98, width=0.0007)
 
 
 def box_x(B, F, l, w, h):

@@ -411,7 +411,7 @@ def backpack(out):
         P = smooth(P, 4)
         a = np.array([sx, np.interp(-0.253, -zs, P[:, 1]), 0.253])
         t = P[12] - P[4]
-        box_x(B, frame(a, t, [0, t[2], -t[1]] if t[2] < 0 else front), 0.018, 0.0205, 0.0019)
+        box_x(B, frame(a, t, [0, t[2], -t[1]]), 0.018, 0.0205, 0.0019)
         zc = FLAP_Z - 0.034
         zs = np.linspace(zc - 0.018, 0.022, 50)
         Q = np.array([hit((sx, -0.7, z), (0, 1, 0), (1,))[0] for z in zs])

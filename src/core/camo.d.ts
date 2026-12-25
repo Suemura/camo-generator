@@ -89,7 +89,10 @@ export type PresetKey =
   | "mitchell53"
   | "m2008tr"
   | "wavepat"
-  | "m64pt";
+  | "m64pt"
+  | "taz90"
+  | "taz07"
+  | "mut16";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
@@ -134,6 +137,14 @@ export function generate(key: PresetKey, w: number, h: number, seed: number, sca
 export function cellGrid(w: number, h: number, scale: number, P: Preset): { gw: number; gh: number };
 /** 斑点配置エンジン本体。テストで P.dots など単一の knob を外した出力と比較する用途に公開している */
 export function genGrowth(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
+/** genLayered の saw の歯の長さ。テストで周期を確かめるために公開する */
+export function sawTooth(
+  len: [number, number],
+  nx: number,
+  ny: number,
+  seed: number,
+  wrap: boolean,
+): (t: number, v: number) => number;
 /** 成長系の層 flow が使う流れの角度の場 (セル座標 → ラジアン、右上がりが正)。gw×gh のトーラス上で連続 */
 export function flowField(
   F: { angle?: number; sway?: number; waves?: number } | undefined,

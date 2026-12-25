@@ -4398,6 +4398,15 @@ function printGlint(out, w, h, u, G, f, wrap, px, view){
 }
 
 const LAYER_GRID_MAX = 1536;
+// genLayered の saw が使う歯の長さ (du)。t は歯の並び (1 で 1 本)、v は縦の区画。1 本の中では先端が最も長い三角形になる。
+// 長さは歯 1 本ごとに変え、縦には滑らかに変える (上下に離れた塊で同じ歯並びを繰り返さない)。wrap なら横 nx 本・縦 ny 区画で繰り返す
+export function sawTooth([lo, hi], nx, ny, seed, wrap){
+  const size = (i, j) => hash2(wrap ? wrapI(i, nx) : i, wrap ? wrapI(j, ny) : j, seed);
+  return (t, v) => {
+    const t0 = Math.floor(t), v0 = Math.floor(v), b = sstep(0, 1, v-v0), tip = 1 - Math.abs(2*(t-t0) - 1);
+    return tip*(lo + (hi-lo)*(size(t0, v0)*(1-b) + size(t0, v0+1)*b));
+  };
+}
 export function genLayered(w, h, seed, scale, P, opt={}){
   const wrap = opt.tileable !== false;
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
@@ -4678,6 +4687,31 @@ export function genLayered(w, h, seed, scale, P, opt={}){
     }
     return o;
   };
+  // 縦の鋸歯 (saw: [{dir, len, pitch, gate}])。塊の上の縁 (dir:-1) か下の縁 (dir:1) から、縦に尖った歯を並べて伸ばす (スイスの TAZ 90 系)。
+  // 塊を列ごとに違う長さ e だけ縦へずらし、元の塊と合わせる。ずらす向きに面した縁だけが歯になり、反対側と縦の縁は滑らかなまま残る。
+  // len: 歯の長さの範囲、pitch: 歯の間隔 (du)、gate: [a, b] は歯が出る場所。大きな場が a 以下の所では歯が無く、b 以上で len いっぱい。
+  // 輪郭を丸めた後に掛ける (先に掛けると歯が丸まって消える)。歯が描画格子より細かくなる高スケールや、基準寸法が小さい画像では dryK で弱めて消す
+  const sawEdge = (E, S, salt) => {
+    let f = E;
+    S.forEach((T, ti) => {
+      const nx = Math.max(2, Math.round(W/T.pitch)), ny = Math.max(2, Math.round(H/170)), tooth = sawTooth(T.len, nx, ny, seed ^ (salt + ti*0x101), wrap);
+      // 版の刻み (0x10) と重ならないよう、2 つの場の種は 8 だけ離す
+      const gate = noise(330, 250, 0xd1 + salt + ti*0x101), lean = noise(T.pitch*3.2, 420, 0xd9 + salt + ti*0x101);
+      const o = f.slice();
+      for(let j=0;j<gh;j++){
+        for(let i=0;i<gw;i++){
+          const k = j*gw+i, g = sstep(T.gate[0], T.gate[1], gate[k])*dryK;
+          if(g <= 0) continue;
+          const e = g*tooth(i/gw*nx + lean[k]*1.1, j/gh*ny);
+          const y = j - T.dir*e/sy, j0 = Math.floor(y), a = y-j0;
+          const d = f[at(i, j0)]*(1-a) + f[at(i, j0+1)]*a;
+          if(d > o[k]) o[k] = d;
+        }
+      }
+      f = o;
+    });
+    return f;
+  };
   // 小斑 (on: 載せる版の番号、-1 は地)。仕上がった輪郭の内側に余白 margin (du) を残して収まる所だけに置く。
   // on を持つ版は marks の末尾にまとめる。載せる先と、上に重なる塊の輪郭がすべて仕上がっている必要があるため
   // 1 升に候補 1 つの升目から置き、候補の採否が互いに影響しないようにする。順に置くと、格子の粗さの違いで
@@ -4750,7 +4784,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
         S[j*gw+i] = B.w + (E[at(i-i0, j-j0)]*(1-a) + E[at(i-i0-1, j-j0)]*a)*(1-b) + (E[at(i-i0, j-j0-1)]*(1-a) + E[at(i-i0-1, j-j0-1)]*a)*b + ripple[j*gw+i]*B.vary;
       iBare = keep(S, 32);
     }
-    layers.push({ ...M, iBare, iEdge: keep(M.dry && side ? dryEdge(E, M.dry) : E, 16) });
+    layers.push({ ...M, iBare, iEdge: keep(M.dry && side ? dryEdge(E, M.dry) : M.saw && dryK > 0 ? sawEdge(E, M.saw, 0x100 + mi*0x10) : E, 16) });
     inks[mi] = null;
   });
 
@@ -5544,6 +5578,36 @@ const NFP_PATTERN = {
 // ミッチェルの雲の縁。半径 15〜35px (512px・scale 1.0) の弧が並ぶ
 const MITCHELL_ARCS = [{r:[30,70], step:1.3, out:[-.55,.1]}];
 
+/* スイスの TAZ 90 / TAZ 07 / MUT 16 が共有する図案 (genLayered の平塗り)。資料は 3 つを同じ図案の配色違いとする
+   (英語版 Wikipedia の TAZ 90、kamouflage.net)。手元の布の写真は写っている範囲が重ならず、版の位置合わせでは確かめられない。
+   実物の特徴と、それを担う仕組み:
+     - 4 色の面積がほぼ同じで、地のタンも広い面として残る
+     - 茶と濃紺の塊は、上下の縁が縦の鋸歯になる。左右の縁は滑らか → saw
+     - 緑は歯が無く、先の丸い腕を伸ばして最上層に載る
+   TAZ 83 のソース図案は使わない: 資料は TAZ 90 を旧図案の配色替えとするが、布の写真では一致を確かめられなかった。写真の緑・茶・濃紺を TAZ 83 の版に総当たりで重ねても一致せず (粗い格子の相関は高くて 0.59、細かく合わせ直すと 0.45。
+   同じ布どうしなら 0.9 を超える)、
+   TAZ 83 の毛羽は細かい下向きだけで、大きな鋸歯が出ない。参照は CC BY-SA か権利表記の無い写真 (PD の 1 枚は 174×197px) なので、
+   ソース図案は作らず、目視比較と実測だけに使う。寸法は taz90.jpg の一辺 (600px) を ×1 の 512px とみなした見え方に合わせた。
+   参照の面積比 (地 / 茶 / 濃紺 / 緑): TAZ 90 0.29 / 0.23 / 0.25 / 0.23、TAZ 07 0.32 / 0.22 / 0.22 / 0.25、平塗りの図 (taz07_2) 0.30 / 0.24 / 0.23 / 0.23。
+   MUT 16 の布は拡大写真で写る塊が少なく、面積比の根拠にしない */
+const TAZ90_PATTERN = {
+  flat:true, iso:true, plan:8, minFrag:260,
+  patches:[],
+  marks:[
+    // 茶と濃紺は、短い太筆を段違いに積んだ塊 (clod) と小さい塊。濃紺は茶を避け、2 色の塊が隣り合う。
+    // saw: 歯は上下どちらの縁にも出る。taz90.jpg に合わせ、茶は下、濃紺は上を多めにする
+    {color:1, ripple:5, round:4, cover:.345, saw:[{dir:1, len:[3,32], pitch:13, gate:[-.04,.14]}, {dir:-1, len:[3,26], pitch:13, gate:[.02,.2]}], draw:[
+      {ink:'clod', n:8, k:[2,4], len:[80,170], r:[24,40], sat:[0,1], gap:300, tries:24},
+      {ink:'limb', n:6, len:[40,110], r:[17,28], bend:.5, lobes:1.5, gap:220}]},
+    {color:2, ripple:5, round:4, cover:.30, avoid:0, saw:[{dir:-1, len:[3,32], pitch:13, gate:[-.04,.14]}, {dir:1, len:[3,26], pitch:13, gate:[.02,.2]}], draw:[
+      {ink:'clod', n:8, k:[2,4], len:[80,170], r:[24,40], sat:[0,1], gap:300, tries:24},
+      {ink:'limb', n:8, len:[30,100], r:[15,26], bend:.5, lobes:1.5, gap:200}]},
+    // 緑は最上層。歯が無く、先の丸い腕と指を伸ばす。細長い葉のような小片が散る
+    {color:3, ripple:5, round:6, cover:.235, draw:[
+      {ink:'limb', n:5, len:[260,440], r:[25,40], bend:.5, lobes:1, arms:6, comb:.5, armR:[.42,.7], end:.6, gap:360, tries:24},
+      {ink:'limb', n:5, len:[80,170], r:[11,18], bend:.4, lobes:.5, gap:240}]},
+  ],
+};
 export const PRESETS = {
   woodland: {
     // topLayer: 黒は実物でも最後に刷る版なので、パッチ輪郭に切られず丸ごと乗る (v21/v22)
@@ -7994,6 +8058,27 @@ export const PRESETS = {
         {ink:'broom', n:2.6, wide:[420,640], len:[220,380], slant:[.4,.9], r:[6,7.5], fray:[.3,.65], taper:.7, dash:.68, slit:4, fringe:.55, gap:420, tries:30},
         {ink:'broom', n:2.8, wide:[120,240], len:[450,800], slant:[-1.1,1.3], r:[6,7.5], fray:[.15,.4], taper:.35, dash:.68, slit:3, fringe:.55, gap:380, tries:30}]},
     ],
+  },
+  // スイス軍 TAZ 90 (1993 年〜)。形状は TAZ90_PATTERN のコメントを参照。
+  taz90: {
+    name:'TAZ 90 風 (スイス)', kind:'layered', ref:'taz90', ...TAZ90_PATTERN,
+    // 実測: node tools/extract-palette.mjs refs/private/taz90.jpg 4 --core --max-edge=960 --median=5 --chroma=3
+    // 二次資料が黒と呼ぶ版は、この布の写真では紫がかった濃紺に写る
+    colors:[{name:'タン', hex:'#c1a880'}, {name:'レッドブラウン', hex:'#875855'}, {name:'ネイビー', hex:'#4b4656'}, {name:'グリーン', hex:'#808853'}],
+  },
+  // 乾燥地の派遣用の配色違い。色の対応は kamouflage.net の説明 (黒 → 赤茶、茶 → タン、緑 → 淡緑、カーキ → 砂色) に従う
+  taz07: {
+    name:'TAZ 07 風 (スイス)', kind:'layered', ref:'taz07', ...TAZ90_PATTERN,
+    // 実測: node tools/extract-palette.mjs refs/private/taz07.jpg 5 --core --max-edge=600 --median=7 --chroma=2 --flatten=200
+    // (5 番目は透かし)。上下で明るさが違う写真なので平坦化する。砂色は灰色に写るが、色被りは補正しない
+    colors:[{name:'ペールサンド', hex:'#a4a1a0'}, {name:'モーブブラウン', hex:'#927f80'}, {name:'レッドブラウン', hex:'#73514f'}, {name:'ペールグレーグリーン', hex:'#7d938a'}],
+  },
+  // TAZ 90 の後継の配色違い (Multiumfeld-Tarnmuster 16)。黒をなくし、茶とベージュに寄せた。
+  // Camopedia は地をタンかカーキとする。緑の塊の隙間に残る小片がタンなので、タンを地とした
+  mut16: {
+    name:'MUT 16 風 (スイス)', kind:'layered', ref:'mut16', ...TAZ90_PATTERN,
+    // 実測: node tools/extract-palette.mjs refs/private/mut16.jpg 4 --core --max-edge=960 --median=5 --chroma=3
+    colors:[{name:'タン', hex:'#877053'}, {name:'カーキブラウン', hex:'#67523a'}, {name:'ダークブラウン', hex:'#372520'}, {name:'グリーン', hex:'#4d522e'}],
   },
 };
 

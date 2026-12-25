@@ -1212,6 +1212,59 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
     },
     sources: [camopedia("Portugal"), wikipedia("Lizard_(camouflage)")],
   },
+  taz90: {
+    summary: {
+      ja: "スイス軍が 1993 年から支給した戦闘服の迷彩。赤の目立つ TAZ 83 に代わる標準の柄になった。",
+      en: "Issued to the Swiss Armed Forces from 1993. It became the standard pattern in place of the strikingly red TAZ 83.",
+    },
+    trivia: {
+      ja: "先代の柄をもとに、赤と白い斑点をなくして作られた。開発にはチューリッヒ工科大学も関わったとされる。",
+      en: "It is based on its predecessor, minus the red and the white spots. ETH Zurich is said to have had a part in its creation.",
+    },
+    sources: [
+      wikipedia("TAZ_90"),
+      {
+        label: "Team-PAK: Tarnmuster CH-Armee",
+        url: "https://www.team-pak.ch/tarnmuster-ch-armee.html",
+      },
+    ],
+  },
+  taz07: {
+    summary: {
+      ja: "スイス軍が国外の乾燥地での任務のために作った、TAZ 90 の配色違い。登場は 2007〜2008 年ごろとされる。",
+      en: "A recolored TAZ 90 made for Swiss missions abroad in arid terrain. It is dated to around 2007–2008.",
+    },
+    trivia: {
+      ja: "TAZ 90 の 4 色がすべて置き換わっている。黒は赤茶に、茶はタンに、緑は淡い緑に、カーキは砂色になった。",
+      en: "All four TAZ 90 colors were swapped: black for red-brown, brown for tan, green for pale green, and khaki for sand.",
+    },
+    sources: [
+      {
+        label: "kamouflage.net: Swiss desert camouflage",
+        url: "https://web.archive.org/web/20140317232629/http://www.kamouflage.net/camouflage/00292.php",
+      },
+      wikipedia("TAZ_90"),
+      camopedia("Switzerland"),
+    ],
+  },
+  mut16: {
+    summary: {
+      ja: "TAZ 90 の後継としてスイス軍が 2022 年からの導入を計画した迷彩。森だけでなく市街地を含むさまざまな環境に向ける。",
+      en: "Planned as the successor to the TAZ 90, with introduction from 2022. It is meant for varied settings, towns included, not only forest.",
+    },
+    trivia: {
+      ja: "名前は「多環境迷彩 16」を意味するドイツ語の略。模様の形は TAZ 90 のままで、黒がなくなり、茶とベージュが中心になった。Camopedia によれば、支給は 2023 年に段階的に始まった。",
+      en: "The name is short for the German for “multi-environment camouflage pattern 16”. The shapes stay those of the TAZ 90, but black is gone and browns and beige dominate. According to Camopedia, it began to be issued in phases in 2023.",
+    },
+    sources: [
+      wikipedia("TAZ_90"),
+      camopedia("Switzerland"),
+      {
+        label: "Team-PAK: Tarnmuster CH-Armee",
+        url: "https://www.team-pak.ch/tarnmuster-ch-armee.html",
+      },
+    ],
+  },
 };
 
 /** 関連する迷彩の組 (原型と派生、配色違い、置き換え、強い影響)。どちらの詳細画面にも互いを出すので片方向だけ書く */
@@ -1291,6 +1344,9 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["pla07", "xingkong21"],
   ["rok_granite", "wavepat"],
   ["lizard", "m64pt"],
+  ["taz83", "taz90"],
+  ["taz90", "taz07"],
+  ["taz90", "mut16"],
 ];
 
 export function relatedPresets(key: PresetKey): PresetKey[] {

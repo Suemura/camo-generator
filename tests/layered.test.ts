@@ -7,6 +7,7 @@ import {
   hexToRgb,
   PRESETS,
   type PresetKey,
+  sawTooth,
   toRGBA,
 } from "../src/core/camo.js";
 
@@ -620,12 +621,14 @@ describe("ttsko84 (枝の太い帯)", () => {
     }
   });
 
-  it("limb の armR を使うのは ttsko84 / vz95 / vz60 / m59es だけ", () => {
+  it("limb の armR を使うのは ttsko84 / vz95 / vz60 / m59es と TAZ 90 の図案だけ", () => {
     for (const k of keys) {
       const uses = (PRESETS[k].marks as { draw?: { armR?: 1 }[] }[]).some((M) =>
         M.draw?.some((D) => D.armR),
       );
-      expect(uses, k).toBe(["ttsko84", "vz95", "vz60", "m59es"].includes(k));
+      expect(uses, k).toBe(
+        ["ttsko84", "vz95", "vz60", "m59es", "taz90", "taz07", "mut16"].includes(k),
+      );
     }
   });
 });
@@ -1151,6 +1154,100 @@ describe("m64pt (縦に引いた平筆と、重なりの色)", () => {
           if (index[i] !== index[i + 384]) h++;
         }
       expect(v / h, `seed ${seed}`).toBeGreaterThan(1.4);
+    }
+  });
+});
+
+describe("taz90 (縦の鋸歯)", () => {
+  const SEEDS = [1234, 777, 211025];
+  type Mark = { saw?: unknown };
+  const marks = (k: PresetKey) => (PRESETS[k].marks ?? []) as Mark[];
+  const without = (w: number, seed: number) => {
+    const P = PRESETS.taz90;
+    PRESETS.taz90 = { ...P, marks: marks("taz90").map((m) => ({ ...m, saw: undefined })) };
+    try {
+      return generate("taz90", w, w, seed, 1).index;
+    } finally {
+      PRESETS.taz90 = P;
+    }
+  };
+  // 色 c の縁のうち、上下 (dir) に面した長さと、左右に面した長さの比。縦の歯が並ぶと左右に面した縁だけが増える
+  const sides = (index: Uint8Array, w: number, c: number) => {
+    let flat = 0;
+    let upright = 0;
+    for (let y = 1; y < w - 1; y++)
+      for (let x = 1; x < w - 1; x++) {
+        if (index[y * w + x] !== c) continue;
+        for (const d of [-1, 1]) {
+          if (index[(y + d) * w + x] !== c) flat++;
+          if (index[y * w + x + d] !== c) upright++;
+        }
+      }
+    return upright / flat;
+  };
+
+  it("saw を使うのは TAZ 90 の図案だけ", () => {
+    expect(keys.filter((k) => marks(k).some((m) => m.saw))).toEqual(["taz90", "taz07", "mut16"]);
+  });
+  // 継ぎ目をまたぐ歯は全体の 0.1% ほどの画素しか動かさず、絵の統計では壊れても気づけない
+  it("歯の長さは、タイルのときだけ横 nx 本・縦 ny 区画で繰り返す", () => {
+    const [nx, ny] = [7, 3];
+    const at = [-0.4, 0.5, 2.3, 6.9].flatMap((t) => [0.2, 1.6, 2.7].map((v) => [t, v]));
+    const wrapped = sawTooth([3, 32], nx, ny, 1234, true);
+    const open = sawTooth([3, 32], nx, ny, 1234, false);
+    for (const [t, v] of at) {
+      expect(wrapped(t + nx, v)).toBeCloseTo(wrapped(t, v), 9);
+      expect(wrapped(t, v + ny)).toBeCloseTo(wrapped(t, v), 9);
+    }
+    expect(at.some(([t, v]) => Math.abs(open(t + nx, v) - open(t, v)) > 1)).toBe(true);
+    // 先端が最も長く、歯の間では 0 に戻る
+    expect(wrapped(2.5, 1)).toBeGreaterThan(3);
+    expect(wrapped(2, 1)).toBe(0);
+  });
+  it("TAZ 07 と MUT 16 は形が同じで、色だけが違う", () => {
+    const a = generate("taz90", 256, 256, 777, 1).index;
+    for (const k of ["taz07", "mut16"] as const) {
+      expect(generate(k, 256, 256, 777, 1).index).toEqual(a);
+      expect(PRESETS[k].colors).not.toEqual(PRESETS.taz90.colors);
+    }
+  });
+  it("茶と濃紺の縁に縦の歯が並び、塊そのものは変わらない", () => {
+    for (const seed of SEEDS) {
+      const on = generate("taz90", 512, 512, seed, 1).index;
+      const off = without(512, seed);
+      for (const c of [1, 2]) {
+        const gain = sides(on, 512, c) / sides(off, 512, c);
+        expect(gain, `seed ${seed} 色 ${c}`).toBeGreaterThan(1.2);
+        expect(gain, `seed ${seed} 色 ${c}`).toBeLessThan(1.9);
+      }
+      const changed = on.reduce((s, v, i) => s + (v === off[i] ? 0 : 1), 0) / on.length;
+      expect(changed).toBeGreaterThan(0.015);
+      expect(changed).toBeLessThan(0.07);
+      // 最上層の緑には歯を付けない
+      expect(Math.abs(sides(on, 512, 3) / sides(off, 512, 3) - 1)).toBeLessThan(0.08);
+    }
+  });
+  // 参照 (TAZ 90 の布) の実測: タン 0.29 / 茶 0.23 / 濃紺 0.25 / 緑 0.23
+  it.each([
+    [512, 512, 0.7, 0.05],
+    [512, 512, 1, 0.05],
+    [512, 512, 2, 0.05],
+    [256, 1024, 1, 0.08],
+    [1024, 256, 1, 0.08],
+  ])("%s×%s ×%s: 面積比が実測に近い", (w, h, scale, tol) => {
+    for (const seed of SEEDS) {
+      const { index } = generate("taz90", w, h, seed, scale);
+      const n = [0, 0, 0, 0];
+      for (const v of index) n[v]++;
+      [0.29, 0.23, 0.25, 0.23].forEach((want, c) => {
+        expect(Math.abs(n[c] / index.length - want), `seed ${seed} 色 ${c}`).toBeLessThan(tol);
+      });
+    }
+  });
+  it("progress の有無で index が変わらない", () => {
+    for (const w of [512, 768]) {
+      const a = generate("taz90", w, w, 777, 1).index;
+      expect(generate("taz90", w, w, 777, 1, { progress: () => {} }).index).toEqual(a);
     }
   });
 });

@@ -131,5 +131,5 @@ describe("セル格子上のクイルト (cells)", () => {
         const { index } = generate("abu", w, h, 1234, scale, { tileable });
         expect(index.every((v) => v < 4)).toBe(true);
       }
-  }, 60_000);
+  });
 });

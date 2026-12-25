@@ -6,6 +6,7 @@ import { fabricActive } from "@/lib/fabric";
 import { type AppState, LIMITS, type Unit } from "@/lib/state";
 import { fromPx, outputPx, PAPER_PRESETS, PX_PRESETS, toPx } from "@/lib/units";
 import styles from "./ExportSection.module.scss";
+import { Icon } from "./Icon";
 
 interface Props {
   state: AppState;
@@ -54,7 +55,7 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
           </label>
           <input
             id="outW"
-            className="input mono"
+            className="input"
             type="number"
             step={state.unit === "px" ? 1 : 0.1}
             value={state.w}
@@ -66,9 +67,10 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
           className={`btn icon ${styles.lock}`}
           aria-pressed={lock}
           onClick={() => setLock(!lock)}
+          aria-label={t("export.lockRatio")}
           title={t("export.lockRatio")}
         >
-          {lock ? "🔒" : "🔓"}
+          <Icon name={lock ? "lock" : "unlock"} />
         </button>
         <div className="field">
           <label className="label" htmlFor="outH">
@@ -76,7 +78,7 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
           </label>
           <input
             id="outH"
-            className="input mono"
+            className="input"
             type="number"
             step={state.unit === "px" ? 1 : 0.1}
             value={state.h}
@@ -107,7 +109,7 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
             <div className="row">
               <input
                 id="dpi"
-                className="input mono grow"
+                className="input grow"
                 type="number"
                 min={LIMITS.dpi.min}
                 max={LIMITS.dpi.max}
@@ -165,7 +167,7 @@ export function ExportSection({ state, onChange, onExport, busy }: Props) {
           </div>
           <p className="hint">
             {t("export.outputPrefix")}{" "}
-            <span className="mono">
+            <span>
               {out.w}×{out.h} px
             </span>
             {t("export.outputSuffix")}

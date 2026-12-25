@@ -134,4 +134,4 @@ Other assets and references:
 - 3D preview backgrounds: [Forest Slope](https://polyhaven.com/a/forest_slope) (Andreas Mischok) and [Goegap](https://polyhaven.com/a/goegap) (Greg Zaal) from Poly Haven (CC0, modified)
 - 3D rendering: [three.js](https://threejs.org/) (MIT)
 - Parts of `prototype/experimental/`: informed by the algorithms in [camogen](https://github.com/glederrey/camogen) (MIT)
-- UI design: based on "spacious" from [awesome-design-skills](https://github.com/bergside/awesome-design-skills) (MIT)
+- Typeface: [Murecho](https://github.com/positype/Murecho-Project) (SIL OFL 1.1)

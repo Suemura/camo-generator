@@ -18,7 +18,6 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
       <div style={{ padding: "var(--space-4)", maxWidth: 560, margin: "0 auto" }}>
         <h1 style={{ fontSize: "var(--text-lg)" }}>{t(lang, "error.title")}</h1>
         <pre
-          className="mono"
           style={{
             whiteSpace: "pre-wrap",
             fontSize: "var(--text-xs)",

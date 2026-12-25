@@ -5738,5 +5738,90 @@
     "note": "細い幹と楔。UCP に無い色で、緑との差は小さい",
     "noteEn": "Thin stems and wedges. Not found in UCP, and close to the green",
     "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/abu.jpg 4 --crop=1000,700,800,800 --max-edge=800 --core=3 --median=9 --blur=3 --chroma=5)。参照は Wikimedia Commons「ABU camouflage.jpg」(TravisAF、パブリックドメイン) の布地の写真で、測色値ではない。画像はリポジトリに含めない"
+  },
+  {
+    "id": "soldier2000-brown",
+    "name": "ソルジャー 2000 ブラウン",
+    "nameEn": "Soldier 2000 Brown",
+    "std": "ソルジャー 2000 (実測)",
+    "stdEn": "Soldier 2000 (measured)",
+    "code": "soldier2000-1",
+    "hex": "#776a64",
+    "tags": {
+      "hue": "brown",
+      "use": ["camo-soldier2000", "uniform"],
+      "country": ["za"]
+    },
+    "note": "地色。最大面積",
+    "noteEn": "Ground color. Largest area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/soldier2000.jpg 5 --core=2 --max-edge=500 --flatten=250 --median=5 --chroma=3)。参照は Wikimedia Commons「Southafrica1.jpg」(Public domain と表記されるが、元は Camopedia の画像で権利者の許諾は確認できない) で、測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Southafrica1.jpg)"
+  },
+  {
+    "id": "soldier2000-green",
+    "name": "ソルジャー 2000 グリーン",
+    "nameEn": "Soldier 2000 Green",
+    "std": "ソルジャー 2000 (実測)",
+    "stdEn": "Soldier 2000 (measured)",
+    "code": "soldier2000-2",
+    "hex": "#4a7b72",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-soldier2000", "uniform"],
+      "country": ["za"]
+    },
+    "note": "最も大きい塊の色。参照写真では青緑に写る",
+    "noteEn": "Color of the largest shapes. Looks bluish in the reference photo",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/soldier2000.jpg 5 --core=2 --max-edge=500 --flatten=250 --median=5 --chroma=3)。参照は Wikimedia Commons「Southafrica1.jpg」(Public domain と表記されるが、元は Camopedia の画像で権利者の許諾は確認できない) で、測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Southafrica1.jpg)"
+  },
+  {
+    "id": "soldier2000-charcoal",
+    "name": "ソルジャー 2000 チャコールグレー",
+    "nameEn": "Soldier 2000 Charcoal Grey",
+    "std": "ソルジャー 2000 (実測)",
+    "stdEn": "Soldier 2000 (measured)",
+    "code": "soldier2000-3",
+    "hex": "#545b5a",
+    "tags": {
+      "hue": "grey",
+      "use": ["camo-soldier2000", "uniform"],
+      "country": ["za"]
+    },
+    "note": "緑に接する帯状の塊",
+    "noteEn": "Band-like shapes beside the green",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/soldier2000.jpg 5 --core=2 --max-edge=500 --flatten=250 --median=5 --chroma=3)。参照は Wikimedia Commons「Southafrica1.jpg」(Public domain と表記されるが、元は Camopedia の画像で権利者の許諾は確認できない) で、測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Southafrica1.jpg)"
+  },
+  {
+    "id": "soldier2000-palegreen",
+    "name": "ソルジャー 2000 ペールグリーン",
+    "nameEn": "Soldier 2000 Pale Green",
+    "std": "ソルジャー 2000 (実測)",
+    "stdEn": "Soldier 2000 (measured)",
+    "code": "soldier2000-4",
+    "hex": "#9caaa1",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-soldier2000", "uniform"],
+      "country": ["za"]
+    },
+    "note": "暗い小斑の入る淡い塊",
+    "noteEn": "Pale shapes that carry the dark flecks",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/soldier2000.jpg 5 --core=2 --max-edge=500 --flatten=250 --median=5 --chroma=3)。参照は Wikimedia Commons「Southafrica1.jpg」(Public domain と表記されるが、元は Camopedia の画像で権利者の許諾は確認できない) で、測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Southafrica1.jpg)"
+  },
+  {
+    "id": "soldier2000-darkgreen",
+    "name": "ソルジャー 2000 ダークグリーン",
+    "nameEn": "Soldier 2000 Dark Green",
+    "std": "ソルジャー 2000 (実測)",
+    "stdEn": "Soldier 2000 (measured)",
+    "code": "soldier2000-5",
+    "hex": "#3e5d58",
+    "tags": {
+      "hue": "green",
+      "use": ["camo-soldier2000", "uniform"],
+      "country": ["za"]
+    },
+    "note": "細長い塊と小斑。面積は小さい",
+    "noteEn": "Slender shapes and flecks. Small area",
+    "source": "app プリセット実測値 (src/core/camo.js、node tools/extract-palette.mjs refs/private/soldier2000.jpg 5 --core=2 --max-edge=500 --flatten=250 --median=5 --chroma=3)。参照は Wikimedia Commons「Southafrica1.jpg」(Public domain と表記されるが、元は Camopedia の画像で権利者の許諾は確認できない) で、測色値ではない。画像はリポジトリに含めない (https://commons.wikimedia.org/wiki/File:Southafrica1.jpg)"
   }
 ]

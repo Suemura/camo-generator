@@ -642,7 +642,7 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
     },
     trivia: {
       ja: "自衛隊で最初のピクセル柄の迷彩とされる。日本語版 Wikipedia によれば、迷彩服ではなく「作業服改」という作業服の扱い。防衛装備庁の公示にも「作業服改，空」の品名があるが、柄までは書かれていない。",
-      en: "It is regarded as the first pixelated camouflage in the Self-Defense Forces. According to Japanese Wikipedia, the outfit is classed as a work uniform (sagyōfuku-kai), not a camouflage uniform. A government procurement notice lists an item by that name but does not mention its pattern.",
+      en: "It is regarded as the first pixelated camouflage in the Self-Defense Forces. According to Japanese Wikipedia, the outfit is classed as a work uniform (sagyōfuku-kai), not a camouflage uniform. A notice from the Acquisition, Technology & Logistics Agency lists an item named “sagyōfuku-kai, Air” but does not mention its pattern.",
     },
     sources: [
       camopedia("Japan"),

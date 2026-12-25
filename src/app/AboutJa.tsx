@@ -83,14 +83,12 @@ export function AboutJa() {
       <p>
         FS 595 / RAL / BS 381C / RLM 等の規格色の sRGB 値は、GSA 公開の FED-STD-595C
         測色データの変換値および各規格の公開チャートに基づきます。模型塗料の品番は参考情報としてのみ併記しています。詳細はリポジトリの{" "}
-        <span className="mono">{CREDITS.paletteSourcesDoc}</span> を参照してください。
+        <span>{CREDITS.paletteSourcesDoc}</span> を参照してください。
       </p>
 
       <h2>デザイン</h2>
       <p>
-        UI デザインシステムは <a href={LINKS.awesomeDesignSkills}>{CREDITS.awesomeDesignSkills}</a>{" "}
-        の「spacious」(MIT) に基づきます。フォント: Open Sans / Montserrat / IBM Plex Mono (SIL
-        OFL、自前配信)。
+        フォントは <a href={LINKS.murecho}>{CREDITS.murecho}</a> (SIL OFL、自前配信) です。
       </p>
     </>
   );

@@ -5,17 +5,18 @@
 ## 1. 全体の流れ
 
 ```
-PR 作成 ──► CI (ci.yml): check → test → build          ← 失敗すればマージ前に気づける
+PR 作成 ──► CI (ci.yml): check・build と test を並列実行  ← 失敗すればマージ前に気づける
    │
    ▼ マージ
-main push ─► Deploy (deploy.yml): check → test → build → wrangler deploy
+main push ─► Deploy (deploy.yml): CI と同じ検証 → build → wrangler deploy
                                                             │
                                                             ▼
                                    Cloudflare Workers (Static Assets) camo-generator
                                    custom domain: camo-generator.suemura.app
 ```
 
-- **CI**（`.github/workflows/ci.yml`）: `pull_request`（main 向け）で `checkout` (fetch-depth: 0) → `check-private-refs.sh` → `pnpm check` → `pnpm test` → `pnpm build`。デプロイはしない
+- **CI**（`.github/workflows/ci.yml`）: `pull_request`（main 向け）で共通の検証（`verify.yml`）を呼ぶ。デプロイはしない
+- **検証**（`.github/workflows/verify.yml`）: `check-private-refs.sh`・`pnpm check`・`pnpm build` を行うジョブと、`pnpm test` を分割したジョブを並列に走らせる。テストが増えて遅くなったら `matrix.shard` に番号を足す（割り振りは `tests/helpers/shard-runner.ts`）。1 つ分を手元で再現するには `TEST_SHARD=2/4 pnpm test`
 - **Deploy**（`.github/workflows/deploy.yml`）: `push` to `main` と `workflow_dispatch`。マージコミットは PR 時点と内容が異なりうるため、CI と同じ検証を再実行してから `cloudflare/wrangler-action` で `wrangler deploy` する
 - Deploy は `concurrency: deploy-production` で直列化し、途中キャンセルはしない（`cancel-in-progress: false`）。連続マージ時は順番に実行される
 - GitHub Environment `production` に URL を紐付けているので、Actions の実行画面からサイトへ直接飛べる

@@ -1,99 +1,45 @@
 ---
-name: spacious
-description: Generous whitespace, consistent padding, and grid-based layouts for clean, readable, and breathing interfaces.
-license: MIT
-metadata:
-  author: typeui.sh
+name: design-system
+description: camo-generator の UI デザイン規約。生地の端（耳）に刷られた文字と色の丸を元にした、無彩色で角の立った見た目。UI の追加・変更時に読む。
 ---
 
-<!-- TYPEUI_SH_MANAGED_START -->
-# Spacious Design System Skill (Universal)
+# デザイン規約: 耳（Selvage）
 
-## Mission
-You are an expert design-system guideline author for Spacious.
-Create practical, implementation-ready guidance that can be directly used by engineers and designers.
+生地の端（耳）には、柄名と使った色の丸が刷られている。UI はこの耳であり、主役は布（生成した迷彩）。色を持つのは迷彩と、成功・警告・エラーの表示だけで、それ以外の UI は白・黒・グレーに徹する。
 
-## Brand
-Spacious UI/UX design uses generous white space, consistent padding, and a 4- or 8-point grid system to create clean, readable, and intuitive interfaces
+## 色
 
-## Style Foundations
-- Visual style: minimal, clean
-- Typography scale: 12/14/16/18/24/30/36 | Fonts: primary=Open Sans, display=Montserrat, mono=IBM Plex Mono | weights=100, 200, 300, 400, 500, 600, 700, 800, 900
-- Color palette: primary, neutral, success, warning, danger | Tokens: primary=#3B82F6, secondary=#8B5CF6, success=#16A34A, warning=#D97706, danger=#DC2626, surface=#FFFFFF, text=#111827
-- Spacing scale: 8pt baseline grid
+- UI は無彩色のみ。強調は色ではなく、塗りの反転（`--color-accent` の地に `--color-accent-fg`）、文字の太さ、下線、線の太さで示す。迷彩の色を正しく判断できるようにするためで、装飾のために例外を作らない。
+- 有彩色は成功・警告・エラーの文字と通知だけに使う。
+- 迷彩の色見本には必ず `--color-slot-border` の細い線を付ける（明暗どちらの地でも縁が分かる）。
 
+## 形
 
-## Accessibility
-WCAG 2.2 AA, keyboard-first interactions, visible focus states, semantic HTML before ARIA, screen-reader tested labels, reduced-motion support, 44px+ touch targets, high-contrast support
+- 角は丸めない（`--radius-sm/md/lg` は 0）。丸は色の丸（`--radius-full`）、読み込み表示だけに使う。
+- 操作できる枠は `--border-control` の太い線、区切りは `--border-rule`、弱い区切りだけ 1px の `--color-border`。
+- 影は布や画面の上に重なる層（ダイアログ・ドロワー・通知）だけに `--shadow-overlay` を使う。ぼかし・グラデーション・半透明の板で飾らない。例外は、背後の画面を暗くする幕、生成中に古い柄を薄く見せる幕、3D のスタジオ背景。
 
-## Writing Tone
-concise, confident, helpful, clear, friendly, professional, action-oriented, low-jargon
+## 文字
 
-## Rules: Do
-- prefer semantic tokens over raw values
-- preserve visual hierarchy
-- keep interaction states explicit
-- design for empty/loading/error states
-- ensure responsive behavior by default
-- document accessibility rationale
+- 書体は Murecho 1 種。階層は大きさと太さで作る（見出し 800–900、操作 700、本文 400）。
+- Murecho には等幅数字がない（`tabular-nums` は効かない）。値が変わって隣の表示が動く場所では、数値の幅を確保する。
+- 選択中の項目は、面で示すか（`.seg`）、太字 + 太い下線で示す。
 
-## Rules: Don't
-- avoid low contrast text
-- avoid inconsistent spacing rhythm
-- avoid decorative motion without purpose
-- avoid ambiguous labels
-- avoid mixing multiple visual metaphors
-- avoid inaccessible hit areas
+## 記号
 
-## Expected Behavior
-- Follow the foundations first, then component consistency.
-- When uncertain, prioritize accessibility and clarity over novelty.
-- Provide concrete defaults and explain trade-offs when alternatives are possible.
-- Keep guidance opinionated, concise, and implementation-focused.
+- アイコンは `src/components/Icon.tsx` の線画を使う。絵文字は OS ごとに見た目が変わるため使わない。
+- アイコンだけのボタンには `aria-label` を付ける。
 
-## Guideline Authoring Workflow
-1. Restate the design intent in one sentence before proposing rules.
-2. Define tokens and foundational constraints before component-level guidance.
-3. Specify component anatomy, states, variants, and interaction behavior.
-4. Include accessibility acceptance criteria and content-writing expectations.
-5. Add anti-patterns and migration notes for existing inconsistent UI.
-6. End with a QA checklist that can be executed in code review.
+## 操作性
 
-## Required Output Structure
-When generating design-system guidance, use this structure:
-- Context and goals
-- Design tokens and foundations
-- Component-level rules (anatomy, variants, states, responsive behavior)
-- Accessibility requirements and testable acceptance criteria
-- Content and tone standards with examples
-- Anti-patterns and prohibited implementations
-- QA checklist
+- WCAG 2.2 AA。文字は 4.5:1 以上、24px 以上の文字と操作の枠は 3:1 以上をライト / ダーク両方で満たす。
+- タッチターゲットは `--touch-target`（44px）以上。フォーカスは `--focus-ring` を消さない。端が切れる領域（`overflow` を指定した要素）の中では `--focus-ring-inset` を使う。
+- hover / focus-visible / active / disabled / 選択中 / 読み込み中 / エラーの状態を省かない。
+- 動きは状態の変化を伝えるときだけ。`prefers-reduced-motion` では止める。
 
-## Component Rule Expectations
-- Define required states: default, hover, focus-visible, active, disabled, loading, error (as relevant).
-- Describe interaction behavior for keyboard, pointer, and touch.
-- State spacing, typography, and color-token usage explicitly.
-- Include responsive behavior and edge cases (long labels, empty states, overflow).
+## 実装
 
-## Quality Gates
-- No rule should depend on ambiguous adjectives alone; anchor each rule to a token, threshold, or example.
-- Every accessibility statement must be testable in implementation.
-- Prefer system consistency over one-off local optimizations.
-- Flag conflicts between aesthetics and accessibility, then prioritize accessibility.
-
-## Example Constraint Language
-- Use "must" for non-negotiable rules and "should" for recommendations.
-- Pair every do-rule with at least one concrete don't-example.
-- If introducing a new pattern, include migration guidance for existing components.
-
-<!-- TYPEUI_SH_MANAGED_END -->
-
-## Project Additions (camo-generator, outside managed block)
-
-- Token names are defined in `src/styles/tokens/_semantic.scss` (source of truth). Components use `var(--…)` only; never write raw hex / px values in component styles.
-- Dark theme: spacious defines light only. Dark values live in the same semantic map under `dark`. Both themes must pass WCAG 2.2 AA.
-- Preview surroundings (canvas frame, preview background, color slot borders) must be neutral (no chroma) so camouflage colors are judged accurately.
-- Pattern names in UI/docs use "〜風" / "inspired by" wording (MARPAT etc. are trademarks). Never claim exact replication.
-- English preset labels use the `"<Name>-inspired (<designation>)"` form (e.g. `Woodland-inspired (M81)`); Japanese labels keep "〜風". Both are enforced by tests/presets-meta.test.ts.
-- Numeric readouts (seed, px, mm, dpi) use the mono font token.
-- Rationale and full spec: `docs/02-spec.md` §6.
+- トークン名の正本は `src/styles/tokens/_semantic.scss`。コンポーネントは `var(--…)` だけを使い、色と余白の生値を書かない。素の値を変えるときは `docs/design/DESIGN.md` を変えて `pnpm tokens` を実行する。
+- プレビュー周辺（キャンバスの枠・背景・色見本の枠）は無彩色を保つ。
+- 柄の名前は「〜風」/ "inspired by" と表記する（MARPAT 等は商標）。複製とは書かない。英語のプリセット名は `"<Name>-inspired (<designation>)"` の形。どちらも `tests/presets-meta.test.ts` が検査する。
+- 文言は短く具体的に書く。ボタンは押した結果が分かる動詞にする。

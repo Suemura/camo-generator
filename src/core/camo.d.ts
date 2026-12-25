@@ -72,7 +72,8 @@ export type PresetKey =
   | "jgsdf1"
   | "jigsaw56"
   | "flachentarn58"
-  | "vsr93";
+  | "vsr93"
+  | "mkk38";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;

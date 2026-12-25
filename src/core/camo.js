@@ -3769,6 +3769,15 @@ function inkLine(pts, rad, out){
   }
   return out;
 }
+// inkLine の円は 4 du おきで、太い胴では重なりすぎて遅い。輪郭の誤差が 0.2 du 以下になる間隔まで間引く
+function inkThin(shape){
+  let last = null;
+  return shape.filter(c => {
+    if(last && c[2] > 6 && Math.hypot(c[0]-last[0], c[1]-last[1]) < c[2]*.15) return false;
+    last = c;
+    return true;
+  });
+}
 const INK = {
   // 太筆の斑: 横へ流れる背骨 + 上下非対称のこぶ + 枝。両端は丸く、太さが途中で変わる
   brush(r, L){
@@ -3911,13 +3920,7 @@ const INK = {
       claw(pts[j][0] + (up ? 0 : side*(rad[j]-w)*.6), pts[j][1] + randRange(r, -.6, .6)*rad[j], dir, len*randRange(r, .4, .75)*(up ? .7 : 1), w, r() < (L.fork ?? 0));
       if(r() < .6) side = -side;
     }
-    // inkLine の円は 4 du おきで、太い胴では重なりすぎて遅い。輪郭の誤差が 0.2 du 以下になる間隔まで間引く
-    let last = null;
-    return out.filter(c => {
-      if(last && c[2] > 6 && Math.hypot(c[0]-last[0], c[1]-last[1]) < c[2]*.15) return false;
-      last = c;
-      return true;
-    });
+    return inkThin(out);
   },
   // 両端の細い横長の葉
   leaf(r, L){
@@ -3975,6 +3978,48 @@ const INK = {
       }
     }
     return out;
+  },
+  // アメーバ (ソ連 MKK 系): 短く曲がった太い胴の全周から、先の丸い突起が並んで伸びる。突起は付け根が細く先が膨らむので、
+  // 突起の間の湾は口が狭く奥が丸い。胴を円にすると花やヒトデに見えるので、長さを持たせて曲げる。
+  // step: 突起の間隔 (胴の縁に沿った du)、arm: 胴の縁から頭の中心までの長さ、head: 頭の半径、bay: 突起の頭どうしの隙間の下限、
+  // fork: 突起の先がもう 1 つに分かれる確率
+  amoeba(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), out = [];
+    const a0 = randRange(r, 0, Math.PI*2), turn = randRange(r, -1, 1)*(L.bend ?? .8), n = 4, pts = [], rad = [], dir = [], heads = [];
+    let x = 0, y = 0;
+    for(let i=0;i<=n;i++){
+      const a = a0 + turn*(i/n - .5);
+      if(i){ x += Math.cos(a)*len/n; y += Math.sin(a)*len/n; }
+      pts.push([x, y]); dir.push(a); rad.push(th*randRange(r, .75, 1.1));
+    }
+    for(const p of pts){ p[0] -= x/2; p[1] -= y/2; }
+    inkLine(pts, rad, out);
+    // 胴の縁を一周する道のり: 片側 → 端の半円 → 反対側 → 端の半円
+    const cap = Math.PI*th, C = 2*(len + cap), k = Math.max(4, Math.round(C/L.step)), s0 = r()*C;
+    for(let j=0;j<k;j++){
+      const s = (s0 + (j + randRange(r, -.22, .22))*C/k + C) % C, back = s >= len + cap, q = back ? s - len - cap : s;
+      const t = Math.min(1, q/len)*n, i = Math.min(n-1, Math.floor(t)), f = t - i;
+      const at = g => back ? n - g : g, u = at(i), v = at(i + 1);   // 反対側は胴を逆向きにたどる
+      const px = pts[u][0] + (pts[v][0]-pts[u][0])*f, py = pts[u][1] + (pts[v][1]-pts[u][1])*f, w = rad[u] + (rad[v]-rad[u])*f;
+      const a = dir[u] + (dir[v]-dir[u])*f + (back ? Math.PI/2 : -Math.PI/2) + Math.max(0, q - len)/th + randRange(r, -.22, .22);
+      const o = w*.5, neck = randRange(r, .7, .95);
+      // ほかの突起の頭に触れる向きは引き直す。触れると湾が閉じて穴になる
+      const free = (x, y, R) => heads.every(q => Math.hypot(x-q[0], y-q[1]) > R + q[2] + L.bay);
+      for(let g=0;g<12;g++){
+        const head = randRange(r, L.head[0], L.head[1])*(1 - g*.04), l = w + randRange(r, L.arm[0], L.arm[1])*(1 - g*.05), b = a + randRange(r, -.35, .35);
+        const e = [px + Math.cos(b)*l, py + Math.sin(b)*l, head];
+        if(!free(...e)) continue;
+        inkLine([[px + Math.cos(a)*o, py + Math.sin(a)*o], [px + Math.cos(a)*(o + (l-o)*.5), py + Math.sin(a)*(o + (l-o)*.5)], e], [head*neck, head*neck, head], out);
+        if(r() < (L.fork ?? 0)){
+          const c = b + (r()<.5 ? -1 : 1)*randRange(r, .7, 1.2), h = head*randRange(r, .75, .95), d = (head + h)*randRange(r, .8, 1.05);
+          const f = [e[0] + Math.cos(c)*d, e[1] + Math.sin(c)*d, h];
+          if(free(...f)){ inkLine([e, f], [h*.8, h], out); heads.push(f); }
+        }
+        heads.push(e);
+        break;
+      }
+    }
+    return inkThin(out);
   },
   // 小斑 (Soldier 2000 系): 楕円・途中で切れた鉤・穴のある輪
   fleck(r, L){
@@ -4283,7 +4328,10 @@ export function genLayered(w, h, seed, scale, P, opt={}){
         let hit = 0, near = Infinity, touch = 0;
         for(let q=0;q<shape.length;q+=3){
           const px = shape[q][0]+x, py = shape[q][1]+y, k = cellIn(PG, px, py);
-          if(F[k] > -18) hit++;
+          if(D.clear == null){ if(F[k] > -18) hit++; }
+          else for(let a=0;a<8;a++){   // clear: 円の中心ではなく縁で見て、先に置いた図形との間を 18 + clear du 以上空ける
+            if(F[cellIn(PG, px + Math.cos(a*Math.PI/4)*(shape[q][2]+D.clear), py + Math.sin(a*Math.PI/4)*(shape[q][2]+D.clear))] > -18){ hit++; break; }
+          }
           if(avoid) for(const A of avoid) if(A[k] > -4) hit += .6;
           if(D.onBrown && onBrown[cellIn(G, px, py)] < 0) hit += .4;
           if(beside && beside[k] > 0) touch++;
@@ -4310,7 +4358,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   P.marks.forEach((M, mi) => {
     if(M.on != null) return tick();
     const F = inks[mi], rng = mulberry32((seed ^ (0x51 + mi*0x10)) >>> 0), list = buckets(Math.max(...M.draw.map(D => D.gap)));
-    const avoid = M.avoid == null ? null : [].concat(M.avoid).map(i => plans[i]), held = M.frill ? [] : null;   // frill は plan のある図案専用 (胴体と描画の格子を分けて持つため)
+    const avoid = M.avoid == null ? null : [].concat(M.avoid).map(i => plans[i]), held = M.frill || M.resize ? [] : null;   // frill / resize は plan のある図案専用 (胴体と描画の格子を分けて持つため)
     if(M.beads){   // 茎に沿って縦に並ぶ点
       beads.forEach((p, k) => {
         if(k%2) return;
@@ -4326,7 +4374,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
     // 後段のずらし幅で届かない分だけ描き足す。force: 重なっていても最良の候補に必ず置く (色が欠けるのを防ぐ)
     if(M.cover) for(let k=0;k<6 && quantile(plans[mi], 1-M.cover) < -12;k++) place(rng, mi, {...M.draw[0], n:0, force:true}, list, avoid, held);
     // frill: 面積は縁の粒を植える前の胴体で合わせる。粒を植えてから cover で太らせると、粒の間の切れ込みが埋まって滑らかな縁に戻る
-    if(held){
+    if(M.frill){
       const T = plans[mi], puff = M.frill.reduce((a, L) => a + (L.r[0]+L.r[1])*(L.out[0]+L.out[1]+1.45)*.25, 0);   // 粒が輪郭を押し出す量の目安。先に引いておく
       let d = M.cover ? -quantile(T, 1-M.cover) : puff;
       // 低スケールでは塊 1 つで目標の面積を超える。細らせて合わせると胴体が無くなり、粒だけの数珠になるので、塊ごと縮める
@@ -4344,6 +4392,20 @@ export function genLayered(w, h, seed, scale, P, opt={}){
         for(const s of shape) s[2] = Math.max(3, s[2] + d - puff);
         draw(F, inkFrill(rng, shape, M.frill), x, y);
       }
+    }
+    // resize [最小, 最大]: 面積を、輪郭の太らせ / 細らせ (cover) ではなく図形ごとの拡大縮小で合わせる。1 枚に数個しか入らない
+    // 大きな図形は個数の端数で面積が 2 割ほどずれ、輪郭で合わせると突起が針金や団子になる。残りの差だけを cover に任せる
+    if(M.resize){
+      const T = plans[mi], sized = (shape, z) => shape.map(q => [q[0]*z, q[1]*z, q[2]*z, q[3]]);
+      let z = 1;
+      for(let k=0;k<5;k++){
+        let on = 0;
+        for(let q=0;q<T.length;q++) if(T[q] > 0) on++;
+        z = Math.max(M.resize[0], Math.min(M.resize[1], z*Math.sqrt(M.cover*T.length/Math.max(1, on))));
+        T.fill(-40);
+        for(const [shape, x, y] of held) draw(T, sized(shape, z), x, y, PG);
+      }
+      for(const [shape, x, y] of held) draw(F, sized(shape, z), x, y);
     }
     tick();
   });
@@ -7051,6 +7113,25 @@ export const PRESETS = {
       {color:2, ripple:14, round:3, cover:.122, draw:[
         {ink:'sweep', n:8, len:[180,320], r:[19,32], angle:[1,1.75], bend:.6, wave:.65, fork:1.7, spread:1.4, gap:250, tries:20},
         {ink:'sweep', n:6, len:[70,140], r:[13,20], angle:[.9,1.9], bend:.6, wave:.7, fork:.5, gap:200}]},
+    ],
+  },
+  mkk38: {
+    // ソ連の迷彩服 MKK (1938)、通称アメーバ。カーキ地に赤褐色 1 色の版。実物の特徴:
+    //   - 1 色の非常に大きな塊が、広い無地の上に離れて並ぶ → 縁どうしの間隔を見て置く (clear)
+    //   - 塊は太い胴から、先の丸い突起が 7 本前後、全周へ伸びる。突起の間は奥の丸い深い湾 → amoeba と round
+    //   - 縁は滑らかで、細かい揺れや小片は無い → ripple 0
+    // 参照は権利表記の無い布地写真 (Camopedia) なので、ソース図案は作らず目視比較と実測にだけ使う
+    name:'MKK アメーバ風 (ソ連 1938)', kind:'layered', ref:'mkk38',
+    // 実測: 中央の透かしの帯 (y 280〜325) を除いた参照に対して
+    //   node tools/extract-palette.mjs <除いた参照> 2 --core=3 --median=7 --chroma=3 --max-edge=600
+    colors:[{name:'カーキ', hex:'#bea164'}, {name:'レッドブラウン', hex:'#8f6f5d'}],
+    // 赤褐色の面積比の実測は、参照 0.37 と別の布の写真 (Commons の Amyoba camo.jpg) 0.29。どちらも塊 1〜2 個しか写らないので間を採る。
+    // 参照は塊 1 個の接写なので寸法は写真のまま使わず、着用写真で背や胸に並ぶ数 (横に 2 個ほど) から、1 辺に 2 個と決めた
+    flat:true, iso:true, plan:8, minFrag:300,
+    patches:[],
+    marks:[
+      {color:1, ripple:0, round:12, cover:.32, resize:[.4,1.25], draw:[
+        {ink:'amoeba', n:3.8, len:[110,200], r:[66,86], bend:1.4, step:110, arm:[42,74], head:[38,53], bay:16, fork:.12, gap:480, tries:80, clear:12}]},
     ],
   },
 };

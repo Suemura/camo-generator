@@ -10,9 +10,9 @@ description: 明示的に指定された PR をマージし、またはマージ
 ## 対象とマージ
 
 1. PR 番号・Issue 番号・ブランチ名を PR 情報と照合する。数値はまず PR として検索し、Issue なら closing reference、本文、headRefName を確認して対応づける。Issue と PR は同じ番号とは限らない。対応が曖昧なら確認する。
-2. PR の state、baseRefName、headRefName、headRefOid、mergeable と `gh pr checks <番号>` を確認する。CONFLICTING は競合解消フローへ、チェックの失敗・未完了は中断して報告する。このリポジトリには CI があるため、チェック不在も設定・実行状態を確認し、ローカル成功だけで通過扱いしない。
+2. PR の state、baseRefName、headRefName、headRefOid、mergeable と `gh pr checks <番号>` を確認する。CONFLICTING、チェックの失敗・未完了は中断して報告する。競合の解消は依頼を受けてから `resolve-conflicts` で行う。このリポジトリには CI があるため、チェック不在も設定・実行状態を確認し、ローカル成功だけで通過扱いしない。
 3. OPEN で 1・2 に問題がなければ、対象 PR を特定した明示依頼を承認とみなし、再確認せずに進む。main へのマージで Actions の Deploy が本番へ自動デプロイされるため、対象が曖昧なまま進めない。実行時に番号・タイトル・方式（マージコミット）を伝える。権限ダイアログが拒否された場合はマージも後片付けも行わず、別の手段で回避しない。
-4. 2 で確認した head SHA を指定して `gh pr merge <番号> --merge --match-head-commit <SHA>` を実行する。確認後に head が変わった場合はマージせず、追加された差分とチェックの状態を報告して承認を得る。MERGED ならマージを省略する。CLOSED で未マージなら後片付け対象と決めつけず確認する。
+4. 2 で確認した head SHA を指定して `gh pr merge <番号> --merge --match-head-commit <SHA>` を実行する。マージ依頼後に head が変わった場合（競合解消など自分の push を含む）は、元の依頼を承認とみなさない。マージせず、追加された差分とチェックの状態を報告して承認を得る。MERGED ならマージを省略する。CLOSED で未マージなら後片付け対象と決めつけず確認する。
 
 ## 後片付けとデプロイ
 

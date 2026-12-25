@@ -3769,6 +3769,15 @@ function inkLine(pts, rad, out){
   }
   return out;
 }
+// inkLine の円は 4 du おきで、太い胴では重なりすぎて遅い。輪郭の誤差が 0.2 du 以下になる間隔まで間引く
+function inkThin(shape){
+  let last = null;
+  return shape.filter(c => {
+    if(last && c[2] > 6 && Math.hypot(c[0]-last[0], c[1]-last[1]) < c[2]*.15) return false;
+    last = c;
+    return true;
+  });
+}
 const INK = {
   // 太筆の斑: 横へ流れる背骨 + 上下非対称のこぶ + 枝。両端は丸く、太さが途中で変わる
   brush(r, L){
@@ -3911,18 +3920,52 @@ const INK = {
       claw(pts[j][0] + (up ? 0 : side*(rad[j]-w)*.6), pts[j][1] + randRange(r, -.6, .6)*rad[j], dir, len*randRange(r, .4, .75)*(up ? .7 : 1), w, r() < (L.fork ?? 0));
       if(r() < .6) side = -side;
     }
-    // inkLine の円は 4 du おきで、太い胴では重なりすぎて遅い。輪郭の誤差が 0.2 du 以下になる間隔まで間引く
-    let last = null;
-    return out.filter(c => {
-      if(last && c[2] > 6 && Math.hypot(c[0]-last[0], c[1]-last[1]) < c[2]*.15) return false;
-      last = c;
-      return true;
-    });
+    return inkThin(out);
+  },
+  // 途切れ途切れの枝 (2015M 系): 緩く曲がる 1 本の筋を、長さの不揃いな片に切って並べる。片の間には下の色が cut (du) だけのぞく。
+  // chip: 片の長さ (太さ r に対する比)、head: 先頭の片が筋の半分ほどの長い枝になる確率、lanes: 並べる筋の数。複数なら扇形に開き、片を横にも散らして石を撒いたような群れにする
+  trail(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), out = [];
+    const a0 = randRange(r, 0, Math.PI*2), bend = randRange(r, -1, 1)*(L.bend ?? .8), lanes = L.lanes ? L.lanes[0] + Math.floor(r()*(L.lanes[1]-L.lanes[0]+1)) : 1;
+    // 筋の上の点。曲率が一定の弧で、s は端からの長さ、o は横へのずれ
+    const at = (s, o) => {
+      const t = s/len, a = a0 + bend*(t-.5), k = Math.abs(bend) < .01 ? null : len/bend;
+      const x = k ? k*(Math.sin(a) - Math.sin(a0)) : Math.cos(a0)*(s-len/2), y = k ? k*(Math.cos(a0) - Math.cos(a)) : Math.sin(a0)*(s-len/2);
+      return [x - Math.sin(a)*o, y + Math.cos(a)*o];
+    };
+    for(let k=0;k<lanes;k++){
+      const lane = (k - (lanes-1)/2)*(th*2 + (L.cut[0]+L.cut[1])/2);
+      let s = lanes > 1 ? randRange(r, 0, .4)*len : 0, first = r() < (L.head ?? 0);
+      while(s < len){
+        const w = th*(first ? 1 : randRange(r, .45, 1.15)), l = first ? len*randRange(r, .35, .6) : w*randRange(r, L.chip[0], L.chip[1]);
+        const m = Math.max(2, Math.round(l/(th*2))), pts = [], rad = [], skew = randRange(r, -.8, .8)*w, off = lane*(.6 + .8*s/len) + randRange(r, -1, 1)*(lanes > 1 ? .85 : .35)*w;
+        for(let i=0;i<=m;i++){
+          const t = i/m;
+          pts.push(at(s + w*.6 + t*l, off + (t-.5)*skew + (first ? randRange(r, -.3, .3)*w : 0)));
+          rad.push(w*(i===0 || i===m ? randRange(r, .4, .85) : randRange(r, .75, 1.2)));
+        }
+        if(lanes === 1 || r() < .72) inkLine(pts, rad, out);   // 群れでは所々を抜く。抜かないと格子に並んで見える
+        s += l + w*1.2 + randRange(r, L.cut[0], L.cut[1]);
+        first = false;
+      }
+    }
+    return out;
   },
   // 両端の細い横長の葉
   leaf(r, L){
     const len = randRange(r, L.len[0], L.len[1]), wd = randRange(r, L.r[0], L.r[1]), dy = len/2*Math.sin(randRange(r, -.3, .12));
     return inkLine([[-len/2, -dy], [randRange(r, -10, 10), randRange(r, -4, 4)], [len/2, dy]], [wd*.45, wd, wd*.4], []);
+  },
+  // 直線の辺と尖った角を持つ三角片 (BME 系)。内心から各頂点へ半径を 0 まで縮める内接円の列は、合わせるとちょうど三角形になる。
+  // 角を残すには、版の側を ripple:0, round:0 にする
+  tri(r, L){
+    const R = randRange(r, L.r[0], L.r[1]), a0 = randRange(r, 0, Math.PI*2), out = [];
+    const v = [0, 1, 2].map(k => { const a = a0 + (k + randRange(r, -.16, .16))*Math.PI*2/3; return [Math.cos(a)*R, Math.sin(a)*R]; });
+    const side = v.map((_, k) => Math.hypot(v[(k+1)%3][0]-v[(k+2)%3][0], v[(k+1)%3][1]-v[(k+2)%3][1])), sum = side[0]+side[1]+side[2];
+    const cx = v.reduce((a, p, k) => a + p[0]*side[k], 0)/sum, cy = v.reduce((a, p, k) => a + p[1]*side[k], 0)/sum;
+    const area = Math.abs((v[1][0]-v[0][0])*(v[2][1]-v[0][1]) - (v[2][0]-v[0][0])*(v[1][1]-v[0][1])), m = Math.ceil(R/2);
+    for(const [x, y] of v) for(let i=0;i<=m;i++) out.push([cx + (x-cx)*i/m, cy + (y-cy)*i/m, area/sum*(1-i/m), 1]);
+    return out;
   },
   // 枝状の塊 (Soldier 2000 系): 向きを決めずに曲がる太い背骨に、こぶと腕が付く。
   // comb: 端の片側が裂けて、ほぼ平行な細い指が並ぶ確率。teeth: 縁から出る短い歯の数
@@ -3977,6 +4020,48 @@ const INK = {
       }
     }
     return out;
+  },
+  // アメーバ (ソ連 MKK 系): 短く曲がった太い胴の全周から、先の丸い突起が並んで伸びる。突起は付け根が細く先が膨らむので、
+  // 突起の間の湾は口が狭く奥が丸い。胴を円にすると花やヒトデに見えるので、長さを持たせて曲げる。
+  // step: 突起の間隔 (胴の縁に沿った du)、arm: 胴の縁から頭の中心までの長さ、head: 頭の半径、bay: 突起の頭どうしの隙間の下限、
+  // fork: 突起の先がもう 1 つに分かれる確率
+  amoeba(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), out = [];
+    const a0 = randRange(r, 0, Math.PI*2), turn = randRange(r, -1, 1)*(L.bend ?? .8), n = 4, pts = [], rad = [], dir = [], heads = [];
+    let x = 0, y = 0;
+    for(let i=0;i<=n;i++){
+      const a = a0 + turn*(i/n - .5);
+      if(i){ x += Math.cos(a)*len/n; y += Math.sin(a)*len/n; }
+      pts.push([x, y]); dir.push(a); rad.push(th*randRange(r, .75, 1.1));
+    }
+    for(const p of pts){ p[0] -= x/2; p[1] -= y/2; }
+    inkLine(pts, rad, out);
+    // 胴の縁を一周する道のり: 片側 → 端の半円 → 反対側 → 端の半円
+    const cap = Math.PI*th, C = 2*(len + cap), k = Math.max(4, Math.round(C/L.step)), s0 = r()*C;
+    for(let j=0;j<k;j++){
+      const s = (s0 + (j + randRange(r, -.22, .22))*C/k + C) % C, back = s >= len + cap, q = back ? s - len - cap : s;
+      const t = Math.min(1, q/len)*n, i = Math.min(n-1, Math.floor(t)), f = t - i;
+      const at = g => back ? n - g : g, u = at(i), v = at(i + 1);   // 反対側は胴を逆向きにたどる
+      const px = pts[u][0] + (pts[v][0]-pts[u][0])*f, py = pts[u][1] + (pts[v][1]-pts[u][1])*f, w = rad[u] + (rad[v]-rad[u])*f;
+      const a = dir[u] + (dir[v]-dir[u])*f + (back ? Math.PI/2 : -Math.PI/2) + Math.max(0, q - len)/th + randRange(r, -.22, .22);
+      const o = w*.5, neck = randRange(r, .7, .95);
+      // ほかの突起の頭に触れる向きは引き直す。触れると湾が閉じて穴になる
+      const free = (x, y, R) => heads.every(q => Math.hypot(x-q[0], y-q[1]) > R + q[2] + L.bay);
+      for(let g=0;g<12;g++){
+        const head = randRange(r, L.head[0], L.head[1])*(1 - g*.04), l = w + randRange(r, L.arm[0], L.arm[1])*(1 - g*.05), b = a + randRange(r, -.35, .35);
+        const e = [px + Math.cos(b)*l, py + Math.sin(b)*l, head];
+        if(!free(...e)) continue;
+        inkLine([[px + Math.cos(a)*o, py + Math.sin(a)*o], [px + Math.cos(a)*(o + (l-o)*.5), py + Math.sin(a)*(o + (l-o)*.5)], e], [head*neck, head*neck, head], out);
+        if(r() < (L.fork ?? 0)){
+          const c = b + (r()<.5 ? -1 : 1)*randRange(r, .7, 1.2), h = head*randRange(r, .75, .95), d = (head + h)*randRange(r, .8, 1.05);
+          const f = [e[0] + Math.cos(c)*d, e[1] + Math.sin(c)*d, h];
+          if(free(...f)){ inkLine([e, f], [h*.8, h], out); heads.push(f); }
+        }
+        heads.push(e);
+        break;
+      }
+    }
+    return inkThin(out);
   },
   // 小斑 (Soldier 2000 系): 楕円・途中で切れた鉤・穴のある輪
   fleck(r, L){
@@ -4285,7 +4370,10 @@ export function genLayered(w, h, seed, scale, P, opt={}){
         let hit = 0, near = Infinity, touch = 0;
         for(let q=0;q<shape.length;q+=3){
           const px = shape[q][0]+x, py = shape[q][1]+y, k = cellIn(PG, px, py);
-          if(F[k] > -18) hit++;
+          if(D.clear == null){ if(F[k] > -18) hit++; }
+          else for(let a=0;a<8;a++){   // clear: 円の中心ではなく縁で見て、先に置いた図形との間が 18 + clear du 以上空く位置を優先する (空きが無ければ近づく)
+            if(F[cellIn(PG, px + Math.cos(a*Math.PI/4)*(shape[q][2]+D.clear), py + Math.sin(a*Math.PI/4)*(shape[q][2]+D.clear))] > -18){ hit++; break; }
+          }
           if(avoid) for(const A of avoid) if(A[k] > -4) hit += .6;
           if(D.onBrown && onBrown[cellIn(G, px, py)] < 0) hit += .4;
           if(beside && beside[k] > 0) touch++;
@@ -4312,7 +4400,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   P.marks.forEach((M, mi) => {
     if(M.on != null) return tick();
     const F = inks[mi], rng = mulberry32((seed ^ (0x51 + mi*0x10)) >>> 0), list = buckets(Math.max(...M.draw.map(D => D.gap)));
-    const avoid = M.avoid == null ? null : [].concat(M.avoid).map(i => plans[i]), held = M.frill ? [] : null;   // frill は plan のある図案専用 (胴体と描画の格子を分けて持つため)
+    const avoid = M.avoid == null ? null : [].concat(M.avoid).map(i => plans[i]), held = M.frill || M.resize ? [] : null;   // frill / resize は plan のある図案専用 (胴体と描画の格子を分けて持つため)
     if(M.beads){   // 茎に沿って縦に並ぶ点
       beads.forEach((p, k) => {
         if(k%2) return;
@@ -4328,7 +4416,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
     // 後段のずらし幅で届かない分だけ描き足す。force: 重なっていても最良の候補に必ず置く (色が欠けるのを防ぐ)
     if(M.cover) for(let k=0;k<6 && quantile(plans[mi], 1-M.cover) < -12;k++) place(rng, mi, {...M.draw[0], n:0, force:true}, list, avoid, held);
     // frill: 面積は縁の粒を植える前の胴体で合わせる。粒を植えてから cover で太らせると、粒の間の切れ込みが埋まって滑らかな縁に戻る
-    if(held){
+    if(M.frill){
       const T = plans[mi], puff = M.frill.reduce((a, L) => a + (L.r[0]+L.r[1])*(L.out[0]+L.out[1]+1.45)*.25, 0);   // 粒が輪郭を押し出す量の目安。先に引いておく
       let d = M.cover ? -quantile(T, 1-M.cover) : puff;
       // 低スケールでは塊 1 つで目標の面積を超える。細らせて合わせると胴体が無くなり、粒だけの数珠になるので、塊ごと縮める
@@ -4346,6 +4434,20 @@ export function genLayered(w, h, seed, scale, P, opt={}){
         for(const s of shape) s[2] = Math.max(3, s[2] + d - puff);
         draw(F, inkFrill(rng, shape, M.frill), x, y);
       }
+    }
+    // resize [最小, 最大]: 面積を、輪郭の太らせ / 細らせ (cover) ではなく図形ごとの拡大縮小で合わせる。1 枚に数個しか入らない
+    // 大きな図形は個数の端数で面積が 2 割ほどずれ、輪郭で合わせると突起が針金や団子になる。残りの差だけを cover に任せる
+    if(M.resize){
+      const T = plans[mi], sized = (shape, z) => shape.map(q => [q[0]*z, q[1]*z, q[2]*z, q[3]]);
+      let z = 1;
+      for(let k=0;k<5;k++){
+        let on = 0;
+        for(let q=0;q<T.length;q++) if(T[q] > 0) on++;
+        z = Math.max(M.resize[0], Math.min(M.resize[1], z*Math.sqrt(M.cover*T.length/Math.max(1, on))));
+        T.fill(-40);
+        for(const [shape, x, y] of held) draw(T, sized(shape, z), x, y, PG);
+      }
+      for(const [shape, x, y] of held) draw(F, sized(shape, z), x, y);
     }
     tick();
   });
@@ -7256,6 +7358,108 @@ export const PRESETS = {
       {color:2, ripple:7, round:8, cover:.345, draw:[
         {ink:'limb', n:3.6, len:[560,900], r:[29,38], bend:.5, end:.95, lobes:1.5, arms:3, armR:[.75,1], gap:420, tries:40, beside:0},
         {ink:'limb', n:5, len:[120,240], r:[30,40], bend:.5, end:.95, lobes:1.5, arms:.7, armR:[.75,1], gap:340, tries:60, beside:0}]},
+    ],
+  },
+  // BME 風 (フランス 2024、Bariolage multi-environnement)。参照は CC BY-SA 4.0 の図なので、目視比較と実測だけに使い、
+  // ソースマップにはしていない。寸法は参照の 1 辺 (960px) を 1024 du とみなした値。識別点と再現:
+  //   - 地だけがベージュの濃淡でゆるやかに移り、上に載る版はどれも平塗り → base と、向きの曲がる幅広の帯 1 本 (bands)
+  //   - 青緑と茶の横長の塊が互いに重なり、右上がりの細い枝が群れる → 茶 → 青緑 → 細い茶の 3 回に分けて刷り、同じ粗密の場に寄せる
+  //   - 白い短い筆と点が最上層に散る
+  //   - 紫の細い茎だけが縦に近く、2〜3 本ずつ並ぶ → 横向きの塊の下に刷る
+  //   - 直線の辺を持つ淡い三角片が、まばらに混じる → tri
+  bme: {
+    name:'BME 風 (フランス)', kind:'layered', ref:'bme',
+    // 実測: 参照は図なので、版の色は画素の最頻値。地は階調の両端で、地の画素を明るさ順に並べた 5% と 95% の点。
+    // 参照には平塗りの灰緑がもう 1 色 (#b0b4ad) ある。中間 index を使える 7 色に収めるため、グレーグリーンとホワイトを
+    // 3:1 で混ぜて作る (計算上 #b0b4ab)。ramp:[-2,-1,.25] は場の値によらず常に 0.25 になる
+    colors:[{name:'ライトベージュ', hex:'#d5cdca'}, {name:'ダークベージュ', hex:'#9c9492'}, {name:'グレーグリーン', hex:'#969b8f'},
+      {name:'ブルーグリーン', hex:'#62817d'}, {name:'ブラウン', hex:'#6f4c48'}, {name:'ホワイト', hex:'#ffffff'}, {name:'パープル', hex:'#8e798a'}],
+    base:{to:1, tone:2, ramp:[.08,.95,1]},
+    bands:[{axis:'y', len:1000, sway:[900,1.1,.7]}],
+    patches:[{color:2, to:5, tone:0, ramp:[-2,-1,.25], size:[560,240], cover:.25, zone:.8, rough:.42}],
+    oct:4, round:6, rippleSize:[62,34],
+    marks:[
+      {color:2, ripple:6, round:5, cover:.045, draw:[
+        {ink:'brush', n:3.5, len:[180,340], r:[15,25], slope:[-.35,.15], branch:.6, lobes:.6, gap:360}]},
+      {color:6, ripple:3, draw:[{ink:'sweep', n:5.5, len:[160,300], r:[11,14], angle:[.7,1.3], bend:.5, wave:.15, gap:170, clump:1.6}]},
+      {color:4, ripple:6, round:4, cover:.13, draw:[
+        {ink:'brush', n:4, len:[380,640], r:[28,42], slope:[-.35,.12], branch:2, lobes:.7, gap:380, clump:1.3},
+        {ink:'brush', n:4, len:[150,280], r:[12,20], slope:[-.4,.2], branch:1, lobes:.5, gap:260, clump:1.3}]},
+      {color:3, ripple:6, round:5, cover:.19, draw:[
+        {ink:'brush', n:3.2, len:[300,480], r:[36,54], slope:[-.3,.2], branch:2.4, lobes:1.3, gap:400, clump:1.3, beside:2},
+        {ink:'brush', n:5, len:[130,280], r:[13,22], slope:[-.35,.15], branch:.6, lobes:.5, gap:250, clump:.8}]},
+      {color:4, ripple:5, draw:[
+        {ink:'brush', n:10, len:[110,300], r:[10,18], slope:[-.4,.15], branch:.9, lobes:.5, gap:180, clump:1.3},
+        {ink:'dot', n:7, r:[10,16], gap:130, clump:1.3}]},
+      {color:5, ripple:7, cover:.042, draw:[
+        {ink:'brush', n:3.5, len:[130,250], r:[13,25], slope:[-.4,.3], branch:1, lobes:.7, gap:330},
+        {ink:'dot', n:7, r:[9,16], gap:150}]},
+      {color:0, ripple:0, round:0, avoid:[4,5], draw:[{ink:'tri', n:4, r:[32,42], gap:420}]},
+    ],
+  },
+  // 2015M 風 (ハンガリー 2015、通称 HunCam)。マルチカムに影響を受けた 7 色図案。参照は Commons の HunCam-2015.jpg (CC BY-SA 4.0) と Camopedia の Hungary36.jpg (権利表記なし) なので、
+  // 目視比較と実測だけに使い、ソースマップにはしていない。識別点と再現:
+  //   - 明暗 2 つのタンとオリーブが広い面で重なり、その上に緑と銅茶の角張った塊が載る。境界はどれも硬い → 平塗り (flat)
+  //   - 焦げ茶は鋭く曲がった枝。端が途切れて小さい片の列になる → 尖った腕 (fang) と途切れた枝 (trail)
+  //   - クリームは曲がった細片と、小石を撒いたような群れ → trail の lanes
+  //   - 緑と銅茶の内側に、タンの細い筋と小さい抜きがある → 地色の筆と、on で内側に収めた片
+  m2015hu: {
+    name:'2015M 風 (ハンガリー)', kind:'layered', ref:'m2015hu',
+    // 実測: node tools/extract-palette.mjs refs/private/m2015hu.jpg 8 --core --max-edge=500
+    // 7 色のうちタンの階調が 3 つに割れるので、明るい側と暗い側を採り、中間の #a8966b は捨てる (k=7 では焦げ茶が緑に吸収される)
+    // 面積比の実測 (参照 2 枚の平均、最も近い色に分類): サンド 0.28 / ダークタン 0.15 / 銅茶 0.125 / オリーブ 0.10 / 緑 0.205 / 焦げ茶 0.085 / クリーム 0.05
+    colors:[{name:'サンド', hex:'#b3a47d'}, {name:'ダークタン', hex:'#9f885c'}, {name:'カッパーブラウン', hex:'#8a6433'}, {name:'オリーブ', hex:'#877b4b'},
+            {name:'グリーン', hex:'#586031'}, {name:'ダークブラウン', hex:'#5a3a2e'}, {name:'クリーム', hex:'#dbd2ab'}],
+    flat:true, iso:true, plan:8, minFrag:50, round:3, oct:3,
+    patches:[
+      {color:1, size:[420,300], cover:.42, zone:0, rough:.5},
+    ],
+    // cover は後の版に覆われる分を含む
+    marks:[
+      {color:3, ripple:4, round:3, cover:.21, draw:[
+        {ink:'fang', n:2.6, len:[240,400], r:[46,76], arms:[1,3], slope:[-.8,.8], steep:.4, body:.6, hook:1, gap:440, tries:24},
+        {ink:'sweep', n:5, len:[120,260], r:[12,24], angle:[-1.2,1.2], bend:1, fork:.6, gap:280}]},
+      {color:0, ripple:3, round:3, draw:[
+        {ink:'sweep', n:11, len:[120,280], r:[13,30], angle:[-1.3,.5], bend:.9, wave:.3, fork:.6, gap:240}]},
+      {color:2, ripple:5, round:2, cover:.155, draw:[
+        {ink:'limb', n:1.4, len:[200,340], r:[46,72], bend:.8, end:.4, lobes:1, arms:2.4, gap:560, tries:30},
+        {ink:'fang', n:1.6, len:[220,360], r:[34,56], arms:[2,4], slope:[-.8,.8], steep:.5, fork:.4, body:.7, hook:1, gap:460, tries:30},
+        {ink:'trail', n:3, len:[160,300], r:[9,14], chip:[.8,5], cut:[10,18], gap:300}]},
+      {color:4, ripple:5, round:2, cover:.25, avoid:2, draw:[
+        {ink:'fang', n:4, len:[280,460], r:[46,78], arms:[2,4], slope:[-.6,.6], steep:.3, fork:.2, body:.6, hook:.8, gap:420, tries:30},
+        {ink:'trail', n:3, len:[180,340], r:[10,20], head:.7, chip:[1,6], cut:[10,16], gap:300, tries:30}]},
+      {color:0, ripple:3, round:2, draw:[
+        {ink:'sweep', n:6, len:[160,320], r:[6,10], angle:[-1.2,1.2], bend:.8, wave:.3, fork:.4, gap:300},
+        {ink:'sweep', n:4, len:[80,160], r:[16,28], angle:[-1.2,1.2], bend:.8, wave:.3, gap:300}]},
+      {color:5, ripple:5, round:2, cover:.09, draw:[
+        {ink:'fang', n:4, len:[160,320], r:[15,28], arms:[0,2], slope:[-.6,.6], body:.9, hook:1.6, gap:330, tries:30},
+        {ink:'trail', n:5, len:[200,360], r:[11,17], bend:.7, head:.7, chip:[.8,5], cut:[10,20], gap:280, tries:30}]},
+      {color:6, ripple:4, round:2, avoid:5, cover:.05, draw:[
+        {ink:'fang', n:2.4, len:[90,200], r:[14,26], arms:[0,2], slope:[-.8,.8], body:.8, hook:1.4, gap:400},
+        {ink:'trail', n:2.6, len:[110,220], r:[10,15], lanes:[1,3], head:.3, chip:[.3,2.6], cut:[12,26], gap:340},
+        {ink:'trail', n:4, len:[16,60], r:[8,14], chip:[.4,2.4], cut:[12,24], gap:220}]},
+      // on の番号は marks の並び (2: 銅茶、3: 緑)
+      {color:0, on:2, ink:'trail', len:[24,90], r:[8,15], chip:[.5,3.5], cut:[10,14], cell:88, p:.6, margin:7, ripple:4, round:2},
+      {color:0, on:3, ink:'trail', len:[24,90], r:[6,13], chip:[.5,3.5], cut:[10,14], cell:88, p:.45, margin:7, ripple:4, round:2},
+    ],
+  },
+  mkk38: {
+    // ソ連の迷彩服 MKK (1938)、通称アメーバ。カーキ地に赤褐色 1 色の版。実物の特徴:
+    //   - 1 色の非常に大きな塊が、広い無地の上に離れて並ぶ → 縁どうしの間隔を見て置く (clear)
+    //   - 塊は太い胴から、先の丸い突起が 7 本前後、全周へ伸びる。突起の間は奥の丸い深い湾 → amoeba と round
+    //   - 縁は滑らかで、細かい揺れや小片は無い → ripple 0
+    // 参照は権利表記の無い布地写真 (Camopedia) なので、ソース図案は作らず目視比較と実測にだけ使う
+    name:'MKK アメーバ風 (ソ連 1938)', kind:'layered', ref:'mkk38',
+    // 実測: 中央の透かしの帯 (y 280〜325) を除いた参照に対して
+    //   node tools/extract-palette.mjs <除いた参照> 2 --core=3 --median=7 --chroma=3 --max-edge=600
+    colors:[{name:'カーキ', hex:'#bea164'}, {name:'レッドブラウン', hex:'#8f6f5d'}],
+    // 赤褐色の面積比の実測は、参照 0.37 と別の布の写真 (Commons の Amyoba camo.jpg) 0.29。どちらも塊 1〜2 個しか写らないので間を採る。
+    // 参照は塊 1 個の接写なので寸法は写真のまま使わず、着用写真で背や胸に並ぶ数 (横に 2 個ほど) から、1 辺に 2 個と決めた
+    flat:true, iso:true, plan:8, minFrag:300,
+    patches:[],
+    marks:[
+      {color:1, ripple:0, round:12, cover:.32, resize:[.4,1.25], draw:[
+        {ink:'amoeba', n:3.8, len:[110,200], r:[66,86], bend:1.4, step:110, arm:[42,74], head:[38,53], bay:16, fork:.12, gap:480, tries:80, clear:12}]},
     ],
   },
   // ユーゴスラビア人民軍の M89 (オークリーフ)。1993 年型の被服 (M93) も同じ版。

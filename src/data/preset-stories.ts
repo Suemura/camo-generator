@@ -975,6 +975,64 @@ export const PRESET_STORIES: Record<PresetKey, PresetStory> = {
       },
     ],
   },
+  bme: {
+    summary: {
+      ja: "フランス軍が 2022 年に発表した汎用迷彩。名称は「多環境迷彩」を意味する。森林用と砂漠用に分かれていた従来の 2 種類を 1 つに置き換えるもので、部隊への支給は 2024 年 12 月開始と報じられた。",
+      en: "A general-purpose camouflage unveiled by the French military in 2022. The name means “multi-environment camouflage”. It replaces separate woodland and desert patterns, with issue to units reported to begin in December 2024.",
+    },
+    trivia: {
+      ja: "自然物のような形に混じる三角形は、「スコルピオン」迷彩から着想を得たもの。色数は 6 色とされ、雪の多い地域向けの版も予定されていると報じられた。",
+      en: "The triangles among its natural shapes were inspired by the “Scorpion” camouflage. It is described as a six-color design, and a version for snowy areas was reported to be planned.",
+    },
+    sources: [
+      {
+        label: "Forces Operations Blog (2024-11-22)",
+        url: "https://www.forcesoperations.com/debut-de-deploiement-imminent-pour-le-bariolage-multi-environnement/",
+      },
+      {
+        label: "Zone Militaire (2022-05-12)",
+        url: "https://www.opex360.com/2022/05/12/larmee-de-terre-adopte-un-bariolage-passif-multi-environnement-pour-les-treillis-de-ses-soldats/",
+      },
+      {
+        label: "Terre Mag (ministère des Armées)",
+        url: "https://www.terremag.defense.gouv.fr/enquetes/tim-vous-explique/le-bariolage-multi-environnement-bientot-en-dotation-dans-larmee-de",
+      },
+    ],
+  },
+  m2015hu: {
+    summary: {
+      ja: "2015 年に設計され、2016 年からハンガリー国防軍に導入された 7 色迷彩。幅広い環境や季節で使えることを狙っている。",
+      en: "A seven-color camouflage designed in 2015 and introduced into the Hungarian Defence Forces from 2016. It is meant to work across a wide range of terrain and seasons.",
+    },
+    trivia: {
+      ja: "「HunCam」とも呼ばれる。開発ではマルチカムの配色が参考にされたとされるが、柄は複製ではないと評されている。",
+      en: "It is also known as “HunCam”. MultiCam's colors are said to have informed its development, though a reviewer describes the pattern as influenced by MultiCam rather than a copy.",
+    },
+    sources: [
+      wikipedia("Hungarian_camouflage_pattern_2015M"),
+      {
+        label: "Joint Forces News: Hungarian 2015M Camouflage Pattern",
+        url: "https://www.joint-forces.com/kit-camo/68234-hungarian-2015m-camouflage-pattern",
+      },
+    ],
+  },
+  mkk38: {
+    summary: {
+      ja: "ソ連が 1938 年に導入し、最初に量産した迷彩服とされる MKK の柄。狙撃兵・工兵・空挺・偵察などの部隊が第二次世界大戦を通じて使った。",
+      en: "The pattern of the MKK, introduced in 1938 and described as the first mass-produced Soviet camouflage uniform. Snipers, engineers, airborne and reconnaissance units used it through the Second World War.",
+    },
+    trivia: {
+      ja: "MKK は服の名前で、柄は形から「アメーバ」と呼ばれる。配色は工場によって違い、季節向けの版もあったとみられる。これはカーキ地に赤褐色の版にあたる。登場の時期は資料で割れ、アメーバ形の柄自体は 1920 年代の迷彩服にもあったとする資料もある。",
+      en: "MKK names the garment; the pattern is called “amoeba” for its shapes. Colors varied by factory, and evidence suggests seasonal versions as well; this is the red-brown on khaki version. Sources differ on its origin, and one traces amoeba shapes to camouflage robes of the 1920s.",
+    },
+    sources: [
+      camopedia("USSR"),
+      {
+        label: "Istochnik: Camouflage Uniforms",
+        url: "https://istochnik.us/camouflage-uniforms/",
+      },
+    ],
+  },
   m89yu: {
     summary: {
       ja: "ユーゴスラビア人民軍 (JNA) の 5 色迷彩で、通称は「オークリーフ」（オークの葉）。1989 年に作られ、1990 年に支給が始まった。連邦の解体後もセルビア側の部隊が 2003 年ごろまで使った。",
@@ -1080,6 +1138,9 @@ const RELATED_PAIRS: [PresetKey, PresetKey][] = [
   ["vsr93", "flora98"],
   ["nfp_green", "nfp_navy"],
   ["berezka", "ttsko84"],
+  ["cce", "bme"],
+  ["m2015hu", "multicam"],
+  ["mkk38", "ttsmkk44"],
   ["m89yu", "mmdu02"],
   ["mmdu02", "m10rs"],
 ];

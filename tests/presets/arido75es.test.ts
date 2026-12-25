@@ -1,6 +1,6 @@
-// 指をそろえた塊 (INK.glove) と、黄色の版への重ね刷り。スナップショットが見ない性質を固定する:
+// 階段状の胴に短い指が付く塊 (INK.glove) と、黄色の版への重ね刷り。スナップショットが見ない性質を固定する:
 //   - 赤茶と黄土の胴から指が出て、間に湾が残る
-//   - 橙と芥子色は、黄色の版がある所にだけ出る。重なりの色を外しても、赤茶と黄土の版の形は変わらない
+//   - 黄色の塊は赤茶の下へ寄せて置く (order / beside)。重なりの色を外しても、赤茶の版の形は変わらない
 //   - 面積比が実測に追従し、どのシードでも主な色が欠けない
 import { describe, expect, it } from "vitest";
 import { generate, PRESETS, type Preset } from "../../src/core/camo.js";
@@ -30,11 +30,10 @@ const edge = (a: Uint8Array, colors: number[]) => {
     for (let x = 0; x < W; x++) n += +(on(x, y) !== on(x + 1, y)) + +(on(x, y) !== on(x, y + 1));
   return n;
 };
-const YELLOW = [1, 4, 6];
 const RED = [3, 4, 7];
 const OCHRE = [5, 6, 8];
 
-describe("arido75es の指をそろえた塊と重ね刷り", () => {
+describe("arido75es の指のある塊と重ね刷り", () => {
   it("版ごとの面積が実測に近い (30 シードの平均)", () => {
     const sum = [0, 0, 0, 0];
     for (let seed = 1; seed <= 30; seed++) {
@@ -73,18 +72,25 @@ describe("arido75es の指をそろえた塊と重ね刷り", () => {
     expect(full / bare).toBeGreaterThan(1.1);
   });
 
+  it("order で黄色を後から置くと、赤茶の下に透ける橙が増える (12 シードの合計)", () => {
+    let near = 0;
+    let free = 0;
+    for (let seed = 1; seed <= 12; seed++) {
+      near += share(gen(seed, 1), [4]) / 12;
+      free += share(gen(seed, 1, { order: undefined }), [4]) / 12;
+    }
+    expect(near).toBeGreaterThan(0.05);
+    expect(near).toBeGreaterThan(free * 1.2);
+  });
+
   for (const seed of SEEDS) {
-    it(`seed ${seed}: 橙と芥子色は黄色の版の上にだけ出て、赤茶の形を変えない`, () => {
+    it(`seed ${seed}: 重なりの色は、赤茶の版の形を変えずに塗り分けるだけ`, () => {
       const a = gen(seed, 1, { minFrag: 0 });
-      const yellow = gen(seed, 1, { minFrag: 0, marks: MARKS.slice(0, 2) });
       const plain = gen(seed, 1, { minFrag: 0, overprint: [] });
-      let stray = 0;
       let moved = 0;
       a.forEach((v, i) => {
-        if (YELLOW.includes(v) && yellow[i] !== 1) stray++;
         if (RED.includes(v) !== (plain[i] === 3)) moved++;
       });
-      expect(stray).toBe(0);
       expect(moved).toBe(0);
     });
   }

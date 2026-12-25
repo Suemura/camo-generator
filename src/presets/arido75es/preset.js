@@ -3,11 +3,13 @@ export default {
   // 平行移動で総当たりに重ねても、一致度は無関係な向きと差が無い。図案を共有せず、刷り重ねの作り方だけを m59es に倣う。
   // 実物の特徴 (参照の一辺 600px を色分けして測った値。1px = 1.7 du):
   //   - 黄色は最上層の飛沫ではなく、最初に刷った版に見える。赤茶の下では橙、黄土の下では芥子色に透け、赤茶と黄土の輪郭は途切れない
-  //     → 黄色を先に置き、後の版を overprint で重ねる。向きの揃った横長の短い線の群れ (長さ 40〜70px) と、大きい塊 (幅 200px まで) の 2 版
-  //   - 赤茶と黄土は、太い胴の片側から先の丸い指が 3〜4 本、同じ向きへ並んで出る。指の間は奥の丸い湾 → glove。
-  //     赤茶は胴が縦に近く、上下に並ぶとつながる。黄土は胴が横に近く、指が上か下へ長く伸びる → angle を版ごとに変える
-  //   - 赤茶の 3 割強が黄色に掛かる → beside で黄色の大きい塊へ寄せる。黄土とは面積どおりの偶然の重なりなので、寄せも避けもしない
-  //   - 緑は両端の尖った三日月形で、離れて散る。黄土が上に掛かり、赤茶とはほぼ重ならない → 胴を曲げた fang。赤茶に避けさせる (avoid)
+  //     → 黄色を先に刷り、後の版を overprint で重ねる。向きの揃った横長の短い線の群れと、大きい塊の 2 版
+  //   - 黄色の大きい塊は赤茶・黄土の通り道にあり、赤茶の 3 割強が橙になる
+  //     → 赤茶と黄土を先に置き (order)、黄色の塊をその下へ寄せる (beside / touch)。刷り順は黄色が先のまま
+  //   - 赤茶は、太い胴が小刻みに折れながら縦へ階段状につながる。短く丸い指が両側へ互い違いに、斜めの向きをそろえて出る
+  //     → glove を縦長の鎖と短い塊の 2 種類で置く。黄土は胴が横から斜めの、短めの塊
+  //   - 緑は幅の広い三日月と三つ又の破片で、先が 2〜3 か所で尖る。黄土が上に掛かり、赤茶とはほぼ重ならない → barb + avoid
+  // 寸法は実物の写真の約 0.7 倍にして、scale 1 の 1 枚に鎖と塊が何本も入るようにした
   // 参照は権利表記の無い布地写真なので、ソース図案は作らず目視比較と実測にだけ使う
   name:'アリド風 (スペイン 1975 年頃)', kind:'layered', ref:'arido75es',
   // 実測: node tools/extract-palette.mjs refs/private/arido75es.jpg 8 --core=2 --max-edge=600 --median=5 --chroma=3 --flatten=250
@@ -21,16 +23,19 @@ export default {
   overprint:[[1, 5, 6], [2, 5, 8], [1, 3, 4], [6, 3, 7], [5, 3, 7], [8, 3, 7]],
   flat:true, iso:true, plan:8, minFrag:45, rippleSize:[90,80],
   patches:[],
+  order:[3, 4, 1, 0, 2],
   marks:[
-    {color:1, ripple:1.5, round:2, cover:.055, draw:[
-      {ink:'brush', n:22, len:[50,130], r:[11,16], slope:[-.18,.06], lobes:0, bow:.06, gap:100, clump:1.8, tries:14}]},
-    {color:1, ripple:4, round:4, cover:.125, draw:[
-      {ink:'brush', n:3.8, len:[190,340], r:[24,38], slope:[-.35,.2], lobes:.9, bow:.12, branch:1, gap:420, tries:20}]},
-    {color:2, ripple:3, round:4, cover:.105, draw:[
-      {ink:'fang', n:4, len:[180,240], r:[42,56], arms:[0,1], slope:[-.6,.6], steep:.5, body:.7, hook:2.4, gap:420, tries:30}]},
-    {color:5, ripple:4, round:8, cover:.24, draw:[
-      {ink:'glove', n:2.8, len:[260,420], r:[46,64], angle:[-.6,1.2], bend:.8, finger:[60,200], fr:[19,28], bay:[34,70], lean:.4, drip:.6, gap:560, tries:40}]},
-    {color:3, ripple:4, round:8, cover:.24, avoid:2, draw:[
-      {ink:'glove', n:2.9, len:[320,520], r:[44,62], angle:[.8,2.3], bend:1.1, finger:[60,160], fr:[18,27], bay:[34,70], lean:.6, drip:.6, gap:560, tries:40, beside:1}]},
+    {color:1, ripple:1, round:2, cover:.05, draw:[
+      {ink:'brush', n:40, len:[36,92], r:[8,11], slope:[-.18,.06], lobes:0, bow:.06, gap:75, clump:1.8, tries:14}]},
+    {color:1, ripple:3, round:3, cover:.16, draw:[
+      {ink:'brush', n:9, len:[130,240], r:[22,34], slope:[-.35,.2], lobes:1, bow:.12, branch:1, gap:300, tries:60, beside:4, touch:.75},
+      {ink:'brush', n:4, len:[130,240], r:[22,34], slope:[-.35,.2], lobes:1, bow:.12, branch:1, gap:300, tries:60, beside:3, touch:.6}]},
+    {color:2, ripple:1.5, round:2, cover:.095, avoid:4, draw:[
+      {ink:'barb', n:10, len:[150,220], r:[27,38], arc:[1.3,2.5], spur:.6, gap:300, tries:30}]},
+    {color:5, ripple:2, round:4, cover:.245, draw:[
+      {ink:'glove', n:6.5, len:[200,420], r:[30,42], angle:[-.4,1.2], zig:[.4,1], finger:[.8,1.5], fr:[18,24], bay:[14,26], twin:.25, gap:400, tries:40}]},
+    {color:3, ripple:2, round:4, cover:.24, draw:[
+      {ink:'glove', n:3.2, len:[420,760], r:[28,41], angle:[1,2.14], zig:[.35,.9], finger:[.9,1.7], fr:[17,22], bay:[16,30], twin:.35, gap:420, tries:40},
+      {ink:'glove', n:2, len:[130,260], r:[28,41], angle:[.8,2.3], zig:[.35,.9], finger:[.9,1.7], fr:[17,22], bay:[16,30], twin:.4, gap:420, tries:40}]},
   ],
 };

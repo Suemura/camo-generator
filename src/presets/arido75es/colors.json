@@ -104,8 +104,8 @@
         "use": ["camo-arido75es", "uniform"],
         "country": ["es"]
       },
-      "note": "長い指を出す太い塊",
-      "noteEn": "Broad patches with long fingers",
+      "note": "丸い指を出す、短めの太い塊",
+      "noteEn": "Shorter broad patches with rounded fingers",
       "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 8 --core=2 --max-edge=600 --median=5 --chroma=3 --flatten=250)。参照は Camopedia「Spain7.jpg」(https://www.camopedia.org/images/2/29/Spain7.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
     },
     {

@@ -4383,44 +4383,60 @@ const INK = {
     }
     return out;
   },
-  // 指をそろえた塊 (スペインの砂漠アメーバ系): 曲がる太い胴の片側から、先の丸い指が何本も同じ向き (上か下) へ並んで伸びる。
-  // 指の間は奥の丸い湾になる。limb の腕は 1 本ずつ別の向きへ出るので、手足の生えた形になり、指の並びに見えない。
-  // angle: 胴の向きの範囲、finger: 胴の縁から先の指の長さ、fr: 指の半径、bay: 指どうしの隙間、lean: 指の向きの縦からの傾きの最大、
-  // drip: 反対側へ垂れる細い指の数
+  // 階段状の胴に短い指が付く塊 (スペインの砂漠アメーバ系): 胴は小刻みに左右へ折れながら angle の向きへ続き、太さも節ごとに変わる。
+  // 指は先が丸く短い。胴の両側へ互い違いに出て、どれも 1 本の軸 (胴を斜めに横切る向き) に沿うので、片側では斜め上、反対側では斜め下を向く。
+  // 指ごとに向きを決めると手足の生えた動物に、長く真っすぐにすると机の脚や文字に見える。
+  // angle: 胴の向きの範囲、zig: 折れる角度、finger: 胴の縁から先の指の長さ (指の太さ = 直径に対する比)、fr: 指の半径、
+  // bay: 同じ側に並ぶ指の隙間、twin: 同じ側にもう 1 本並ぶ確率
   glove(r, L){
     const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), out = [];
-    const a0 = randRange(r, L.angle[0], L.angle[1]), bow = randRange(r, -1, 1)*(L.bend ?? .8), n = Math.max(3, Math.round(len/(th*1.1)));
-    const pts = [], rad = [], dirs = [], turn = r()*6.28;
-    let x = 0, y = 0;
-    for(let i=0;i<=n;i++){
-      const a = a0 + bow*(i/n - .5) + .45*Math.sin(turn + i*1.7);
-      if(i){ x += Math.cos(a)*len/n; y += Math.sin(a)*len/n; }
-      pts.push([x, y]); dirs.push(a); rad.push(th*(i===0 || i===n ? randRange(r, .5, .8) : randRange(r, .65, 1.3)));
+    const a0 = randRange(r, L.angle[0], L.angle[1]), bow = randRange(r, -1, 1)*(L.bend ?? .5), step = th*1.6, n = Math.max(2, Math.round(len/step));
+    const pts = [[0, 0]], rad = [th*randRange(r, .5, .75)];
+    let x = 0, y = 0, z = r()<.5 ? -1 : 1;
+    for(let i=1;i<=n;i++){
+      const a = a0 + bow*(i/n - .5) + z*randRange(r, L.zig[0], L.zig[1]);
+      x += Math.cos(a)*step; y += Math.sin(a)*step;
+      pts.push([x, y]); rad.push(th*(i===n ? randRange(r, .5, .75) : randRange(r, .65, 1.35)));
+      if(r() < .8) z = -z;
     }
     for(const p of pts){ p[0] -= x/2; p[1] -= y/2; }
     inkLine(pts, rad, out);
-    // 指 1 本。付け根は胴の中に置いて太くし、付け根どうしの間を丸い湾にする。先は少し膨らむか細る
-    // 胴に対して斜めに出る指は、縁に届くまでの距離が長い。その分を足さないと胴に埋まって指に見えない
-    const finger = (i, a, l, w) => {
-      const e = Math.min(rad[i]*1.7, rad[i]/Math.max(.1, Math.abs(Math.sin(a - dirs[i])))), c = randRange(r, -.35, .35);
-      const [px, py] = pts[i], at = (d, b) => [px + Math.cos(b)*d, py + Math.sin(b)*d];
-      inkLine([at(e*.3, a), at(e + l*.1, a), at(e + l*.6, a + c*.3), at(e + l, a + c*.6)],
-              [w*1.35, w*1.15, w*randRange(r, .8, 1), w*randRange(r, .6, 1.1)], out);
+    // 指 1 本。付け根を胴の中に置いて太くし、付け根どうしの間を丸い湾にする
+    const finger = (px, py, R, a, w) => {
+      const l = w*2*randRange(r, L.finger[0], L.finger[1]), c = randRange(r, -.45, .45), at = (d, b) => [px + Math.cos(b)*d, py + Math.sin(b)*d];
+      inkLine([at(R*.2, a), at(R + l*.1, a), at(R + l - w*.6, a + c*.5)], [w*1.3, w, w*randRange(r, .9, 1.15)], out);
     };
-    // 指の向き: 縦から lean 以内。胴に沿う向きになったら、胴から 0.75 rad 離れるまで開く
-    const up = r()<.5 ? -Math.PI/2 : Math.PI/2, away = (a, min) => {
-      const d = Math.atan2(Math.sin(a-a0), Math.cos(a-a0)), side = d < 0 ? -1 : 1;
-      return a0 + side*Math.max(min, Math.min(Math.PI-min, Math.abs(d)));
-    };
-    const dir = away(up + randRange(r, -1, 1)*(L.lean ?? .5), .75), across = Math.abs(Math.sin(dir-a0));
-    // 胴に沿って、指の幅と隙間の分だけ進みながら植える。所々を抜いて、櫛のような等間隔にしない
-    for(let s=randRange(r, 0, .12)*len;s<=len;){
-      const w = randRange(r, L.fr[0], L.fr[1]), i = Math.min(n, Math.round(s/len*n));
-      if(r() < .85) finger(i, dir + randRange(r, -.16, .16), randRange(r, L.finger[0], L.finger[1]), w);
-      s += Math.max(len/n, (2*w + randRange(r, L.bay[0], L.bay[1]))/across);
+    const lean = randRange(r, .6, 1), axis = a0 + (r()<.5 ? -lean : lean), deep = 1/Math.sin(lean);   // deep: 斜めに出る指が胴の縁に届くまでの距離の比
+    let side = r()<.5 ? 0 : Math.PI;
+    for(let i=0;i<=n;i++){
+      const a = axis + side + randRange(r, -.22, .22), w = randRange(r, L.fr[0], L.fr[1]), R = rad[i]*deep;
+      if(r() < .82) finger(pts[i][0], pts[i][1], R, a, w);
+      if(r() < (L.twin ?? 0)){   // 胴に沿って隣へずらした 1 本。間に狭い湾が残る
+        const d = (w*2 + randRange(r, L.bay[0], L.bay[1]))*deep, s = i < n/2 ? 1 : -1;
+        finger(pts[i][0] + Math.cos(a0)*d*s, pts[i][1] + Math.sin(a0)*d*s, R*.95, a + randRange(r, -.12, .12), w*randRange(r, .8, 1.05));
+      }
+      if(r() < .85) side = side ? 0 : Math.PI;
     }
-    for(let k=Math.floor((L.drip ?? 0) + r());k>0;k--)
-      finger((r()*(n+1))|0, dir + Math.PI + randRange(r, -.4, .4), randRange(r, L.finger[0], L.finger[1]), L.fr[0]*randRange(r, .7, 1));
+    return inkThin(out);
+  },
+  // えぐれた破片 (スペインの砂漠アメーバ系の緑): 弧に沿って幅の広い胴が曲がり、両端が尖る三日月形。
+  // spur の確率で、胴の途中から 3 つ目の尖りが出て三つ又になる。arc: 弧の開き (rad)。r: 胴のいちばん太い所の半径
+  barb(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), out = [], arc = randRange(r, L.arc[0], L.arc[1])*(r()<.5 ? -1 : 1);
+    const a0 = r()*Math.PI*2, peak = randRange(r, .32, .68), n = 12, pts = [], rad = [], p1 = r()*6.28;
+    let x = 0, y = 0;
+    for(let i=0;i<=n;i++){
+      const t = i/n, a = a0 + arc*(t-.5), v = t < peak ? t/peak : (1-t)/(1-peak);
+      if(i){ x += Math.cos(a)*len/n; y += Math.sin(a)*len/n; }
+      pts.push([x, y]); rad.push(1.5 + (th-1.5)*Math.pow(v, .72)*(1 + .1*Math.sin(p1 + i)));
+    }
+    for(const p of pts){ p[0] -= x/2; p[1] -= y/2; }
+    inkLine(pts, rad, out);
+    if(r() < (L.spur ?? 0)){
+      const i = Math.round(n*randRange(r, .3, .7)), a = a0 + arc*(i/n-.5) + (r()<.7 ? -1 : 1)*Math.sign(arc)*randRange(r, 1, 1.6), l = rad[i] + th*randRange(r, .9, 1.7);
+      const at = d => [pts[i][0] + Math.cos(a)*d, pts[i][1] + Math.sin(a)*d];
+      inkLine([at(0), at(l*.5), at(l)], [rad[i]*.95, rad[i]*.5, 1.5], out);
+    }
     return inkThin(out);
   },
   // アメーバ (ソ連 MKK 系): 短く曲がった太い胴の全周から、先の丸い突起が並んで伸びる。突起は付け根が細く先が膨らむので、
@@ -4863,8 +4879,8 @@ export function genLayered(w, h, seed, scale, P, opt={}){
           near = Math.min(near, dx*dx + dy*dy*(P.iso ? 1 : 2.89));
         });
         let score = Math.min(1, Math.sqrt(near)/D.gap) - hit/shape.length*27 + (D.clump ?? 0)*dens[cellIn(G, x, y)];
-        // beside: 指定した版に 3 割ほど掛かる位置を好む (2 つの塊が縁を接して並ぶ図案)
-        if(beside) score += 1.5*(1 - Math.min(1, Math.abs(touch/Math.ceil(shape.length/3) - .3)/.3));
+        // beside: 指定した版に 3 割ほど掛かる位置を好む (2 つの塊が縁を接して並ぶ図案)。touch: その割合を変える
+        if(beside) score += 1.5*(1 - Math.min(1, Math.abs(touch/Math.ceil(shape.length/3) - (D.touch ?? .3))/.3));
         if(score > top){ top = score; best = [x, y]; }
       }
       if(!best) continue;
@@ -4876,7 +4892,10 @@ export function genLayered(w, h, seed, scale, P, opt={}){
     return own;
   };
   const beads = [];
-  P.marks.forEach((M, mi) => {
+  // order: 図形を置く版の順。省略すると刷り順 (marks の並び) と同じ。先に刷る版を、上に載る版の位置に合わせて置きたいときに使う (刷り順は変わらない)。
+  // beside / avoid が見られるのは、この順で先に置いた版だけ
+  (P.order ?? P.marks.keys()).forEach(mi => {
+    const M = P.marks[mi];
     if(M.on != null) return tick();
     const F = inks[mi], rng = mulberry32((seed ^ (0x51 + mi*0x10)) >>> 0), list = buckets(Math.max(...M.draw.map(D => D.gap)));
     const avoid = M.avoid == null ? null : [].concat(M.avoid).map(i => plans[i]), held = M.frill || M.resize ? [] : null;   // frill / resize は plan のある図案専用 (胴体と描画の格子を分けて持つため)

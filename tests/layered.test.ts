@@ -989,7 +989,7 @@ describe("m59es (地色の抜きに半透明の版を重ねる)", () => {
     }
   });
 
-  it("平塗りで重なりを持つのは m59es だけ", () => {
+  it("平塗りで重なりを持つのは m59es と m64pt だけ", () => {
     expect(keys.filter((k) => PRESETS[k].overprint)).toEqual(["m59es", "m64pt"]);
   });
 });

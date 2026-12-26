@@ -4358,8 +4358,9 @@ const INK = {
   },
   // 面の版 (フィリピンの 7 色の筆跡系): 曲がった軸に沿う、縁の滑らかな大きい花弁形。
   // angle: 軸の向き (負が右上がり)、bow: 軸の反り (len 比)、end: 端の太さ (中央比) の範囲、point: 端が細く尖る確率 (左右それぞれ)。
-  // crumb {n, r, reach}: 片方の端を、不ぞろいな粒 (半径 r) へ崩す。粒は根元ほど密で、塊の幅の reach 倍まで散る。n は幅 100 du あたりの粒の数。
+  // crumb {n, r, reach}: 片方の端を、不ぞろいな粒 (半径 r) へ崩す。粒は根元ほど密で、塊の幅の reach 倍まで散る。n は端の半径が 100 du のときの粒の数 (半径の 2 乗に比例する)。
   // pill {p, len, r}: 確率 p で、塊の中に軸と平行な小判形を持たせる。shape.vein に入れ、版の vein が別の色で刷る
+  // lobe [最小, 最大]: 胴の途中から、同じくらい太い腕をもう 1 本、この角度 (rad) だけ開いて出す。左右対称の葉の形が崩れ、折れ曲がった不定形の面になる
   petal(r, L){
     const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), a0 = randRange(r, L.angle[0], L.angle[1]) + (r()<.5 ? Math.PI : 0);
     const bow = randRange(r, -1, 1)*len*(L.bow ?? .12), c = Math.cos(a0), s = Math.sin(a0);
@@ -4371,6 +4372,11 @@ const INK = {
       return ends[k] < .1 ? Math.min(w, th*ends[k] + .62*(k ? 1-t : t)*len) : w;
     };
     const n = Math.ceil(len/6), out = inkThin(Array.from({length: n+1}, (_, i) => [...at(i/n, 0), wide(i/n), 1]));
+    if(L.lobe){
+      const m = randRange(r, .3, .7), l = len*randRange(r, .3, .5), b = a0 + (r()<.5 ? -1 : 1)*randRange(r, L.lobe[0], L.lobe[1]) + (r()<.5 ? Math.PI : 0);
+      const [x, y] = at(m, 0), w = wide(m), R = w*randRange(r, .45, .8), k = Math.ceil(l/8);
+      for(let i=1;i<=k;i++) out.push([x + Math.cos(b)*l*i/k, y + Math.sin(b)*l*i/k, w + (R-w)*fade(i/k), 1]);
+    }
     if(L.pill && r() < L.pill.p){
       const l = randRange(r, L.pill.len[0], L.pill.len[1])/len/2, R = randRange(r, L.pill.r[0], L.pill.r[1]), m = randRange(r, .45, .55), o = randRange(r, -.3, .3)*th;
       out.vein = inkThin(inkLine([at(m-l, o), at(m, o), at(m+l, o)], [R*.85, R, R*.9], []));
@@ -4389,9 +4395,10 @@ const INK = {
   // 乾いた平筆で弧に払った跡 (フィリピンの 7 色の筆跡系)。毛 1 束を弧に沿う細い線 1 本とし、横に並べて面にする。broom と違い、毛は弧に沿って曲がる。
   // wide: 筆の幅、bend: 弧の曲がり (rad)、r: 束の半径、pitch: 束の間隔 (半径比。2 を超えると 1 本ずつ離れる)、fray: [始端, 終端] の掠れる長さ (len 比)、
   // loose: 片側の束を外へ開いて離す割合 (0..1)、tip: 終端を尖らせる量 (0 で平ら、1 で V 字)、gash: 抜けの数。抜けは shape.vein に入れ、版の vein が地の色で刷る
+  // oneway: 始端から終端への向きを angle のとおりに固定する (無指定では半数を反対向きにする)
   swipe(r, L){
     const len = randRange(r, L.len[0], L.len[1]), wide = randRange(r, L.wide[0], L.wide[1]), R = randRange(r, L.r[0], L.r[1]), out = [];
-    const a0 = randRange(r, L.angle[0], L.angle[1]) + (r()<.5 ? Math.PI : 0), bend = (r()<.5 ? -1 : 1)*randRange(r, L.bend[0], L.bend[1]), k = len/bend;
+    const a0 = randRange(r, L.angle[0], L.angle[1]) + (r()<.5 && !L.oneway ? Math.PI : 0), bend = (r()<.5 ? -1 : 1)*randRange(r, L.bend[0], L.bend[1]), k = len/bend;
     const at = (s, o) => { const a = a0 + bend*(s-.5); return [k*(Math.sin(a) - Math.sin(a0)) - Math.sin(a)*o, k*(Math.cos(a0) - Math.cos(a)) + Math.cos(a)*o]; };
     const m = Math.max(3, Math.round(wide/(R*(L.pitch ?? 1.35)))), side = r()<.5 ? -1 : 1, p1 = r()*6.28, p2 = r()*6.28, loose = L.loose ?? 0;
     let left = 0, r0 = 0, r1 = 0;

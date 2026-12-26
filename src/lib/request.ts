@@ -12,7 +12,7 @@ const COARSE_EDGE = 192;
  * 本プレビューと同じだけ待つことになるので、粗いプレビューだけは絵が違ってもよいことにする
  * (ほかの手法にも m10rs のように粗い方が本プレビュー並みのものがあるが、どちらも短いので絵を揃える方を優先する)
  */
-const SLOW_LAYOUT = new Set(["quilt", "layered", "splinter"]);
+const SLOW_LAYOUT = new Set(["quilt", "layered", "splinter", "dots"]);
 
 type Purpose = "coarse" | "preview" | "export" | "share";
 

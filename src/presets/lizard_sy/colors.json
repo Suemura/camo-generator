@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-lizard_sy": {
+      "ja": "レッドリザード (シリア)",
+      "en": "Red Lizard (Syria)"
+    }
+  },
+  "colors": [
+    {
+      "id": "lizard_sy-grey",
+      "name": "レッドリザード (シリア) グレー",
+      "nameEn": "Red Lizard (Syria) Grey",
+      "std": "レッドリザード (シリア) (実測)",
+      "stdEn": "Red Lizard (Syria) (measured)",
+      "code": "lizard_sy-1",
+      "hex": "#ccc9bf",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-lizard_sy", "uniform"],
+        "country": ["sy"]
+      },
+      "note": "地色。赤と緑の縞の間に細く残る",
+      "noteEn": "Ground color, left in narrow gaps between the red and green stripes",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 4 --core=2 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Syria2.jpg」(https://www.camopedia.org/index.php/Syria、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "lizard_sy-red",
+      "name": "レッドリザード (シリア) レッド",
+      "nameEn": "Red Lizard (Syria) Red",
+      "std": "レッドリザード (シリア) (実測)",
+      "stdEn": "Red Lizard (Syria) (measured)",
+      "code": "lizard_sy-2",
+      "hex": "#e34e64",
+      "tags": {
+        "hue": "other",
+        "use": ["camo-lizard_sy", "uniform"],
+        "country": ["sy"]
+      },
+      "note": "太い刷毛縞。布による色差が大きく、赤紫寄りや朱色寄りの布もある",
+      "noteEn": "Broad brush stripes. Varies between cloths, from magenta to vermilion",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 4 --core=2 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Syria2.jpg」(https://www.camopedia.org/index.php/Syria、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "lizard_sy-green",
+      "name": "レッドリザード (シリア) グリーン",
+      "nameEn": "Red Lizard (Syria) Green",
+      "std": "レッドリザード (シリア) (実測)",
+      "stdEn": "Red Lizard (Syria) (measured)",
+      "code": "lizard_sy-3",
+      "hex": "#536761",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-lizard_sy", "uniform"],
+        "country": ["sy"]
+      },
+      "note": "太い刷毛縞と、縁に並ぶ短い棒",
+      "noteEn": "Broad brush stripes and the rows of short dashes along their edges",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 4 --core=2 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Syria2.jpg」(https://www.camopedia.org/index.php/Syria、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "lizard_sy-darkredbrown",
+      "name": "レッドリザード (シリア) ダークレッドブラウン",
+      "nameEn": "Red Lizard (Syria) Dark Red Brown",
+      "std": "レッドリザード (シリア) (実測)",
+      "stdEn": "Red Lizard (Syria) (measured)",
+      "code": "lizard_sy-4",
+      "hex": "#7e4654",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-lizard_sy", "uniform"],
+        "country": ["sy"]
+      },
+      "note": "赤と緑の縞が重なった所の色",
+      "noteEn": "Where the red and green stripes overlap",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 4 --core=2 --max-edge=600 --median=7 --chroma=3)。参照は Camopedia「Syria2.jpg」(https://www.camopedia.org/index.php/Syria、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

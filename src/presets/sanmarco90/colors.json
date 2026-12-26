@@ -1,0 +1,95 @@
+{
+  "uses": {
+    "camo-sanmarco90": {
+      "ja": "サン・マルコ海兵連隊 (イタリア)",
+      "en": "San Marco Marines (Italy)"
+    }
+  },
+  "colors": [
+    {
+      "id": "sanmarco90-brown",
+      "name": "サン・マルコ海兵連隊 ブラウン",
+      "nameEn": "San Marco Marines Brown",
+      "std": "サン・マルコ海兵連隊 (実測)",
+      "stdEn": "San Marco Marines (measured)",
+      "code": "sanmarco90-1",
+      "hex": "#7f5437",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-sanmarco90", "uniform"],
+        "country": ["it"]
+      },
+      "note": "地の色。最大面積",
+      "noteEn": "Ground color. Largest area",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --crop=205,200,420,430 --max-edge=430 --median=5 --chroma=2 --core=2。参照は Joint-Forces「Italian Marina Militare 'San Marco' Camouflage」(https://www.joint-forces.com/kit-camo/79043-italian-marina-militare-san-marco-camouflage) の 1998 年契約の上着の写真 (著作権表示あり) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "sanmarco90-ochre",
+      "name": "サン・マルコ海兵連隊 オーカー",
+      "nameEn": "San Marco Marines Ochre",
+      "std": "サン・マルコ海兵連隊 (実測)",
+      "stdEn": "San Marco Marines (measured)",
+      "code": "sanmarco90-2",
+      "hex": "#c29659",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-sanmarco90", "uniform"],
+        "country": ["it"]
+      },
+      "note": "粒が広く散る大きな塊",
+      "noteEn": "Large patches with widely scattered specks",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --crop=205,200,420,430 --max-edge=430 --median=5 --chroma=2 --core=2。参照は Joint-Forces「Italian Marina Militare 'San Marco' Camouflage」(https://www.joint-forces.com/kit-camo/79043-italian-marina-militare-san-marco-camouflage) の 1998 年契約の上着の写真 (著作権表示あり) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "sanmarco90-olive-green",
+      "name": "サン・マルコ海兵連隊 オリーブグリーン",
+      "nameEn": "San Marco Marines Olive Green",
+      "std": "サン・マルコ海兵連隊 (実測)",
+      "stdEn": "San Marco Marines (measured)",
+      "code": "sanmarco90-3",
+      "hex": "#504f28",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-sanmarco90", "uniform"],
+        "country": ["it"]
+      },
+      "note": "黄土に寄り添う塊",
+      "noteEn": "Patches alongside the ochre",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --crop=205,200,420,430 --max-edge=430 --median=5 --chroma=2 --core=2。参照は Joint-Forces「Italian Marina Militare 'San Marco' Camouflage」(https://www.joint-forces.com/kit-camo/79043-italian-marina-militare-san-marco-camouflage) の 1998 年契約の上着の写真 (著作権表示あり) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "sanmarco90-black",
+      "name": "サン・マルコ海兵連隊 ブラック",
+      "nameEn": "San Marco Marines Black",
+      "std": "サン・マルコ海兵連隊 (実測)",
+      "stdEn": "San Marco Marines (measured)",
+      "code": "sanmarco90-4",
+      "hex": "#302a27",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-sanmarco90", "uniform"],
+        "country": ["it"]
+      },
+      "note": "腕の出た離れた塊。縁の散りは少ない",
+      "noteEn": "Separate patches with arms and tighter edges",
+      "source": "app プリセット実測値 (preset.js)。版の平らな所の中央値 (範囲は preset.js)。参照は Joint-Forces「Italian Marina Militare 'San Marco' Camouflage」(https://www.joint-forces.com/kit-camo/79043-italian-marina-militare-san-marco-camouflage) の 1998 年契約の上着の写真 (著作権表示あり) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "sanmarco90-pale-beige",
+      "name": "サン・マルコ海兵連隊 ペールベージュ",
+      "nameEn": "San Marco Marines Pale Beige",
+      "std": "サン・マルコ海兵連隊 (実測)",
+      "stdEn": "San Marco Marines (measured)",
+      "code": "sanmarco90-5",
+      "hex": "#cdc09d",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-sanmarco90", "uniform"],
+        "country": ["it"]
+      },
+      "note": "小さな塊と飛沫。面積は最小",
+      "noteEn": "Small patches and spatter. Smallest area",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --crop=205,200,420,430 --max-edge=430 --median=5 --chroma=2 --core=2。参照は Joint-Forces「Italian Marina Militare 'San Marco' Camouflage」(https://www.joint-forces.com/kit-camo/79043-italian-marina-militare-san-marco-camouflage) の 1998 年契約の上着の写真 (著作権表示あり) で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

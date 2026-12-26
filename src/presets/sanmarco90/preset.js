@@ -1,12 +1,14 @@
 // イタリア海軍サン・マルコ海兵連隊の 5 色迷彩 (1990 年頃〜)。寸法は du (参照 600px 幅 = 1024 du)。識別点と再現:
 //   - どの色の縁も、スプレーを吹いたように細かい粒へ散ってぼける。ぼけの幅は場所で変わり、はっきりした縁も残る → spray
-//   - 赤茶が最も広く、黄土とオリーブの大きな塊が斜めに入り組む → 赤茶を地にし、枝のある塊を斜めに重ねる
+//   - 茶が最も広く、黄土とオリーブの大きな塊が斜めに入り組む → 茶を地にし、枝のある塊を斜めに重ねる
 //   - 黒は離れた塊で、短く太い腕を数本出す → limb の arms
-//   - 淡い灰色は小さな丸い塊と細い筋で、最も粒が散る → dot と sweep。spray を強くする
+//   - 淡いベージュは小さな丸い塊と細い筋で、最も粒が散る → dot と sweep。spray を強くする
 export default {
   name:'サン・マルコ海兵連隊風 (イタリア)', kind:'layered', ref:'sanmarco90',
-  // 実測: node tools/extract-palette.mjs refs/private/sanmarco90.jpg 5 --max-edge=600 --median=5 --chroma=2 --core=2
-  colors:[{name:'レッドブラウン', hex:'#9c6a54'}, {name:'オーカー', hex:'#d9b27c'}, {name:'オリーブグリーン', hex:'#757248'}, {name:'ブラック', hex:'#3e353b'}, {name:'ペールグレー', hex:'#d2c0ac'}],
+  // 実測: node tools/extract-palette.mjs refs/private/sanmarco90_3.jpg 5 --crop=205,200,420,430 --max-edge=430 --median=5 --chroma=2 --core=2
+  // (現物の上着の内ポケットの布。日に焼けず平らに写っている)。黒は面積が小さく隣の茶と混ざるので、範囲 520,170,40,30・618,460,20,20・585,150,15,40 の中央値
+  // 形の参照にした布の写真 (sanmarco90.jpg) は明るく写りすぎていて、同じ型の着用写真よりずっと淡いので、色には使わない
+  colors:[{name:'ブラウン', hex:'#7f5437'}, {name:'オーカー', hex:'#c29659'}, {name:'オリーブグリーン', hex:'#504f28'}, {name:'ブラック', hex:'#302a27'}, {name:'ペールベージュ', hex:'#cdc09d'}],
   flat:true, iso:true, plan:8, mist:2.4,
   patches:[],
   marks:[

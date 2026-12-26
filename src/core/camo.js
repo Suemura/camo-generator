@@ -893,6 +893,50 @@ export function flowField(F, gw, gh, seed, scale){
   };
 }
 /* ---- 汎用 成長エンジン: P.layers でパターン別に構成 ---- */
+// 稜線 (genGrowth の ridge、台湾の海軍陸戦隊のデジタル虎斑): 育て終えた塊の境目に沿って、横へ流れる細い線を階段状に引く。
+// 塊として育てる (compact を負にする、chain) と、向きがそろわずに枝や染みになり、虎の縞に見えない。
+//   color 線の色、row 線の行の間隔、len [最小, 最大] 1 本の長さ、thick [最小, 最大] 太さ、slope 平均の傾き (右下がりが正)、sway 傾きの揺れ、
+//   snap 上下で色の違う境目へ寄る強さ、gap 線が途切れる確率、speck 線のまわりに散る粒の数 (1 セルあたり)。
+// 長さの単位は、scale 1 のときのセル数。太さと粒はセルそのもの (高いスケールでも 1 セルを割らない)
+function growRidges(grid, gw, gh, rng, R, wrap, scale){
+  const src = new Uint8Array(grid), z = 1/scale;
+  const put = (x, y) => {
+    if(wrap){ x = wrapI(x, gw); y = wrapI(y, gh); } else if(x < 0 || x >= gw || y < 0 || y >= gh) return;
+    grid[y*gw+x] = R.color;
+  };
+  const at = (x, y) => src[wrapI(y, gh)*gw + wrapI(x, gw)];
+  // 線は 1 セルより細くならないので、行と粒を縮尺どおりに詰めると、高いスケールでは線の色が画面を埋める。
+  // 行の間隔に下限 (R.row の 0.75 倍) を置き、粒も線の長さが縮むぶん減らす。線は短くなるが、面積はほぼ変わらない
+  const rows = Math.max(1, Math.round(gh/(R.row*Math.max(.75, z)))), mean = (R.len[0]+R.len[1])/2*Math.max(.12, z), stretch = mean/((R.len[0]+R.len[1])/2);
+  for(let r=0;r<rows;r++){
+    // 1 行に、幅を埋めるだけの本数を置く。間は R.space (長さ比) だけ空ける
+    const per = Math.max(1, Math.round(gw/(mean*(1+R.space)))), off = rng()*gw;
+    for(let q=0;q<per;q++){
+      const len = Math.max(3, Math.min(gw*.8, randRange(rng, R.len[0], R.len[1])*stretch));
+      let x = Math.round(off + (q + randRange(rng, -.2, .2))*gw/per), y = (r + randRange(rng, .1, .9))*gh/rows, lean = R.slope + randRange(rng, -1, 1)*R.sway;
+      let th = randRange(rng, R.thick[0], R.thick[1]), skip = 0, last = Math.round(y);
+      for(let i=0;i<len;i++, x++){
+        // 傾きは、しばらく水平に走ってから急に下がる動きにする
+        if(rng() < .16) lean = rng() < .45 ? randRange(rng, -.08, .08) : R.slope + randRange(rng, -1, 1)*R.sway;
+        y += lean;
+        let near = 0;
+        for(let d=1;d<=3 && !near;d++) for(const s of rng() < .5 ? [1, -1] : [-1, 1]) if(at(x, Math.round(y)+s*d) !== at(x, Math.round(y)+s*d-1)){ near = s*d; break; }
+        y += Math.sign(near)*Math.min(Math.abs(near), 1)*R.snap;
+        if(rng() < .22) th = randRange(rng, R.thick[0], R.thick[1]);
+        if(skip > 0){ skip--; last = Math.round(y); continue; }
+        if(rng() < R.gap) skip = 1 + Math.floor(rng()*4);
+        // 両端へ向かって細くする。急に下がる所も、縦に途切れないようにつなぐ
+        const edge = Math.min(1, (i+1)/3, (len-i)/4), w = Math.max(1, Math.round(th*edge)), y0 = Math.round(y), lo = Math.min(y0, last), hi = Math.max(y0, last);
+        for(let v=lo;v<hi+w;v++) put(x, v);
+        last = y0;
+        if(rng() < R.speck*Math.min(1, z*1.5)){
+          const d = (rng() < .5 ? -1 : 1)*(2 + Math.floor(rng()*6)), px = x + Math.floor(randRange(rng, -5, 6)), n = rng() < .3 ? 2 : 1;
+          for(let k=0;k<n;k++) put(px+k, y0+d);
+        }
+      }
+    }
+  }
+}
 export function genGrowth(w, h, seed, scale, P, opt={}){
   const wrap = opt.tileable !== false;
   const { rw, rh, kx, ky } = refSize(w, h, opt);
@@ -968,6 +1012,7 @@ export function genGrowth(w, h, seed, scale, P, opt={}){
     }
   }
   for(const sp of (P.growSpeckle ?? [])) speckleGrow(grid, gw, gh, rng, sp, wrap);
+  if(P.ridge) growRidges(grid, gw, gh, rng, P.ridge, wrap, scale);
   // 値の統合 (P.remap): 少ない色数で刷った派生 (EMR デザート) を元図案の版構成で成長させてから写す。
   // grid 側で写すので PNG と SVG が一致し、rng を消費しないため remap 無しの出力は変わらない
   if(P.remap) for(let i=0;i<grid.length;i++) grid[i] = P.remap[grid[i]];

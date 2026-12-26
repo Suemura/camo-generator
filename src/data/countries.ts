@@ -40,9 +40,11 @@ export const COUNTRY_LABEL: Record<string, L10n> = {
   ph: { ja: "フィリピン", en: "Philippines" },
   sy: { ja: "シリア", en: "Syria" },
   // ISO 3166-1 から削除されたコード。迷彩を制定した当時の国名で示す (yu: 旧ユーゴスラビア、rh: 現ジンバブエ、dd: 東ドイツ、cs: 現チェコとスロバキア)
+  // ISO 3166-1 から削除されたコード。迷彩を制定した当時の国名で示す (yu: 旧ユーゴスラビア、rh: 現ジンバブエ、dd: 東ドイツ、cs: 現チェコとスロバキア、zr: 現コンゴ民主共和国)
   yu: { ja: "ユーゴスラビア", en: "Yugoslavia" },
   rh: { ja: "ローデシア", en: "Rhodesia" },
   dd: { ja: "東ドイツ", en: "East Germany" },
   cs: { ja: "チェコスロバキア", en: "Czechoslovakia" },
+  zr: { ja: "ザイール", en: "Zaire" },
   other: { ja: "その他", en: "Other" },
 };

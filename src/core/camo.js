@@ -4942,7 +4942,8 @@ export function genLayered(w, h, seed, scale, P, opt={}){
         const prev = z;
         z = Math.max(M.resize[0], Math.min(M.resize[1], z*Math.sqrt(M.cover*T.length/Math.max(1, on))));
         if(z === prev) break;   // 上限か下限に張り付いたら、T はもうこの大きさで描いてある
-        if(M.resize[2] && Math.abs(z/prev - 1) < M.resize[2]) break;   // 3 番目の値: 変化がこの割合より小さくなったら止める (円の多い図形では描き直しが時間の大半を占める)
+        if(M.resize[2] && Math.abs(z/prev - 1) < M.resize[2]) break;   // 3 番目の値: 変化がこの割合より小さくなったら止める (円の多い図形では描き直しが時間の大半を占める)。
+        // このとき T は 1 つ前の大きさのままで、最大でこの割合だけずれる。後の版の avoid / beside から参照させるなら、割合を小さくする
         T.fill(-40);
         for(const [shape, x, y] of held) draw(T, sized(shape, z), x, y, PG);
       }

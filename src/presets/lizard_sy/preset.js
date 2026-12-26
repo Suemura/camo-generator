@@ -10,6 +10,7 @@ export default {
   // 参照は権利表記の無い布地写真なので、ソース図案は作らず目視比較と実測にだけ使う
   name:'レッドリザード風 (シリア)', kind:'layered', ref:'lizard_sy',
   // 実測: node tools/extract-palette.mjs refs/private/lizard_sy.jpg 4 --core=2 --max-edge=600 --median=7 --chroma=3
+  // (refs/private/lizard_sy.jpg は Camopedia の Syria2.jpg、横縞の布)
   // 布ごとの色差が大きい (赤は赤紫寄り〜朱色寄り、緑は灰緑〜草色)。横縞の布の値を採る
   colors:[{name:'グレー', hex:'#ccc9bf'}, {name:'レッド', hex:'#e34e64'}, {name:'グリーン', hex:'#536761'}, {name:'ダークレッドブラウン', hex:'#7e4654'}],
   flat:true, iso:true, plan:8, minFrag:14, rippleSize:[46,28],

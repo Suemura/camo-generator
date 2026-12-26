@@ -5,7 +5,7 @@ export { PRESETS, type PresetKey } from "../presets/generated/presets.js";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "dots" | "shards" | "cells" | "rain" | "grid" | "worm" | "layered" | "vine" | "branch" | "drip" | "mottle" | "burst";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "dots" | "shards" | "cells" | "rosettes" | "rain" | "grid" | "worm" | "layered" | "vine" | "branch" | "drip" | "mottle" | "burst";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;
@@ -116,6 +116,23 @@ export function cellSites(
   /** 0 (最も細かい所) .. 1 (最も大きい所) */
   size: (x: number, y: number) => number;
 };
+/** 豹の斑の本体。owner (w×h) を渡すと、斑の画素に斑の番号、地に -1 を書く (斑どうしの接続を調べるテスト用) */
+export function genRosettes(
+  w: number,
+  h: number,
+  seed: number,
+  scale: number,
+  P: Preset,
+  opt?: GenerateOptions & { owner?: Int32Array },
+): GenResult;
+/** 豹の斑 (genRosettes) の配置。W×H は 512px・scale 1.0 基準の単位で、画素数に依存しない */
+export function rosetteSites(
+  w: number,
+  h: number,
+  seed: number,
+  scale: number,
+  P: Preset,
+): { W: number; H: number; sites: { x: number; y: number }[] };
 export function rasterShards(
   mesh: ShardMesh,
   w: number,

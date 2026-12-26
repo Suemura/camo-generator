@@ -1,0 +1,61 @@
+{
+  "uses": {
+    "camo-leopard_zr": {
+      "ja": "ザイール レオパード",
+      "en": "Zairean Leopard"
+    }
+  },
+  "colors": [
+    {
+      "id": "leopard_zr-redbrown",
+      "name": "ザイール レオパード レッドブラウン",
+      "nameEn": "Zairean Leopard Red Brown",
+      "std": "ザイール レオパード (実測)",
+      "stdEn": "Zairean Leopard (measured)",
+      "code": "leopard_zr-1",
+      "hex": "#b18772",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-leopard_zr", "uniform"],
+        "country": ["zr"]
+      },
+      "note": "地の大きな面と、カーキの面にある輪の中",
+      "noteEn": "Large ground areas, and the inside of the rings on the khaki areas",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 3 --median=5 --chroma=3 --core --max-edge=600)。参照は Camopedia「Zaire3.jpg」(https://www.camopedia.org/images/6/66/Zaire3.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "leopard_zr-khaki",
+      "name": "ザイール レオパード カーキグリーン",
+      "nameEn": "Zairean Leopard Khaki Green",
+      "std": "ザイール レオパード (実測)",
+      "stdEn": "Zairean Leopard (measured)",
+      "code": "leopard_zr-2",
+      "hex": "#c3ca99",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-leopard_zr", "uniform"],
+        "country": ["zr"]
+      },
+      "note": "地のもう一方の面。斑の間を網目のようにつなぐ",
+      "noteEn": "The other ground color, running like a net between the spots",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 3 --median=5 --chroma=3 --core --max-edge=600)。参照は Camopedia「Zaire3.jpg」(https://www.camopedia.org/images/6/66/Zaire3.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "leopard_zr-darkgrey",
+      "name": "ザイール レオパード ダークグレー",
+      "nameEn": "Zairean Leopard Dark Grey",
+      "std": "ザイール レオパード (実測)",
+      "stdEn": "Zairean Leopard (measured)",
+      "code": "leopard_zr-3",
+      "hex": "#81827e",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-leopard_zr", "uniform"],
+        "country": ["zr"]
+      },
+      "note": "豹の斑。黒と説明されるが、参照写真では灰色に写る",
+      "noteEn": "Leopard spots. Described as black, but grey in the reference photo",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 3 --median=5 --chroma=3 --core --max-edge=600)。参照は Camopedia「Zaire3.jpg」(https://www.camopedia.org/images/6/66/Zaire3.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

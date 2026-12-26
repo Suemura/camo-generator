@@ -3874,6 +3874,223 @@ export function genCells(w, h, seed, scale, P, opt={}){
   return {type:'cells', w, h, index: out};
 }
 
+/* ================= 豹の斑 (genRosettes、ザイール レオパード) =================
+   実物構造: 途切れた輪・C 字・小さな塊が、間隔の揃った密な並びで画面を埋める。大きさも向きも形も一つずつ違うのに、
+   隣との隙間だけはほぼ揃う。輪を先に描いて並べると、隙間が揃わないか、同じ円が並んで見えるかのどちらかになる。
+   → 先に画面を斑の持ち場 (大きさと向きの違う区画) に分け、持ち場の形に合わせて輪を描く。
+     最小間隔つきの点群を区画の重心へ寄せて (relax 回) 並びを均し、区画の 2 次モーメントから斑の長短と向きを決める。
+   地の茶とカーキは 1 つの場の正負で決める。大きな面の偏り (zone)、輪の中の塊 (brown.fill。斑の版から少しずれる)、
+   隙間のちぎれ (brown.amp) を足した値なので、面の境目では茶が隙間の途中まで食い込み、カーキの面では輪の中だけが茶に残る。
+   図案は genCells と同じく「512px・scale 1.0 基準の単位」の W×H トーラス上で組み、画素数はラスタ化にだけ使う。
+   色は 0 = 茶 / 1 = カーキ / 2 = 斑。opt.tileable と opt.baseMax は参照しない (常にトーラス・実寸)。 */
+// 斑の配置。戻り値の斑は中心 (x, y)・輪の骨組みの半径表 R (向き ang からの角度)・骨組みをなぞる線分 segs を持つ
+export function rosetteSites(w, h, seed, scale, P){
+  const ar = 2 ** (Math.round(Math.log2(h/w)*24)/24);
+  const W = 512*scale*Math.max(1, 150/(512*scale*Math.min(1, ar))), H = W*ar;
+  const rng = mulberry32(seed ^ 0x2c9d), r = P.r;
+  const flow = periodicNoise(W, H, P.flow.cell, seed ^ 0x7a11);
+  // 最小間隔つきの点群。small は小さな塊の割合
+  const B = r*1.35, bx = Math.max(1, Math.floor(W/B)), by = Math.max(1, Math.floor(H/B));
+  const bins = Array.from({length: bx*by}, () => []), sites = [];
+  for(let k = Math.ceil(12*W*H/(r*r)); k>0; k--){
+    const x = rng()*W, y = rng()*H, little = rng() < P.small;
+    const m = little ? randRange(rng, 0.65, 0.9) : randRange(rng, 0.9, 1.35);
+    const ix = Math.min(bx-1, (x/W*bx) | 0), iy = Math.min(by-1, (y/H*by) | 0);
+    let ok = true;
+    for(let j=-1; j<=1 && ok; j++) for(let i=-1; i<=1 && ok; i++)
+      for(const s of bins[wrapI(iy+j, by)*bx + wrapI(ix+i, bx)])
+        if(Math.hypot(wrapD(s.x-x, W), wrapD(s.y-y, H)) < r*(m + s.m)/2){ ok = false; break; }
+    if(!ok) continue;
+    const s = {x, y, m, little, n: sites.length, asp: Math.sqrt(randRange(rng, P.aspect[0], P.aspect[1])*(little ? 2 : 1)), turn: rng() - 0.5};
+    sites.push(s); bins[iy*bx + ix].push(s);
+  }
+  // 区画分け: 斑ごとの向きと大きさで測った距離が最も近い斑の持ち場にする。粗い格子で足りる
+  const gw = Math.max(24, Math.round(W/5)), gh = Math.max(24, Math.round(H/5)), sx = W/gw, sy = H/gh;
+  const best = new Float32Array(gw*gh), own = new Int32Array(gw*gh);
+  for(let it=0; it<=P.relax; it++){
+    best.fill(Infinity); own.fill(-1);
+    for(const s of sites){
+      s.ang = Math.PI*(P.flow.angle/180 + P.flow.sway*(2*flow(s.x, s.y) - 1) + P.flow.jitter*s.turn);
+      const c = Math.cos(s.ang), t = Math.sin(s.ang), ia = 1/(s.m*s.asp), ib = s.asp/s.m, R = r*1.6*s.m;
+      const nx = Math.min(gw>>1, Math.ceil(R/sx)), ny = Math.min(gh>>1, Math.ceil(R/sy));
+      const cx = Math.floor(s.x/sx), cy = Math.floor(s.y/sy);
+      // 斑の数 × 升の数だけ回るので、折り返しは行と列の先頭で 1 回だけ計算する
+      const i0 = wrapI(cx-nx, gw);
+      for(let j=cy-ny; j<=cy+ny; j++){
+        const row = wrapI(j, gh)*gw, dy = (j+0.5)*sy - s.y, dyt = dy*t, dyc = dy*c;
+        for(let i=cx-nx, k=i0; i<=cx+nx; i++){
+          const dx = (i+0.5)*sx - s.x, u = (dx*c + dyt)*ia, v = (dyc - dx*t)*ib, d = u*u + v*v;
+          if(d < best[row+k]){ best[row+k] = d; own[row+k] = s.n; }
+          if(++k === gw) k = 0;
+        }
+      }
+      s.a = s.mx = s.my = s.xx = s.yy = s.xy = 0;
+    }
+    for(let j=0, g=0; j<gh; j++) for(let i=0; i<gw; i++, g++){
+      if(own[g] < 0) continue;
+      const s = sites[own[g]], dx = wrapD((i+0.5)*sx - s.x, W), dy = wrapD((j+0.5)*sy - s.y, H);
+      s.a++; s.mx += dx; s.my += dy; s.xx += dx*dx; s.yy += dy*dy; s.xy += dx*dy;
+    }
+    for(const s of sites){
+      if(!s.a) continue;
+      s.mx /= s.a; s.my /= s.a;
+      s.x = wrapI(s.x + s.mx, W); s.y = wrapI(s.y + s.my, H);
+    }
+  }
+  for(const s of sites) shapeRosette(s, rng, P, sx*sy);
+  return {W, H, sites: sites.filter(s => s.segs.length)};
+}
+// 値ノイズ (0..1)。格子数を軸ごとに整数へ丸めてトーラスで閉じる。cell は [横, 縦] か 1 つの数
+function periodicNoise(W, H, cell, seed, grad=false){
+  const [cx, cy] = Array.isArray(cell) ? cell : [cell, cell];
+  const nx = Math.max(2, Math.round(W/cx)), ny = Math.max(2, Math.round(H/cy)), ax = nx/W, ay = ny/H;
+  if(grad){ const f = pgnoiseOf(nx, ny, seed); return (x, y) => f(x*ax, y*ay); }
+  return (x, y) => pvnoise(x*ax, y*ay, nx, ny, seed);
+}
+const ROSETTE_N = 48;   // 骨組みの半径表の角度分割
+// 斑 1 つの形。持ち場と同じ 2 次モーメントの楕円を、隙間の半分と線の半幅だけ縮めて輪の骨組みにする
+function shapeRosette(s, rng, P, unit){
+  s.segs = []; s.R = new Float64Array(ROSETTE_N); s.reach = 0;
+  // 乱数の消費を形によらず一定にする
+  const q = Array.from({length: 16}, rng);
+  if(!s.a) return;
+  const xx = s.xx/s.a - s.mx*s.mx, yy = s.yy/s.a - s.my*s.my, xy = s.xy/s.a - s.mx*s.my;
+  const mid = (xx+yy)/2, dif = Math.hypot((xx-yy)/2, xy);
+  s.ang = 0.5*Math.atan2(2*xy, xx-yy);
+  // 楕円の半径。面積が持ち場と一致するように直す
+  let a = 2*Math.sqrt(mid+dif), b = 2*Math.sqrt(Math.max(1, mid-dif));
+  const fix = Math.sqrt(s.a*unit/(Math.PI*a*b));
+  a *= fix; b *= fix;
+  let t = (P.stroke[0] + (P.stroke[1]-P.stroke[0])*q[0])/2;
+  // 細い持ち場では線を細くして、輪の中の筋を残す。小さな塊はそのまま塗りつぶす
+  if(!s.little) t = Math.min(t, Math.max(P.stroke[0]*0.4, (b - P.gap/2 - P.slit/2)/2));
+  const A = Math.max(2, a - P.gap/2 - t), B = Math.max(1, b - P.gap/2 - t);
+  // 低次の揺れで楕円を崩す。円の輪が並んで見えないように、三葉の成分を大きめに取る
+  const p2 = q[1]*Math.PI*2, p3 = q[2]*Math.PI*2, p5 = q[3]*Math.PI*2;
+  for(let k=0; k<ROSETTE_N; k++){
+    const f = k/ROSETTE_N*Math.PI*2, c = Math.cos(f)/A, d = Math.sin(f)/B;
+    s.R[k] = (1 + P.wild*(0.5*Math.cos(2*f+p2) + Math.cos(3*f+p3) + 0.35*Math.cos(5*f+p5)))/Math.sqrt(c*c + d*d);
+  }
+  const at = f => {
+    const v = f/(Math.PI*2)*ROSETTE_N, i = Math.floor(v), R0 = s.R[wrapI(i, ROSETTE_N)], R1 = s.R[wrapI(i+1, ROSETTE_N)];
+    const R = R0 + (R1-R0)*(v-i), c = Math.cos(f + s.ang), d = Math.sin(f + s.ang);
+    return [s.x + R*c, s.y + R*d];
+  };
+  // なぞる範囲 [始まり, 長さ] (度)
+  const D = Math.PI/180, st = q[4]*360, [pr, pc, ph] = P.forms;
+  const arcs = s.little ? [[st, 100 + 100*q[6]]]
+    : q[5] < pr ? [[st, 360]]
+    : q[5] < pr+pc ? [[st, 235 + 85*q[6]]]
+    : q[5] < pr+pc+ph ? [[st, 165 + 60*q[6]]]
+    : [[st, 110 + 70*q[6]], [st + 175 + 20*q[7], 80 + 65*q[8]]];
+  arcs.forEach(([f0, len], k) => {
+    const n = Math.max(2, Math.ceil(len/15)), v1 = q[9+k]*Math.PI*2, v2 = q[11+k]*Math.PI*2;
+    let px, py, pt;
+    for(let i=0; i<=n; i++){
+      const e = i/n, [x, y] = at((f0 + len*e)*D);
+      // 太さは 1 本の中でも変わる。端は少し細る
+      const end = len < 360 ? 1 - 0.28*(2*Math.abs(e-0.5))**4 : 1;
+      const w = t*end*(1 + P.vary*(Math.sin(e*len*D + v1) + 0.6*Math.sin(2*e*len*D + v2)));
+      if(i) s.segs.push({x0: px, y0: py, x1: x, y1: y, r0: pt, r1: w});
+      px = x; py = y; pt = w;
+    }
+  });
+  // 茶の版は斑の版と少しずれて刷られ、輪の片側にだけはみ出す
+  s.ox = Math.cos(q[13]*Math.PI*2)*P.brown.shift*q[14]; s.oy = Math.sin(q[13]*Math.PI*2)*P.brown.shift*q[14];
+  s.bare = q[15] < P.brown.bare;
+  s.reach = Math.max(...s.R) + t*1.6;
+}
+// opt.owner (Int32Array、w×h) を渡すと、斑の画素に斑の番号、地に -1 を書く。斑どうしの接続をテストで調べるため
+export function genRosettes(w, h, seed, scale, P, opt={}){
+  const progress = typeof opt.progress === 'function' ? opt.progress : null;
+  const { rw, rh } = refSize(w, h, opt);
+  const { W, H, sites } = rosetteSites(rw, rh, seed, scale, P), owner = opt.owner?.fill(-1);
+  if(progress) progress(0.2);
+  const ux = W/w, uy = H/h, out = new Uint8Array(w*h), lane = new Uint8Array(w*h), Z = P.zone, K = P.brown;
+  const z1 = periodicNoise(W, H, Z.cell, seed ^ 0x11d3, true), z2 = periodicNoise(W, H, Z.cell.map(c => c*0.45), seed ^ 0x52f7, true);
+  const raw = (x, y) => z1(x, y) + 0.4*z2(x, y);
+  // 場の値を順位で決めた位置から測る。シードによらず茶の面とカーキの面が同じ割合で出る
+  const Q = 64, smp = new Float64Array(Q*Q);
+  for(let j=0; j<Q; j++) for(let i=0; i<Q; i++) smp[j*Q+i] = raw((i+0.5)/Q*W, (j+0.5)/Q*H);
+  smp.sort();
+  const cut = smp[Math.round((1-Z.share)*(Q*Q-1))], span = smp[Math.round(0.9*Q*Q)] - smp[Math.round(0.1*Q*Q)] || 1;
+  const mott = periodicNoise(W, H, K.cell, seed ^ 0x3e29, true), mot2 = periodicNoise(W, H, K.cell*0.45, seed ^ 0x6b05, true);
+  const rag = periodicNoise(W, H, P.rag.cell, seed ^ 0x0f4b, true), rag2 = periodicNoise(W, H, P.rag.cell*2, seed ^ 0x28c1, true);
+  // 斑の間の隙間は 1.5 画素を下回らせない (細いと途切れて斑がつながる)。模様が細かすぎるときは斑を残す方を採る
+  const gmin = Math.min(P.minGap*1.6, Math.max(P.minGap*0.6, 1.5*Math.max(W/Math.min(w, rw), H/Math.min(h, rh))));
+  const bend = periodicNoise(W, H, 15, seed ^ 0x19e7, true);
+  // 画素を区画に分け、届く斑と線分だけへ候補を絞ってから塗る
+  const bw = Math.max(4, Math.round(8/ux)), cs = 64;
+  const cxn = Math.max(1, Math.floor(W/cs)), cyn = Math.max(1, Math.floor(H/cs));
+  const far = sites.reduce((m, s) => Math.max(m, s.reach + Math.hypot(s.ox, s.oy)), 0) + 12;
+  const bins = Array.from({length: cxn*cyn}, () => []);
+  for(const s of sites) bins[Math.min(cyn-1, (s.y/H*cyn) | 0)*cxn + Math.min(cxn-1, (s.x/W*cxn) | 0)].push(s);
+  for(let y0=0; y0<h; y0+=bw){
+    const y1 = Math.min(h, y0+bw);
+    for(let x0=0; x0<w; x0+=bw){
+      const x1 = Math.min(w, x0+bw), mx = (x0+x1)/2*ux, my = (y0+y1)/2*uy, half = Math.hypot((x1-x0)*ux, (y1-y0)*uy)/2;
+      const cand = [], lim = far + half;
+      const i0 = Math.floor((mx-lim)/W*cxn), i1 = Math.floor((mx+lim)/W*cxn), j0 = Math.floor((my-lim)/H*cyn), j1 = Math.floor((my+lim)/H*cyn);
+      for(let j=j0; j<=j1; j++) for(let i=i0; i<=i1; i++){
+        const kx = Math.floor(i/cxn)*W, ky = Math.floor(j/cyn)*H;
+        for(const s of bins[wrapI(j, cyn)*cxn + wrapI(i, cxn)]){
+          if(Math.hypot(s.x+kx-mx, s.y+ky-my) > s.reach + 24 + half) continue;
+          const segs = s.segs.filter(g => segDist(g, mx-kx, my-ky) < half + 14);
+          cand.push({s, kx, ky, segs});
+        }
+      }
+      for(let y=y0; y<y1; y++) for(let x=x0; x<x1; x++){
+        const px = (x+0.5)*ux, py = (y+0.5)*uy;
+        const rg = P.rag.amp*(rag(px, py) + 0.7*rag2(px, py))*2;
+        let d1 = 14, d2 = 14, who = -1;
+        for(const c of cand){
+          if(!c.segs.length) continue;
+          const qx = px-c.kx, qy = py-c.ky;
+          let d = 14;
+          for(const g of c.segs){ const e = segDist(g, qx, qy); if(e < d) d = e; }
+          if(d < d1){ d2 = d1; d1 = d; who = c.s.n; } else if(d < d2) d2 = d;
+        }
+        // 隣の斑との間は必ず空ける。重なる所は両方から等しい位置で分かれる
+        if(d1 + rg + P.edge*bend(px, py) < 0 && d2 - d1 > Math.max(gmin, P.minGap*(1 + 1.2*bend(px, py)))){
+          out[y*w + x] = 2;
+          if(owner) owner[y*w + x] = who;
+          continue;
+        }
+        const zone = (raw(px, py) - cut)/span, bare = sstep(0, 0.15, zone);
+        let fill = 0, hole = 0;
+        for(const c of cand){
+          // 茶の塊: ずらした骨組みの内側 (負) と外側 (正)
+          const ex = px-c.kx-c.s.x-c.s.ox, ey = py-c.ky-c.s.y-c.s.oy, rr = Math.sqrt(ex*ex + ey*ey);
+          if(c.s.little || rr > c.s.reach + 12) continue;
+          const v = wrapI((Math.atan2(ey, ex) - c.s.ang)/(Math.PI*2)*ROSETTE_N, ROSETTE_N), i = Math.floor(v);
+          const R0 = c.s.R[i], R1 = c.s.R[i+1 < ROSETTE_N ? i+1 : 0], e = rr - (R0 + (R1-R0)*(v-i));
+          const inside = Math.max(0, Math.min(1, (K.grow - e)/K.soft));
+          if(c.s.bare) hole += inside*bare;
+          fill = Math.max(fill, inside*(c.s.bare ? 1-bare : 1));
+        }
+        const m = mott(px, py) + 0.5*mot2(px, py);
+        const g = Z.gain*Math.max(-Z.floor, Math.min(Z.ceil, zone)) + K.amp*m + K.fill*fill - K.dig*Math.min(1, hole);
+        const ground = g + K.rag*rg > 0 ? 0 : 1;
+        out[y*w + x] = ground;
+        if(d2 < P.minGap*1.5) lane[y*w + x] = ground + 1;
+      }
+    }
+    if(progress) progress(0.2 + 0.75*y1/h);
+  }
+  cleanupFragments(out, w, h, P.minFrag/(ux*uy), true, 3);
+  // 隙間に残った地の細片が斑の色に併合されると、そこで隣の斑とつながる。隙間の画素だけは地に戻す
+  for(let i=0; i<out.length; i++) if(out[i] === 2 && lane[i]) out[i] = lane[i] - 1;
+  if(progress) progress(1);
+  return {type:'rosettes', w, h, index: out};
+}
+// 点から太さの変わる線分までの符号付き距離 (線の内側が負)
+function segDist(g, x, y){
+  const dx = g.x1-g.x0, dy = g.y1-g.y0, l = dx*dx + dy*dy;
+  const t = l > 0 ? Math.max(0, Math.min(1, ((x-g.x0)*dx + (y-g.y0)*dy)/l)) : 0;
+  const ex = x - g.x0 - dx*t, ey = y - g.y0 - dy*t;
+  return Math.sqrt(ex*ex + ey*ey) - (g.r0 + (g.r1-g.r0)*t);
+}
+
 /* ================= 雨線図案 (genRain、シュトリヒタルン系) ================= */
 // 東ドイツ Strichtarn / ポーランド Deszczyk などの「レインパターン」: 無地の地色の上に、
 // 細く短い縦ダッシュ (Strich) を 1 方向へ密に刷った 2 色図案。参照写真 (refs/private/strichtarn.jpg
@@ -6266,6 +6483,7 @@ export function generate(key, w, h, seed, scale, opt={}){
     case 'dots':   return genDots(w, h, seed, scale, P, opt);
     case 'shards': return genShards(w, h, seed, scale, P, opt);
     case 'cells':  return genCells(w, h, seed, scale, P, opt);
+    case 'rosettes': return genRosettes(w, h, seed, scale, P, opt);
     case 'rain':   return genRain(w, h, seed, scale, P, opt);
     case 'grid':   return genGrid(w, h, seed, scale, P, opt);
     case 'worm':   return genWorm(w, h, seed, scale, P, opt);

@@ -7011,6 +7011,93 @@ export function genDrip(w, h, seed, scale, P, opt={}){
   return {type:'drip', w, h, index: out};
 }
 
+/* ================= 重なる葉片 (genFlakes、A-TACS 系) ================= */
+// 四角い画素の代わりに、不定形の小片で濃淡を作る商用迷彩。参照画像で見える特徴と、それを担う仕組み:
+//   - 図案はどこを拡大しても、縁のぎざついた小片が重なったもの。平塗りの所が無い
+//     → 縁を角張らせた星形の片を、大きい順に、順番をばらして重ねる (後の片が前の片を隠す)
+//   - 片 1 枚の中は 1 色で、隣の片と少しだけ明るさが違う → 片の中心で濃淡の場を読み、片ごとの乱数を足して段に落とす
+//   - 明るい面は、片側が急に暗くなって終わり、反対側はなだらかに暗くなる → 低周波の場をのこぎり波に通して足す (cliff)。
+//     全面に掛けると段差が等高線のようにつながって別の柄に見えるので、別の場で所々だけに効かせる
+//   - 中くらいの明るさの所だけに、緑みのある片が群れる → 別の場 (tint) で色を差し替える
+// 寸法は参照画像の px (scale 1 のキャンバス幅 = P.view)。片の配置と段の境は基準寸法 (refSize) から決め、画素を塗る所だけが
+// 出力の画素数を見る。周期的にしか作らないので opt.tileable は見ない。片の数が画素数によらないので opt.baseMax も見ない。
+//   fields [[波長, 強さ], ...] 濃淡の場。warp [波長, ずれ] 場の歪み。cliff {cell, k, amp} のこぎり波にする場の波長・山の数・強さ
+//   flakes [{r: [最小, 最大], pitch 間隔 (最大半径比), p 置く確率, speck 片ごとの乱数の強さ}] 大きい順
+//   steps 暗い順の各色の面積、tint {color, area, from, to, cell} 段 from..to のうち area だけをこの色に差し替える
+export function genFlakes(w, h, seed, scale, P, opt={}){
+  const progress = typeof opt.progress === 'function' ? opt.progress : null;
+  const { rw, rh } = refSize(w, h, opt);
+  const W = Math.max(P.view*scale, P.least*Math.max(1, rw/rh)), H = W*rh/rw, u = w/W;
+  // 片の半径はプレビューで 1.3px を下回らせない。それより細かいと砂目になり、片の数だけが増える
+  const thin = 1.3*previewPx(rw, rh)*W/rw;
+  const noise = (cell, salt) => {
+    const nx = Math.max(2, Math.round(W/cell)), ny = Math.max(2, Math.round(H/cell)), at = pgnoiseOf(nx, ny, seed ^ salt);
+    return (x, y) => at(x/W*nx, y/H*ny);
+  };
+  const wx = noise(P.warp[0], 0x5a1), wy = noise(P.warp[0], 0x5a2), soft = P.fields.map(([cell, amp], o) => ({amp, f: noise(cell, 0x5b0 + o*17)}));
+  const cliff = noise(P.cliff.cell, 0x5c1), gate = noise(P.cliff.cell*.8, 0x5c2), green = noise(P.tint.cell, 0x5d1), green2 = noise(P.tint.cell*.35, 0x5d2);
+  const tone = (x, y) => {
+    const X = x + P.warp[1]*wx(x, y), Y = y + P.warp[1]*wy(x, y);
+    let v = 0;
+    for(const q of soft) v += q.amp*q.f(X, Y);
+    const t = cliff(X, Y)*P.cliff.k + 100;
+    return v + P.cliff.amp*sstep(-.12, .3, gate(X, Y))*(t - Math.floor(t) - .5);
+  };
+  const hue = (x, y) => green(x, y) + .6*green2(x, y);
+  const gauss = (i, j, salt) => Math.sqrt(-2*Math.log(1 - hash2(i, j, seed ^ salt)*.9999))*Math.cos(2*Math.PI*hash2(i, j, seed ^ (salt+1)));
+
+  // 段の境: 片の乱数を足した値の分位点で決める。差し替える分だけ、from..to の段を先に広げておく
+  const M = 96, T = P.tint, mid = P.steps.reduce((a, s, i) => a + (i >= T.from && i <= T.to ? s : 0), 0), grow = (mid + T.area)/mid, spread = P.flakes[0].speck;
+  const val = new Float32Array(M*M), hv = new Float32Array(M*M);
+  for(let j=0;j<M;j++) for(let i=0;i<M;i++){
+    const x = (i + hash2(i, j, 5))/M*W, y = (j + hash2(i, j, 6))/M*H;
+    val[j*M+i] = tone(x, y) + spread*gauss(i, j, 0x71); hv[j*M+i] = hue(x, y);
+  }
+  let acc = 0;
+  const cuts = P.steps.slice(0, -1).map((s, i) => quantile(val, acc += s*(i >= T.from && i <= T.to ? grow : 1)));
+  const step = v => { let k = 0; while(k < cuts.length && v > cuts[k]) k++; return k; };
+  const inMid = hv.filter((_, i) => { const k = step(val[i]); return k >= T.from && k <= T.to; });
+  const hueCut = quantile(inMid.length ? inMid : hv, 1 - T.area/(mid + T.area));
+  const colorAt = (x, y, dv, dh) => {
+    const k = step(tone(x, y) + dv);
+    return k >= T.from && k <= T.to && hue(x, y) + dh > hueCut ? T.color : k < T.color ? k : k + 1;
+  };
+  if(progress) progress(.1);
+
+  const out = new Uint8Array(w*h), K = 20, rad = new Float32Array(K+1);
+  // 片 1 枚。縁は K 個の方向の半径を直線でつなぐ。角度の代わりに、単調に増える安い値 (菱形の周に沿った位置) を使う
+  const stamp = (cx, cy, R, c, i, j, salt) => {
+    for(let k=0;k<K;k++) rad[k] = R*(k%2 ? .5 + .35*hash2(i*K+k, j, seed ^ salt) : .72 + .5*hash2(i*K+k, j, seed ^ salt));
+    rad[K] = rad[0];
+    const X = cx*u, Y = cy*u, B = R*1.22*u, x1 = Math.floor(X+B), y1 = Math.floor(Y+B);
+    for(let y=Math.ceil(Y-B);y<=y1;y++){
+      const dy = (y+.5-Y)/u, row = wrapI(y, h)*w;
+      for(let x=Math.ceil(X-B);x<=x1;x++){
+        const dx = (x+.5-X)/u, s = Math.abs(dx) + Math.abs(dy);
+        if(s === 0){ out[row + wrapI(x, w)] = c; continue; }
+        const q = dx/s, t = (dy >= 0 ? 1 - q : 3 + q)*K/4, a = Math.min(K-1, t|0), lim = rad[a] + (rad[a+1]-rad[a])*(t-a);
+        if(dx*dx + dy*dy <= lim*lim) out[row + wrapI(x, w)] = c;
+      }
+    }
+  };
+  P.flakes.forEach((F, li) => {
+    const r1 = Math.max(F.r[1], thin*1.6), r0 = Math.max(F.r[0], thin), pitch = r1*F.pitch, nx = Math.max(2, Math.round(W/pitch)), ny = Math.max(2, Math.round(H/pitch));
+    const order = Uint32Array.from({length: nx*ny}, (_, k) => k), rng = mulberry32((seed ^ (0x6f1 + li*0x35)) >>> 0), salt = 0x801 + li*0x41;
+    for(let k=order.length-1;k>0;k--){ const q = Math.floor(rng()*(k+1)), v = order[k]; order[k] = order[q]; order[q] = v; }
+    for(const k of order){
+      const i = k%nx, j = (k/nx)|0;
+      if(hash2(i, j, seed ^ (salt+2)) >= F.p) continue;
+      const x = (i + .5 + .9*(hash2(i, j, seed ^ (salt+3)) - .5))*W/nx, y = (j + .5 + .9*(hash2(i, j, seed ^ (salt+4)) - .5))*H/ny;
+      const R = r0 + (r1-r0)*hash2(i, j, seed ^ (salt+5));
+      stamp(x, y, R, colorAt(x, y, F.speck*gauss(i, j, salt+6), T.speck*gauss(i, j, salt+8)), i, j, salt+9);
+    }
+    if(progress) progress(.1 + .85*(li+1)/P.flakes.length);
+  });
+  cleanupFragments(out, w, h, P.minFrag*u*u, true, P.colors.length);
+  if(progress) progress(1);
+  return {type:'flakes', w, h, index: out};
+}
+
 /* ================= 小斑の競り合い (genMottle、NFP 系) ================= */
 // オランダ軍 NFP。参照画像で見える特徴と、それを担う仕組み:
 //   - 図案の最小単位は差し渡し 5px ほどの丸い小斑だけで、大きな塊も小斑の集まりでできている。塊の縁は小斑の単位で
@@ -7377,6 +7464,7 @@ export function generate(key, w, h, seed, scale, opt={}){
     case 'sheaf':  return genSheaf(w, h, seed, scale, P, opt);
     case 'drip':   return genDrip(w, h, seed, scale, P, opt);
     case 'mottle': return genMottle(w, h, seed, scale, P, opt);
+    case 'flakes': return genFlakes(w, h, seed, scale, P, opt);
     case 'burst':  return genBurst(w, h, seed, scale, P, opt);
     default: throw new Error('unknown kind: ' + P.kind);
   }

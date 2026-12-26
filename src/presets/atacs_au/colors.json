@@ -1,0 +1,163 @@
+{
+  "uses": {
+    "camo-atacs_au": {
+      "ja": "A-TACS AU 風 (商用)",
+      "en": "A-TACS AU-inspired (commercial)"
+    }
+  },
+  "colors": [
+    {
+      "id": "atacs-au-dark-brown",
+      "name": "A-TACS AU 風 ダークブラウン",
+      "nameEn": "A-TACS AU-inspired Dark Brown",
+      "std": "A-TACS AU 風 (実測)",
+      "stdEn": "A-TACS AU-inspired (measured)",
+      "code": "atacs_au-1",
+      "hex": "#564a39",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-atacs_au", "uniform"],
+        "country": ["us"]
+      },
+      "note": "最も暗い段",
+      "noteEn": "Darkest step",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=3 --chroma=2.5 --core=1 (最も暗い色と明るい色は、preset.js に書いた範囲の中央値)。参照は Camopedia「Commercial Camouflage Patterns」(https://www.camopedia.org/index.php/Commercial_Camouflage_Patterns) の図案画像 Atacs1.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "atacs-au-brown",
+      "name": "A-TACS AU 風 ブラウン",
+      "nameEn": "A-TACS AU-inspired Brown",
+      "std": "A-TACS AU 風 (実測)",
+      "stdEn": "A-TACS AU-inspired (measured)",
+      "code": "atacs_au-2",
+      "hex": "#685c4b",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-atacs_au", "uniform"],
+        "country": ["us"]
+      },
+      "note": "暗い面",
+      "noteEn": "Dark areas",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=3 --chroma=2.5 --core=1 (最も暗い色と明るい色は、preset.js に書いた範囲の中央値)。参照は Camopedia「Commercial Camouflage Patterns」(https://www.camopedia.org/index.php/Commercial_Camouflage_Patterns) の図案画像 Atacs1.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "atacs-au-grey-brown",
+      "name": "A-TACS AU 風 グレーブラウン",
+      "nameEn": "A-TACS AU-inspired Grey Brown",
+      "std": "A-TACS AU 風 (実測)",
+      "stdEn": "A-TACS AU-inspired (measured)",
+      "code": "atacs_au-3",
+      "hex": "#7e735f",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-atacs_au", "uniform"],
+        "country": ["us"]
+      },
+      "note": "中間の段。面積が広い",
+      "noteEn": "Middle step. Large area",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=3 --chroma=2.5 --core=1 (最も暗い色と明るい色は、preset.js に書いた範囲の中央値)。参照は Camopedia「Commercial Camouflage Patterns」(https://www.camopedia.org/index.php/Commercial_Camouflage_Patterns) の図案画像 Atacs1.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "atacs-au-khaki-brown",
+      "name": "A-TACS AU 風 カーキブラウン",
+      "nameEn": "A-TACS AU-inspired Khaki Brown",
+      "std": "A-TACS AU 風 (実測)",
+      "stdEn": "A-TACS AU-inspired (measured)",
+      "code": "atacs_au-4",
+      "hex": "#897e63",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-atacs_au", "uniform"],
+        "country": ["us"]
+      },
+      "note": "中間の段",
+      "noteEn": "Middle step",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=3 --chroma=2.5 --core=1 (最も暗い色と明るい色は、preset.js に書いた範囲の中央値)。参照は Camopedia「Commercial Camouflage Patterns」(https://www.camopedia.org/index.php/Commercial_Camouflage_Patterns) の図案画像 Atacs1.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "atacs-au-olive",
+      "name": "A-TACS AU 風 オリーブ",
+      "nameEn": "A-TACS AU-inspired Olive",
+      "std": "A-TACS AU 風 (実測)",
+      "stdEn": "A-TACS AU-inspired (measured)",
+      "code": "atacs_au-5",
+      "hex": "#8e8763",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-atacs_au", "uniform"],
+        "country": ["us"]
+      },
+      "note": "中間の明るさの所に群れる緑み",
+      "noteEn": "Greenish flakes grouped in the mid tones",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=3 --chroma=2.5 --core=1 (最も暗い色と明るい色は、preset.js に書いた範囲の中央値)。参照は Camopedia「Commercial Camouflage Patterns」(https://www.camopedia.org/index.php/Commercial_Camouflage_Patterns) の図案画像 Atacs1.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "atacs-au-dark-tan",
+      "name": "A-TACS AU 風 ダークタン",
+      "nameEn": "A-TACS AU-inspired Dark Tan",
+      "std": "A-TACS AU 風 (実測)",
+      "stdEn": "A-TACS AU-inspired (measured)",
+      "code": "atacs_au-6",
+      "hex": "#a89a7a",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-atacs_au", "uniform"],
+        "country": ["us"]
+      },
+      "note": "やや明るい段",
+      "noteEn": "Lighter step",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=3 --chroma=2.5 --core=1 (最も暗い色と明るい色は、preset.js に書いた範囲の中央値)。参照は Camopedia「Commercial Camouflage Patterns」(https://www.camopedia.org/index.php/Commercial_Camouflage_Patterns) の図案画像 Atacs1.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "atacs-au-tan",
+      "name": "A-TACS AU 風 タン",
+      "nameEn": "A-TACS AU-inspired Tan",
+      "std": "A-TACS AU 風 (実測)",
+      "stdEn": "A-TACS AU-inspired (measured)",
+      "code": "atacs_au-7",
+      "hex": "#beb193",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-atacs_au", "uniform"],
+        "country": ["us"]
+      },
+      "note": "明るい段",
+      "noteEn": "Light step",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=3 --chroma=2.5 --core=1 (最も暗い色と明るい色は、preset.js に書いた範囲の中央値)。参照は Camopedia「Commercial Camouflage Patterns」(https://www.camopedia.org/index.php/Commercial_Camouflage_Patterns) の図案画像 Atacs1.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "atacs-au-light-tan",
+      "name": "A-TACS AU 風 ライトタン",
+      "nameEn": "A-TACS AU-inspired Light Tan",
+      "std": "A-TACS AU 風 (実測)",
+      "stdEn": "A-TACS AU-inspired (measured)",
+      "code": "atacs_au-8",
+      "hex": "#d7caab",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-atacs_au", "uniform"],
+        "country": ["us"]
+      },
+      "note": "明るい面",
+      "noteEn": "Light areas",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=3 --chroma=2.5 --core=1 (最も暗い色と明るい色は、preset.js に書いた範囲の中央値)。参照は Camopedia「Commercial Camouflage Patterns」(https://www.camopedia.org/index.php/Commercial_Camouflage_Patterns) の図案画像 Atacs1.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "atacs-au-off-white",
+      "name": "A-TACS AU 風 オフホワイト",
+      "nameEn": "A-TACS AU-inspired Off White",
+      "std": "A-TACS AU 風 (実測)",
+      "stdEn": "A-TACS AU-inspired (measured)",
+      "code": "atacs_au-9",
+      "hex": "#ebe2c5",
+      "tags": {
+        "hue": "other",
+        "use": ["camo-atacs_au", "uniform"],
+        "country": ["us"]
+      },
+      "note": "最も明るい段。面積は最小",
+      "noteEn": "Lightest step. Smallest area",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=3 --chroma=2.5 --core=1 (最も暗い色と明るい色は、preset.js に書いた範囲の中央値)。参照は Camopedia「Commercial Camouflage Patterns」(https://www.camopedia.org/index.php/Commercial_Camouflage_Patterns) の図案画像 Atacs1.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

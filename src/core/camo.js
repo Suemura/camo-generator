@@ -5889,6 +5889,12 @@ export function genLayered(w, h, seed, scale, P, opt={}){
     }
     return own;
   };
+  // rims [{color, w, vary}] (flat かつ frill のある版専用。外側から順に書く): 塊のまわりに、別の色の帯を重ねて付ける (樫の葉迷彩の二重の縁取り)。
+  // w: 塊の縁から帯の外側までの幅 (du)、vary: 幅のむら。bare は丸めた後の場から作るので 14 du までしか広がらない。
+  // こちらは図形を w だけ太らせて描き直すので、いくら広くてもよい。歯の間が埋まり、外側の輪郭は塊より緩い波になる
+  // draw が距離を書くのは図形の縁から 18 du 先までで、その外は初期値のまま。むら (最大で vary の 2 倍) と cover の太らせ (最大 12 du) を足した
+  // 幅で描き、帯の縁が必ずその内側に来るようにする。足りないと帯が縦横の直線で切れ、塊の無い所にも斑が出る
+  const aura = P.marks.map(M => M.rims ? new Float32Array(N).fill(-1e4) : null), wide = M => 12 + Math.max(...M.rims.map(R => R.w + 2*R.vary));
   const beads = [];
   // order: 図形を置く版の順。省略すると刷り順 (marks の並び) と同じ。先に刷る版を、上に載る版の位置に合わせて置きたいときに使う (刷り順は変わらない)。
   // beside / avoid が見られるのは、この順で先に置いた版だけ
@@ -5928,7 +5934,9 @@ export function genLayered(w, h, seed, scale, P, opt={}){
       for(let k=0;k<T.length;k++) T[k] += d;
       for(const [shape, x, y] of held){
         for(const s of shape) s[2] = Math.max(3, s[2] + d - puff);
-        draw(F, inkFrill(rng, shape, M.frill), x, y);
+        const full = inkFrill(rng, shape, M.frill);
+        draw(F, full, x, y);
+        if(M.rims){ const w = wide(M); draw(aura[mi], full.map(q => [q[0], q[1], q[2]+w, q[3]]), x, y); }
       }
     }
     // resize [最小, 最大]: 面積を、輪郭の太らせ / 細らせ (cover) ではなく図形ごとの拡大縮小で合わせる。1 枚に数個しか入らない
@@ -6096,6 +6104,13 @@ export function genLayered(w, h, seed, scale, P, opt={}){
     if(M.cover && !M.hair){   // hair: 細らせると枝先が途切れるので、面積は resize だけで合わせる
       const d = Math.min(12, -quantile(F, 1-M.cover));
       for(let k=0;k<N;k++) F[k] += d;
+      if(M.rims) for(let k=0;k<N;k++) aura[mi][k] += d;
+    }
+    let iRims = null;
+    if(M.rims){
+      const w = wide(M), vary = noise(150, 130, 0x1b1 + mi*0x10);
+      iRims = M.rims.map(R => ({ color: R.color, i: keep(aura[mi].map((a, k) => a - (w-R.w) + vary[k]*R.vary*2), 32) }));
+      aura[mi] = null;
     }
     const E = rounded(F, M.round ? 18 : 14, M.round ?? 3);   // round: 尖った入隅・先端を丸める強さ (du)
     // bare {w, vary, shift}: 塊のまわりに地を細く抜く。塊の形を w ± vary だけ太らせ、shift だけずらして抜く。
@@ -6107,7 +6122,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
         S[j*gw+i] = B.w + (E[at(i-i0, j-j0)]*(1-a) + E[at(i-i0-1, j-j0)]*a)*(1-b) + (E[at(i-i0, j-j0-1)]*(1-a) + E[at(i-i0-1, j-j0-1)]*a)*b + ripple[j*gw+i]*B.vary;
       iBare = keep(S, 32);
     }
-    layers.push({ ...M, iBare, iVein: M.vein ? keep(veins[mi], 40) : null, iEdge: keep(M.dry && side ? dryEdge(E, M.dry) : M.saw && dryK > 0 ? sawEdge(E, M.saw, 0x100 + mi*0x10) : M.flame && flameK > 0 ? flameEdge(E, F, M.flame, 0x500 + mi*0x10) : E, 16) });
+    layers.push({ ...M, iBare, iRims, iVein: M.vein ? keep(veins[mi], 40) : null, iEdge: keep(M.dry && side ? dryEdge(E, M.dry) : M.saw && dryK > 0 ? sawEdge(E, M.saw, 0x100 + mi*0x10) : M.flame && flameK > 0 ? flameEdge(E, F, M.flame, 0x500 + mi*0x10) : E, 16) });
     inks[mi] = veins[mi] = null;
   });
 
@@ -6141,6 +6156,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
       if(base){ const t = sstep(base.ramp[0], base.ramp[1], v[iTone[base.tone]])*base.ramp[2]; wt[0] = 1-t; wt[base.to] = t; }
       for(const L of layers){
         if(L.iBare != null && v[L.iBare] >= 0){ wt.fill(0); wt[0] = 1; }
+        if(L.iRims) for(const R of L.iRims) if(v[R.i] >= 0){ wt.fill(0); wt[R.color] = 1; }
         // 硬い縁 (出力 1 画素の幅で中間色にして階段を消す) と、溶ける縁を場所によって切り替える
         let al = Math.min(1, Math.max(0, .5 + v[L.iEdge]*u)), melt = 0;
         if(L.soft){

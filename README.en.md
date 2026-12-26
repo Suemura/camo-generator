@@ -61,6 +61,7 @@ The generator uses a different method depending on what characterizes each patte
 | Vine stripes | Overlaps meandering vertical strands into stripes with branches and gaps | Loreng Darah Mengalir |
 | Branching bands | Picks routes through a mesh of points and draws them as unbroken, forking bands | Tundra |
 | Speck competition | Lets every color compete for each rounded speck, so that specks alone build shapes of every size | NFP Green and Navy, Type 21 Starry Sky (square specks) |
+| Dot-blended areas | Lays out plain color areas first, then scatters non-overlapping round dots to both sides of each border, sized and spaced by distance from it | Punktmuster |
 | Bursting patches | Place patches built from a few joined cores far apart, and break their edges into fine grains radiating outward | Bundeswehr Schneetarn |
 
 For how methods are chosen and what was tried along the way, see the [method catalog](docs/01-tech-verification.md) (in Japanese).

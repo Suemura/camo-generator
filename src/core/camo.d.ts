@@ -5,7 +5,7 @@ export { PRESETS, type PresetKey } from "../presets/generated/presets.js";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "cells" | "rain" | "grid" | "worm" | "layered" | "vine" | "branch" | "drip" | "mottle" | "burst";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "dots" | "shards" | "cells" | "rain" | "grid" | "worm" | "layered" | "vine" | "branch" | "drip" | "mottle" | "burst";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;
@@ -64,6 +64,15 @@ export function flowField(
 ): (x: number, y: number) => number;
 /** 幾何分割の本体。stipple などの単一の knob を外した出力と比較するテスト用 */
 export function genSplinter(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
+export function genDots(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
+/** 点で移り変わる色面 (genDots) の点の配置。長さの単位は参照画像の px。r 半径 / d 面の縁までの距離 / t 帯の中での位置 0..1 / c 色 */
+export function dotLayout(
+  rw: number,
+  rh: number,
+  seed: number,
+  scale: number,
+  P: Preset,
+): { W: number; H: number; dots: { x: number; y: number; r: number; d: number; t: number; c: number }[] };
 export function genSpots(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 /** 枝分かれする帯の本体。テストで単一の版だけを描く用途に公開している */
 export function genBranch(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;

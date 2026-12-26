@@ -784,6 +784,29 @@ function speckleGrow(grid, gw, gh, rng, {on, dot, density}, wrap){
     }
   }
 }
+// 縁の片側だけに付く 1 セル幅の影 (P.growShade)。海兵隊の雪上型は、灰の塊を少しずらして濃い版で刷ったように、
+// 濃い縁が左と下だけに、淡い縁が反対側だけに付く。rim / fray は向きを持たず、縁の色を片側に限れない。
+//   of    = 影を落とす塊の色、on = 影が乗る色、color = 影の色
+//   dx,dy = 影のずれ (セル)。塊をこの向きへずらした形のうち、塊の外に出た分が影になる
+//   keep  = 大きいほど多く残るしきい値 (1 で全部)。残る割合とは一致しない (海兵隊の 0.65 は約 0.6、0.9 は約 0.8)
+//   run = 途切れの長さ (セル)。1 なら縁の全部に付く。1 セルごとの乱数では点線になるので、
+//           低周波の場で区切って数セルずつ続けて残す
+// 成長の後で全体に掛ける: 層ごとに掛けると、同じ色の次の層が影を食い、塊の間にも影が挟まる。
+// 影から影が伸びないよう、判定は掛ける前の複製で行う。rng は消費しない
+function shadeGrow(grid, gw, gh, seed, {of, on, color, dx, dy, keep=1, run=5}, wrap){
+  const src = new Uint8Array(grid);
+  const nx = Math.max(1, Math.round(gw/run)), ny = Math.max(1, Math.round(gh/run));
+  const ns = seed ^ (0x3d1b + color*977);
+  for(let y=0;y<gh;y++) for(let x=0;x<gw;x++){
+    if(!on.includes(src[y*gw+x])) continue;
+    const px = x-dx, py = y-dy;
+    if(!wrap && (px<0 || px>=gw || py<0 || py>=gh)) continue;
+    if(src[wrapI(py,gh)*gw + wrapI(px,gw)] !== of) continue;
+    // 値ノイズは中央に寄るので、2 倍に広げてから割合と比べる
+    if(keep < 1 && 2*pvnoise(x/gw*nx, y/gh*ny, nx, ny, ns) - 0.5 > keep) continue;
+    grid[y*gw+x] = color;
+  }
+}
 // 縁のほつれ (層の fray): 塊の内部は詰まったまま、縁だけを角片で崩す (M-MDU-10)。
 // 塊の形 (成長) と縁の崩れ (ここ) を分ける。compact を下げて縁を荒らす方法では縁が櫛状に毛羽立つだけで、
 // 小さい層の種まきでは角片が縁から離れない。
@@ -968,6 +991,7 @@ export function genGrowth(w, h, seed, scale, P, opt={}){
     }
   }
   for(const sp of (P.growSpeckle ?? [])) speckleGrow(grid, gw, gh, rng, sp, wrap);
+  for(const S of (P.growShade ?? [])) shadeGrow(grid, gw, gh, seed, S, wrap);
   // 値の統合 (P.remap): 少ない色数で刷った派生 (EMR デザート) を元図案の版構成で成長させてから写す。
   // grid 側で写すので PNG と SVG が一致し、rng を消費しないため remap 無しの出力は変わらない
   if(P.remap) for(let i=0;i<grid.length;i++) grid[i] = P.remap[grid[i]];
@@ -4842,6 +4866,28 @@ const INK = {
     for(let i=-2;i<=2;i++) out.push([ox + i/2*e*Math.cos(an), oy + i/2*e*Math.sin(an), R*(1-q*i*i), 1.25]);
     return out;
   },
+  // 豆・瓢箪形の芋虫 (AMCU 系): 大きさの違う丸いこぶを、半分ほど重ねながら曲がった線に沿って並べる。端も丸いまま残る。
+  // brush は両端が細り、row は点が離れて等間隔の点線に見える。
+  // k: こぶの数、angle: 並ぶ向きの範囲、bend: こぶごとに曲がる角度の最大、tail: 片端から細い尾が立ち上がる確率
+  bean(r, L){
+    const n = L.k[0] + Math.floor(r()*(L.k[1]-L.k[0]+1)), th = randRange(r, L.r[0], L.r[1]), pts = [], rad = [], out = [];
+    let a = randRange(r, L.angle[0], L.angle[1]), x = 0, y = 0;
+    for(let i=0;i<n;i++){
+      const R = th*randRange(r, .72, 1.2);
+      if(i){ const d = (rad[i-1]+R)*randRange(r, .5, .82); a += randRange(r, -L.bend, L.bend); x += Math.cos(a)*d; y += Math.sin(a)*d; }
+      pts.push([x, y]); rad.push(R);
+    }
+    const cx = x/2, cy = y/2;
+    for(const q of pts){ q[0] -= cx; q[1] -= cy; }
+    pts.forEach((q, i) => out.push([q[0], q[1], rad[i], 1.15]));
+    if(n > 1) inkLine(pts, rad.map(R => R*.72), out);   // こぶの間のくびれを浅くする
+    if(r() < (L.tail ?? 0)){
+      const q = r() < .5 ? pts[0] : pts[n-1], s = q === pts[0] ? -1 : 1, l = th*randRange(r, 2.2, 4.2), up = randRange(r, -1.5, -.9);
+      const m = [q[0] + s*th*.7, q[1] + Math.sin(up)*l*.45];
+      inkLine([q, m, [m[0] + s*Math.cos(up)*l*.4, m[1] + Math.sin(up)*l*.6]], [th*.6, th*.42, th*.34], out);
+    }
+    return out;
+  },
   // 横に 3〜4 個並ぶ点
   row(r, L){
     const out = [], n = 3 + ((r()*2)|0);
@@ -5866,6 +5912,12 @@ export function genLayered(w, h, seed, scale, P, opt={}){
     }
     return own;
   };
+  // rims [{color, w, vary}] (flat かつ frill のある版専用。外側から順に書く): 塊のまわりに、別の色の帯を重ねて付ける (樫の葉迷彩の二重の縁取り)。
+  // w: 塊の縁から帯の外側までの幅 (du)、vary: 幅のむら。bare は丸めた後の場から作るので 14 du までしか広がらない。
+  // こちらは図形を w だけ太らせて描き直すので、いくら広くてもよい。歯の間が埋まり、外側の輪郭は塊より緩い波になる
+  // draw が距離を書くのは図形の縁から 18 du 先までで、その外は初期値のまま。むら (最大で vary の 2 倍) と cover の太らせ (最大 12 du) を足した
+  // 幅で描き、帯の縁が必ずその内側に来るようにする。足りないと帯が縦横の直線で切れ、塊の無い所にも斑が出る
+  const aura = P.marks.map(M => M.rims ? new Float32Array(N).fill(-1e4) : null), wide = M => 12 + Math.max(...M.rims.map(R => R.w + 2*R.vary));
   const beads = [];
   // order: 図形を置く版の順。省略すると刷り順 (marks の並び) と同じ。先に刷る版を、上に載る版の位置に合わせて置きたいときに使う (刷り順は変わらない)。
   // beside / avoid が見られるのは、この順で先に置いた版だけ
@@ -5905,7 +5957,9 @@ export function genLayered(w, h, seed, scale, P, opt={}){
       for(let k=0;k<T.length;k++) T[k] += d;
       for(const [shape, x, y] of held){
         for(const s of shape) s[2] = Math.max(3, s[2] + d - puff);
-        draw(F, inkFrill(rng, shape, M.frill), x, y);
+        const full = inkFrill(rng, shape, M.frill);
+        draw(F, full, x, y);
+        if(M.rims){ const w = wide(M); draw(aura[mi], full.map(q => [q[0], q[1], q[2]+w, q[3]]), x, y); }
       }
     }
     // resize [最小, 最大]: 面積を、輪郭の太らせ / 細らせ (cover) ではなく図形ごとの拡大縮小で合わせる。1 枚に数個しか入らない
@@ -6073,6 +6127,13 @@ export function genLayered(w, h, seed, scale, P, opt={}){
     if(M.cover && !M.hair){   // hair: 細らせると枝先が途切れるので、面積は resize だけで合わせる
       const d = Math.min(12, -quantile(F, 1-M.cover));
       for(let k=0;k<N;k++) F[k] += d;
+      if(M.rims) for(let k=0;k<N;k++) aura[mi][k] += d;
+    }
+    let iRims = null;
+    if(M.rims){
+      const w = wide(M), vary = noise(150, 130, 0x1b1 + mi*0x10);
+      iRims = M.rims.map(R => ({ color: R.color, i: keep(aura[mi].map((a, k) => a - (w-R.w) + vary[k]*R.vary*2), 32) }));
+      aura[mi] = null;
     }
     const E = rounded(F, M.round ? 18 : 14, M.round ?? 3);   // round: 尖った入隅・先端を丸める強さ (du)
     // bare {w, vary, shift}: 塊のまわりに地を細く抜く。塊の形を w ± vary だけ太らせ、shift だけずらして抜く。
@@ -6084,7 +6145,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
         S[j*gw+i] = B.w + (E[at(i-i0, j-j0)]*(1-a) + E[at(i-i0-1, j-j0)]*a)*(1-b) + (E[at(i-i0, j-j0-1)]*(1-a) + E[at(i-i0-1, j-j0-1)]*a)*b + ripple[j*gw+i]*B.vary;
       iBare = keep(S, 32);
     }
-    layers.push({ ...M, iBare, iVein: M.vein ? keep(veins[mi], 40) : null, iEdge: keep(M.dry && side ? dryEdge(E, M.dry) : M.saw && dryK > 0 ? sawEdge(E, M.saw, 0x100 + mi*0x10) : M.flame && flameK > 0 ? flameEdge(E, F, M.flame, 0x500 + mi*0x10) : E, 16) });
+    layers.push({ ...M, iBare, iRims, iVein: M.vein ? keep(veins[mi], 40) : null, iEdge: keep(M.dry && side ? dryEdge(E, M.dry) : M.saw && dryK > 0 ? sawEdge(E, M.saw, 0x100 + mi*0x10) : M.flame && flameK > 0 ? flameEdge(E, F, M.flame, 0x500 + mi*0x10) : E, 16) });
     inks[mi] = veins[mi] = null;
   });
 
@@ -6118,6 +6179,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
       if(base){ const t = sstep(base.ramp[0], base.ramp[1], v[iTone[base.tone]])*base.ramp[2]; wt[0] = 1-t; wt[base.to] = t; }
       for(const L of layers){
         if(L.iBare != null && v[L.iBare] >= 0){ wt.fill(0); wt[0] = 1; }
+        if(L.iRims) for(const R of L.iRims) if(v[R.i] >= 0){ wt.fill(0); wt[R.color] = 1; }
         // 硬い縁 (出力 1 画素の幅で中間色にして階段を消す) と、溶ける縁を場所によって切り替える
         let al = Math.min(1, Math.max(0, .5 + v[L.iEdge]*u)), melt = 0;
         if(L.soft){

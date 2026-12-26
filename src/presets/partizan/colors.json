@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-partizan": {
+      "ja": "パルチザン (ロシア)",
+      "en": "Partizan (Russia)"
+    }
+  },
+  "colors": [
+    {
+      "id": "partizan-green",
+      "name": "パルチザン グリーン",
+      "nameEn": "Partizan Green",
+      "std": "パルチザン (実測)",
+      "stdEn": "Partizan (measured)",
+      "code": "partizan-1",
+      "hex": "#596b37",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-partizan", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "地の色。最大面積",
+      "noteEn": "Ground color. Largest area",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=300 --median=3 --core=1 (境目の混色 1 色は除く)。参照は Kula Tactical「Partizan SS Leto Camo」(https://kula-tactical.com/military-camouflage-patterns/russian-camouflages/partizan-ss-camo) の図案の画像 (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "partizan-black-green",
+      "name": "パルチザン ブラックグリーン",
+      "nameEn": "Partizan Black Green",
+      "std": "パルチザン (実測)",
+      "stdEn": "Partizan (measured)",
+      "code": "partizan-2",
+      "hex": "#2c301e",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-partizan", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "砂色を囲む外側の縁と、群れの下の塊",
+      "noteEn": "Outer edge around the sand and the masses beneath the clusters",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=300 --median=3 --core=1 (境目の混色 1 色は除く)。参照は Kula Tactical「Partizan SS Leto Camo」(https://kula-tactical.com/military-camouflage-patterns/russian-camouflages/partizan-ss-camo) の図案の画像 (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "partizan-brown",
+      "name": "パルチザン ブラウン",
+      "nameEn": "Partizan Brown",
+      "std": "パルチザン (実測)",
+      "stdEn": "Partizan (measured)",
+      "code": "partizan-3",
+      "hex": "#4d4231",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-partizan", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "砂色を囲む内側の縁と、砂色の中の楕円",
+      "noteEn": "Inner edge around the sand and the ovals inside it",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=300 --median=3 --core=1 (境目の混色 1 色は除く)。参照は Kula Tactical「Partizan SS Leto Camo」(https://kula-tactical.com/military-camouflage-patterns/russian-camouflages/partizan-ss-camo) の図案の画像 (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "partizan-sand",
+      "name": "パルチザン サンド",
+      "nameEn": "Partizan Sand",
+      "std": "パルチザン (実測)",
+      "stdEn": "Partizan (measured)",
+      "code": "partizan-4",
+      "hex": "#ba914b",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-partizan", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "縁の切れ込んだ塊と、小さな輪の芯",
+      "noteEn": "Notched patches and the cores of small rings",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=300 --median=3 --core=1 (境目の混色 1 色は除く)。参照は Kula Tactical「Partizan SS Leto Camo」(https://kula-tactical.com/military-camouflage-patterns/russian-camouflages/partizan-ss-camo) の図案の画像 (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

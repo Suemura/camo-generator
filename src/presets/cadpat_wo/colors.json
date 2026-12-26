@@ -1,0 +1,44 @@
+{
+  "uses": {
+    "camo-cadpat_wo": {
+      "ja": "CADPAT WO",
+      "en": "CADPAT WO"
+    }
+  },
+  "colors": [
+    {
+      "id": "cadpat_wo-white",
+      "name": "CADPAT WO ホワイト",
+      "nameEn": "CADPAT WO White",
+      "std": "CADPAT WO (実測)",
+      "stdEn": "CADPAT WO (measured)",
+      "code": "cadpat_wo-1",
+      "hex": "#f2f2f2",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-cadpat_wo", "uniform"],
+        "country": ["ca"]
+      },
+      "note": "地色。最大面積",
+      "noteEn": "Ground color. Largest area",
+      "source": "app プリセット実測値 (preset.js)。参照は Wikimedia Commons「160121-A-WG858-006 (23993553213).jpg」(CC BY 2.0、7th Army Joint Multinational Training Command) の着用写真。日陰で青いため、グレーと隣の白い布の中央値の比を白に掛けた。白の明るさは判断値で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "cadpat_wo-grey",
+      "name": "CADPAT WO グレー",
+      "nameEn": "CADPAT WO Grey",
+      "std": "CADPAT WO (実測)",
+      "stdEn": "CADPAT WO (measured)",
+      "code": "cadpat_wo-2",
+      "hex": "#83858d",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-cadpat_wo", "uniform"],
+        "country": ["ca"]
+      },
+      "note": "白地に散る塊と粒",
+      "noteEn": "Patches and specks scattered over white",
+      "source": "app プリセット実測値 (preset.js)。参照は Wikimedia Commons「160121-A-WG858-006 (23993553213).jpg」(CC BY 2.0、7th Army Joint Multinational Training Command) の着用写真。日陰で青いため、グレーと隣の白い布の中央値の比を白に掛けた。白の明るさは判断値で、測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

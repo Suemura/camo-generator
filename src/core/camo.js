@@ -5132,6 +5132,62 @@ const INK = {
     }
     return out;
   },
+  // 階段状の胴に短い指が付く塊 (スペインの砂漠アメーバ系): 胴は小刻みに左右へ折れながら angle の向きへ続き、太さも節ごとに変わる。
+  // 指は先が丸く短い。胴の両側へ互い違いに出て、どれも 1 本の軸 (胴を斜めに横切る向き) に沿うので、片側では斜め上、反対側では斜め下を向く。
+  // 指ごとに向きを決めると手足の生えた動物に、長く真っすぐにすると机の脚や文字に見える。
+  // angle: 胴の向きの範囲、zig: 折れる角度、finger: 胴の縁から先の指の長さ (指の太さ = 直径に対する比)、fr: 指の半径、
+  // bay: 同じ側に並ぶ指の隙間、twin: 同じ側にもう 1 本並ぶ確率
+  glove(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), out = [];
+    const a0 = randRange(r, L.angle[0], L.angle[1]), bow = randRange(r, -1, 1)*(L.bend ?? .5), step = th*1.6, n = Math.max(2, Math.round(len/step));
+    const pts = [[0, 0]], rad = [th*randRange(r, .5, .75)];
+    let x = 0, y = 0, z = r()<.5 ? -1 : 1;
+    for(let i=1;i<=n;i++){
+      const a = a0 + bow*(i/n - .5) + z*randRange(r, L.zig[0], L.zig[1]);
+      x += Math.cos(a)*step; y += Math.sin(a)*step;
+      pts.push([x, y]); rad.push(th*(i===n ? randRange(r, .5, .75) : randRange(r, .65, 1.35)));
+      if(r() < .8) z = -z;
+    }
+    for(const p of pts){ p[0] -= x/2; p[1] -= y/2; }
+    inkLine(pts, rad, out);
+    // 指 1 本。付け根を胴の中に置いて太くし、付け根どうしの間を丸い湾にする
+    const finger = (px, py, R, a, w) => {
+      const l = w*2*randRange(r, L.finger[0], L.finger[1]), c = randRange(r, -.45, .45), at = (d, b) => [px + Math.cos(b)*d, py + Math.sin(b)*d];
+      inkLine([at(R*.2, a), at(R + l*.1, a), at(R + l - w*.6, a + c*.5)], [w*1.3, w, w*randRange(r, .9, 1.15)], out);
+    };
+    const lean = randRange(r, .6, 1), axis = a0 + (r()<.5 ? -lean : lean), deep = 1/Math.sin(lean);   // deep: 斜めに出る指が胴の縁に届くまでの距離の比
+    let side = r()<.5 ? 0 : Math.PI;
+    for(let i=0;i<=n;i++){
+      const a = axis + side + randRange(r, -.22, .22), w = randRange(r, L.fr[0], L.fr[1]), R = rad[i]*deep;
+      if(r() < .82) finger(pts[i][0], pts[i][1], R, a, w);
+      if(r() < (L.twin ?? 0)){   // 胴に沿って隣へずらした 1 本。間に狭い湾が残る
+        const d = (w*2 + randRange(r, L.bay[0], L.bay[1]))*deep, s = i < n/2 ? 1 : -1;
+        finger(pts[i][0] + Math.cos(a0)*d*s, pts[i][1] + Math.sin(a0)*d*s, R*.95, a + randRange(r, -.12, .12), w*randRange(r, .8, 1.05));
+      }
+      if(r() < .85) side = side ? 0 : Math.PI;
+    }
+    return inkThin(out);
+  },
+  // えぐれた破片 (スペインの砂漠アメーバ系の緑): 弧に沿って幅の広い胴が曲がり、両端が尖る三日月形。
+  // spur の確率で、胴の途中から 3 つ目の尖りが出て三つ又になる。arc: 弧の開き (rad)。r: 胴のいちばん太い所の半径
+  barb(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), out = [], arc = randRange(r, L.arc[0], L.arc[1])*(r()<.5 ? -1 : 1);
+    const a0 = r()*Math.PI*2, peak = randRange(r, .32, .68), n = 12, pts = [], rad = [], p1 = r()*6.28;
+    let x = 0, y = 0;
+    for(let i=0;i<=n;i++){
+      const t = i/n, a = a0 + arc*(t-.5), v = t < peak ? t/peak : (1-t)/(1-peak);
+      if(i){ x += Math.cos(a)*len/n; y += Math.sin(a)*len/n; }
+      pts.push([x, y]); rad.push(1.5 + (th-1.5)*Math.pow(v, .72)*(1 + .1*Math.sin(p1 + i)));
+    }
+    for(const p of pts){ p[0] -= x/2; p[1] -= y/2; }
+    inkLine(pts, rad, out);
+    if(r() < (L.spur ?? 0)){
+      const i = Math.round(n*randRange(r, .3, .7)), a = a0 + arc*(i/n-.5) + (r()<.7 ? -1 : 1)*Math.sign(arc)*randRange(r, 1, 1.6), l = rad[i] + th*randRange(r, .9, 1.7);
+      const at = d => [pts[i][0] + Math.cos(a)*d, pts[i][1] + Math.sin(a)*d];
+      inkLine([at(0), at(l*.5), at(l)], [rad[i]*.95, rad[i]*.5, 1.5], out);
+    }
+    return inkThin(out);
+  },
   // アメーバ (ソ連 MKK 系): 短く曲がった太い胴の全周から、先の丸い突起が並んで伸びる。突起は付け根が細く先が膨らむので、
   // 突起の間の湾は口が狭く奥が丸い。胴を円にすると花やヒトデに見えるので、長さを持たせて曲げる。
   // step: 突起の間隔 (胴の縁に沿った du)、arm: 胴の縁から頭の中心までの長さ、head: 頭の半径、bay: 突起の頭どうしの隙間の下限、
@@ -5475,6 +5531,9 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
   // 図形の配置・被覆率の調整は格子点の値で決まるので、格子は基準寸法 rw×rh から作る。出力寸法は最後の補間だけに効く
   const { rw, rh } = refSize(w, h, opt);
+  // finest: 基準寸法の 1 画素に入れる du の上限。細長い画像の高スケールでは幅の画素が足りず、塊の太さがプレビューの 1 画素を割る。
+  // 細い所が画素に乗るかどうかで、プレビューと書き出しの塊がちぎれたり消えたりするので、それより細かくはしない
+  if(P.finest) scale = Math.min(scale, P.finest*rw/1024);
   const u = (w/512) / scale / 2, ru = (rw/512) / scale / 2, W = rw/ru, H = rh/ru;   // u, ru: 1 du の画素数 (出力、基準)
   const node = Math.max(1, 2*ru, Math.sqrt(rw*rh)/LAYER_GRID_MAX);
   const gw = Math.max(4, Math.round(rw/node)), gh = Math.max(4, Math.round(rh/node)), N = gw*gh;
@@ -5673,8 +5732,8 @@ export function genLayered(w, h, seed, scale, P, opt={}){
           near = Math.min(near, dx*dx + dy*dy*(P.iso ? 1 : 2.89));
         });
         let score = Math.min(1, Math.sqrt(near)/D.gap) - hit/shape.length*27 + (D.clump ?? 0)*dens[cellIn(G, x, y)];
-        // beside: 指定した版に 3 割ほど掛かる位置を好む (2 つの塊が縁を接して並ぶ図案)
-        if(beside) score += 1.5*(1 - Math.min(1, Math.abs(touch/Math.ceil(shape.length/3) - .3)/.3));
+        // beside: 指定した版に 3 割ほど掛かる位置を好む (2 つの塊が縁を接して並ぶ図案)。touch: その割合を変える
+        if(beside) score += 1.5*(1 - Math.min(1, Math.abs(touch/Math.ceil(shape.length/3) - (D.touch ?? .3))/.3));
         if(score > top){ top = score; best = [x, y]; }
       }
       if(!best) continue;
@@ -5686,7 +5745,10 @@ export function genLayered(w, h, seed, scale, P, opt={}){
     return own;
   };
   const beads = [];
-  P.marks.forEach((M, mi) => {
+  // order: 図形を置く版の順。省略すると刷り順 (marks の並び) と同じ。先に刷る版を、上に載る版の位置に合わせて置きたいときに使う (刷り順は変わらない)。
+  // beside / avoid が見られるのは、この順で先に置いた版だけ
+  (P.order ?? P.marks.keys()).forEach(mi => {
+    const M = P.marks[mi];
     if(M.on != null) return tick();
     const F = inks[mi], rng = mulberry32((seed ^ (0x51 + mi*0x10)) >>> 0), list = buckets(Math.max(...M.draw.map(D => D.gap)));
     const avoid = M.avoid == null ? null : [].concat(M.avoid).map(i => plans[i]), held = M.frill || M.resize ? [] : null;   // frill / resize は plan のある図案専用 (胴体と描画の格子を分けて持つため)

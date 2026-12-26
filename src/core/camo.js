@@ -4699,6 +4699,9 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
   // 図形の配置・被覆率の調整は格子点の値で決まるので、格子は基準寸法 rw×rh から作る。出力寸法は最後の補間だけに効く
   const { rw, rh } = refSize(w, h, opt);
+  // finest: 基準寸法の 1 画素に入れる du の上限。細長い画像の高スケールでは幅の画素が足りず、塊の太さがプレビューの 1 画素を割る。
+  // 細い所が画素に乗るかどうかで、プレビューと書き出しの塊がちぎれたり消えたりするので、それより細かくはしない
+  if(P.finest) scale = Math.min(scale, P.finest*rw/1024);
   const u = (w/512) / scale / 2, ru = (rw/512) / scale / 2, W = rw/ru, H = rh/ru;   // u, ru: 1 du の画素数 (出力、基準)
   const node = Math.max(1, 2*ru, Math.sqrt(rw*rh)/LAYER_GRID_MAX);
   const gw = Math.max(4, Math.round(rw/node)), gh = Math.max(4, Math.round(rh/node)), N = gw*gh;

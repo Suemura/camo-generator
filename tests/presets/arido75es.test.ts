@@ -4,7 +4,7 @@
 //   - 面積比が実測に追従し、どのシードでも主な色が欠けない
 import { describe, expect, it } from "vitest";
 import { generate, PRESETS, type Preset } from "../../src/core/camo.js";
-import { testSamePictureMore } from "../helpers/same-picture";
+import { misplaced, testSamePictureMore } from "../helpers/same-picture";
 
 const KEY = "arido75es";
 const SEEDS = [1234, 777, 211025];
@@ -59,7 +59,7 @@ describe("arido75es の指のある塊と重ね刷り", () => {
   it("指を無くすと、赤茶と黄土の縁が短くなる (12 シードの合計)", () => {
     const stub = MARKS.map((m) => ({
       ...m,
-      draw: m.draw.map((d) => (d.ink === "glove" ? { ...d, finger: [0, 0], drip: 0 } : d)),
+      draw: m.draw.map((d) => (d.ink === "glove" ? { ...d, finger: [0, 0] } : d)),
     }));
     let full = 0;
     let bare = 0;
@@ -94,6 +94,24 @@ describe("arido75es の指のある塊と重ね刷り", () => {
       expect(moved).toBe(0);
     });
   }
+
+  // 幅の画素が少ない縦長 × 高スケールでは、塊がプレビューの 1 画素より細くなって書き出しとずれる。finest が模様の細かさを抑える
+  it("縦長 (1:4) のスケール 10 でも、画面と書き出しが同じ絵になる", () => {
+    const ref = { w: 192, h: 768 };
+    const diff = () =>
+      misplaced(
+        generate(KEY, ref.w, ref.h, 777, 10),
+        generate(KEY, 1024, 4096, 777, 10, { ref }),
+        P.colors.length,
+      );
+    expect(diff()).toBeLessThan(0.015);
+    PRESETS[KEY] = { ...P, finest: undefined };
+    try {
+      expect(diff()).toBeGreaterThan(0.03);
+    } finally {
+      PRESETS[KEY] = P;
+    }
+  }, 60_000);
 
   testSamePictureMore(KEY);
 });

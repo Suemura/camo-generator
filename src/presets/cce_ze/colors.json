@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-cce-ze": {
+      "ja": "CCE ZE (フランス 雪上)",
+      "en": "CCE ZE (France, snow)"
+    }
+  },
+  "colors": [
+    {
+      "id": "cceze-white",
+      "name": "CCE ZE ホワイト",
+      "nameEn": "CCE ZE White",
+      "std": "CCE ZE (実測)",
+      "stdEn": "CCE ZE (measured)",
+      "code": "cce-ze-1",
+      "hex": "#f4f5f3",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-cce-ze", "uniform"],
+        "country": ["fr"]
+      },
+      "note": "地色。CCE のライトカーキに当たる版",
+      "noteEn": "Ground. Takes the place of CCE's light khaki",
+      "source": "app プリセット実測値 (preset.js)。Camopedia「France」の布地写真 France33.png (権利表記なし。目視と色の実測だけに使用) を CCE の図案に重ね、版ごとの内側の画素から照明を除いて、ホワイトの版に対する比を求めた。この色は比の基準に使った判断値 (実測ではない)。公的な測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "cceze-lightgrey",
+      "name": "CCE ZE ライトグレー",
+      "nameEn": "CCE ZE Light Grey",
+      "std": "CCE ZE (実測)",
+      "stdEn": "CCE ZE (measured)",
+      "code": "cce-ze-2",
+      "hex": "#e7e8e7",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-cce-ze", "uniform"],
+        "country": ["fr"]
+      },
+      "note": "CCE のグリーンに当たる版。地色との差はごく小さい",
+      "noteEn": "Takes the place of CCE's green. Barely darker than the ground",
+      "source": "app プリセット実測値 (preset.js)。Camopedia「France」の布地写真 France33.png (権利表記なし。目視と色の実測だけに使用) を CCE の図案に重ね、版ごとの内側の画素から照明を除いて、ホワイトの版に対する比を求めた。ホワイト #f4f5f3 に比 (線形 RGB で約 0.89) を掛けた値。公的な測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "cceze-palesand",
+      "name": "CCE ZE ペールサンド",
+      "nameEn": "CCE ZE Pale Sand",
+      "std": "CCE ZE (実測)",
+      "stdEn": "CCE ZE (measured)",
+      "code": "cce-ze-3",
+      "hex": "#e0d5c8",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-cce-ze", "uniform"],
+        "country": ["fr"]
+      },
+      "note": "CCE のブラウンに当たる版。4 色のうち唯一の暖色",
+      "noteEn": "Takes the place of CCE's brown. The only warm tone of the four",
+      "source": "app プリセット実測値 (preset.js)。Camopedia「France」の布地写真 France33.png (権利表記なし。目視と色の実測だけに使用) を CCE の図案に重ね、版ごとの内側の画素から照明を除いて、ホワイトの版に対する比を求めた。ホワイト #f4f5f3 に比を掛け、色味を着用写真 France-ze.png の比と平均した値。公的な測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "cceze-darkgreen",
+      "name": "CCE ZE ダークグリーン",
+      "nameEn": "CCE ZE Dark Green",
+      "std": "CCE ZE (実測)",
+      "stdEn": "CCE ZE (measured)",
+      "code": "cce-ze-4",
+      "hex": "#66735c",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-cce-ze", "uniform"],
+        "country": ["fr"]
+      },
+      "note": "最後に刷る枝の版。CCE のブラックに当たる",
+      "noteEn": "The branch plate printed last. Takes the place of CCE's black",
+      "source": "app プリセット実測値 (preset.js)。Camopedia「France」の布地写真 France33.png (権利表記なし。目視と色の実測だけに使用) を CCE の図案に重ね、版ごとの内側の画素から照明を除いて、ホワイトの版に対する比を求めた。ホワイト #f4f5f3 に比を掛け、色味を着用写真 France-ze.png の比と平均した値。公的な測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

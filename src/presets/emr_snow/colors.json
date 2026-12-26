@@ -1,0 +1,61 @@
+{
+  "uses": {
+    "camo-emr-snow": {
+      "ja": "EMR 雪上型",
+      "en": "EMR Snow"
+    }
+  },
+  "colors": [
+    {
+      "id": "emr-snow-white",
+      "name": "EMR 雪上型 ホワイトグレー",
+      "nameEn": "EMR Snow White Grey",
+      "std": "EMR (実測)",
+      "stdEn": "EMR (measured)",
+      "code": "emr_snow-1",
+      "hex": "#cbc5cc",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-emr-snow", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "地色。4 色版のカーキと黒の両方に対応する",
+      "noteEn": "Ground color. Corresponds to both the khaki and the black of the four-color version",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/emr_snow.jpg 3 --max-edge=600 --core=1 --crop=0,0,592,275)。参照画像は Camopedia 「Russia100.jpg」 (https://www.camopedia.org/images/c/c6/Russia100.jpg、権利表記不明)。画像はリポジトリに含めない"
+    },
+    {
+      "id": "emr-snow-grey",
+      "name": "EMR 雪上型 グレー",
+      "nameEn": "EMR Snow Grey",
+      "std": "EMR (実測)",
+      "stdEn": "EMR (measured)",
+      "code": "emr_snow-2",
+      "hex": "#908e96",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-emr-snow", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "4 色版のダークグリーンに対応する",
+      "noteEn": "Corresponds to the dark green of the four-color version",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/emr_snow.jpg 3 --max-edge=600 --core=1 --crop=0,0,592,275)。参照画像は Camopedia 「Russia100.jpg」 (https://www.camopedia.org/images/c/c6/Russia100.jpg、権利表記不明)。画像はリポジトリに含めない"
+    },
+    {
+      "id": "emr-snow-dgrey",
+      "name": "EMR 雪上型 ダークグレー",
+      "nameEn": "EMR Snow Dark Grey",
+      "std": "EMR (実測)",
+      "stdEn": "EMR (measured)",
+      "code": "emr_snow-3",
+      "hex": "#605a61",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-emr-snow", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "4 色版のブラウンに対応する。最小面積の細片",
+      "noteEn": "Corresponds to the brown of the four-color version. Slivers with the smallest area",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/emr_snow.jpg 3 --max-edge=600 --core=1 --crop=0,0,592,275)。参照画像は Camopedia 「Russia100.jpg」 (https://www.camopedia.org/images/c/c6/Russia100.jpg、権利表記不明)。画像はリポジトリに含めない"
+    }
+  ]
+}

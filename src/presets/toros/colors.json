@@ -1,0 +1,44 @@
+{
+  "uses": {
+    "camo-toros": {
+      "ja": "トーロス",
+      "en": "Toros"
+    }
+  },
+  "colors": [
+    {
+      "id": "toros-white",
+      "name": "トーロス ホワイト",
+      "nameEn": "Toros White",
+      "std": "トーロス (実測)",
+      "stdEn": "Toros (measured)",
+      "code": "toros-1",
+      "hex": "#f0f1f1",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-toros"],
+        "country": ["ru"]
+      },
+      "note": "地色。白い布で、明るさは判断値",
+      "noteEn": "Ground color. The cloth is white; its brightness is a judgment call",
+      "source": "app プリセット値 (preset.js)。写真では皺の影で灰に写るため、白い布としての判断値。参照は、Tactic-9 の旧サイトの柄見本 (https://web.archive.org/web/20170120040840/http://tactic-9.ru/data/img/maskirrisunki/bigimg/toros.jpg)、Vitaly Kuzmin の布の写真 (Camopedia「Russia66.jpg」はその切り抜き)、販売店 zdorovpodarok.ru の着用写真。いずれも目視と色の実測だけに使用し、公的な測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "toros-grey",
+      "name": "トーロス グレー",
+      "nameEn": "Toros Grey",
+      "std": "トーロス (実測)",
+      "stdEn": "Toros (measured)",
+      "code": "toros-2",
+      "hex": "#abacad",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-toros"],
+        "country": ["ru"]
+      },
+      "note": "葉形シルエットの色 (約 21%)",
+      "noteEn": "Color of the leaf-shaped silhouettes (about 21%)",
+      "source": "app プリセット値 (preset.js)。3 つの写真で測った白地との明るさの比 (0.69 / 0.19〜0.29 / 0.53) の相乗平均を、白地に掛けた値。参照は、Tactic-9 の旧サイトの柄見本 (https://web.archive.org/web/20170120040840/http://tactic-9.ru/data/img/maskirrisunki/bigimg/toros.jpg)、Vitaly Kuzmin の布の写真 (Camopedia「Russia66.jpg」はその切り抜き)、販売店 zdorovpodarok.ru の着用写真。いずれも目視と色の実測だけに使用し、公的な測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

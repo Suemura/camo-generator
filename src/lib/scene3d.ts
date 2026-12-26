@@ -810,6 +810,9 @@ normal = normalize(tbn * mapN);
         }),
       ).catch(() => {});
     }
+    const loop = this.mats.loop as MeshPhysicalMaterial;
+    loop.map?.dispose();
+    loop.normalMap?.dispose();
     for (const m of Object.values(this.mats)) m.dispose();
     this.floor.geometry.dispose();
     this.floor.material.dispose();

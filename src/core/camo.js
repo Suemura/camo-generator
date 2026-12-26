@@ -3147,6 +3147,149 @@ export function genSplinter(w, h, seed, scale, P, opt={}){
   return {type:'splinter', w, h, index: out};
 }
 
+/* ================= 点で移り変わる色面 (genDots、プンクトムスター) ================= */
+// 西ドイツの 1976 年試験の Punktmuster。参照画像で見える特徴と、それを担う仕組み:
+//   - 先に大きな色面があり、点はその境目にしか無い。面の内部は無地 → 色面を低周波の場で決め、
+//     別の色の面までの距離が band より近い所にだけ点を置く
+//   - 点は両側へ散る。暗い面には明るい粒、明るい面には暗い粒 → 点の色は、いちばん近い別の色の面の色にする
+//   - 境目に近いほど大きく密で、離れると小さくまばらになって消える → 半径と点どうしの隙間を距離で変える
+//   - 点どうしは重ならない。隙間は細い網目に見える → 置いた点すべてとの間隔を確かめてから置く。
+//     大きい点から詰め、残った隙間へ小さい点を足すので、格子の並びも砂目の塊も出ない
+//   - 境目の線そのものは見えず、面の縁は点が融けた凹凸になる → 面の縁に掛かる点は、はっきり融かすか、はっきり離す
+// 寸法はすべて参照画像の px (scale 1 のキャンバス幅 = P.view)。色面と点の配置は基準寸法 (refSize) の縦横比から決め、
+// 画素を塗る所だけが出力の画素数を見る。周期的にしか作らないので opt.tileable は参照しない (false でも周期的な図案になる)。
+// 計算量が画素数に線形なので opt.baseMax も参照しない。
+// P.fields: [[升の大きさ, 振幅], ...]。P.area: 色ごとの面積比 (点は両側へほぼ同じだけ散るので、点を打った後もあまり変わらない)
+// P.dot: [最小, 最大] 半径。P.band: [最小, 最大] 点が届く距離 (bandCell の粗さでゆっくり変わる)。P.gap: [境目, 端] 点どうしの隙間
+//   点は最大の半径から隣に触れない所まで縮めて置くので、境目では大小が混ざって詰まる
+// P.shrink: 端での縮み。P.vary: 大きさのばらつき。P.fade: 端で点を抜く確率。P.minPx: 最大の点の半径の下限 (プレビューの px)
+// P.apart: [[a, b, 強さ], ...] 隣り合わせにしない色の組。P.wobble: 粒の歪み (2・3・5 回対称の成分)
+
+// 色面と点の配置。長さの単位は参照画像の px。塗る前の形をテストからも調べられるように分けてある
+export function dotLayout(rw, rh, seed, scale, P, progress=null){
+  // 短辺が least より短くならないようにする。周期的に作るので、短辺が色面 1 つより短いと、同じ面が上下 (左右) につながって
+  // 帯になり、点も両隣から届いて無地の面が残らない。ここに掛かると scale を下げても絵が変わらないので、下限はできるだけ小さく取る
+  const W = Math.max(P.view*scale, P.least*Math.max(1, rw/rh)), H = W*rh/rw, K = P.colors.length;
+
+  // 色面。距離を測る格子は、出力の画素数によらず長辺 GRID 升にする
+  const GRID = 512, gw = Math.max(8, Math.round(GRID*Math.min(1, W/H))), gh = Math.max(8, Math.round(GRID*Math.min(1, H/W)));
+  const n = gw*gh, val = new Float32Array(n*K), sx = W/gw, sy = H/gh;
+  for(let c=0;c<K;c++) P.fields.forEach(([cell, amp], o) => {
+    // 升は 1 つでもよい。2 つを下限にすると、短辺が短い横長・縦長で升がつぶれ、面が細長くなる
+    const nx = Math.max(1, Math.round(W/cell)), ny = Math.max(1, Math.round(H/cell));
+    const f = pgnoiseOf(nx, ny, seed ^ (c*16 + o + 1)*0x2b67);
+    // 色ごとに格子をずらす。揃えると勾配の節が全色で重なり、面の縁が格子に寄る
+    const ox = hash2(c, o, seed ^ 0x51c3), oy = hash2(c, o, seed ^ 0x6d09);
+    for(let y=0;y<gh;y++) for(let x=0;x<gw;x++) val[(y*gw+x)*K+c] += amp*f((x + .5)/gw*nx + ox, (y + .5)/gh*ny + oy);
+  });
+  // 並べない色の組。片方の場をもう片方から引くと、両方が勝つ場所が離れる
+  for(const [a, b, k] of P.apart ?? []) for(let i=0;i<n;i++) val[i*K+a] -= k*val[i*K+b];
+  if(progress) progress(0.3);
+  const bias = new Float64Array(K), lab = new Uint8Array(n);
+  const label = (step) => {
+    const got = new Float64Array(K);
+    for(let i=0;i<n;i+=step){
+      let m = 0;
+      for(let c=1;c<K;c++) if(val[i*K+c] + bias[c] > val[i*K+m] + bias[m]) m = c;
+      lab[i] = m; got[m]++;
+    }
+    return got;
+  };
+  // 面積合わせ。標本は 7 升おき
+  for(let it=0;it<60;it++){
+    const got = label(7);
+    for(let c=0;c<K;c++) bias[c] += (it < 30 ? 0.06 : 0.02)*Math.log(P.area[c]/Math.max(1e-3, got[c]*7/n));
+  }
+  label(1);
+  // いちばん近い別の色の面と、そこまでの距離。distanceTo は画素の中心どうしの距離なので、縁までは半升短い
+  const near = new Uint8Array(n), dist = new Float32Array(n).fill(Infinity);
+  for(let c=0;c<K;c++){
+    const D = distanceTo(lab, gw, gh, c, true);
+    for(let i=0;i<n;i++) if(lab[i] !== c && D[i] < dist[i]){ dist[i] = D[i]; near[i] = c; }
+  }
+  if(progress) progress(0.5);
+
+  // 点。scale が大きいときは、プレビューで粒に見える大きさを下限にして全体を太らせる。
+  // 小さいままだと画素ごとの砂目になる。太らせた分だけ数が減り、境目 1 本に 1〜2 列は残る
+  const px = previewPx(rw, rh)*W/rw, [r0, r1] = P.dot, fat = Math.max(1, P.minPx*px/r1);
+  const reach = r1*fat, gapNear = Math.max(P.gap[0], 1.1*px), gapFar = P.gap[1]*fat;
+  const cell = 2*reach + gapFar, cx = Math.max(1, Math.floor(W/cell)), cy = Math.max(1, Math.floor(H/cell));
+  const bins = Array.from({length: cx*cy}, () => []), dots = [], rng = mulberry32(seed ^ 0x70b7);
+  const bnx = Math.max(2, Math.round(W/P.bandCell)), bny = Math.max(2, Math.round(H/P.bandCell));
+  const sway = pgnoiseOf(bnx, bny, seed ^ 0x3a5d);
+  const tries = Math.round(P.tries*W*H/(4*reach*reach));
+  // 1 巡目は面の縁に掛かる点だけを置く。両側の点が互い違いに縁を出入りし、境目の線が消える
+  for(let pass=0;pass<=P.passes;pass++){
+    const edge = pass === 0;
+    for(let k=0;k<tries;k++){
+      const X = rng()*W, Y = rng()*H, vary = rng(), keep = rng();
+      const i = Math.min(gh-1, Math.floor(Y/sy))*gw + Math.min(gw-1, Math.floor(X/sx));
+      const d = Math.max(0, (dist[i] - .5)*sx);
+      if(edge && d > .5*reach) continue;
+      const band = Math.max(1.5*reach, P.band[0] + (P.band[1] - P.band[0])*Math.min(1, Math.max(0, .5 + 1.1*sway(X/W*bnx, Y/H*bny))));
+      const t = d/band;
+      if(!(t < 1) || keep < P.fade*t*Math.sqrt(t)) continue;
+      // その距離での最大の半径から、隣の点に触れない所まで縮める。最小より小さくなるなら置かない
+      const least = r0*fat, gap = gapNear + (gapFar - gapNear)*t*t;
+      const want = Math.max(least, r1*fat*(1 - P.shrink*t)*(1 - P.vary*vary*vary));
+      let r = want;
+      const bx = Math.min(cx-1, Math.floor(X/W*cx)), by = Math.min(cy-1, Math.floor(Y/H*cy));
+      for(let q=0;q<9 && r >= least;q++){
+        for(const o of bins[wrapI(by + ((q/3)|0) - 1, cy)*cx + wrapI(bx + q%3 - 1, cx)]){
+          const dx = wrapD(o.x - X, W), dy = wrapD(o.y - Y, H);
+          r = Math.min(r, Math.sqrt(dx*dx + dy*dy) - o.r - gap);
+        }
+      }
+      // 面の縁すれすれの点は、髪の毛ほどの隙間か角になる。はっきり離れるまで縮めるか、やめる
+      if(d > .5*r) r = Math.min(r, d - gapNear);
+      // 2 巡目までは大きい点だけを詰める。初めから小さい点を許すと、隙間がすぐ埋まって点がどれも小さくなる
+      if(r < (pass < 2 ? Math.max(least, .7*want) : least)) continue;
+      const o = {x: X, y: Y, r, d, t, c: near[i], a: rng()*Math.PI*2, b: rng()*Math.PI*2, e: rng()*Math.PI*2, m: rng()};
+      dots.push(o); bins[by*cx + bx].push(o);
+    }
+  }
+  return {W, H, gw, gh, val, bias, lab, dots};
+}
+export function genDots(w, h, seed, scale, P, opt={}){
+  const progress = typeof opt.progress === 'function' ? opt.progress : null;
+  const { rw, rh } = refSize(w, h, opt), K = P.colors.length;
+  const { W, H, gw, gh, val, bias, lab, dots } = dotLayout(rw, rh, seed, scale, P, progress);
+  if(progress) progress(0.7);
+
+  // 色面を塗る。格子の値を補間してから色を決めるので、大きい出力でも縁が階段にならない
+  const out = new Uint8Array(w*h);
+  for(let y=0;y<h;y++){
+    const gy = (y + .5)*gh/h - .5, y0 = Math.floor(gy), v = gy - y0, j0 = wrapI(y0, gh)*gw, j1 = wrapI(y0+1, gh)*gw;
+    for(let x=0;x<w;x++){
+      const gx = (x + .5)*gw/w - .5, x0 = Math.floor(gx), u = gx - x0, i0 = wrapI(x0, gw), i1 = wrapI(x0+1, gw);
+      const a = j0+i0, b = j0+i1, c = j1+i0, d = j1+i1, l = lab[a];
+      if(l === lab[b] && l === lab[c] && l === lab[d]){ out[y*w+x] = l; continue; }
+      let m = 0, top = -Infinity;
+      for(let q=0;q<K;q++){
+        const s = (val[a*K+q]*(1-u) + val[b*K+q]*u)*(1-v) + (val[c*K+q]*(1-u) + val[d*K+q]*u)*v + bias[q];
+        if(s > top){ top = s; m = q; }
+      }
+      out[y*w+x] = m;
+    }
+  }
+  // 点は真円ではなく、少し歪んだ粒にする。いちばん張り出した所が r なので、歪めても重ならない
+  const ux = w/W, uy = h/H, [w2, w3, w5] = P.wobble, full = 1 + w2 + w3 + w5;
+  for(const {x: X, y: Y, r, c, a, b, e, m} of dots){
+    const mx = Math.floor(X*ux), my = Math.floor(Y*uy);
+    for(let y=Math.floor((Y - r)*uy);y<=(Y + r)*uy;y++) for(let x=Math.floor((X - r)*ux);x<=(X + r)*ux;x++){
+      const dx = (x + .5)/ux - X, dy = (y + .5)/uy - Y, d = Math.hypot(dx, dy);
+      if(d > r) continue;
+      if(x !== mx || y !== my){
+        const q = Math.atan2(dy, dx);
+        if(d*full > r*(1 + w2*(2*m - 1)*Math.cos(2*q + a) + w3*Math.cos(3*q + b) + w5*Math.cos(5*q + e))) continue;
+      }
+      out[wrapI(y, h)*w + wrapI(x, w)] = c;
+    }
+  }
+  if(progress) progress(1);
+  return {type:'dots', w, h, index: out};
+}
+
 /* ================= 破片図案 (genShards、M90 系) ================= */
 // スウェーデン M90: 直線の多角形だけで組まれた 4 色の「分割」図案。実物の布地写真で見える特徴と、それを担う仕組み:
 //   - 図形どうしが頂点と辺を共有し、1 本の辺は必ず図形の角で終わる (画面を貫く直線が無い)
@@ -6337,6 +6480,7 @@ export function generate(key, w, h, seed, scale, opt={}){
     case 'growth': return genGrowth(w, h, seed, scale, P, opt);
     case 'spots':  return genSpots(w, h, seed, scale, P, opt);
     case 'splinter': return genSplinter(w, h, seed, scale, P, opt);
+    case 'dots':   return genDots(w, h, seed, scale, P, opt);
     case 'shards': return genShards(w, h, seed, scale, P, opt);
     case 'cells':  return genCells(w, h, seed, scale, P, opt);
     case 'rosettes': return genRosettes(w, h, seed, scale, P, opt);

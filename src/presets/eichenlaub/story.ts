@@ -11,4 +11,5 @@ export default {
     en: "The Russian SS-Leto pattern of the 2000s was strongly influenced by this design.",
   },
   sources: [camopedia("Germany_-_pre-1945"), wikipedia("German_World_War_II_camouflage_patterns")],
+  related: ["platanenmuster"],
 } satisfies PresetStory;

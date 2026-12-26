@@ -7,38 +7,38 @@
   },
   "colors": [
     {
-      "id": "eichenlaub-dark-grey",
-      "name": "アイヒェンラウプムスター ダークグレー",
-      "nameEn": "Eichenlaubmuster Dark Grey",
+      "id": "eichenlaub-brown",
+      "name": "アイヒェンラウプムスター ブラウン",
+      "nameEn": "Eichenlaubmuster Brown",
       "std": "アイヒェンラウプムスター (実測)",
       "stdEn": "Eichenlaubmuster (measured)",
       "code": "eichenlaub-1",
-      "hex": "#4b4e4c",
-      "tags": {
-        "hue": "grey",
-        "use": ["camo-eichenlaub", "uniform"],
-        "country": ["de"]
-      },
-      "note": "地の色",
-      "noteEn": "Ground color",
-      "source": "app プリセット実測値 (preset.js)。版ごとの平坦部の中央値 (測った範囲は preset.js)。参照は Camopedia「Germany - pre-1945」(https://www.camopedia.org/index.php/Germany_-_pre-1945) の布地写真 Germanytr1.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
-    },
-    {
-      "id": "eichenlaub-mauve-brown",
-      "name": "アイヒェンラウプムスター モーヴブラウン",
-      "nameEn": "Eichenlaubmuster Mauve Brown",
-      "std": "アイヒェンラウプムスター (実測)",
-      "stdEn": "Eichenlaubmuster (measured)",
-      "code": "eichenlaub-2",
-      "hex": "#685b53",
+      "hex": "#725940",
       "tags": {
         "hue": "brown",
         "use": ["camo-eichenlaub", "uniform"],
         "country": ["de"]
       },
-      "note": "地の一部を占める紫がかった茶",
-      "noteEn": "Purplish brown areas of the ground",
-      "source": "app プリセット実測値 (preset.js)。版ごとの平坦部の中央値 (測った範囲は preset.js)。参照は Camopedia「Germany - pre-1945」(https://www.camopedia.org/index.php/Germany_-_pre-1945) の布地写真 Germanytr1.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+      "note": "地の色。最大面積",
+      "noteEn": "Ground color. Largest area",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=316 --median=3 --core=1 (境目の混色 1 色は除く)。参照は図案のタイル画像 (出典・権利表記とも不明) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "eichenlaub-dark-green",
+      "name": "アイヒェンラウプムスター ダークグリーン",
+      "nameEn": "Eichenlaubmuster Dark Green",
+      "std": "アイヒェンラウプムスター (実測)",
+      "stdEn": "Eichenlaubmuster (measured)",
+      "code": "eichenlaub-2",
+      "hex": "#494c2b",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-eichenlaub", "uniform"],
+        "country": ["de"]
+      },
+      "note": "塊の下の面と、緑の斑を囲む輪",
+      "noteEn": "Areas beneath the patches and rings around the green spots",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=316 --median=3 --core=1 (境目の混色 1 色は除く)。参照は図案のタイル画像 (出典・権利表記とも不明) で、布の測色値ではない。画像はリポジトリに含めない"
     },
     {
       "id": "eichenlaub-black-green",
@@ -47,32 +47,15 @@
       "std": "アイヒェンラウプムスター (実測)",
       "stdEn": "Eichenlaubmuster (measured)",
       "code": "eichenlaub-3",
-      "hex": "#393f38",
+      "hex": "#2c2e1e",
       "tags": {
         "hue": "green",
         "use": ["camo-eichenlaub", "uniform"],
         "country": ["de"]
       },
-      "note": "緑に載る斑と、縁取りの細い線",
-      "noteEn": "Spots on the green and the thin outline",
-      "source": "app プリセット実測値 (preset.js)。版ごとの平坦部の中央値 (測った範囲は preset.js)。参照は Camopedia「Germany - pre-1945」(https://www.camopedia.org/index.php/Germany_-_pre-1945) の布地写真 Germanytr1.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
-    },
-    {
-      "id": "eichenlaub-brown",
-      "name": "アイヒェンラウプムスター ブラウン",
-      "nameEn": "Eichenlaubmuster Brown",
-      "std": "アイヒェンラウプムスター (実測)",
-      "stdEn": "Eichenlaubmuster (measured)",
-      "code": "eichenlaub-4",
-      "hex": "#4c483e",
-      "tags": {
-        "hue": "brown",
-        "use": ["camo-eichenlaub", "uniform"],
-        "country": ["de"]
-      },
-      "note": "緑の塊を囲む帯",
-      "noteEn": "Band around the green patches",
-      "source": "app プリセット実測値 (preset.js)。版ごとの平坦部の中央値 (測った範囲は preset.js)。参照は Camopedia「Germany - pre-1945」(https://www.camopedia.org/index.php/Germany_-_pre-1945) の布地写真 Germanytr1.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+      "note": "塊の下の面と、散らばる斑",
+      "noteEn": "Areas beneath the patches and scattered spots",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=316 --median=3 --core=1 (境目の混色 1 色は除く)。参照は図案のタイル画像 (出典・権利表記とも不明) で、布の測色値ではない。画像はリポジトリに含めない"
     },
     {
       "id": "eichenlaub-green",
@@ -80,16 +63,16 @@
       "nameEn": "Eichenlaubmuster Green",
       "std": "アイヒェンラウプムスター (実測)",
       "stdEn": "Eichenlaubmuster (measured)",
-      "code": "eichenlaub-5",
-      "hex": "#5d6947",
+      "code": "eichenlaub-4",
+      "hex": "#666e3c",
       "tags": {
         "hue": "green",
         "use": ["camo-eichenlaub", "uniform"],
         "country": ["de"]
       },
-      "note": "樫の葉のような塊。最大面積",
-      "noteEn": "Oak-leaf-like patches. Largest area",
-      "source": "app プリセット実測値 (preset.js)。版ごとの平坦部の中央値 (測った範囲は preset.js)。参照は Camopedia「Germany - pre-1945」(https://www.camopedia.org/index.php/Germany_-_pre-1945) の布地写真 Germanytr1.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+      "note": "樫の葉のような塊と、小さな斑",
+      "noteEn": "Oak-leaf-like patches and small spots",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=316 --median=3 --core=1 (境目の混色 1 色は除く)。参照は図案のタイル画像 (出典・権利表記とも不明) で、布の測色値ではない。画像はリポジトリに含めない"
     }
   ]
 }

@@ -38,6 +38,24 @@ describe("米海兵隊 雪上迷彩 (片側の影)", () => {
     }
   });
 
+  it("淡い縁は、左下にグレーがあるセルにだけ付く (右と上の縁)", () => {
+    // 淡い塊の層と区別するため、淡い側の影だけを掛けて、掛けないときと違うセルを調べる
+    const light = shades.filter((s) => s.color === LIGHT);
+    expect(light).toHaveLength(1);
+    for (const seed of SEEDS) {
+      const plain = run({ ...P, growShade: undefined }, seed).cellColor;
+      const { gw, gh, cellColor: g } = run({ ...P, growShade: light }, seed);
+      let n = 0;
+      for (let y = 0; y < gh; y++)
+        for (let x = 0; x < gw; x++) {
+          if (g[y * gw + x] === plain[y * gw + x]) continue;
+          n++;
+          expect(g[((y + 1) % gh) * gw + ((x - 1 + gw) % gw)]).toBe(GREY);
+        }
+      expect(n, `seed ${seed}`).toBeGreaterThan(20);
+    }
+  });
+
   it("keep を外すと、影が付くべき縁のすべてに付く", () => {
     const full = { ...P, growShade: shades.map((s) => ({ ...s, keep: 1 })) };
     for (const seed of SEEDS) {

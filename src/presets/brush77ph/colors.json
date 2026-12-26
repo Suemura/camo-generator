@@ -1,0 +1,129 @@
+{
+  "uses": {
+    "camo-brush77ph": {
+      "ja": "フィリピン 7 色ブラッシュストローク",
+      "en": "Philippine 7-Color Brushstroke"
+    }
+  },
+  "colors": [
+    {
+      "id": "brush77ph-khaki",
+      "name": "フィリピン 7 色ブラッシュストローク カーキ",
+      "nameEn": "Philippine 7-Color Brushstroke Khaki",
+      "std": "フィリピン 7 色ブラッシュストローク (実測)",
+      "stdEn": "Philippine 7-Color Brushstroke (measured)",
+      "code": "brush77ph-1",
+      "hex": "#e3d2ba",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-brush77ph", "uniform"],
+        "country": ["ph"]
+      },
+      "note": "地色。面と面の間に細く残る",
+      "noteEn": "Ground color, left as thin gaps between the large areas",
+      "source": "app プリセット実測値 (preset.js)。参照は Camopedia「Philippines20.jpg」(https://www.camopedia.org/images/4/40/Philippines20.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない。手順: 5px のメディアンでならし、目視で選んだ各色 7〜10 点の Lab 値 (色度 2.5 倍) に最も近い版へ画素を分け、輪郭から 5px 以上内側の中央値を採った"
+    },
+    {
+      "id": "brush77ph-mauve",
+      "name": "フィリピン 7 色ブラッシュストローク モーブ",
+      "nameEn": "Philippine 7-Color Brushstroke Mauve",
+      "std": "フィリピン 7 色ブラッシュストローク (実測)",
+      "stdEn": "Philippine 7-Color Brushstroke (measured)",
+      "code": "brush77ph-2",
+      "hex": "#c09da1",
+      "tags": {
+        "hue": "other",
+        "use": ["camo-brush77ph", "uniform"],
+        "country": ["ph"]
+      },
+      "note": "斜めに重なる大きな面。赤が強い布で目立つ藤色",
+      "noteEn": "Large diagonal areas; the mauve that stands out on red-dominant cloth",
+      "source": "app プリセット実測値 (preset.js)。参照は Camopedia「Philippines20.jpg」(https://www.camopedia.org/images/4/40/Philippines20.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない。手順: 5px のメディアンでならし、目視で選んだ各色 7〜10 点の Lab 値 (色度 2.5 倍) に最も近い版へ画素を分け、輪郭から 5px 以上内側の中央値を採った"
+    },
+    {
+      "id": "brush77ph-olive",
+      "name": "フィリピン 7 色ブラッシュストローク オリーブ",
+      "nameEn": "Philippine 7-Color Brushstroke Olive",
+      "std": "フィリピン 7 色ブラッシュストローク (実測)",
+      "stdEn": "Philippine 7-Color Brushstroke (measured)",
+      "code": "brush77ph-3",
+      "hex": "#aba084",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-brush77ph", "uniform"],
+        "country": ["ph"]
+      },
+      "note": "斜めに重なる大きな面。最大面積",
+      "noteEn": "Large diagonal areas. Largest area",
+      "source": "app プリセット実測値 (preset.js)。参照は Camopedia「Philippines20.jpg」(https://www.camopedia.org/images/4/40/Philippines20.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない。手順: 5px のメディアンでならし、目視で選んだ各色 7〜10 点の Lab 値 (色度 2.5 倍) に最も近い版へ画素を分け、輪郭から 5px 以上内側の中央値を採った"
+    },
+    {
+      "id": "brush77ph-green",
+      "name": "フィリピン 7 色ブラッシュストローク グリーン",
+      "nameEn": "Philippine 7-Color Brushstroke Green",
+      "std": "フィリピン 7 色ブラッシュストローク (実測)",
+      "stdEn": "Philippine 7-Color Brushstroke (measured)",
+      "code": "brush77ph-4",
+      "hex": "#708469",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-brush77ph", "uniform"],
+        "country": ["ph"]
+      },
+      "note": "大きな面と、暗い塊の中の小判形、飛沫",
+      "noteEn": "Large areas, the ovals inside the dark shapes, and spatter",
+      "source": "app プリセット実測値 (preset.js)。参照は Camopedia「Philippines20.jpg」(https://www.camopedia.org/images/4/40/Philippines20.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない。手順: 5px のメディアンでならし、目視で選んだ各色 7〜10 点の Lab 値 (色度 2.5 倍) に最も近い版へ画素を分け、輪郭から 5px 以上内側の中央値を採った"
+    },
+    {
+      "id": "brush77ph-redbrown",
+      "name": "フィリピン 7 色ブラッシュストローク レッドブラウン",
+      "nameEn": "Philippine 7-Color Brushstroke Red Brown",
+      "std": "フィリピン 7 色ブラッシュストローク (実測)",
+      "stdEn": "Philippine 7-Color Brushstroke (measured)",
+      "code": "brush77ph-5",
+      "hex": "#84605c",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-brush77ph", "uniform"],
+        "country": ["ph"]
+      },
+      "note": "掠れた筆跡、独立した小判形、飛沫",
+      "noteEn": "Frayed brush strokes, separate ovals and spatter",
+      "source": "app プリセット実測値 (preset.js)。参照は Camopedia「Philippines20.jpg」(https://www.camopedia.org/images/4/40/Philippines20.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない。手順: 5px のメディアンでならし、目視で選んだ各色 7〜10 点の Lab 値 (色度 2.5 倍) に最も近い版へ画素を分け、輪郭から 5px 以上内側の中央値を採った"
+    },
+    {
+      "id": "brush77ph-darkbrown",
+      "name": "フィリピン 7 色ブラッシュストローク ダークブラウン",
+      "nameEn": "Philippine 7-Color Brushstroke Dark Brown",
+      "std": "フィリピン 7 色ブラッシュストローク (実測)",
+      "stdEn": "Philippine 7-Color Brushstroke (measured)",
+      "code": "brush77ph-6",
+      "hex": "#6a5d5c",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-brush77ph", "uniform"],
+        "country": ["ph"]
+      },
+      "note": "縦の筆跡と、片端が粒に崩れる塊。文献では黒とされる",
+      "noteEn": "Vertical strokes and shapes that crumble at one end. Listed as black in the literature",
+      "source": "app プリセット実測値 (preset.js)。参照は Camopedia「Philippines20.jpg」(https://www.camopedia.org/images/4/40/Philippines20.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない。手順: 5px のメディアンでならし、目視で選んだ各色 7〜10 点の Lab 値 (色度 2.5 倍) に最も近い版へ画素を分け、輪郭から 5px 以上内側の中央値を採った"
+    },
+    {
+      "id": "brush77ph-overlap",
+      "name": "フィリピン 7 色ブラッシュストローク 重なりモーブ",
+      "nameEn": "Philippine 7-Color Brushstroke Overlap Mauve",
+      "std": "フィリピン 7 色ブラッシュストローク (実測)",
+      "stdEn": "Philippine 7-Color Brushstroke (measured)",
+      "code": "brush77ph-7",
+      "hex": "#9c827a",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-brush77ph", "uniform"],
+        "country": ["ph"]
+      },
+      "note": "モーブとオリーブの版が重なった細い帯",
+      "noteEn": "Thin bands where the mauve and olive screens overlap",
+      "source": "app プリセット実測値 (preset.js)。参照は Camopedia「Philippines20.jpg」(https://www.camopedia.org/images/4/40/Philippines20.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない。手順: node tools/extract-palette.mjs <参照> 1 --median=3 --max-edge=600 を --crop=176,79,6,6 と --crop=510,422,5,5 で測った 2 値の平均"
+    }
+  ]
+}

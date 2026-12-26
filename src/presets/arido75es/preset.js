@@ -5,7 +5,7 @@ export default {
   //   - 黄色は最上層の飛沫ではなく、最初に刷った版に見える。赤茶の下では橙、黄土の下では芥子色に透け、赤茶と黄土の輪郭は途切れない
   //     → 黄色を先に刷り、後の版を overprint で重ねる。向きの揃った横長の短い線の群れと、大きい塊の 2 版
   //   - 黄色の大きい塊は赤茶・黄土の通り道にあり、赤茶の 3 割強が橙になる
-  //     → 赤茶と黄土を先に置き (order)、黄色の塊をその下へ寄せる (beside / touch)。刷り順は黄色が先のまま
+  //     → 赤茶と黄土を先に置き (order)、黄色の塊をその下へ寄せる (beside / lap)。刷り順は黄色が先のまま
   //   - 赤茶は、太い胴が小刻みに折れながら縦へ階段状につながる。短く丸い指が両側へ互い違いに、斜めの向きをそろえて出る
   //     → glove を縦長の鎖と短い塊の 2 種類で置く。黄土は胴が横から斜めの、短めの塊
   //   - 緑は幅の広い三日月と三つ又の破片で、先が 2〜3 か所で尖る。黄土が上に掛かり、赤茶とはほぼ重ならない → barb + avoid
@@ -29,8 +29,8 @@ export default {
     {color:1, ripple:1, round:2, cover:.05, draw:[
       {ink:'brush', n:40, len:[36,92], r:[8,11], slope:[-.18,.06], lobes:0, bow:.06, gap:75, clump:1.8, tries:14}]},
     {color:1, ripple:3, round:3, cover:.16, draw:[
-      {ink:'brush', n:9, len:[130,240], r:[22,34], slope:[-.35,.2], lobes:1, bow:.12, branch:1, gap:300, tries:60, beside:4, touch:.75},
-      {ink:'brush', n:4, len:[130,240], r:[22,34], slope:[-.35,.2], lobes:1, bow:.12, branch:1, gap:300, tries:60, beside:3, touch:.6}]},
+      {ink:'brush', n:9, len:[130,240], r:[22,34], slope:[-.35,.2], lobes:1, bow:.12, branch:1, gap:300, tries:60, beside:4, lap:.75},
+      {ink:'brush', n:4, len:[130,240], r:[22,34], slope:[-.35,.2], lobes:1, bow:.12, branch:1, gap:300, tries:60, beside:3, lap:.6}]},
     {color:2, ripple:1.5, round:2, cover:.095, avoid:4, draw:[
       {ink:'barb', n:10, len:[150,220], r:[27,38], arc:[1.3,2.5], spur:.6, gap:300, tries:30}]},
     {color:5, ripple:2, round:4, cover:.245, draw:[

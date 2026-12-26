@@ -4775,6 +4775,15 @@ function inkThin(shape){
     return true;
   });
 }
+// 筆の抜け: 図形の軸に沿う、両端の細い短い線を散らす。at(t, o) は軸の上の位置 t (0..1) から横へ o だけ離れた点、wide は散らす幅
+function inkGash(r, count, len, wide, at){
+  const out = [];
+  for(let g=Math.round(count*randRange(r, .6, 1.4));g>0;g--){
+    const t0 = randRange(r, .05, .8), l = randRange(r, 25, 85)/len, o = randRange(r, -.5, .5)*wide, n = Math.ceil(l*len/3), W = randRange(r, 1.3, 2.4);
+    for(let j=0;j<=n;j++){ const [x, y] = at(t0 + l*j/n, o); out.push([x, y, W*(.35 + .65*Math.sin(Math.PI*(j+.5)/(n+1))), 1]); }
+  }
+  return out;
+}
 const INK = {
   // 太筆の斑: 横へ流れる背骨 + 上下非対称のこぶ + 枝。両端は丸く、太さが途中で変わる
   brush(r, L){
@@ -5018,6 +5027,80 @@ const INK = {
         if(r() < .8) line(s + (s ? 1 : -1)*(.9 + c*1.75)*R/wide, y, y + d, R*randRange(r, .5, .75), R*.42, randRange(r, -.6, .6)*R);
         y += d + randRange(r, 1.5, 4)*R;
       }
+    }
+    return out;
+  },
+  // 面の版 (フィリピンの 7 色の筆跡系): 曲がった軸に沿う、縁の滑らかな大きい花弁形。
+  // angle: 軸の向き (負が右上がり)、bow: 軸の反り (len 比)、end: 端の太さ (中央比) の範囲、point: 端が細く尖る確率 (左右それぞれ)。
+  // crumb {n, r, reach}: 片方の端を、不ぞろいな粒 (半径 r) へ崩す。粒は根元ほど密で、塊の幅の reach 倍まで散る。n は端の半径が 100 du のときの粒の数 (半径の 2 乗に比例する)。
+  // pill {p, len, r}: 確率 p で、塊の中に軸と平行な小判形を持たせる。shape.vein に入れ、版の vein が別の色で刷る
+  // lobe [最小, 最大]: 胴の途中から、同じくらい太い腕をもう 1 本、この角度 (rad) だけ開いて出す。左右対称の葉の形が崩れ、折れ曲がった不定形の面になる
+  petal(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), a0 = randRange(r, L.angle[0], L.angle[1]) + (r()<.5 ? Math.PI : 0);
+    const bow = randRange(r, -1, 1)*len*(L.bow ?? .12), c = Math.cos(a0), s = Math.sin(a0);
+    const at = (t, o) => { const x = (t-.5)*len, y = bow*(1 - 4*(t-.5)*(t-.5)) + o; return [x*c - y*s, x*s + y*c]; };
+    const ends = [0, 1].map(k => k || !L.crumb ? (r() < (L.point ?? 0) ? .06 : randRange(r, L.end[0], L.end[1])) : .8), peak = randRange(r, .35, .65);
+    // 尖った端は半径を円錐状に縮める。縮め方が軸の長さより急だと、円の列が端で途切れて乳首形の突起が残る
+    const wide = t => {
+      const k = t < peak ? 0 : 1, q = k ? (1-t)/(1-peak) : t/peak, w = th*(ends[k] + (1-ends[k])*Math.sin(Math.min(1, q)*Math.PI/2));
+      return ends[k] < .1 ? Math.min(w, th*ends[k] + .62*(k ? 1-t : t)*len) : w;
+    };
+    const n = Math.ceil(len/6), out = inkThin(Array.from({length: n+1}, (_, i) => [...at(i/n, 0), wide(i/n), 1]));
+    if(L.lobe){
+      const m = randRange(r, .3, .7), l = len*randRange(r, .3, .5), b = a0 + (r()<.5 ? -1 : 1)*randRange(r, L.lobe[0], L.lobe[1]) + (r()<.5 ? Math.PI : 0);
+      const [x, y] = at(m, 0), w = wide(m), R = w*randRange(r, .45, .8), k = Math.ceil(l/8);
+      for(let i=1;i<=k;i++) out.push([x + Math.cos(b)*l*i/k, y + Math.sin(b)*l*i/k, w + (R-w)*fade(i/k), 1]);
+    }
+    if(L.pill && r() < L.pill.p){
+      const l = randRange(r, L.pill.len[0], L.pill.len[1])/len/2, R = randRange(r, L.pill.r[0], L.pill.r[1]), m = randRange(r, .45, .55), o = randRange(r, -.3, .3)*th;
+      out.vein = inkThin(inkLine([at(m-l, o), at(m, o), at(m+l, o)], [R*.85, R, R*.9], []));
+    }
+    if(L.gash && !out.vein) out.vein = inkGash(r, L.gash, len, th*1.5, at);
+    if(L.crumb){
+      const w = wide(0), [x0, y0] = at(0, 0), [x1, y1] = at(.02, 0), out0 = Math.atan2(y0-y1, x0-x1);
+      for(let k=Math.round(L.crumb.n*w*w/1e4);k>0;k--){
+        const a = out0 + randRange(r, -2.1, 2.1), v = Math.pow(r(), 1.7), d = w*(.85 + L.crumb.reach*v), R = randRange(r, L.crumb.r[0], L.crumb.r[1])*(1.35 - .6*v);
+        const x = x0 + Math.cos(a)*d, y = y0 + Math.sin(a)*d, b = r()*Math.PI, e = R*randRange(r, .4, 1.3);
+        out.push([x, y, R, 1], [x + Math.cos(b)*e, y + Math.sin(b)*e, R*randRange(r, .5, .9), 1]);
+      }
+    }
+    return out;
+  },
+  // 乾いた平筆で弧に払った跡 (フィリピンの 7 色の筆跡系)。毛 1 束を弧に沿う細い線 1 本とし、横に並べて面にする。broom と違い、毛は弧に沿って曲がる。
+  // wide: 筆の幅、bend: 弧の曲がり (rad)、r: 束の半径、pitch: 束の間隔 (半径比。2 を超えると 1 本ずつ離れる)、fray: [始端, 終端] の掠れる長さ (len 比)、
+  // loose: 片側の束を外へ開いて離す割合 (0..1)、tip: 終端を尖らせる量 (0 で平ら、1 で V 字)、gash: 抜けの数。抜けは shape.vein に入れ、版の vein が地の色で刷る
+  // oneway: 始端から終端への向きを angle のとおりに固定する (無指定では半数を反対向きにする)
+  swipe(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), wide = randRange(r, L.wide[0], L.wide[1]), R = randRange(r, L.r[0], L.r[1]), out = [];
+    const a0 = randRange(r, L.angle[0], L.angle[1]) + (r()<.5 && !L.oneway ? Math.PI : 0), bend = (r()<.5 ? -1 : 1)*randRange(r, L.bend[0], L.bend[1]), k = len/bend;
+    const at = (s, o) => { const a = a0 + bend*(s-.5); return [k*(Math.sin(a) - Math.sin(a0)) - Math.sin(a)*o, k*(Math.cos(a0) - Math.cos(a)) + Math.cos(a)*o]; };
+    const m = Math.max(3, Math.round(wide/(R*(L.pitch ?? 1.35)))), side = r()<.5 ? -1 : 1, p1 = r()*6.28, p2 = r()*6.28, loose = L.loose ?? 0;
+    let left = 0, r0 = 0, r1 = 0;
+    for(let i=0;i<=m;i++){
+      const t = i/m, u = 1 - t, v = loose && u < loose ? 1 - u/loose : 0;      // v: 開いた側での 0..1
+      if(v && r() < v*.45) continue;
+      // 束は 1〜3 本ずつまとまって同じ長さに伸び、掠れの先が不ぞろいな指になる
+      if(left-- <= 0){ left = Math.floor(r()*3); r0 = r(); r1 = r(); }
+      const o = side*(t - .5 + v*v*loose*.5)*wide, V = Math.abs(2*t-1), mid = .06*Math.sin(p1 + t*3) + .03*Math.sin(p2 + t*8);
+      const s0 = L.fray[0]*(r0 + .25*r()) + mid*Math.min(1, L.fray[0]*4), s1 = 1 - L.fray[1]*(r1 + .25*r()) - (L.tip ?? 0)*Math.pow(V, 1.4)*.9 + mid*Math.min(1, L.fray[1]*4);
+      if(s1 - s0 < .08) continue;
+      const n = Math.max(3, Math.ceil((s1-s0)*len/(R*1.1))), w = R*(v ? randRange(r, .55, .95) : 1), wob = randRange(r, -.6, .6)*R;
+      const f0 = L.fray[0]*.55 + .02, f1 = L.fray[1]*.55 + .02;
+      for(let j=0;j<=n;j++){
+        const s = s0 + (s1-s0)*j/n, e = Math.min(1, (s-s0)/f0, (s1-s)/f1), [x, y] = at(s, o + wob*Math.sin(p2 + i + s*5));
+        out.push([x, y, w*(.25 + .75*Math.sqrt(Math.max(0, e))), 1]);
+      }
+    }
+    if(L.gash) out.vein = inkGash(r, L.gash, len, wide*.9, at);
+    return out;
+  },
+  // 飛沫の群れ: いびつな小粒が楕円形に集まる。中心ほど密で、縁へまばらになる
+  spray(r, L){
+    const n = Math.round(randRange(r, L.n0[0], L.n0[1])), len = randRange(r, L.len[0], L.len[1])/2, wide = randRange(r, L.wide[0], L.wide[1])/2, a = randRange(r, 0, Math.PI), c = Math.cos(a), s = Math.sin(a), out = [];
+    for(let k=0;k<n;k++){
+      const b = r()*Math.PI*2, d = Math.pow(r(), .7), x = Math.cos(b)*d*len, y = Math.sin(b)*d*wide, R = randRange(r, L.r[0], L.r[1]), g = r()*Math.PI, e = R*randRange(r, .3, 1.4);
+      const px = x*c - y*s, py = x*s + y*c;
+      out.push([px, py, R, 1], [px + Math.cos(g)*e, py + Math.sin(g)*e, R*randRange(r, .5, .9), 1]);
     }
     return out;
   },
@@ -5664,7 +5747,8 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   const area = W*H/(1024*1024);
   const inks = P.marks.map(() => new Float32Array(N).fill(-40));
   // vein {color, r}: 図形ごとの葉脈 (shape.vein)。葉と同じ色の下地が見えている所にだけ刷るので、後に刷る版の葉には隠れる (同じ版の葉どうしでは隠れない)。
-  // hair (版の指定): 小枝の細い先。どちらも resize のある版だけで使い、描く格子と縮小プレビューの 1 画素を割って途切れないよう、半径に下限 thin (du) を置く
+  // hair (版の指定): 小枝の細い先。fine (du) は、その下限を頭打ちにする。細い線や粒が密に並ぶ図形では、高スケールで下限が効くと隙間が埋まり、面積が増えるため。
+  // どちらも resize のある版だけで使い、描く格子と縮小プレビューの 1 画素を割って途切れないよう、半径に下限 thin (du) を置く
   const thin = .7*Math.max(sx, sy, previewPx(rw, rh)/ru), veins = P.marks.map(M => M.vein ? new Float32Array(N).fill(-40) : null);
   // plan (du): 配置の判定だけを、出力の画素数に依存しない間隔の格子で行う。描く格子は 1 画素より細かくできず、
   // 高スケールでは縮小プレビューと書き出しで間隔が違う。大きな図形を他の版へ寄せる・避けさせる図案では、
@@ -5732,8 +5816,8 @@ export function genLayered(w, h, seed, scale, P, opt={}){
           near = Math.min(near, dx*dx + dy*dy*(P.iso ? 1 : 2.89));
         });
         let score = Math.min(1, Math.sqrt(near)/D.gap) - hit/shape.length*27 + (D.clump ?? 0)*dens[cellIn(G, x, y)];
-        // beside: 指定した版に 3 割ほど掛かる位置を好む (2 つの塊が縁を接して並ぶ図案)。touch: その割合を変える
-        if(beside) score += 1.5*(1 - Math.min(1, Math.abs(touch/Math.ceil(shape.length/3) - (D.touch ?? .3))/.3));
+        // beside: 指定した版に 3 割ほど掛かる位置を好む (2 つの塊が縁を接して並ぶ図案)。lap は掛かる割合の目標 (1 で、その版の中に収まる位置)
+        if(beside) score += 1.5*(1 - Math.min(1, Math.abs(touch/Math.ceil(shape.length/3) - (D.lap ?? .3))/.3));
         if(score > top){ top = score; best = [x, y]; }
       }
       if(!best) continue;
@@ -5797,16 +5881,17 @@ export function genLayered(w, h, seed, scale, P, opt={}){
         const prev = z;
         z = Math.max(M.resize[0], Math.min(M.resize[1], z*Math.sqrt(M.cover*T.length/Math.max(1, on))));
         if(z === prev) break;   // 上限か下限に張り付いたら、T はもうこの大きさで描いてある
+        if(M.fine && Math.abs(z/prev-1) < .02){ z = prev; break; }   // 細い線や粒は円の数が多く描き直しが遅いので、面積の差が 4% を切ったら止める
         if(M.resize[2] && Math.abs(z/prev - 1) < M.resize[2]) break;   // 3 番目の値: 変化がこの割合より小さくなったら止める (円の多い図形では描き直しが時間の大半を占める)。
         // このとき T は 1 つ前の大きさのままで、最大でこの割合だけずれる。後の版の avoid / beside から参照させるなら、割合を小さくする
         T.fill(-40);
         for(const [shape, x, y] of held) draw(T, sized(shape, z), x, y, PG);
       }
       for(const [shape, x, y] of held){
-        const S = sized(shape, z);
-        if(M.hair) for(const q of S) q[2] = Math.max(q[2], thin);
+        const S = sized(shape, z), floor = Math.min(thin, M.fine ?? Infinity);
+        if(M.hair) for(const q of S) q[2] = Math.max(q[2], floor);
         draw(F, S, x, y);
-        if(M.vein) draw(veins[mi], shape.vein.map(q => [q[0]*z, q[1]*z, Math.max(M.vein.r, thin), 1]), x, y);
+        if(M.vein && shape.vein) draw(veins[mi], shape.vein.map(q => [q[0]*z, q[1]*z, Math.max(M.vein.r ?? q[2]*z, floor), 1]), x, y);
       }
     }
     tick();
@@ -6019,6 +6104,11 @@ export function genLayered(w, h, seed, scale, P, opt={}){
         if(al <= 0) continue;
         if(ribs) ribs[y*w+x] = L.iVein != null && v[L.iVein] > 0 ? layers.indexOf(L) + 1 : 0;
         if(L.mix){ const o = L.mix[wt.indexOf(1)]; wt.fill(0); wt[o] = 1; continue; }
+        // trap {w, colors: {下の色: 重なりの色}} (flat 専用): 先に刷った色へ少しだけ食い込み、縁の内側に濃い帯が出る。幅は最大 w du で、halo の抜けが無い側でだけ太くなる
+        if(L.trap){
+          const o = L.trap.colors[wt.indexOf(1)];
+          if(o != null && v[L.iEdge] < L.trap.w*sstep(-.03, .22, -v[iSoft])){ wt.fill(0); wt[o] = 1; continue; }
+        }
         for(let q=0;q<n;q++) wt[q] *= 1-al;
         const t = L.to == null ? 0 : sstep(L.ramp[0], L.ramp[1], v[iTone[L.tone]])*L.ramp[2]*(1-melt);
         wt[L.color] += al*(1-t);

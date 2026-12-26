@@ -1,0 +1,163 @@
+{
+  "uses": {
+    "camo-arido75es": {
+      "ja": "アリド (スペイン)",
+      "en": "Arido (Spain)"
+    }
+  },
+  "colors": [
+    {
+      "id": "arido75es-sand",
+      "name": "アリド サンド",
+      "nameEn": "Arido Sand",
+      "std": "アリド (実測)",
+      "stdEn": "Arido (measured)",
+      "code": "arido75es-1",
+      "hex": "#fbd7b8",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-arido75es", "uniform"],
+        "country": ["es"]
+      },
+      "note": "地色。最大面積",
+      "noteEn": "Ground color and largest area",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 8 --core=2 --max-edge=600 --median=5 --chroma=3 --flatten=250)。参照は Camopedia「Spain7.jpg」(https://www.camopedia.org/images/2/29/Spain7.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "arido75es-yellow",
+      "name": "アリド イエロー",
+      "nameEn": "Arido Yellow",
+      "std": "アリド (実測)",
+      "stdEn": "Arido (measured)",
+      "code": "arido75es-2",
+      "hex": "#ffda78",
+      "tags": {
+        "hue": "other",
+        "use": ["camo-arido75es", "uniform"],
+        "country": ["es"]
+      },
+      "note": "向きの揃った横長の飛沫と、大きめの塊",
+      "noteEn": "Horizontal dashes lying the same way, and a few larger patches",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 8 --core=2 --max-edge=600 --median=5 --chroma=3 --flatten=250)。参照は Camopedia「Spain7.jpg」(https://www.camopedia.org/images/2/29/Spain7.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "arido75es-yellowgreen",
+      "name": "アリド イエローグリーン",
+      "nameEn": "Arido Yellow Green",
+      "std": "アリド (実測)",
+      "stdEn": "Arido (measured)",
+      "code": "arido75es-3",
+      "hex": "#beb352",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-arido75es", "uniform"],
+        "country": ["es"]
+      },
+      "note": "先の尖った三日月形の小さな塊",
+      "noteEn": "Small crescents with pointed ends",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 8 --core=2 --max-edge=600 --median=5 --chroma=3 --flatten=250)。参照は Camopedia「Spain7.jpg」(https://www.camopedia.org/images/2/29/Spain7.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "arido75es-redbrown",
+      "name": "アリド レッドブラウン",
+      "nameEn": "Arido Red Brown",
+      "std": "アリド (実測)",
+      "stdEn": "Arido (measured)",
+      "code": "arido75es-4",
+      "hex": "#d27158",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-arido75es", "uniform"],
+        "country": ["es"]
+      },
+      "note": "縦につながり、丸い指を出す太い塊",
+      "noteEn": "Broad patches linking vertically, with rounded fingers",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 8 --core=2 --max-edge=600 --median=5 --chroma=3 --flatten=250)。参照は Camopedia「Spain7.jpg」(https://www.camopedia.org/images/2/29/Spain7.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "arido75es-orange",
+      "name": "アリド オレンジ",
+      "nameEn": "Arido Orange",
+      "std": "アリド (実測)",
+      "stdEn": "Arido (measured)",
+      "code": "arido75es-5",
+      "hex": "#e18b61",
+      "tags": {
+        "hue": "other",
+        "use": ["camo-arido75es", "uniform"],
+        "country": ["es"]
+      },
+      "note": "黄色に赤茶が重なった所",
+      "noteEn": "Where the red-brown crosses the yellow",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 8 --core=2 --max-edge=600 --median=5 --chroma=3 --flatten=250)。参照は Camopedia「Spain7.jpg」(https://www.camopedia.org/images/2/29/Spain7.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "arido75es-ochre",
+      "name": "アリド オーカー",
+      "nameEn": "Arido Ochre",
+      "std": "アリド (実測)",
+      "stdEn": "Arido (measured)",
+      "code": "arido75es-6",
+      "hex": "#d09453",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-arido75es", "uniform"],
+        "country": ["es"]
+      },
+      "note": "丸い指を出す、短めの太い塊",
+      "noteEn": "Shorter broad patches with rounded fingers",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 8 --core=2 --max-edge=600 --median=5 --chroma=3 --flatten=250)。参照は Camopedia「Spain7.jpg」(https://www.camopedia.org/images/2/29/Spain7.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "arido75es-mustard",
+      "name": "アリド マスタード",
+      "nameEn": "Arido Mustard",
+      "std": "アリド (実測)",
+      "stdEn": "Arido (measured)",
+      "code": "arido75es-7",
+      "hex": "#ddb061",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-arido75es", "uniform"],
+        "country": ["es"]
+      },
+      "note": "黄色に黄土が重なった所",
+      "noteEn": "Where the ochre crosses the yellow",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 8 --core=2 --max-edge=600 --median=5 --chroma=3 --flatten=250)。参照は Camopedia「Spain7.jpg」(https://www.camopedia.org/images/2/29/Spain7.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "arido75es-brickbrown",
+      "name": "アリド ブリックブラウン",
+      "nameEn": "Arido Brick Brown",
+      "std": "アリド (実測)",
+      "stdEn": "Arido (measured)",
+      "code": "arido75es-8",
+      "hex": "#c3715b",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-arido75es", "uniform"],
+        "country": ["es"]
+      },
+      "note": "黄土に赤茶が重なった所。赤茶との差は小さい",
+      "noteEn": "Where the red-brown crosses the ochre. Only slightly darker than the red-brown alone",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 8 --core=2 --max-edge=600 --median=5 --chroma=3 --flatten=250)。参照は Camopedia「Spain7.jpg」(https://www.camopedia.org/images/2/29/Spain7.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "arido75es-oliveochre",
+      "name": "アリド オリーブオーカー",
+      "nameEn": "Arido Olive Ochre",
+      "std": "アリド (実測)",
+      "stdEn": "Arido (measured)",
+      "code": "arido75es-9",
+      "hex": "#b68f45",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-arido75es", "uniform"],
+        "country": ["es"]
+      },
+      "note": "緑に黄土が重なった所。最も狭い",
+      "noteEn": "Where the ochre crosses the green. The smallest area",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 1 --median=3 --crop=104,46,14,10 で重なりの内側だけを測定)。参照は Camopedia「Spain7.jpg」(https://www.camopedia.org/images/2/29/Spain7.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

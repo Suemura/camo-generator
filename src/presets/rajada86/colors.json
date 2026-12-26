@@ -7,38 +7,38 @@
   },
   "colors": [
     {
-      "id": "rajada86-pale-grey-green",
-      "name": "ラジャーダ ペールグレーグリーン",
-      "nameEn": "Rajada Pale Grey Green",
+      "id": "rajada86-pale-khaki",
+      "name": "ラジャーダ ペールカーキ",
+      "nameEn": "Rajada Pale Khaki",
       "std": "ラジャーダ (実測)",
       "stdEn": "Rajada (measured)",
       "code": "rajada86-1",
-      "hex": "#959a93",
+      "hex": "#c4c095",
       "tags": {
-        "hue": "grey",
+        "hue": "tan",
         "use": ["camo-rajada86", "uniform"],
         "country": ["br"]
       },
       "note": "布の地色",
       "noteEn": "Ground color of the cloth",
-      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --max-edge=700 --median=7 --chroma=2 --core=2 --flatten=60。参照は Camopedia「Brazil」(https://www.camopedia.org/index.php/Brazil) の布地写真 Brazil7.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+      "source": "app プリセット実測値 (preset.js)。現物の上着の写真 2 点を同じ手順で測った平均 (手順は preset.js)。参照は HopUp Airsoft の出品「Original Brazilian Army Lizard Camouflage Combat Uniform」(https://www.hopupairsoft.com/posts/0d3c3a7f-7873-4e1c-85c0-8ce7ac348c13、権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
     },
     {
-      "id": "rajada86-maroon",
-      "name": "ラジャーダ マルーン",
-      "nameEn": "Rajada Maroon",
+      "id": "rajada86-brown",
+      "name": "ラジャーダ ブラウン",
+      "nameEn": "Rajada Brown",
       "std": "ラジャーダ (実測)",
       "stdEn": "Rajada (measured)",
       "code": "rajada86-2",
-      "hex": "#6c4e50",
+      "hex": "#72583f",
       "tags": {
         "hue": "brown",
         "use": ["camo-rajada86", "uniform"],
         "country": ["br"]
       },
-      "note": "先に刷る筆跡",
-      "noteEn": "Strokes printed first",
-      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --max-edge=700 --median=7 --chroma=2 --core=2 --flatten=60。参照は Camopedia「Brazil」(https://www.camopedia.org/index.php/Brazil) の布地写真 Brazil7.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+      "note": "先に描く筆跡",
+      "noteEn": "Strokes drawn first",
+      "source": "app プリセット実測値 (preset.js)。現物の上着の写真 2 点を同じ手順で測った平均 (手順は preset.js)。参照は HopUp Airsoft の出品「Original Brazilian Army Lizard Camouflage Combat Uniform」(https://www.hopupairsoft.com/posts/0d3c3a7f-7873-4e1c-85c0-8ce7ac348c13、権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
     },
     {
       "id": "rajada86-green",
@@ -47,32 +47,32 @@
       "std": "ラジャーダ (実測)",
       "stdEn": "Rajada (measured)",
       "code": "rajada86-3",
-      "hex": "#5f6f5b",
+      "hex": "#4e523a",
       "tags": {
         "hue": "green",
         "use": ["camo-rajada86", "uniform"],
         "country": ["br"]
       },
-      "note": "後に刷る筆跡",
-      "noteEn": "Strokes printed second",
-      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --max-edge=700 --median=7 --chroma=2 --core=2 --flatten=60。参照は Camopedia「Brazil」(https://www.camopedia.org/index.php/Brazil) の布地写真 Brazil7.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+      "note": "後に描く筆跡",
+      "noteEn": "Strokes drawn second",
+      "source": "app プリセット実測値 (preset.js)。現物の上着の写真 2 点を同じ手順で測った平均 (手順は preset.js)。参照は HopUp Airsoft の出品「Original Brazilian Army Lizard Camouflage Combat Uniform」(https://www.hopupairsoft.com/posts/0d3c3a7f-7873-4e1c-85c0-8ce7ac348c13、権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
     },
     {
-      "id": "rajada86-dark-olive",
-      "name": "ラジャーダ ダークオリーブ",
-      "nameEn": "Rajada Dark Olive",
+      "id": "rajada86-dark-brown",
+      "name": "ラジャーダ ダークブラウン",
+      "nameEn": "Rajada Dark Brown",
       "std": "ラジャーダ (実測)",
       "stdEn": "Rajada (measured)",
       "code": "rajada86-4",
-      "hex": "#5f6156",
+      "hex": "#5c4c35",
       "tags": {
-        "hue": "green",
+        "hue": "brown",
         "use": ["camo-rajada86", "uniform"],
         "country": ["br"]
       },
-      "note": "緑が赤茶に重なった所。緑との差は小さい",
-      "noteEn": "Where green overlaps maroon. Only slightly different from the green",
-      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --max-edge=700 --median=7 --chroma=2 --core=2 --flatten=60。参照は Camopedia「Brazil」(https://www.camopedia.org/index.php/Brazil) の布地写真 Brazil7.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+      "note": "茶と緑が重なった所。茶との差は小さい",
+      "noteEn": "Where brown and green overlap. Only slightly darker than the brown",
+      "source": "app プリセット実測値 (preset.js)。現物の上着の写真 2 点を同じ手順で測った平均 (手順は preset.js)。参照は HopUp Airsoft の出品「Original Brazilian Army Lizard Camouflage Combat Uniform」(https://www.hopupairsoft.com/posts/0d3c3a7f-7873-4e1c-85c0-8ce7ac348c13、権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
     }
   ]
 }

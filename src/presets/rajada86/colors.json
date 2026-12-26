@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-rajada86": {
+      "ja": "ラジャーダ (ブラジル)",
+      "en": "Rajada (Brazil)"
+    }
+  },
+  "colors": [
+    {
+      "id": "rajada86-pale-grey-green",
+      "name": "ラジャーダ ペールグレーグリーン",
+      "nameEn": "Rajada Pale Grey Green",
+      "std": "ラジャーダ (実測)",
+      "stdEn": "Rajada (measured)",
+      "code": "rajada86-1",
+      "hex": "#a7ada8",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-rajada86", "uniform"],
+        "country": ["br"]
+      },
+      "note": "布の地色",
+      "noteEn": "Ground color of the cloth",
+      "source": "app プリセット実測値 (preset.js)。版ごとの平坦部の中央値の平均 (測った位置は preset.js)。参照は Camopedia「Brazil」(https://www.camopedia.org/index.php/Brazil) の布地写真 Brazil7.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "rajada86-maroon",
+      "name": "ラジャーダ マルーン",
+      "nameEn": "Rajada Maroon",
+      "std": "ラジャーダ (実測)",
+      "stdEn": "Rajada (measured)",
+      "code": "rajada86-2",
+      "hex": "#6f4a4d",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-rajada86", "uniform"],
+        "country": ["br"]
+      },
+      "note": "先に刷る筆跡",
+      "noteEn": "Strokes printed first",
+      "source": "app プリセット実測値 (preset.js)。版ごとの平坦部の中央値の平均 (測った位置は preset.js)。参照は Camopedia「Brazil」(https://www.camopedia.org/index.php/Brazil) の布地写真 Brazil7.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "rajada86-green",
+      "name": "ラジャーダ グリーン",
+      "nameEn": "Rajada Green",
+      "std": "ラジャーダ (実測)",
+      "stdEn": "Rajada (measured)",
+      "code": "rajada86-3",
+      "hex": "#637160",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-rajada86", "uniform"],
+        "country": ["br"]
+      },
+      "note": "後に刷る筆跡",
+      "noteEn": "Strokes printed second",
+      "source": "app プリセット実測値 (preset.js)。版ごとの平坦部の中央値の平均 (測った位置は preset.js)。参照は Camopedia「Brazil」(https://www.camopedia.org/index.php/Brazil) の布地写真 Brazil7.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "rajada86-dark-olive",
+      "name": "ラジャーダ ダークオリーブ",
+      "nameEn": "Rajada Dark Olive",
+      "std": "ラジャーダ (実測)",
+      "stdEn": "Rajada (measured)",
+      "code": "rajada86-4",
+      "hex": "#4d5445",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-rajada86", "uniform"],
+        "country": ["br"]
+      },
+      "note": "緑が赤茶に重なった所",
+      "noteEn": "Where green overlaps maroon",
+      "source": "app プリセット実測値 (preset.js)。版ごとの平坦部の中央値の平均 (測った位置は preset.js)。参照は Camopedia「Brazil」(https://www.camopedia.org/index.php/Brazil) の布地写真 Brazil7.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

@@ -3692,7 +3692,7 @@ export function shardMesh(w, h, seed, scale, P, rng = mulberry32(seed ^ 0x3c6e))
 // 三角形ごとに、中心が内側にある画素を fill(画素番号, 三角形番号) へ渡す。
 // 画素中心がちょうど辺に乗ると、丸め誤差しだいで両側から漏れたり二重に塗られたりする。動かなかった格子の辺で
 // 実際に起きるので、判定点を丸め誤差より十分大きく画素より十分小さい量 (EX ≫ EY) だけ右下へずらして避ける
-// genShards の fade: 三角形ごとに、粒の入る向きと範囲を返す (粒の入らない三角形は null)。辺でつながる同じ色の三角形を 1 つの図形とみなす
+// genShards の fade: 三角形ごとに、粒の入る向きと範囲を返す (粒の入らない三角形は null)。塗ったときの図形の番号 own でまとめる。smooth で隣の色へ倒した三角形は番号を持たないので、粒は入らない
 function shardFades(F, { nt, col, tdx, tdy, X, Y, T, dx, dy, own }, seed){
   const out = new Array(nt).fill(null), groups = new Map();
   for(let t=0;t<nt;t++) if(col[t] === F.color && own[t] >= 0){ if(groups.has(own[t])) groups.get(own[t]).push(t); else groups.set(own[t], [t]); }

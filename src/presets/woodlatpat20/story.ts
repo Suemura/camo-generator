@@ -16,6 +16,10 @@ export default {
       label: "Joint Forces News: Latvia Issues WoodLatPat Camo",
       url: "https://www.joint-forces.com/world-news/31596-stop-press-latvia-issues-woodlatpat-camo",
     },
+    {
+      label: "Joint Forces News: Latvian M20 WoodLatPat Camouflage Update",
+      url: "https://www.joint-forces.com/kit-camo/61619-latvian-m20-woodlatpat-camouflage-update",
+    },
   ],
   related: ["m90", "splinter"],
 } satisfies PresetStory;

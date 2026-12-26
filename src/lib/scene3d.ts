@@ -13,6 +13,7 @@ import {
   DoubleSide,
   Group,
   type Material,
+  MathUtils,
   Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
@@ -42,7 +43,10 @@ import {
   crumpleNormalMap,
   FABRIC_TILE_MM,
   fitDistance,
+  LOOP_TILE_MM,
+  loopPileMaps,
   type Model3D,
+  PACKED_MODELS,
   SPHERE_D_MM,
   type Stage3D,
   UV_UNIT_MM,
@@ -73,9 +77,12 @@ interface ModelSpec {
   /** 接地するもの (床と影を出す) */
   floor: boolean;
   zoom: number;
+  /** 背が高く細いモデル。縦に収め、寄ったときは注視点を動かして頭や足元を見られるようにする */
+  tall?: boolean;
 }
 const SPEC: Record<Model3D, ModelSpec> = {
   jacket: { crumple: 0.24, view: [-22, 7], floor: true, zoom: 1.3 },
+  mannequin: { crumple: 0.2, view: [-28, 5], floor: true, zoom: 1.04, tall: true },
   helmet: { crumple: 0.16, view: [-32, 12], floor: true, zoom: 1.2 },
   backpack: { crumple: 0.15, view: [-30, 10], floor: true, zoom: 1.12 },
   cloth: { crumple: 0.2, view: [-16, 3], floor: false, zoom: 1.08 },
@@ -96,6 +103,19 @@ ShaderChunk.tonemapping_pars_fragment = ShaderChunk.tonemapping_pars_fragment.re
   return color * rolled / peak;
 }`,
 );
+
+/** モデルを読む。gzip で置いてあるものは展開する (サーバーが展開済みで返した場合はそのまま使う) */
+async function loadGltf(model: Model3D) {
+  if (!PACKED_MODELS.includes(model)) return new GLTFLoader().loadAsync(`/3d/${model}.glb`);
+  const res = await fetch(`/3d/${model}.glbz`);
+  if (!res.ok) throw new Error(`${model}: HTTP ${res.status}`);
+  let data = await res.arrayBuffer();
+  if (new DataView(data).getUint16(0) === 0x1f8b) {
+    const plain = new Blob([data]).stream().pipeThrough(new DecompressionStream("gzip"));
+    data = await new Response(plain).arrayBuffer();
+  }
+  return new GLTFLoader().parseAsync(data, "");
+}
 
 export interface Scene3DOptions {
   /** 視差効果を減らす設定では自動回転しない */
@@ -120,6 +140,11 @@ export class Scene3D {
   private radius = 200;
   private size = { w: 1, h: 1 };
   private inset = { top: 0, bottom: 0 };
+  /** 高さ / 横の広がり。縦長の画面で横幅に合わせて小さくなりすぎないようにする (tall のみ 1 以外) */
+  private slim = 1;
+  /** 初期構図の距離と、寄ったときに注視点を動かせる範囲 */
+  private home = 1;
+  private roam = 0;
   private mats: Record<string, MeshStandardMaterial>;
   private map: CanvasTexture | null = null;
   private src: HTMLCanvasElement | null = null;
@@ -260,9 +285,14 @@ normal = normalize(tbn * mapN);
     webbing.normalMap = this.texture(FABRIC.normal, FLAT_NORMAL);
     webbing.normalScale = new Vector2(0.9, 0.9);
     const lining = std(0x444444, 1);
+    const { loop, lens } = this.createSpecials();
     webbing.side = lining.side = DoubleSide;
     const plastic = std(0x1d1e1f, 0.5);
     plastic.side = DoubleSide;
+    const knit = std(0x777777, 1);
+    knit.normalMap = this.texture(FABRIC.normal, FLAT_NORMAL);
+    knit.normalScale = new Vector2(0.5, 0.5);
+    knit.side = DoubleSide;
     const buckle = std(0x555555, 0.55);
     buckle.side = DoubleSide;
     return {
@@ -270,12 +300,58 @@ normal = normalize(tbn * mapN);
       camo,
       webbing,
       lining,
+      knit,
+      loop,
+      lens,
+      // 膝当ての半硬質の樹脂
+      rubber: std(0x777777, 0.62),
+      // 手袋と靴のスエード
+      leather: std(0x444444, 0.92),
+      mannequin: std(0xb9b6ae, 0.7),
       thread: std(0x888888, 0.9),
       plastic,
       metal: std(0xb8bbbd, 0.32, 1),
       // ファスナーの金具。軍用品は光らない黒染め
       hardware: std(0x3a3b3c, 0.42, 0.7),
     };
+  }
+
+  /** 面ファスナーの起毛と、眼鏡のレンズ */
+  private createSpecials() {
+    const size = 512;
+    const maps = loopPileMaps(size);
+    const tex = (data: Uint8ClampedArray<ArrayBuffer>, color: boolean) => {
+      const c = document.createElement("canvas");
+      c.width = c.height = size;
+      c.getContext("2d")?.putImageData(new ImageData(data, size, size), 0, 0);
+      const t = new CanvasTexture(c);
+      t.wrapS = t.wrapT = RepeatWrapping;
+      t.colorSpace = color ? SRGBColorSpace : NoColorSpace;
+      t.anisotropy = this.anisotropy();
+      t.repeat.setScalar(UV_UNIT_MM / LOOP_TILE_MM);
+      return t;
+    };
+    const loop = new MeshPhysicalMaterial({
+      vertexColors: true,
+      map: tex(maps.shade, true),
+      normalMap: tex(maps.normal, false),
+      normalScale: new Vector2(1.3, 1.3),
+      roughness: 1,
+      specularIntensity: 0.2,
+      // 立った糸の先が光を拾い、斜めから見るほど白っぽくなる
+      sheen: 1,
+      sheenRoughness: 0.7,
+    });
+    const lens = new MeshPhysicalMaterial({
+      color: 0x15171a,
+      transparent: true,
+      opacity: 0.42,
+      roughness: 0.06,
+      clearcoat: 1,
+      side: DoubleSide,
+      depthWrite: false,
+    });
+    return { loop, lens };
   }
 
   /** 布地マップ。取得できなければ平らな面 (無地) の画像に入れ替えて続行する */
@@ -324,7 +400,11 @@ normal = normalize(tbn * mapN);
 
   private onUserStart = () => this.setSpin(false);
 
-  private onControlsChange = () => this.invalidate();
+  private onControlsChange = () => {
+    // 描画が遅れて 1 コマの間に何度も寄ったときも、注視点が中央に縛られたままにならないようにする
+    this.limitView();
+    this.invalidate();
+  };
 
   setSpin(on: boolean) {
     if (this.controls.autoRotate === on) return;
@@ -394,11 +474,23 @@ normal = normalize(tbn * mapN);
     this.invalidate();
   }
 
-  /** 屋外では写真の地面にモデルを置く。カメラが地面に潜らないよう、見上げる角度も制限する */
+  /** 屋外では写真の地面にモデルを置く */
   private placeGround() {
     if (this.outdoor) this.outdoor.sky.position.y = this.groundY - 1;
+  }
+
+  /** カメラと注視点の範囲。注視点の位置と距離で変わるので、動かすたびに求め直す */
+  private limitView() {
+    const { target } = this.controls;
+    const dist = this.camera.position.distanceTo(target);
+    // カメラが地面に潜らないよう、見上げる角度を制限する
     const floor = this.floor.visible || this.outdoor !== null;
-    this.controls.maxPolarAngle = Math.PI * (floor ? 0.52 : 0.8);
+    const dip = MathUtils.clamp((this.groundY + 40 - target.y) / dist, -1, 1);
+    this.controls.maxPolarAngle = floor ? Math.min(Math.PI * 0.52, Math.acos(dip)) : Math.PI * 0.8;
+    // 引くにつれて注視点を中央へ戻す
+    this.controls.maxTargetRadius = this.roam
+      ? this.roam * MathUtils.clamp((1 - dist / this.home) * 5, 0, 1)
+      : Infinity;
   }
 
   /** 影の範囲をモデルに合わせる (広すぎると影が粗くなる) */
@@ -462,6 +554,13 @@ normal = normalize(tbn * mapN);
     this.mats.webbing.color.copy(avg).multiplyScalar(0.8);
     this.mats.buckle.color.copy(avg).multiplyScalar(0.5);
     this.mats.lining.color.copy(avg).multiplyScalar(0.4);
+    this.mats.knit.color.copy(avg).multiplyScalar(0.95);
+    // ループ面は迷彩にせず 1 色で織るので、柄の中で明るく浮く
+    const loop = this.mats.loop as MeshPhysicalMaterial;
+    loop.color.copy(avg).multiplyScalar(2.1);
+    loop.sheenColor.copy(avg).multiplyScalar(0.8);
+    this.mats.rubber.color.copy(avg).multiplyScalar(0.9);
+    this.mats.leather.color.copy(avg).multiplyScalar(0.42);
     this.mats.thread.color.copy(avg).multiplyScalar(1.15);
     this.invalidate();
   }
@@ -506,6 +605,9 @@ normal = normalize(tbn * mapN);
     const box = new Box3().setFromObject(obj);
     const size = box.getSize(new Vector3());
     this.radius = size.length() / 2;
+    this.slim = spec.tall ? size.y / Math.hypot(size.x, size.z) : 1;
+    this.roam = spec.tall ? size.y / 2 : 0;
+    this.controls.enablePan = this.controls.zoomToCursor = spec.tall ?? false;
     this.floor.visible = this.contact.visible = spec.floor;
     this.floor.position.y = box.min.y - 0.5;
     this.floor.scale.setScalar(this.radius * 12);
@@ -530,7 +632,7 @@ normal = normalize(tbn * mapN);
       group.add(this.part(g, "camo"));
       return group;
     }
-    const gltf = await new GLTFLoader().loadAsync(`/3d/${model}.glb`);
+    const gltf = await loadGltf(model);
     // GLB は m 単位・原点任意。mm にして中心を原点へ
     const root = gltf.scene;
     const meshes: Mesh[] = [];
@@ -541,7 +643,7 @@ normal = normalize(tbn * mapN);
       const name = (m.material as Material).name;
       (m.material as Material).dispose();
       m.material = this.mats[name] ?? this.mats.plastic;
-      m.castShadow = name !== "thread";
+      m.castShadow = name !== "thread" && name !== "lens";
       m.receiveShadow = true;
     }
     group.add(root);
@@ -562,7 +664,7 @@ normal = normalize(tbn * mapN);
     const { w, h } = this.size;
     const free = Math.max(h * 0.3, h - top - bottom);
     const half = Math.tan((FOV * Math.PI) / 360) * (free / h);
-    return fitDistance(r, (Math.atan(half) * 360) / Math.PI, w / free);
+    return fitDistance(r, (Math.atan(half) * 360) / Math.PI, (w / free) * this.slim);
   }
 
   /** 被写体の中心を、操作部に隠れない範囲の中央へずらす */
@@ -579,7 +681,12 @@ normal = normalize(tbn * mapN);
     const spec = SPEC[this.model];
     const dist = this.frameDistance(this.radius) / spec.zoom;
     const [az, el] = spec.view.map((d) => (d * Math.PI) / 180);
-    this.controls.minDistance = dist * 0.3;
+    // パンや回転の慣性が残っていると、戻した直後にまたずれる。先に使い切る
+    this.controls.enableDamping = false;
+    this.controls.update();
+    this.controls.enableDamping = true;
+    this.home = dist;
+    this.controls.minDistance = dist * (spec.tall ? 0.09 : 0.3);
     this.controls.maxDistance = dist * 1.8;
     this.controls.target.set(0, 0, 0);
     this.camera.position.set(
@@ -587,9 +694,10 @@ normal = normalize(tbn * mapN);
       Math.sin(el) * dist,
       Math.cos(az) * Math.cos(el) * dist,
     );
-    this.camera.near = dist * 0.05;
+    this.camera.near = dist * (spec.tall ? 0.02 : 0.05);
     this.camera.far = Math.max(dist * 20, 80_000);
     this.camera.updateProjectionMatrix();
+    this.limitView();
     this.controls.update();
     this.invalidate();
   }
@@ -608,7 +716,8 @@ normal = normalize(tbn * mapN);
     const k = this.frameDistance(1) / before;
     this.controls.minDistance *= k;
     this.controls.maxDistance *= k;
-    this.camera.position.multiplyScalar(k);
+    this.home *= k;
+    this.scaleDistance(k);
     this.render();
   }
 
@@ -625,9 +734,7 @@ normal = normalize(tbn * mapN);
     try {
       // 保存画像には操作部が無いので、被写体を中央に戻し、避けていた分だけ近づく
       this.camera.clearViewOffset();
-      this.camera.position.multiplyScalar(
-        this.frameDistance(1, { top: 0, bottom: 0 }) / this.frameDistance(1),
-      );
+      this.scaleDistance(this.frameDistance(1, { top: 0, bottom: 0 }) / this.frameDistance(1));
       this.renderer.setPixelRatio(1);
       this.renderer.setSize(Math.round(size.x * k), Math.round(size.y * k), false);
       this.renderer.render(this.scene, this.camera);
@@ -648,6 +755,12 @@ normal = normalize(tbn * mapN);
     }
   }
 
+  /** 注視点までの距離を k 倍にする */
+  private scaleDistance(k: number) {
+    const { target } = this.controls;
+    this.camera.position.sub(target).multiplyScalar(k).add(target);
+  }
+
   private invalidate() {
     this.dirty = true;
   }
@@ -666,6 +779,7 @@ normal = normalize(tbn * mapN);
   // 止まっている間は描かない (電池と GPU の節約)
   private loop = () => {
     if (!this.running || this.disposed) return;
+    this.limitView();
     this.controls.update(); // 動いたら change 経由で dirty になる
     if (this.dirty) this.render();
     this.raf = requestAnimationFrame(this.loop);

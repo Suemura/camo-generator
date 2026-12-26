@@ -13,6 +13,7 @@ const MODES: { key: ViewMode; label: MessageKey }[] = [
 
 const MODEL_LABEL: Record<Model3D, MessageKey> = {
   jacket: "preview.jacket",
+  mannequin: "preview.mannequin",
   helmet: "preview.helmet",
   backpack: "preview.backpack",
   cloth: "preview.cloth",

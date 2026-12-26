@@ -1,0 +1,129 @@
+{
+  "uses": {
+    "camo-kryptek": {
+      "ja": "クリプテック風 (商用)",
+      "en": "Kryptek-inspired (commercial)"
+    }
+  },
+  "colors": [
+    {
+      "id": "kryptek-khaki",
+      "name": "クリプテック風 カーキ",
+      "nameEn": "Kryptek-inspired Khaki",
+      "std": "クリプテック風 (実測)",
+      "stdEn": "Kryptek-inspired (measured)",
+      "code": "kryptek-1",
+      "hex": "#928569",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-kryptek", "uniform"],
+        "country": ["us"]
+      },
+      "note": "溶け合う地の中間の色",
+      "noteEn": "Middle tone of the blurred ground",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=7 --max-edge=446 --median=3 --chroma=2 --core=1。参照は Camopedia「Commercial Camouflage Patterns」(https://www.camopedia.org/index.php/Commercial_Camouflage_Patterns) の図案画像 Kryptek3.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "kryptek-off-white",
+      "name": "クリプテック風 オフホワイト",
+      "nameEn": "Kryptek-inspired Off White",
+      "std": "クリプテック風 (実測)",
+      "stdEn": "Kryptek-inspired (measured)",
+      "code": "kryptek-2",
+      "hex": "#c4bbaf",
+      "tags": {
+        "hue": "other",
+        "use": ["camo-kryptek", "uniform"],
+        "country": ["us"]
+      },
+      "note": "地の最も明るい色",
+      "noteEn": "Lightest tone of the ground",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=7 --max-edge=446 --median=3 --chroma=2 --core=1。参照は Camopedia「Commercial Camouflage Patterns」(https://www.camopedia.org/index.php/Commercial_Camouflage_Patterns) の図案画像 Kryptek3.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "kryptek-olive",
+      "name": "クリプテック風 オリーブ",
+      "nameEn": "Kryptek-inspired Olive",
+      "std": "クリプテック風 (実測)",
+      "stdEn": "Kryptek-inspired (measured)",
+      "code": "kryptek-3",
+      "hex": "#6f6a4a",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-kryptek", "uniform"],
+        "country": ["us"]
+      },
+      "note": "地の暗い緑み",
+      "noteEn": "Dark greenish tone of the ground",
+      "source": "app プリセット実測値 (preset.js)。範囲 150,200,14,10 の中央値。参照は Camopedia「Commercial Camouflage Patterns」(https://www.camopedia.org/index.php/Commercial_Camouflage_Patterns) の図案画像 Kryptek3.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "kryptek-dark-brown",
+      "name": "クリプテック風 ダークブラウン",
+      "nameEn": "Kryptek-inspired Dark Brown",
+      "std": "クリプテック風 (実測)",
+      "stdEn": "Kryptek-inspired (measured)",
+      "code": "kryptek-4",
+      "hex": "#44352c",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-kryptek", "uniform"],
+        "country": ["us"]
+      },
+      "note": "地の最も暗い色",
+      "noteEn": "Darkest tone of the ground",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=7 --max-edge=446 --median=3 --chroma=2 --core=1。参照は Camopedia「Commercial Camouflage Patterns」(https://www.camopedia.org/index.php/Commercial_Camouflage_Patterns) の図案画像 Kryptek3.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "kryptek-maroon",
+      "name": "クリプテック風 マルーン",
+      "nameEn": "Kryptek-inspired Maroon",
+      "std": "クリプテック風 (実測)",
+      "stdEn": "Kryptek-inspired (measured)",
+      "code": "kryptek-5",
+      "hex": "#4b3328",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-kryptek", "uniform"],
+        "country": ["us"]
+      },
+      "note": "塗りつぶした区画",
+      "noteEn": "Filled scales",
+      "source": "app プリセット実測値 (preset.js)。範囲 232,250,6,6 の中央値。参照は Camopedia「Commercial Camouflage Patterns」(https://www.camopedia.org/index.php/Commercial_Camouflage_Patterns) の図案画像 Kryptek3.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "kryptek-black",
+      "name": "クリプテック風 ブラック",
+      "nameEn": "Kryptek-inspired Black",
+      "std": "クリプテック風 (実測)",
+      "stdEn": "Kryptek-inspired (measured)",
+      "code": "kryptek-6",
+      "hex": "#2c2522",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-kryptek", "uniform"],
+        "country": ["us"]
+      },
+      "note": "網目の線と、塗りつぶした区画。細くて測れず、焦げ茶より一段暗くした判断値",
+      "noteEn": "Mesh lines and filled scales. Too thin to measure, so set one step darker than the dark brown",
+      "source": "app プリセット実測値 (preset.js)。実測ではなく判断値。参照は Camopedia「Commercial Camouflage Patterns」(https://www.camopedia.org/index.php/Commercial_Camouflage_Patterns) の図案画像 Kryptek3.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "kryptek-pale-tan",
+      "name": "クリプテック風 ペールタン",
+      "nameEn": "Kryptek-inspired Pale Tan",
+      "std": "クリプテック風 (実測)",
+      "stdEn": "Kryptek-inspired (measured)",
+      "code": "kryptek-7",
+      "hex": "#d8d0c2",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-kryptek", "uniform"],
+        "country": ["us"]
+      },
+      "note": "暗い所の網目の線。細くて測れず、地の白より一段明るくした判断値",
+      "noteEn": "Mesh lines on dark areas. Too thin to measure, so set one step lighter than the off white",
+      "source": "app プリセット実測値 (preset.js)。実測ではなく判断値。参照は Camopedia「Commercial Camouflage Patterns」(https://www.camopedia.org/index.php/Commercial_Camouflage_Patterns) の図案画像 Kryptek3.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

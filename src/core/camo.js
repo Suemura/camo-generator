@@ -7115,6 +7115,119 @@ export function genDrip(w, h, seed, scale, P, opt={}){
   return {type:'drip', w, h, index: out};
 }
 
+/* ================= 引き伸ばした網目 (genScales、クリプテック系) ================= */
+// ピントの外れた地に、爬虫類の鱗のような網目を重ねる商用迷彩。参照画像で見える特徴と、それを担う仕組み:
+//   - 地は、焦げ茶・オリーブ・カーキ・白が、輪郭を持たずに溶け合う → 1 つの濃淡の場を、暗い順に並べた色の間で滑らかに読む。
+//     色ごとに面を重ねる (genLayered) と、3 色が接する所に縁が出て平塗りに見える。2 色の中間は blendIndex で表す
+//   - 網目はいくつかの群れに分かれ、群れの中心は細かい六角形、外側ほど放射方向に長く大きい
+//     → 少し乱した六角格子を、中心からの距離 q を a·ln(1 + q/a) へ縮めた座標で引く。大きさが途切れずに変わる
+//   - 線は黒い所と淡い所がある。区画の一部だけが数個ずつ固まって塗りつぶされる → 群れより大きい場と、細かい場で選ぶ
+// 寸法は du (512px・scale 1.0 で 1024 du 四方)。群れの数と配置は基準寸法 (refSize) で決める。周期的にしか作らないので opt.tileable は見ない。
+//   fog {chain: 暗い順の色, share: 各色の割合, fields: [[波長, 強さ], ...]}
+//   mesh.cell 中心の区画の間隔、grow 上の a (小さいほど外側が早く大きくなる)、R [最小, 最大] 群れの半径、gap 群れの間隔、jitter 格子の乱れ、
+//     line 線の半幅、holes 網目が途切れるむらの強さ、dark / light 線の色、lean 淡い線を使う所の少なさ、
+//     fill [{color, over}] 塗りつぶす区画 (over が大きいほど少ない)、glow {color, reach, step} 中心寄りの区画の中を明るくする
+export function genScales(w, h, seed, scale, P, opt={}){
+  const progress = typeof opt.progress === 'function' ? opt.progress : null;
+  const { rw, rh } = refSize(w, h, opt), n = P.colors.length;
+  const W = 1024*scale, H = W*rh/rw, u = w/W, fine = previewPx(rw, rh)*W/rw;   // fine: プレビューの 1 画素の長さ (du)
+  const solid = Uint8Array.from({length: 256}, (_, i) => i);   // 中間の index → 重い側の色
+  for(let a=0;a<n;a++) for(let b=a+1;b<n;b++) for(let s=1;s<=BLEND_STEPS;s++) solid[blendIndex(n, a, b, s)] = s*2 > BLEND_STEPS ? b : a;
+  const mix = (a, b, t) => {   // a の上に b を t だけ重ねた index
+    const s = Math.floor(t*(BLEND_STEPS+1) + .5);
+    return a === b || s <= 0 ? a : s > BLEND_STEPS ? b : a < b ? blendIndex(n, a, b, s) : blendIndex(n, b, a, BLEND_STEPS+1-s);
+  };
+  const noise = (cell, salt) => {
+    const nx = Math.max(2, Math.round(W/cell)), ny = Math.max(2, Math.round(H/cell)), at = pgnoiseOf(nx, ny, seed ^ salt);
+    return (x, y) => at(wrapI(x, W)/W*nx, wrapI(y, H)/H*ny);
+  };
+
+  /* --- 地: 濃淡の場の分位点に、暗い順の色の中心を置く --- */
+  const F = P.fog, soft = F.fields.map(([cell, amp], i) => ({ amp, f: noise(cell, 0xd01 + i*13) })), fog = (x, y) => soft.reduce((s, q) => s + q.amp*q.f(x, y), 0);
+  const M = 96, val = Float32Array.from({length: M*M}, (_, k) => fog((k%M + hash2(k%M, k/M|0, 5))/M*W, ((k/M|0) + hash2(k%M, k/M|0, 6))/M*H));
+  let acc = 0;
+  const mids = F.share.map(s => { const v = quantile(val, acc + s/2); acc += s; return v; }), bn = blueNoise(), out = new Uint8Array(w*h);
+  // 場は滑らかなので、最大 4 画素おきに読んで間を補う。間隔は 5 du まで。それより粗いと、高い倍率でプレビューと書き出しの地が別の絵になる
+  const G = Math.max(1, Math.min(4, Math.floor(5*u))), cw = Math.ceil(w/G)+1, ch = Math.ceil(h/G)+1, grid = new Float32Array(cw*ch);
+  for(let j=0;j<ch;j++) for(let i=0;i<cw;i++) grid[j*cw+i] = fog(i*G/u, j*G/u);
+  for(let y=0;y<h;y++){
+    const j = (y/G)|0, b = y/G-j;
+    for(let x=0;x<w;x++){
+      const i = (x/G)|0, a = x/G-i, k = j*cw+i, v = (grid[k]*(1-a) + grid[k+1]*a)*(1-b) + (grid[k+cw]*(1-a) + grid[k+cw+1]*a)*b;
+      let c = 0;
+      while(c < mids.length && v > mids[c]) c++;
+      out[y*w+x] = c === 0 ? F.chain[0] : c === mids.length ? F.chain[c-1]
+        : mix(F.chain[c-1], F.chain[c], (v-mids[c-1])/(mids[c]-mids[c-1]) + (bn[(y&63)*64 + (x&63)] - .5)/(BLEND_STEPS+1));
+    }
+  }
+  if(progress) progress(.35);
+
+  /* --- 網目 --- */
+  const Q = P.mesh, S = Q.cell, row = S*Math.sqrt(3)/2, a = Q.grow, half = Math.max(Q.line, .55*fine);
+  const hole = noise(190, 0xe11), hole2 = noise(80, 0xe12), tone = noise(300, 0xe13), lump = Q.fill.map((_, i) => noise(105, 0xe21 + i));
+  const gx = Math.max(1, Math.round(W/Q.gap)), gy = Math.max(1, Math.round(H/Q.gap)), cells = new Map();
+  const groups = Array.from({length: gx*gy}, (_, id) => {
+    const r = mulberry32((seed ^ (0xe31 + id*0x9e5)) >>> 0);
+    return { ox: (id%gx + randRange(r, .2, .8))*W/gx, oy: ((id/gx|0) + randRange(r, .2, .8))*H/gy, R: randRange(r, Q.R[0], Q.R[1]), spin: r()*Math.PI*2 };
+  });
+  groups.forEach(({ox, oy, R, spin}, id) => {
+    const cs = Math.cos(spin), sn = Math.sin(spin), far = R*1.3;
+    // 1 画素は、半径に対する距離が最も近い群れだけが描く。割り込んできうる群れを先に絞る
+    const rival = groups.filter((q, k) => k !== id && Math.hypot(wrapD(q.ox-ox, W), wrapD(q.oy-oy, H)) < far + q.R*1.3);
+    cells.clear();
+    // 区画 (c, d) の中心と、そこでの網目の濃さ・塗り。引き伸ばした先の位置で決める
+    const cell = (c, d) => {
+      const key = (c+512)*1024 + d+512, got = cells.get(key);
+      if(got) return got;
+      const X = (c + (d&1)*.5 + Q.jitter*(hash2(c, d, seed ^ (0xe41+id*7)) - .5))*S, Y = d*row + Q.jitter*(hash2(c, d, seed ^ (0xe42+id*7)) - .5)*S;
+      const L = Math.hypot(X, Y), q = a*(Math.exp(L/a)-1), k = L > 0 ? q/L : 1, x = ox + (X*cs - Y*sn)*k, y = oy + (X*sn + Y*cs)*k;
+      // 区画がプレビューで 4px を割る所は、線で塗りつぶされるので描かない。1 画素が 7 du を超える倍率では、端の大きな区画だけが
+      // 切れ端として散らばるので、網目そのものを描かない
+      const on = Math.min(1 - q/R + Q.holes*(hole(x, y) + .5*hole2(x, y)), (S*(1 + .5*q/a)/fine - 4)*.4, 9*(1 - fine/7)), fill = on < .12 ? -1 : Q.fill.findIndex((f, m) => lump[m](x, y) > f.over);
+      const v = {X, Y, q, on, tone: tone(x, y), fill: fill < 0 ? -1 : Q.fill[fill].color};
+      cells.set(key, v);
+      return v;
+    };
+    // 群れが布より大きいときは、中心から半周までに限り、自分自身と重ねない
+    const hx = Math.min(far, W/2), hy = Math.min(far, H/2), x1 = Math.ceil((ox+hx)*u-.5), y1 = Math.ceil((oy+hy)*u-.5);
+    for(let py=Math.ceil((oy-hy)*u-.5);py<y1;py++) for(let px=Math.ceil((ox-hx)*u-.5);px<x1;px++){
+      const dx = (px+.5)/u - ox, dy = (py+.5)/u - oy, q = Math.hypot(dx, dy);
+      if(q > far) continue;
+      let next = 1e9;
+      for(const v of rival){ const ex = wrapD(ox+dx-v.ox, W), ey = wrapD(oy+dy-v.oy, H), e = (ex*ex + ey*ey)/(v.R*v.R); if(e < next) next = e; }
+      // 自分自身の周期像 (布の反対側から回り込む同じ群れ) とも競わせる。布が群れより小さいとき、半周の所で網目が直線に断ち切られるのを防ぐ
+      const lead = Math.min(Math.sqrt(next), Math.hypot(W-Math.abs(dx), dy)/R, Math.hypot(dx, H-Math.abs(dy))/R) - q/R;
+      if(lead <= 0) continue;
+      const g = a*Math.log(1 + q/a), k = q > 0 ? g/q : 1, X = (dx*cs + dy*sn)*k, Y = (-dx*sn + dy*cs)*k, d0 = Math.round(Y/row);
+      let A = null, B = null, da = Infinity, db = Infinity;
+      for(let d=d0-1;d<=d0+1;d++){
+        const c0 = Math.round(X/S - (d&1)*.5);
+        for(let c=c0-1;c<=c0+1;c++){
+          const v = cell(c, d), D = (v.X-X)**2 + (v.Y-Y)**2;
+          if(D < da){ B = A; db = da; A = v; da = D; } else if(D < db){ B = v; db = D; }
+        }
+      }
+      const on = Math.max(A.on, B.on), to = wrapI(py, h)*w + wrapI(px, w);
+      if(on <= 0) continue;
+      // 境までの距離を、引き伸ばした後の長さに直す。放射方向は 1 + q/a 倍、円周方向は q/g 倍に伸びている
+      const nx = B.X-A.X, ny = B.Y-A.Y, nl = Math.hypot(nx, ny), gl = Math.max(1e-6, Math.hypot(X, Y)), nr = (nx*X + ny*Y)/(nl*gl), nt = Math.sqrt(Math.max(0, 1-nr*nr));
+      const dist = (db-da)/(2*nl) / Math.hypot(nr/(1 + q/a), nt*k), wide = half*Math.min(1, .4 + on*2)*(1 + Math.min(.7, q/R*.7));
+      let o = out[to];
+      if(A.fill >= 0) o = mix(solid[o], A.fill, Math.min(1, Math.max(0, (dist - wide*1.2)*u + .5), lead*9));
+      else if(A.on > .1){
+        const t = Q.glow.step*(1 - A.q/(R*Q.glow.reach))*Math.min(1, lead*9);
+        if(t > .1) o = mix(solid[o], Q.glow.color, t);
+      }
+      const al = Math.min(1, Math.max(0, (wide-dist)*u + .5))*Math.min(1, on*6, lead*9);   // 隣の群れとの境では、線が切れ端にならないように薄くして消す
+      if(al > .08) o = mix(solid[o], A.tone + B.tone > 2*Q.lean ? Q.light : Q.dark, al);
+      out[to] = o;
+    }
+    if(progress) progress(.35 + .64*(id+1)/groups.length);
+  });
+  if(progress) progress(1);
+  return {type:'scales', w, h, index: out};
+}
+
 /* ================= 小斑の競り合い (genMottle、NFP 系) ================= */
 // オランダ軍 NFP。参照画像で見える特徴と、それを担う仕組み:
 //   - 図案の最小単位は差し渡し 5px ほどの丸い小斑だけで、大きな塊も小斑の集まりでできている。塊の縁は小斑の単位で
@@ -7481,6 +7594,7 @@ export function generate(key, w, h, seed, scale, opt={}){
     case 'sheaf':  return genSheaf(w, h, seed, scale, P, opt);
     case 'drip':   return genDrip(w, h, seed, scale, P, opt);
     case 'mottle': return genMottle(w, h, seed, scale, P, opt);
+    case 'scales': return genScales(w, h, seed, scale, P, opt);
     case 'burst':  return genBurst(w, h, seed, scale, P, opt);
     default: throw new Error('unknown kind: ' + P.kind);
   }

@@ -48,6 +48,27 @@ describe("eichenlaub の縁取り", () => {
     }
   });
 
+  // 描く範囲が帯の最大幅より狭いと、帯が縦横の直線で切れ、塊の無い所にも斑が出る
+  it("帯の輪郭に、縦横の長い直線が出ない (8 シード)", () => {
+    const size = 1024;
+    for (let seed = 1; seed <= 8; seed++) {
+      const a = generate(KEY, size, size, seed, 1).index;
+      let longest = 0;
+      for (const [along, across] of [
+        [1, size],
+        [size, 1],
+      ])
+        for (let line = 0; line < size - 1; line++)
+          for (let i = 0, run = 0; i < size; i++) {
+            const p = a[line * across + i * along];
+            const q = a[(line + 1) * across + i * along];
+            run = p !== q && (p === BROWN || q === BROWN || p === DARK || q === DARK) ? run + 1 : 0;
+            longest = Math.max(longest, run);
+          }
+      expect(longest, `seed ${seed}`).toBeLessThan(50);
+    }
+  }, 60_000);
+
   it("緑が最大で、どの色も残る (12 シード)", () => {
     for (let seed = 1; seed <= 12; seed++) {
       const a = generate(KEY, W, W, seed, 1).index;

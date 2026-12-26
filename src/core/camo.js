@@ -7043,8 +7043,8 @@ export function genScales(w, h, seed, scale, P, opt={}){
   const M = 96, val = Float32Array.from({length: M*M}, (_, k) => fog((k%M + hash2(k%M, k/M|0, 5))/M*W, ((k/M|0) + hash2(k%M, k/M|0, 6))/M*H));
   let acc = 0;
   const mids = F.share.map(s => { const v = quantile(val, acc + s/2); acc += s; return v; }), bn = blueNoise(), out = new Uint8Array(w*h);
-  // 場は滑らかなので、4 画素おきに読んで間を補う
-  const G = 4, cw = Math.ceil(w/G)+1, ch = Math.ceil(h/G)+1, grid = new Float32Array(cw*ch);
+  // 場は滑らかなので、最大 4 画素おきに読んで間を補う。間隔は 5 du まで。それより粗いと、高い倍率でプレビューと書き出しの地が別の絵になる
+  const G = Math.max(1, Math.min(4, Math.floor(5*u))), cw = Math.ceil(w/G)+1, ch = Math.ceil(h/G)+1, grid = new Float32Array(cw*ch);
   for(let j=0;j<ch;j++) for(let i=0;i<cw;i++) grid[j*cw+i] = fog(i*G/u, j*G/u);
   for(let y=0;y<h;y++){
     const j = (y/G)|0, b = y/G-j;
@@ -7077,8 +7077,9 @@ export function genScales(w, h, seed, scale, P, opt={}){
       if(got) return got;
       const X = (c + (d&1)*.5 + Q.jitter*(hash2(c, d, seed ^ (0xe41+id*7)) - .5))*S, Y = d*row + Q.jitter*(hash2(c, d, seed ^ (0xe42+id*7)) - .5)*S;
       const L = Math.hypot(X, Y), q = a*(Math.exp(L/a)-1), k = L > 0 ? q/L : 1, x = ox + (X*cs - Y*sn)*k, y = oy + (X*sn + Y*cs)*k;
-      // 区画がプレビューで 4px を割る所は、線で塗りつぶされるので描かない
-      const on = Math.min(1 - q/R + Q.holes*(hole(x, y) + .5*hole2(x, y)), (S*(1 + .5*q/a)/fine - 4)*.4), fill = on < .12 ? -1 : Q.fill.findIndex((f, m) => lump[m](x, y) > f.over);
+      // 区画がプレビューで 4px を割る所は、線で塗りつぶされるので描かない。1 画素が 7 du を超える倍率では、端の大きな区画だけが
+      // 切れ端として散らばるので、網目そのものを描かない
+      const on = Math.min(1 - q/R + Q.holes*(hole(x, y) + .5*hole2(x, y)), (S*(1 + .5*q/a)/fine - 4)*.4, 9*(1 - fine/7)), fill = on < .12 ? -1 : Q.fill.findIndex((f, m) => lump[m](x, y) > f.over);
       const v = {X, Y, q, on, tone: tone(x, y), fill: fill < 0 ? -1 : Q.fill[fill].color};
       cells.set(key, v);
       return v;
@@ -7090,7 +7091,8 @@ export function genScales(w, h, seed, scale, P, opt={}){
       if(q > far) continue;
       let next = 1e9;
       for(const v of rival){ const ex = wrapD(ox+dx-v.ox, W), ey = wrapD(oy+dy-v.oy, H), e = (ex*ex + ey*ey)/(v.R*v.R); if(e < next) next = e; }
-      const lead = Math.sqrt(next) - q/R;
+      // 自分自身の周期像 (布の反対側から回り込む同じ群れ) とも競わせる。布が群れより小さいとき、半周の所で網目が直線に断ち切られるのを防ぐ
+      const lead = Math.min(Math.sqrt(next), Math.hypot(W-Math.abs(dx), dy)/R, Math.hypot(dx, H-Math.abs(dy))/R) - q/R;
       if(lead <= 0) continue;
       const g = a*Math.log(1 + q/a), k = q > 0 ? g/q : 1, X = (dx*cs + dy*sn)*k, Y = (-dx*sn + dy*cs)*k, d0 = Math.round(Y/row);
       let A = null, B = null, da = Infinity, db = Infinity;
@@ -7107,9 +7109,9 @@ export function genScales(w, h, seed, scale, P, opt={}){
       const nx = B.X-A.X, ny = B.Y-A.Y, nl = Math.hypot(nx, ny), gl = Math.max(1e-6, Math.hypot(X, Y)), nr = (nx*X + ny*Y)/(nl*gl), nt = Math.sqrt(Math.max(0, 1-nr*nr));
       const dist = (db-da)/(2*nl) / Math.hypot(nr/(1 + q/a), nt*k), wide = half*Math.min(1, .4 + on*2)*(1 + Math.min(.7, q/R*.7));
       let o = out[to];
-      if(A.fill >= 0) o = mix(solid[o], A.fill, Math.min(1, Math.max(0, (dist - wide*1.2)*u + .5)));
+      if(A.fill >= 0) o = mix(solid[o], A.fill, Math.min(1, Math.max(0, (dist - wide*1.2)*u + .5), lead*9));
       else if(A.on > .1){
-        const t = Q.glow.step*(1 - A.q/(R*Q.glow.reach));
+        const t = Q.glow.step*(1 - A.q/(R*Q.glow.reach))*Math.min(1, lead*9);
         if(t > .1) o = mix(solid[o], Q.glow.color, t);
       }
       const al = Math.min(1, Math.max(0, (wide-dist)*u + .5))*Math.min(1, on*6, lead*9);   // 隣の群れとの境では、線が切れ端にならないように薄くして消す

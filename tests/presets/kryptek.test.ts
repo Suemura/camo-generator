@@ -60,6 +60,38 @@ describe("genScales (クリプテック)", () => {
     expect(cut(w - 1)).toBeLessThan(all[Math.floor(w * 0.95)] * 1.5);
   });
 
+  // 群れが布より大きいとき、半周の所で打ち切るだけだと網目が直線に切れる。画像の端とは別の位置なので、上の検査では拾えない
+  it("低い倍率や横長の布でも、網目が直線で断ち切られない", () => {
+    for (const [w, h, scale] of [
+      [768, 768, 0.4],
+      [768, 432, 1],
+      [1024, 128, 1],
+    ])
+      for (let seed = 1; seed <= 6; seed++) {
+        const px = toRGBA(generate(KEY, w, h, seed, scale), HEX);
+        const step = (i: number, j: number) => +(Math.abs(px[i * 4] - px[j * 4]) > 30);
+        const worst = (lines: number, len: number, at: (l: number, k: number) => number) => {
+          const s = Array.from({ length: lines - 1 }, (_, l) => {
+            let n = 0;
+            for (let k = 0; k < len; k++) n += step(at(l, k), at(l + 1, k));
+            return n / len;
+          });
+          const mid = [...s].sort((a, b) => a - b)[Math.floor(s.length / 2)];
+          return Math.max(...s) - mid;
+        };
+        const label = `${w}x${h} ×${scale} seed ${seed}`;
+        expect(
+          worst(h, w, (l, k) => l * w + k),
+          label,
+        ).toBeLessThan(0.2);
+        if (h > 200)
+          expect(
+            worst(w, h, (l, k) => k * w + l),
+            label,
+          ).toBeLessThan(0.2);
+      }
+  });
+
   it("両端のスケール・極端な縦横比で完走し、index は範囲内", () => {
     const n = P.colors.length;
     for (const [w, h, scale] of [

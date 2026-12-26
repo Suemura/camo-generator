@@ -5,7 +5,7 @@ export { PRESETS, type PresetKey } from "../presets/generated/presets.js";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "shards" | "cells" | "rain" | "grid" | "worm" | "layered" | "vine" | "branch" | "sheaf" | "drip" | "mottle" | "burst";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "dots" | "shards" | "cells" | "rosettes" | "rain" | "grid" | "worm" | "layered" | "vine" | "branch" | "sheaf" | "drip" | "mottle" | "burst";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;
@@ -64,6 +64,15 @@ export function flowField(
 ): (x: number, y: number) => number;
 /** 幾何分割の本体。stipple などの単一の knob を外した出力と比較するテスト用 */
 export function genSplinter(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
+export function genDots(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
+/** 点で移り変わる色面 (genDots) の点の配置。長さの単位は参照画像の px。r 半径 / d 面の縁までの距離 / t 帯の中での位置 0..1 / c 色 */
+export function dotLayout(
+  rw: number,
+  rh: number,
+  seed: number,
+  scale: number,
+  P: Preset,
+): { W: number; H: number; dots: { x: number; y: number; r: number; d: number; t: number; c: number }[] };
 export function genSpots(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 /** 枝分かれする帯の本体。テストで単一の版だけを描く用途に公開している */
 export function genBranch(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
@@ -109,6 +118,23 @@ export function cellSites(
   /** 0 (最も細かい所) .. 1 (最も大きい所) */
   size: (x: number, y: number) => number;
 };
+/** 豹の斑の本体。owner (w×h) を渡すと、斑の画素に斑の番号、地に -1 を書く (斑どうしの接続を調べるテスト用) */
+export function genRosettes(
+  w: number,
+  h: number,
+  seed: number,
+  scale: number,
+  P: Preset,
+  opt?: GenerateOptions & { owner?: Int32Array },
+): GenResult;
+/** 豹の斑 (genRosettes) の配置。W×H は 512px・scale 1.0 基準の単位で、画素数に依存しない */
+export function rosetteSites(
+  w: number,
+  h: number,
+  seed: number,
+  scale: number,
+  P: Preset,
+): { W: number; H: number; sites: { x: number; y: number }[] };
 export function rasterShards(
   mesh: ShardMesh,
   w: number,

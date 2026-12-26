@@ -53,6 +53,7 @@ The generator uses a different method depending on what characterizes each patte
 | Geometric partition | Divides the plane into straight-edged polygons | Splinter, Sumpfmuster 43 (stippled along one side of the edges) |
 | Shard merging | Merges a distorted triangle mesh into bent bands and large patches | M90 |
 | Scale partition | Divides the plane into rounded scales around unevenly spaced points, separated by a light mesh | wz. 89 Puma |
+| Leopard spots | Divides the plane into one cell per spot, then draws a broken ring or C-shape fitted to each cell | Zairean Leopard |
 | Rain strokes | Scatters short, thin vertical dashes along columns | Strichtarn |
 | Worm stripes | Stretches evenly spaced noise vertically into short stripes that join and fork | wz. 68 Moro |
 | Grid with dropouts | Breaks up a uniform grid with dark blotches | Desert Night Camouflage |
@@ -62,6 +63,7 @@ The generator uses a different method depending on what characterizes each patte
 | Branching bands | Picks routes through a mesh of points and draws them as unbroken, forking bands | Tundra |
 | Leaf sheaves | Gathers broad leaves, blades, hairlines and stippling into sheaves that each share one direction, overprinted on sharp-cornered shards | South African Police 2nd Pattern |
 | Speck competition | Lets every color compete for each rounded speck, so that specks alone build shapes of every size | NFP Green and Navy, Type 21 Starry Sky (square specks) |
+| Dot-blended areas | Lays out plain color areas first, then scatters non-overlapping round dots to both sides of each border, sized and spaced by distance from it | Punktmuster |
 | Bursting patches | Place patches built from a few joined cores far apart, and break their edges into fine grains radiating outward | Bundeswehr Schneetarn |
 
 For how methods are chosen and what was tried along the way, see the [method catalog](docs/01-tech-verification.md) (in Japanese).

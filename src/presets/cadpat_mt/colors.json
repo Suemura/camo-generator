@@ -1,0 +1,95 @@
+{
+  "uses": {
+    "camo-cadpat_mt": {
+      "ja": "CADPAT MT",
+      "en": "CADPAT MT"
+    }
+  },
+  "colors": [
+    {
+      "id": "cadpat_mt-khaki",
+      "name": "CADPAT MT カーキ",
+      "nameEn": "CADPAT MT Khaki",
+      "std": "CADPAT MT (実測)",
+      "stdEn": "CADPAT MT (measured)",
+      "code": "cadpat_mt-1",
+      "hex": "#877954",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-cadpat_mt", "uniform"],
+        "country": ["ca"]
+      },
+      "note": "地色。最大面積",
+      "noteEn": "Ground color. Largest area",
+      "source": "app プリセット実測値 (preset.js)。node tools/extract-palette.mjs refs/private/cadpat_mt.jpg 7 --max-edge=268 --core=1 --chroma=3 --crop=4,4,260,112 の 7 色から、混色の 2 色を除いた 5 色。参照は Camopedia「Canada」(Canada-MT.jpg、権利表記なし、https://www.camopedia.org/index.php/Canada) の布の見本で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "cadpat_mt-brown",
+      "name": "CADPAT MT ブラウン",
+      "nameEn": "CADPAT MT Brown",
+      "std": "CADPAT MT (実測)",
+      "stdEn": "CADPAT MT (measured)",
+      "code": "cadpat_mt-2",
+      "hex": "#6d5b41",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-cadpat_mt", "uniform"],
+        "country": ["ca"]
+      },
+      "note": "地色と入り組む塊",
+      "noteEn": "Patches interlocking with the ground color",
+      "source": "app プリセット実測値 (preset.js)。node tools/extract-palette.mjs refs/private/cadpat_mt.jpg 7 --max-edge=268 --core=1 --chroma=3 --crop=4,4,260,112 の 7 色から、混色の 2 色を除いた 5 色。参照は Camopedia「Canada」(Canada-MT.jpg、権利表記なし、https://www.camopedia.org/index.php/Canada) の布の見本で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "cadpat_mt-sand",
+      "name": "CADPAT MT サンド",
+      "nameEn": "CADPAT MT Sand",
+      "std": "CADPAT MT (実測)",
+      "stdEn": "CADPAT MT (measured)",
+      "code": "cadpat_mt-3",
+      "hex": "#98876e",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-cadpat_mt", "uniform"],
+        "country": ["ca"]
+      },
+      "note": "最も明るい色",
+      "noteEn": "Lightest color",
+      "source": "app プリセット実測値 (preset.js)。node tools/extract-palette.mjs refs/private/cadpat_mt.jpg 7 --max-edge=268 --core=1 --chroma=3 --crop=4,4,260,112 の 7 色から、混色の 2 色を除いた 5 色。参照は Camopedia「Canada」(Canada-MT.jpg、権利表記なし、https://www.camopedia.org/index.php/Canada) の布の見本で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "cadpat_mt-dolive",
+      "name": "CADPAT MT ダークオリーブ",
+      "nameEn": "CADPAT MT Dark Olive",
+      "std": "CADPAT MT (実測)",
+      "stdEn": "CADPAT MT (measured)",
+      "code": "cadpat_mt-4",
+      "hex": "#433f26",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-cadpat_mt", "uniform"],
+        "country": ["ca"]
+      },
+      "note": "大きくまとまる暗い塊",
+      "noteEn": "Large dark patches",
+      "source": "app プリセット実測値 (preset.js)。node tools/extract-palette.mjs refs/private/cadpat_mt.jpg 7 --max-edge=268 --core=1 --chroma=3 --crop=4,4,260,112 の 7 色から、混色の 2 色を除いた 5 色。参照は Camopedia「Canada」(Canada-MT.jpg、権利表記なし、https://www.camopedia.org/index.php/Canada) の布の見本で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "cadpat_mt-black",
+      "name": "CADPAT MT ブラック",
+      "nameEn": "CADPAT MT Black",
+      "std": "CADPAT MT (実測)",
+      "stdEn": "CADPAT MT (measured)",
+      "code": "cadpat_mt-5",
+      "hex": "#302d2a",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-cadpat_mt", "uniform"],
+        "country": ["ca"]
+      },
+      "note": "わずかに散る小さな塊",
+      "noteEn": "Small, sparse patches",
+      "source": "app プリセット実測値 (preset.js)。node tools/extract-palette.mjs refs/private/cadpat_mt.jpg 7 --max-edge=268 --core=1 --chroma=3 --crop=4,4,260,112 の 7 色から、混色の 2 色を除いた 5 色。参照は Camopedia「Canada」(Canada-MT.jpg、権利表記なし、https://www.camopedia.org/index.php/Canada) の布の見本で、測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

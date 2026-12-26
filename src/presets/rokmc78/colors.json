@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-rokmc78": {
+      "ja": "韓国海兵隊 タートルシェル",
+      "en": "ROK Marine Corps Turtle Shell"
+    }
+  },
+  "colors": [
+    {
+      "id": "rokmc78-lightkhaki",
+      "name": "韓国海兵隊 タートルシェル ライトカーキ",
+      "nameEn": "ROK Marine Corps Turtle Shell Light Khaki",
+      "std": "韓国海兵隊 タートルシェル (実測)",
+      "stdEn": "ROK Marine Corps Turtle Shell (measured)",
+      "code": "rokmc78-1",
+      "hex": "#cdc4a6",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-rokmc78", "uniform"],
+        "country": ["kr"]
+      },
+      "note": "地色。大きな面と、面の境目に残る細い線",
+      "noteEn": "Ground color. Large plates and the thin lines left between them",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 4 --median=5 --chroma=3 --core --max-edge=600)。参照は Camopedia「Rok20.jpg」(https://www.camopedia.org/images/3/30/Rok20.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "rokmc78-brown",
+      "name": "韓国海兵隊 タートルシェル ブラウン",
+      "nameEn": "ROK Marine Corps Turtle Shell Brown",
+      "std": "韓国海兵隊 タートルシェル (実測)",
+      "stdEn": "ROK Marine Corps Turtle Shell (measured)",
+      "code": "rokmc78-2",
+      "hex": "#b7926b",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-rokmc78", "uniform"],
+        "country": ["kr"]
+      },
+      "note": "大きな面。黄みのある明るい茶",
+      "noteEn": "Large plates, in a light yellowish brown",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 4 --median=5 --chroma=3 --core --max-edge=600)。参照は Camopedia「Rok20.jpg」(https://www.camopedia.org/images/3/30/Rok20.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "rokmc78-greygreen",
+      "name": "韓国海兵隊 タートルシェル グレーグリーン",
+      "nameEn": "ROK Marine Corps Turtle Shell Grey Green",
+      "std": "韓国海兵隊 タートルシェル (実測)",
+      "stdEn": "ROK Marine Corps Turtle Shell (measured)",
+      "code": "rokmc78-3",
+      "hex": "#8a8e7e",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-rokmc78", "uniform"],
+        "country": ["kr"]
+      },
+      "note": "最も面積の広い面",
+      "noteEn": "Plates covering the largest area",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 4 --median=5 --chroma=3 --core --max-edge=600)。参照は Camopedia「Rok20.jpg」(https://www.camopedia.org/images/3/30/Rok20.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "rokmc78-blueblack",
+      "name": "韓国海兵隊 タートルシェル ブルーブラック",
+      "nameEn": "ROK Marine Corps Turtle Shell Blue Black",
+      "std": "韓国海兵隊 タートルシェル (実測)",
+      "stdEn": "ROK Marine Corps Turtle Shell (measured)",
+      "code": "rokmc78-4",
+      "hex": "#555461",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-rokmc78", "uniform"],
+        "country": ["kr"]
+      },
+      "note": "面を斜めに区切る帯。紺がかった黒",
+      "noteEn": "Slanting bands that divide the plates, in a bluish black",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 4 --median=5 --chroma=3 --core --max-edge=600)。参照は Camopedia「Rok20.jpg」(https://www.camopedia.org/images/3/30/Rok20.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

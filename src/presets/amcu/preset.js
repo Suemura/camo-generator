@@ -1,17 +1,17 @@
 // オーストラリア陸軍の AMCU (2014〜)。マルチカムの骨格に DPCU の配色を載せた図案。寸法は du (512px・scale 1 で 1024 du 四方)。
 // 識別点と再現:
 //   - 色面の縁はどれも硬く、マルチカムのような溶ける階調が目立たない → flat
-//   - 砂色の地に、黄緑・黄土・赤茶の横長の面が段違いに重なり、端が横へ尖る → clod を主に、sweep で流れをつなぐ
+//   - 砂色の地に、緑・黄土・赤茶の横長の面が段違いに重なり、端が横へ尖る → clod を主に、sweep で流れをつなぐ
 //   - 暗い灰緑は、丸いこぶの連なる短い芋虫形と、そばの小さな豆 → bean と、小さな dot
 //   - 淡い桃色は、横に並ぶ丸い塊で最後に刷られる → bean
 //   - 斜めに立つ細い灰緑の筋がまばらに入る → 縦の sweep
 export default {
   name:'AMCU 風 (オーストラリア陸軍)', kind:'layered', ref:'amcu', flat:true, minFrag:20, round:4,
-  // 実測: node tools/extract-palette.mjs refs/private/amcu.jpg 8 --core=2 --max-edge=600 --median=5 --chroma=2
-  // (透かしの黄と、版の境目の混色 2 色は捨てる。ピンクは小さく、同じ手順を k=7 --chroma=3 --crop=0,0,600,280 で測った値)
-  // 面積比の目標は同じ測り方の画素数から: サンド 30 / 緑 19 / 黄土 23 / 赤茶 14 / 灰緑 10 / ピンク 4%
-  colors:[{name:'サンド', hex:'#bcae83'}, {name:'イエローグリーン', hex:'#9c9557'}, {name:'オーカー', hex:'#988044'},
-    {name:'レッドブラウン', hex:'#957653'}, {name:'ダークグレーグリーン', hex:'#6e6d5a'}, {name:'ペールピンク', hex:'#b8a074'}],
+  // 実測: node tools/extract-palette.mjs refs/private/amcu_3.jpg 6 --max-edge=1600 --median=5 --core=2 (図案が平らに写ったデータ画像)
+  // 布の写真 (amcu.jpg) は光で白く飛び、オーカーとレッドブラウンの明るさがほぼ揃って見分けにくいので、色には使わない
+  // 面積比の目標は布の写真 (amcu.jpg) の画素数から: サンド 30 / 緑 19 / 黄土 23 / 赤茶 14 / 灰緑 10 / ピンク 4%
+  colors:[{name:'サンド', hex:'#b2aa86'}, {name:'グリーン', hex:'#686e32'}, {name:'オーカー', hex:'#9a7936'},
+    {name:'レッドブラウン', hex:'#6d543e'}, {name:'ダークグレーグリーン', hex:'#434841'}, {name:'ペールピンク', hex:'#9b8367'}],
   patches:[
     {color:1, size:[330,250], cover:.34, zone:-.6, rough:.5},
     {color:2, size:[400,170], cover:.34, zone:.9, rough:.52},

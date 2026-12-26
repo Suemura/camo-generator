@@ -13,7 +13,7 @@
       "std": "AMCU (実測)",
       "stdEn": "AMCU (measured)",
       "code": "amcu-1",
-      "hex": "#bcae83",
+      "hex": "#b2aa86",
       "tags": {
         "hue": "tan",
         "use": ["camo-amcu", "uniform"],
@@ -21,16 +21,16 @@
       },
       "note": "地の色",
       "noteEn": "Ground color",
-      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=5 --chroma=2 --core=2 (透かしの黄と、版の境目の混色は除く)。参照は Camopedia「Australia」(https://www.camopedia.org/index.php/Australia) の布地写真 Australia14.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=6 --max-edge=1600 --median=5 --core=2。参照は Platatac の製品案内にある図案の画像「TFP (AMCU) Camouflage Collection」(権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
     },
     {
-      "id": "amcu-yellow-green",
-      "name": "AMCU イエローグリーン",
-      "nameEn": "AMCU Yellow Green",
+      "id": "amcu-green",
+      "name": "AMCU グリーン",
+      "nameEn": "AMCU Green",
       "std": "AMCU (実測)",
       "stdEn": "AMCU (measured)",
       "code": "amcu-2",
-      "hex": "#9c9557",
+      "hex": "#686e32",
       "tags": {
         "hue": "green",
         "use": ["camo-amcu", "uniform"],
@@ -38,7 +38,7 @@
       },
       "note": "横長の大きな面",
       "noteEn": "Large horizontal areas",
-      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=5 --chroma=2 --core=2 (透かしの黄と、版の境目の混色は除く)。参照は Camopedia「Australia」(https://www.camopedia.org/index.php/Australia) の布地写真 Australia14.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=6 --max-edge=1600 --median=5 --core=2。参照は Platatac の製品案内にある図案の画像「TFP (AMCU) Camouflage Collection」(権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
     },
     {
       "id": "amcu-ochre",
@@ -47,7 +47,7 @@
       "std": "AMCU (実測)",
       "stdEn": "AMCU (measured)",
       "code": "amcu-3",
-      "hex": "#988044",
+      "hex": "#9a7936",
       "tags": {
         "hue": "brown",
         "use": ["camo-amcu", "uniform"],
@@ -55,7 +55,7 @@
       },
       "note": "横長の大きな面",
       "noteEn": "Large horizontal areas",
-      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=5 --chroma=2 --core=2 (透かしの黄と、版の境目の混色は除く)。参照は Camopedia「Australia」(https://www.camopedia.org/index.php/Australia) の布地写真 Australia14.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=6 --max-edge=1600 --median=5 --core=2。参照は Platatac の製品案内にある図案の画像「TFP (AMCU) Camouflage Collection」(権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
     },
     {
       "id": "amcu-red-brown",
@@ -64,7 +64,7 @@
       "std": "AMCU (実測)",
       "stdEn": "AMCU (measured)",
       "code": "amcu-4",
-      "hex": "#957653",
+      "hex": "#6d543e",
       "tags": {
         "hue": "brown",
         "use": ["camo-amcu", "uniform"],
@@ -72,7 +72,7 @@
       },
       "note": "端の尖った中くらいの塊",
       "noteEn": "Medium patches with pointed ends",
-      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=5 --chroma=2 --core=2 (透かしの黄と、版の境目の混色は除く)。参照は Camopedia「Australia」(https://www.camopedia.org/index.php/Australia) の布地写真 Australia14.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=6 --max-edge=1600 --median=5 --core=2。参照は Platatac の製品案内にある図案の画像「TFP (AMCU) Camouflage Collection」(権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
     },
     {
       "id": "amcu-dark-grey-green",
@@ -81,7 +81,7 @@
       "std": "AMCU (実測)",
       "stdEn": "AMCU (measured)",
       "code": "amcu-5",
-      "hex": "#6e6d5a",
+      "hex": "#434841",
       "tags": {
         "hue": "green",
         "use": ["camo-amcu", "uniform"],
@@ -89,7 +89,7 @@
       },
       "note": "豆形の小さな塊",
       "noteEn": "Small bean-shaped blobs",
-      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=5 --chroma=2 --core=2 (透かしの黄と、版の境目の混色は除く)。参照は Camopedia「Australia」(https://www.camopedia.org/index.php/Australia) の布地写真 Australia14.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=6 --max-edge=1600 --median=5 --core=2。参照は Platatac の製品案内にある図案の画像「TFP (AMCU) Camouflage Collection」(権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
     },
     {
       "id": "amcu-pale-pink",
@@ -98,15 +98,15 @@
       "std": "AMCU (実測)",
       "stdEn": "AMCU (measured)",
       "code": "amcu-6",
-      "hex": "#b8a074",
+      "hex": "#9b8367",
       "tags": {
         "hue": "tan",
         "use": ["camo-amcu", "uniform"],
         "country": ["au"]
       },
-      "note": "最後に刷る丸い塊。面積は最小。隣の色との混色で実際よりくすんで測れている可能性がある",
-      "noteEn": "Rounded blobs printed last. Smallest area. May read duller than the cloth because of mixing with neighbours",
-      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=7 --max-edge=600 --median=5 --chroma=3 --core=2 --crop=0,0,600,280。参照は Camopedia「Australia」(https://www.camopedia.org/index.php/Australia) の布地写真 Australia14.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+      "note": "最後に刷る丸い塊。面積は最小",
+      "noteEn": "Rounded blobs printed last. Smallest area",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=6 --max-edge=1600 --median=5 --core=2。参照は Platatac の製品案内にある図案の画像「TFP (AMCU) Camouflage Collection」(権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
     }
   ]
 }

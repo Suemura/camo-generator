@@ -3,8 +3,8 @@ import type { PresetMeta } from "@/data/presets-meta";
 export default {
   label: { ja: "AMCU 風 (オーストラリア)", en: "AMCU-inspired (Australia)" },
   note: {
-    ja: "2014〜 6 色。砂色の地に黄緑・黄土・赤茶の横長の面が重なり、灰緑の豆形が連なる",
-    en: "2014– 6 colors. Yellow-green, ochre and red-brown bands overlap on sand, with bean-shaped grey-green blobs",
+    ja: "2014〜 6 色。砂色の地に緑・黄土・赤茶の横長の面が重なり、灰緑の豆形が連なる",
+    en: "2014– 6 colors. Green, ochre and red-brown bands overlap on sand, with bean-shaped grey-green blobs",
   },
   country: "au",
   group: "other",

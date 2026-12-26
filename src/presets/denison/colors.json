@@ -13,7 +13,7 @@
       "std": "デニソン・スモック (実測)",
       "stdEn": "Denison Smock (measured)",
       "code": "denison-1",
-      "hex": "#a68e5a",
+      "hex": "#b4a16b",
       "tags": {
         "hue": "tan",
         "use": ["camo-denison", "uniform"],
@@ -21,7 +21,7 @@
       },
       "note": "布の地色",
       "noteEn": "Ground color of the cloth",
-      "source": "app プリセット実測値 (preset.js)。布の接写 (Camopedia「United Kingdom」https://www.camopedia.org/index.php/United_Kingdom)、豪戦争記念館の収蔵品 REL33759 (https://www.awm.gov.au/collection/REL33759)、Irita Marriott Auctioneers の出品 (2024 年 4 月、lot 257) の写真を版ごとに測った平均 (値は preset.js)。布の測色値ではなく、褪色を含む。画像はリポジトリに含めない"
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=6 --crop=270,90,490,600 --max-edge=600 --median=5 --chroma=2.5 --core=2 (混色と背景の 2 色は除く)。参照は military-spec-an.com「WW2–Denison Smock–Deadstock」(https://www.military-spec-an.com/entry/ww2%E2%80%93denisonsmock%E2%80%93deadstock%E2%80%9319/05/02/0730) の 1942 年製の未使用品の写真 (権利表記は未確認) で、布の測色値ではない。画像はリポジトリに含めない"
     },
     {
       "id": "denison-green",
@@ -30,7 +30,7 @@
       "std": "デニソン・スモック (実測)",
       "stdEn": "Denison Smock (measured)",
       "code": "denison-2",
-      "hex": "#7b734d",
+      "hex": "#5e664a",
       "tags": {
         "hue": "green",
         "use": ["camo-denison", "uniform"],
@@ -38,7 +38,7 @@
       },
       "note": "先に描かれる太い筆跡",
       "noteEn": "Broad strokes painted first",
-      "source": "app プリセット実測値 (preset.js)。布の接写 (Camopedia「United Kingdom」https://www.camopedia.org/index.php/United_Kingdom)、豪戦争記念館の収蔵品 REL33759 (https://www.awm.gov.au/collection/REL33759)、Irita Marriott Auctioneers の出品 (2024 年 4 月、lot 257) の写真を版ごとに測った平均 (値は preset.js)。布の測色値ではなく、褪色を含む。画像はリポジトリに含めない"
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=6 --crop=270,90,490,600 --max-edge=600 --median=5 --chroma=2.5 --core=2 (混色と背景の 2 色は除く)。参照は military-spec-an.com「WW2–Denison Smock–Deadstock」(https://www.military-spec-an.com/entry/ww2%E2%80%93denisonsmock%E2%80%93deadstock%E2%80%9319/05/02/0730) の 1942 年製の未使用品の写真 (権利表記は未確認) で、布の測色値ではない。画像はリポジトリに含めない"
     },
     {
       "id": "denison-red-brown",
@@ -47,7 +47,7 @@
       "std": "デニソン・スモック (実測)",
       "stdEn": "Denison Smock (measured)",
       "code": "denison-3",
-      "hex": "#7c5c46",
+      "hex": "#6a523f",
       "tags": {
         "hue": "brown",
         "use": ["camo-denison", "uniform"],
@@ -55,7 +55,7 @@
       },
       "note": "後に描かれる太い筆跡",
       "noteEn": "Broad strokes painted second",
-      "source": "app プリセット実測値 (preset.js)。布の接写 (Camopedia「United Kingdom」https://www.camopedia.org/index.php/United_Kingdom)、豪戦争記念館の収蔵品 REL33759 (https://www.awm.gov.au/collection/REL33759)、Irita Marriott Auctioneers の出品 (2024 年 4 月、lot 257) の写真を版ごとに測った平均 (値は preset.js)。布の測色値ではなく、褪色を含む。画像はリポジトリに含めない"
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=6 --crop=270,90,490,600 --max-edge=600 --median=5 --chroma=2.5 --core=2 (混色と背景の 2 色は除く)。参照は military-spec-an.com「WW2–Denison Smock–Deadstock」(https://www.military-spec-an.com/entry/ww2%E2%80%93denisonsmock%E2%80%93deadstock%E2%80%9319/05/02/0730) の 1942 年製の未使用品の写真 (権利表記は未確認) で、布の測色値ではない。画像はリポジトリに含めない"
     },
     {
       "id": "denison-dark-brown",
@@ -64,7 +64,7 @@
       "std": "デニソン・スモック (実測)",
       "stdEn": "Denison Smock (measured)",
       "code": "denison-4",
-      "hex": "#6c5a49",
+      "hex": "#4a4236",
       "tags": {
         "hue": "brown",
         "use": ["camo-denison", "uniform"],
@@ -72,7 +72,7 @@
       },
       "note": "赤茶が緑に重なった所",
       "noteEn": "Where red-brown overlaps green",
-      "source": "app プリセット実測値 (preset.js)。布の接写 (Camopedia「United Kingdom」https://www.camopedia.org/index.php/United_Kingdom)、豪戦争記念館の収蔵品 REL33759 (https://www.awm.gov.au/collection/REL33759)、Irita Marriott Auctioneers の出品 (2024 年 4 月、lot 257) の写真を版ごとに測った平均 (値は preset.js)。布の測色値ではなく、褪色を含む。画像はリポジトリに含めない"
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=6 --crop=270,90,490,600 --max-edge=600 --median=5 --chroma=2.5 --core=2 (混色と背景の 2 色は除く)。参照は military-spec-an.com「WW2–Denison Smock–Deadstock」(https://www.military-spec-an.com/entry/ww2%E2%80%93denisonsmock%E2%80%93deadstock%E2%80%9319/05/02/0730) の 1942 年製の未使用品の写真 (権利表記は未確認) で、布の測色値ではない。画像はリポジトリに含めない"
     }
   ]
 }

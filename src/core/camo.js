@@ -3470,7 +3470,22 @@ export function genShards(w, h, seed, scale, P, opt={}){
   /* --- 3. ラスタ化 --- */
   const out = new Uint8Array(w*h);
   const drawn = {...mesh, X: X.map(v => v*kx), Y: Y.map(v => v*ky), dx: (a, b) => dx(a, b)*kx, dy: (a, b) => dy(a, b)*ky};
-  rasterShards(drawn, w, h, (i, t) => { out[i] = col[t]; });
+  // fade [{color, to, share, reach: [最小, 最大], grain}] (ラトビアの WoodLatPat 系): color の図形のうち share の割合だけ、片側の縁から別の色 to の
+  // 細かい粒が入り、奥へ向かって薄くなる。reach は粒が届く長さ (図形の差し渡しに対する比。1 を超えると奥まで届く)、grain は粒の大きさ (512px・scale 1.0 基準 px)。
+  // 図形ごとに 1 つの向きを持ち、向かう側の端で粒の割合が最も高い。図形の外へは出ない
+  const fades = P.fade ? shardFades(P.fade, { nt, own, col, tdx, tdy, X, Y, T, dx, dy }, seed) : null;
+  if(fades){
+    const px = rw/512/scale, size = Math.max(P.fade.grain*px, 1.4*previewPx(rw, rh)), nx = Math.max(2, Math.round(rw/size)), ny = Math.max(2, Math.round(rh/size));
+    const at = (i, j) => hash2(i%nx, j%ny, seed ^ 0x2f1);
+    rasterShards(drawn, w, h, (i, t) => {
+      const F = fades[t];
+      if(!F){ out[i] = col[t]; return; }
+      const x = (i%w + .5)/w, y = ((i/w|0) + .5)/h, d = (wrapD(x*rw - F.x, rw)*F.cs + wrapD(y*rh - F.y, rh)*F.sn - F.lo)/(F.hi-F.lo);   // 0 = 奥、1 = 縁
+      const X = x*nx, Y = y*ny, gx = Math.floor(X), gy = Math.floor(Y), a = X-gx, b = Y-gy;
+      const n = (at(gx, gy)*(1-a) + at(gx+1, gy)*a)*(1-b) + (at(gx, gy+1)*(1-a) + at(gx+1, gy+1)*a)*b;   // 平均 .5、ほぼ .1〜.9
+      out[i] = (d - (1-F.reach))/F.reach > .16 + n*1.02 ? P.fade.to : col[t];
+    });
+  } else rasterShards(drawn, w, h, (i, t) => { out[i] = col[t]; });
   if(progress) progress(1);
   return {type:'shards', w, h, index: out};
 }
@@ -3711,6 +3726,24 @@ export function shardMesh(w, h, seed, scale, P, rng = mulberry32(seed ^ 0x3c6e))
 // 三角形ごとに、中心が内側にある画素を fill(画素番号, 三角形番号) へ渡す。
 // 画素中心がちょうど辺に乗ると、丸め誤差しだいで両側から漏れたり二重に塗られたりする。動かなかった格子の辺で
 // 実際に起きるので、判定点を丸め誤差より十分大きく画素より十分小さい量 (EX ≫ EY) だけ右下へずらして避ける
+// genShards の fade: 三角形ごとに、粒の入る向きと範囲を返す (粒の入らない三角形は null)。塗ったときの図形の番号 own でまとめる。smooth で隣の色へ倒した三角形は番号を持たないので、粒は入らない
+function shardFades(F, { nt, col, tdx, tdy, X, Y, T, dx, dy, own }, seed){
+  const out = new Array(nt).fill(null), groups = new Map();
+  for(let t=0;t<nt;t++) if(col[t] === F.color && own[t] >= 0){ if(groups.has(own[t])) groups.get(own[t]).push(t); else groups.set(own[t], [t]); }
+  for(const [id, mem] of groups){
+    if(hash2(id, 1, seed ^ 0x2e1) >= F.share) continue;
+    const a = hash2(id, 2, seed ^ 0x2e1)*Math.PI*2, cs = Math.cos(a), sn = Math.sin(a), k0 = 3*mem[0], x = X[T[k0]], y = Y[T[k0]];
+    const cx = x + (dx(k0, k0+1) + dx(k0, k0+2))/3, cy = y + (dy(k0, k0+1) + dy(k0, k0+2))/3;
+    let lo = Infinity, hi = -Infinity;
+    for(const t of mem){
+      const k = 3*t, ox = tdx(mem[0], t) - (dx(k, k+1) + dx(k, k+2))/3, oy = tdy(mem[0], t) - (dy(k, k+1) + dy(k, k+2))/3;   // 重心からの差で、頂点の位置を図形の中心に揃える
+      for(let e=0;e<3;e++){ const d = (ox + (e ? dx(k, k+e) : 0))*cs + (oy + (e ? dy(k, k+e) : 0))*sn; if(d < lo) lo = d; if(d > hi) hi = d; }
+    }
+    const f = { x: cx, y: cy, cs, sn, lo, hi, reach: F.reach[0] + (F.reach[1]-F.reach[0])*hash2(id, 3, seed ^ 0x2e1) };
+    for(const t of mem) out[t] = f;
+  }
+  return out;
+}
 export function rasterShards(mesh, w, h, fill){
   const { nt, X, Y, T, dx, dy, ox, oy } = mesh, EX = 1e-6, EY = 1e-8;
   for(let t=0; t<nt; t++){

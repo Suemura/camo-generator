@@ -1,6 +1,6 @@
 // 無地の面と網点の面 (genGrowth の screen)。スナップショットが見ない性質 (面積比と、色の欠け) を固定する
 import { describe, expect, it } from "vitest";
-import { generate, PRESETS, type Preset } from "../../src/core/camo.js";
+import { evenNoise, generate, PRESETS, type Preset } from "../../src/core/camo.js";
 import { testSamePictureMore } from "../helpers/same-picture";
 
 const KEY = "pencott_gz";
@@ -32,6 +32,19 @@ describe("pencott_gz の面積比", () => {
 });
 
 describe("pencott_gz の網点", () => {
+  // 全体の割合だけ合っていても、粒が片側に寄れば横帯に見える。8×8 の区画ごとに割合を見る
+  it.each([0.1, 0.2, 0.27, 0.5])("しきい値 %f 未満の升が、どの区画にも同じ割合で散る", (k) => {
+    const v = evenNoise();
+    expect(v.filter((x) => x < k).length / v.length).toBeCloseTo(k, 2);
+    for (let by = 0; by < 64; by += 8)
+      for (let bx = 0; bx < 64; bx += 8) {
+        let n = 0;
+        for (let y = 0; y < 8; y++)
+          for (let x = 0; x < 8; x++) n += +(v[(by + y) * 64 + bx + x] < k);
+        expect(Math.abs(n / 64 - k), `区画 ${bx},${by}`).toBeLessThan(0.08);
+      }
+  });
+
   it("screen は面の種類ごとに決まった 2 色だけを、指定の割合で混ぜる", () => {
     const P = PRESETS[KEY] as Preset & { screen: number[][] };
     const { screen } = P;

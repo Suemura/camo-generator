@@ -974,10 +974,7 @@ export function genGrowth(w, h, seed, scale, P, opt={}){
   // screen [[色], [色 a, 色 b, b の割合], ...] (PenCott 系): 成長させた値を「面の種類」とみなし、無地か、2 色を混ぜた網点に置き換える。
   // 遠目には中間色、近くでは粒に見える。乱数で混ぜると塊とまばらな所ができて砂目になるので、ブルーノイズのしきい値で粒の間隔をそろえる
   if(P.screen){
-    // blueNoise() には 0 のまま残る升があり、値の分布が均等でない。順位に直して、割合の指定どおりに混ざるようにする
-    // (blueNoise() 自体を直すと、階調に使っている既存の図案の絵が変わる)
-    const raw = blueNoise(), bn = new Float32Array(4096);
-    Array.from(raw.keys()).sort((p, q) => raw[p]-raw[q] || p-q).forEach((k, r) => { bn[k] = (r+.5)/4096; });
+    const bn = evenNoise();
     const ox = Math.floor(rng()*64), oy = Math.floor(rng()*64);
     for(let y=0;y<gh;y++) for(let x=0;x<gw;x++){
       const i = y*gw+x, [a, b, k] = P.screen[grid[i]];
@@ -4747,6 +4744,27 @@ function pgnoiseOf(nx, ny, seed){
 function sstep(a, b, x){ x = (x-a)/(b-a); x = x<0 ? 0 : x>1 ? 1 : x; return x*x*(3-2*x); }
 // 64x64 のブルーノイズ閾値表 (最大の空隙へ順に打つ)。階調の段の境目を散らす (白色ノイズだと粒が溜まって見える)
 let BLUE = null;
+// 値の分布が均等なブルーノイズ (64×64)。k 未満の升の割合が、どの k でもちょうど k になり、粒の間隔もそろう (genGrowth の screen 用)。
+// blueNoise() は同じ升を二度選ぶことがあり、4 分の 1 ほどの升が 0 のまま残る。そちらを直すと、階調に使っている既存の図案の絵が変わる
+let EVEN = null;
+export function evenNoise(){
+  if(EVEN) return EVEN;
+  const n = 64, N = n*n, e = new Float64Array(N), k = new Float64Array(N), o = new Float32Array(N);
+  for(let i=0;i<N;i++){
+    const x = i%n, y = (i/n)|0, dx = Math.min(x, n-x), dy = Math.min(y, n-y);
+    e[i] = hash2(x, y, 0x5eed)*1e-3;
+    k[i] = Math.exp(-(dx*dx+dy*dy)/4.5);
+  }
+  for(let r=0;r<N;r++){
+    let m = 0;
+    for(let i=1;i<N;i++) if(e[i] < e[m]) m = i;
+    o[m] = (r+.5)/N;
+    const mx = m%n, my = (m/n)|0;
+    for(let y=0;y<n;y++) for(let x=0;x<n;x++) e[y*n+x] += k[((y-my+n)&63)*n + ((x-mx+n)&63)];
+    e[m] = Infinity;   // 選んだ升は二度と選ばない
+  }
+  return EVEN = o;
+}
 function blueNoise(){
   if(BLUE) return BLUE;
   const n = 64, N = n*n, e = new Float64Array(N), k = new Float64Array(N), o = new Float32Array(N);

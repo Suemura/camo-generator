@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-marpat_snow": {
+      "ja": "米海兵隊 雪上迷彩",
+      "en": "USMC Snow"
+    }
+  },
+  "colors": [
+    {
+      "id": "marpat_snow-white",
+      "name": "米海兵隊 雪上迷彩 ホワイト",
+      "nameEn": "USMC Snow White",
+      "std": "米海兵隊 雪上迷彩 (実測)",
+      "stdEn": "USMC Snow (measured)",
+      "code": "marpat_snow-1",
+      "hex": "#f7f7f7",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-marpat_snow", "uniform"],
+        "country": ["us"]
+      },
+      "note": "地色。最大面積",
+      "noteEn": "Ground color. Largest area",
+      "source": "app プリセット実測値 (preset.js)。各色と隣の白い布の中央値の比を白に掛けた。白の明るさは判断値で、測色値ではない。参照は KommandoPost の上着と布の接写 (2_back-8-scaled.jpg / material_comparison-scaled.jpg、権利表記なし、https://kommandopost.com/2022/09/29/us-marines-snow-marpat-overwhites-2007-present/)。画像はリポジトリに含めない"
+    },
+    {
+      "id": "marpat_snow-lgrey",
+      "name": "米海兵隊 雪上迷彩 ライトグレー",
+      "nameEn": "USMC Snow Light Grey",
+      "std": "米海兵隊 雪上迷彩 (実測)",
+      "stdEn": "USMC Snow (measured)",
+      "code": "marpat_snow-2",
+      "hex": "#e8e9e7",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-marpat_snow", "uniform"],
+        "country": ["us"]
+      },
+      "note": "ごく淡い塊と、グレーの塊の右上の縁",
+      "noteEn": "Faint patches, and the upper right edges of the grey patches",
+      "source": "app プリセット実測値 (preset.js)。各色と隣の白い布の中央値の比を白に掛けた。白の明るさは判断値で、測色値ではない。参照は KommandoPost の上着と布の接写 (2_back-8-scaled.jpg / material_comparison-scaled.jpg、権利表記なし、https://kommandopost.com/2022/09/29/us-marines-snow-marpat-overwhites-2007-present/)。画像はリポジトリに含めない"
+    },
+    {
+      "id": "marpat_snow-grey",
+      "name": "米海兵隊 雪上迷彩 グレー",
+      "nameEn": "USMC Snow Grey",
+      "std": "米海兵隊 雪上迷彩 (実測)",
+      "stdEn": "USMC Snow (measured)",
+      "code": "marpat_snow-3",
+      "hex": "#c6c7c9",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-marpat_snow", "uniform"],
+        "country": ["us"]
+      },
+      "note": "主な塊",
+      "noteEn": "Main patches",
+      "source": "app プリセット実測値 (preset.js)。各色と隣の白い布の中央値の比を白に掛けた。白の明るさは判断値で、測色値ではない。参照は KommandoPost の上着と布の接写 (2_back-8-scaled.jpg / material_comparison-scaled.jpg、権利表記なし、https://kommandopost.com/2022/09/29/us-marines-snow-marpat-overwhites-2007-present/)。画像はリポジトリに含めない"
+    },
+    {
+      "id": "marpat_snow-dgrey",
+      "name": "米海兵隊 雪上迷彩 ダークグレー",
+      "nameEn": "USMC Snow Dark Grey",
+      "std": "米海兵隊 雪上迷彩 (実測)",
+      "stdEn": "USMC Snow (measured)",
+      "code": "marpat_snow-4",
+      "hex": "#726e6c",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-marpat_snow", "uniform"],
+        "country": ["us"]
+      },
+      "note": "グレーの塊の左と下の縁に付く影",
+      "noteEn": "Shadow along the left and bottom edges of the grey patches",
+      "source": "app プリセット実測値 (preset.js)。各色と隣の白い布の中央値の比を白に掛けた。白の明るさは判断値で、測色値ではない。参照は KommandoPost の上着と布の接写 (2_back-8-scaled.jpg / material_comparison-scaled.jpg、権利表記なし、https://kommandopost.com/2022/09/29/us-marines-snow-marpat-overwhites-2007-present/)。画像はリポジトリに含めない"
+    }
+  ]
+}

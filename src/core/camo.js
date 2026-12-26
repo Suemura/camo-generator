@@ -5776,7 +5776,9 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   const dens = noise(520, 380, 0x61);              // 前景の粗密
   const area = W*H/(1024*1024);
   const inks = P.marks.map(() => new Float32Array(N).fill(-40));
-  P.marks.forEach((M, mi) => { if(M.spray) inks[mi].pad = 38; });   // spray の粒が届く外側まで距離を書く (既定は縁の外 18 du まで)
+  // spray の粒は、縁の外 34 du まで届く。後で cover の太らせ (最大 12 du) と ripple が足されるので、その分も見込んで外側まで距離を書き、
+  // 書かれない所は届かない値にしておく。足りないと、塊から遠く離れた地にも粒が出る (既定は縁の外 18 du まで、初期値 -40)
+  P.marks.forEach((M, mi) => { if(M.spray){ inks[mi].pad = 34 + 12 + 2*M.ripple; inks[mi].fill(-1e4); } });
   // vein {color, r}: 図形ごとの葉脈 (shape.vein)。葉と同じ色の下地が見えている所にだけ刷るので、後に刷る版の葉には隠れる (同じ版の葉どうしでは隠れない)。
   // hair (版の指定): 小枝の細い先。fine (du) は、その下限を頭打ちにする。細い線や粒が密に並ぶ図形では、高スケールで下限が効くと隙間が埋まり、面積が増えるため。
   // どちらも resize のある版だけで使い、描く格子と縮小プレビューの 1 画素を割って途切れないよう、半径に下限 thin (du) を置く
@@ -6096,7 +6098,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   // どの画素も 1 色だけを持つことが前提なので、base や to (2 色の混色) とは併用できない
   if(P.flat && P.overprint) for(const L of layers) L.mix = overprintTable(P, L.color);
   // spray [最小, 最大] (版の指定、flat 専用): スプレーを吹いたように、縁を細かい粒へ散らす (サン・マルコ海兵連隊)。値は縁から粒が届く距離 (du) で、
-  // 場 iSoft で変える。最大は 34 (図形の距離を縁の外 38 du まで書く)。粒は塊の側にも同じだけ食い込む。欠片除去 (minFrag) とは併用しない。
+  // 場 iSoft で変える。最大は 34 (それより広げるときは inks の pad も広げる)。粒は塊の側にも同じだけ食い込む。欠片除去 (minFrag) とは併用しない。
   // 粒の大きさは P.mist (du)。プレビューの 1.5 画素を下回らせない (それより細かいと、書き出しと別の粒になる)
   const mists = !P.marks.some(M => M.spray) ? null : [[1, .62, 0x1c1], [2.7, .38, 0x1c2]].map(([k, amp, salt]) => {
     const size = Math.max(P.mist ?? 2.6, 1.5*previewPx(rw, rh)/ru)*k, nx = Math.max(2, Math.round(W/size)), ny = Math.max(2, Math.round(H/size)), g = new Float32Array(nx*ny);

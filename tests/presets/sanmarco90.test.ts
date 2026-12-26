@@ -48,6 +48,58 @@ describe("sanmarco90 の粒", () => {
     return n / a.length;
   };
 
+  // 距離を書く範囲が足りないと、塊から遠く離れた所にも粒が出る。最後に刷る淡い灰だけを見る (ほかの色は、塊が上の色に隠れて粒だけが見えることがある)
+  it("粒は、同じ色の塊から届く距離の中にだけ出る", () => {
+    const w = 1024;
+    // 縁の外 34 du + 太らせ 12 du + 輪郭の揺れ。1024px・×2 では 1 du = 0.5px
+    const reach = 40;
+    for (let seed = 1; seed <= 4; seed++) {
+      const a = generate(KEY, w, w, seed, 2).index;
+      {
+        const c = 4;
+        // 5×5 がすべて同じ色の画素を「塊」とみなし、そこからの市松距離を 2 方向の走査で求める
+        const d = new Float32Array(w * w).fill(1e6);
+        for (let y = 0; y < w; y++)
+          for (let x = 0; x < w; x++) {
+            let solid = true;
+            for (let q = -2; q <= 2 && solid; q++)
+              for (let p = -2; p <= 2 && solid; p++)
+                solid = a[((y + q + w) % w) * w + ((x + p + w) % w)] === c;
+            if (solid) d[y * w + x] = 0;
+          }
+        for (let round = 0; round < 2; round++) {
+          for (let i = 0; i < w * w; i++) {
+            const x = i % w;
+            const y = (i / w) | 0;
+            const up = ((y + w - 1) % w) * w;
+            d[i] = Math.min(
+              d[i],
+              d[y * w + ((x + w - 1) % w)] + 1,
+              d[up + x] + 1,
+              d[up + ((x + w - 1) % w)] + 1,
+              d[up + ((x + 1) % w)] + 1,
+            );
+          }
+          for (let i = w * w - 1; i >= 0; i--) {
+            const x = i % w;
+            const y = (i / w) | 0;
+            const dn = ((y + 1) % w) * w;
+            d[i] = Math.min(
+              d[i],
+              d[y * w + ((x + 1) % w)] + 1,
+              d[dn + x] + 1,
+              d[dn + ((x + w - 1) % w)] + 1,
+              d[dn + ((x + 1) % w)] + 1,
+            );
+          }
+        }
+        let far = 0;
+        for (let i = 0; i < w * w; i++) far += +(a[i] === c && d[i] > reach);
+        expect(far / (w * w), `seed ${seed} / color ${c}`).toBeLessThan(0.0001);
+      }
+    }
+  }, 60_000);
+
   it("spray が粒を散らし、面積比はほとんど変えない", () => {
     const P = PRESETS[KEY] as Preset & { marks: { spray?: number[] }[] };
     const { marks } = P;

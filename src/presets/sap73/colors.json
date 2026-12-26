@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-sap73": {
+      "ja": "南アフリカ警察 2nd",
+      "en": "South African Police 2nd"
+    }
+  },
+  "colors": [
+    {
+      "id": "sap73-khaki",
+      "name": "南アフリカ警察 2nd カーキ",
+      "nameEn": "South African Police 2nd Khaki",
+      "std": "南アフリカ警察 2nd (実測)",
+      "stdEn": "South African Police 2nd (measured)",
+      "code": "sap73-1",
+      "hex": "#c3a68a",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-sap73", "uniform"],
+        "country": ["za"]
+      },
+      "note": "地色。最大面積。桃色寄り",
+      "noteEn": "Ground color and the largest area, slightly pinkish",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 4 --median=5 --chroma=3 --core --max-edge=600)。参照は Camopedia「Sap6.jpg」(https://www.camopedia.org/images/0/0f/Sap6.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "sap73-redbrown",
+      "name": "南アフリカ警察 2nd レッドブラウン",
+      "nameEn": "South African Police 2nd Red Brown",
+      "std": "南アフリカ警察 2nd (実測)",
+      "stdEn": "South African Police 2nd (measured)",
+      "code": "sap73-2",
+      "hex": "#95675f",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-sap73", "uniform"],
+        "country": ["za"]
+      },
+      "note": "角の尖った破片",
+      "noteEn": "Sharp-cornered shards",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 4 --median=5 --chroma=3 --core --max-edge=600)。参照は Camopedia「Sap6.jpg」(https://www.camopedia.org/images/0/0f/Sap6.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "sap73-green",
+      "name": "南アフリカ警察 2nd グリーン",
+      "nameEn": "South African Police 2nd Green",
+      "std": "南アフリカ警察 2nd (実測)",
+      "stdEn": "South African Police 2nd (measured)",
+      "code": "sap73-3",
+      "hex": "#6f7e4e",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-sap73", "uniform"],
+        "country": ["za"]
+      },
+      "note": "葉の束と点の飛沫",
+      "noteEn": "Leaf sheaves and stippling",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 4 --median=5 --chroma=3 --core --max-edge=600)。参照は Camopedia「Sap6.jpg」(https://www.camopedia.org/images/0/0f/Sap6.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "sap73-overlap",
+      "name": "南アフリカ警察 2nd ダークオリーブブラウン",
+      "nameEn": "South African Police 2nd Dark Olive Brown",
+      "std": "南アフリカ警察 2nd (実測)",
+      "stdEn": "South African Police 2nd (measured)",
+      "code": "sap73-4",
+      "hex": "#695948",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-sap73", "uniform"],
+        "country": ["za"]
+      },
+      "note": "グリーンとレッドブラウンの重なり",
+      "noteEn": "Overlap of the green and the red brown",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 3 --median=5 --chroma=3 --core=2 --max-edge=600 --crop=480,500,120,60)。参照は Camopedia「Sap6.jpg」(https://www.camopedia.org/images/0/0f/Sap6.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

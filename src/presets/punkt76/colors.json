@@ -1,0 +1,95 @@
+{
+  "uses": {
+    "camo-punkt76": {
+      "ja": "プンクトムスター",
+      "en": "Punktmuster"
+    }
+  },
+  "colors": [
+    {
+      "id": "punkt76-yellowgreen",
+      "name": "プンクトムスター イエローグリーン",
+      "nameEn": "Punktmuster Yellow Green",
+      "std": "プンクトムスター (実測)",
+      "stdEn": "Punktmuster (measured)",
+      "code": "punkt76-1",
+      "hex": "#beb969",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-punkt76", "uniform"],
+        "country": ["de"]
+      },
+      "note": "最も明るい面。暗い面へ散る粒が目立つ",
+      "noteEn": "Brightest areas. Its specks stand out on the dark areas",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 5 --median=5 --chroma=4 --core --max-edge=600)。参照は Camopedia「Germany21.jpg」(https://www.camopedia.org/images/8/87/Germany21.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "punkt76-darkbluegreen",
+      "name": "プンクトムスター ダークブルーグリーン",
+      "nameEn": "Punktmuster Dark Blue Green",
+      "std": "プンクトムスター (実測)",
+      "stdEn": "Punktmuster (measured)",
+      "code": "punkt76-2",
+      "hex": "#536364",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-punkt76", "uniform"],
+        "country": ["de"]
+      },
+      "note": "最大面積。ほかの面の間をつなぐ、青みの暗い緑",
+      "noteEn": "Largest area. A bluish dark green that links the other areas",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 5 --median=5 --chroma=4 --core --max-edge=600)。参照は Camopedia「Germany21.jpg」(https://www.camopedia.org/images/8/87/Germany21.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "punkt76-redbrown",
+      "name": "プンクトムスター レッドブラウン",
+      "nameEn": "Punktmuster Red Brown",
+      "std": "プンクトムスター (実測)",
+      "stdEn": "Punktmuster (measured)",
+      "code": "punkt76-3",
+      "hex": "#93624d",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-punkt76", "uniform"],
+        "country": ["de"]
+      },
+      "note": "赤みの茶の面と粒",
+      "noteEn": "Reddish brown areas and specks",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 5 --median=5 --chroma=4 --core --max-edge=600)。参照は Camopedia「Germany21.jpg」(https://www.camopedia.org/images/8/87/Germany21.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "punkt76-olivebrown",
+      "name": "プンクトムスター オリーブブラウン",
+      "nameEn": "Punktmuster Olive Brown",
+      "std": "プンクトムスター (実測)",
+      "stdEn": "Punktmuster (measured)",
+      "code": "punkt76-4",
+      "hex": "#83764f",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-punkt76", "uniform"],
+        "country": ["de"]
+      },
+      "note": "くすんだ茶オリーブの面と粒",
+      "noteEn": "Muted olive brown areas and specks",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 1 --median=5 --chroma=4 --core --max-edge=600 --crop=90,150,100,35。5 色の一括抽出では隣の茶と 1 色にまとまるため、面の内部だけを測った)。参照は Camopedia「Germany21.jpg」(https://www.camopedia.org/images/8/87/Germany21.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "punkt76-paletan",
+      "name": "プンクトムスター ペールタン",
+      "nameEn": "Punktmuster Pale Tan",
+      "std": "プンクトムスター (実測)",
+      "stdEn": "Punktmuster (measured)",
+      "code": "punkt76-5",
+      "hex": "#b1a071",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-punkt76", "uniform"],
+        "country": ["de"]
+      },
+      "note": "小さめの面になる淡い茶。写真の中で明るさのばらつきが大きい",
+      "noteEn": "Pale tan in smaller areas. Its brightness varies widely within the photo",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 1 --median=5 --chroma=4 --core --max-edge=600 --crop=430,15,50,35。5 色の一括抽出では隣の茶と 1 色にまとまるため、面の内部だけを測った)。参照は Camopedia「Germany21.jpg」(https://www.camopedia.org/images/8/87/Germany21.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

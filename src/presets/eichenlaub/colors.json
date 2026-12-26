@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-eichenlaub": {
+      "ja": "アイヒェンラウプムスター (ドイツ)",
+      "en": "Eichenlaubmuster (Germany)"
+    }
+  },
+  "colors": [
+    {
+      "id": "eichenlaub-brown",
+      "name": "アイヒェンラウプムスター ブラウン",
+      "nameEn": "Eichenlaubmuster Brown",
+      "std": "アイヒェンラウプムスター (実測)",
+      "stdEn": "Eichenlaubmuster (measured)",
+      "code": "eichenlaub-1",
+      "hex": "#725940",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-eichenlaub", "uniform"],
+        "country": ["de"]
+      },
+      "note": "地の色。最大面積",
+      "noteEn": "Ground color. Largest area",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=316 --median=3 --core=1 (境目の混色 1 色は除く)。参照は図案のタイル画像 (出典・権利表記とも不明) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "eichenlaub-dark-green",
+      "name": "アイヒェンラウプムスター ダークグリーン",
+      "nameEn": "Eichenlaubmuster Dark Green",
+      "std": "アイヒェンラウプムスター (実測)",
+      "stdEn": "Eichenlaubmuster (measured)",
+      "code": "eichenlaub-2",
+      "hex": "#494c2b",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-eichenlaub", "uniform"],
+        "country": ["de"]
+      },
+      "note": "塊の下の面と、緑の斑を囲む輪",
+      "noteEn": "Areas beneath the patches and rings around the green spots",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=316 --median=3 --core=1 (境目の混色 1 色は除く)。参照は図案のタイル画像 (出典・権利表記とも不明) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "eichenlaub-black-green",
+      "name": "アイヒェンラウプムスター ブラックグリーン",
+      "nameEn": "Eichenlaubmuster Black Green",
+      "std": "アイヒェンラウプムスター (実測)",
+      "stdEn": "Eichenlaubmuster (measured)",
+      "code": "eichenlaub-3",
+      "hex": "#2c2e1e",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-eichenlaub", "uniform"],
+        "country": ["de"]
+      },
+      "note": "塊の下の面と、散らばる斑",
+      "noteEn": "Areas beneath the patches and scattered spots",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=316 --median=3 --core=1 (境目の混色 1 色は除く)。参照は図案のタイル画像 (出典・権利表記とも不明) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "eichenlaub-green",
+      "name": "アイヒェンラウプムスター グリーン",
+      "nameEn": "Eichenlaubmuster Green",
+      "std": "アイヒェンラウプムスター (実測)",
+      "stdEn": "Eichenlaubmuster (measured)",
+      "code": "eichenlaub-4",
+      "hex": "#666e3c",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-eichenlaub", "uniform"],
+        "country": ["de"]
+      },
+      "note": "樫の葉のような塊と、小さな斑",
+      "noteEn": "Oak-leaf-like patches and small spots",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=316 --median=3 --core=1 (境目の混色 1 色は除く)。参照は図案のタイル画像 (出典・権利表記とも不明) で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

@@ -4842,6 +4842,28 @@ const INK = {
     for(let i=-2;i<=2;i++) out.push([ox + i/2*e*Math.cos(an), oy + i/2*e*Math.sin(an), R*(1-q*i*i), 1.25]);
     return out;
   },
+  // 豆・瓢箪形の芋虫 (AMCU 系): 大きさの違う丸いこぶを、半分ほど重ねながら曲がった線に沿って並べる。端も丸いまま残る。
+  // brush は両端が細り、row は点が離れて等間隔の点線に見える。
+  // k: こぶの数、angle: 並ぶ向きの範囲、bend: こぶごとに曲がる角度の最大、tail: 片端から細い尾が立ち上がる確率
+  bean(r, L){
+    const n = L.k[0] + Math.floor(r()*(L.k[1]-L.k[0]+1)), th = randRange(r, L.r[0], L.r[1]), pts = [], rad = [], out = [];
+    let a = randRange(r, L.angle[0], L.angle[1]), x = 0, y = 0;
+    for(let i=0;i<n;i++){
+      const R = th*randRange(r, .72, 1.2);
+      if(i){ const d = (rad[i-1]+R)*randRange(r, .5, .82); a += randRange(r, -L.bend, L.bend); x += Math.cos(a)*d; y += Math.sin(a)*d; }
+      pts.push([x, y]); rad.push(R);
+    }
+    const cx = x/2, cy = y/2;
+    for(const q of pts){ q[0] -= cx; q[1] -= cy; }
+    pts.forEach((q, i) => out.push([q[0], q[1], rad[i], 1.15]));
+    if(n > 1) inkLine(pts, rad.map(R => R*.72), out);   // こぶの間のくびれを浅くする
+    if(r() < (L.tail ?? 0)){
+      const q = r() < .5 ? pts[0] : pts[n-1], s = q === pts[0] ? -1 : 1, l = th*randRange(r, 2.2, 4.2), up = randRange(r, -1.5, -.9);
+      const m = [q[0] + s*th*.7, q[1] + Math.sin(up)*l*.45];
+      inkLine([q, m, [m[0] + s*Math.cos(up)*l*.4, m[1] + Math.sin(up)*l*.6]], [th*.6, th*.42, th*.34], out);
+    }
+    return out;
+  },
   // 横に 3〜4 個並ぶ点
   row(r, L){
     const out = [], n = 3 + ((r()*2)|0);

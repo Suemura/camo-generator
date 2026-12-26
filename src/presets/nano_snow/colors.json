@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-nano_snow": {
+      "ja": "Nano 雪上型 (トルコ)",
+      "en": "Nano Snow (Turkey)"
+    }
+  },
+  "colors": [
+    {
+      "id": "nano_snow-white",
+      "name": "Nano 雪上型 ホワイト",
+      "nameEn": "Nano Snow White",
+      "std": "Nano 雪上型 (実測)",
+      "stdEn": "Nano Snow (measured)",
+      "code": "nano_snow-1",
+      "hex": "#d5d2dd",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-nano_snow", "uniform"],
+        "country": ["tr"]
+      },
+      "note": "地の色。横長の島に分かれる",
+      "noteEn": "Ground color, split into horizontal islands",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/nano_snow.jpg 4 --max-edge=600 --core=2 --median=3)。参照は Camopedia「Turkey」の布地写真 (https://www.camopedia.org/images/4/4f/Turkey17.jpg、権利表記なし) で、測色値ではない。白がわずかに青紫へ寄る写真で、補正はしていない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "nano_snow-lightgrey",
+      "name": "Nano 雪上型 ライトグレー",
+      "nameEn": "Nano Snow Light Grey",
+      "std": "Nano 雪上型 (実測)",
+      "stdEn": "Nano Snow (measured)",
+      "code": "nano_snow-2",
+      "hex": "#a4a5b5",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-nano_snow", "uniform"],
+        "country": ["tr"]
+      },
+      "note": "白い島と濃い灰の間をつなぐ版",
+      "noteEn": "Connects the white islands and the dark grey shapes",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/nano_snow.jpg 4 --max-edge=600 --core=2 --median=3)。参照は Camopedia「Turkey」の布地写真 (https://www.camopedia.org/images/4/4f/Turkey17.jpg、権利表記なし) で、測色値ではない。白がわずかに青紫へ寄る写真で、補正はしていない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "nano_snow-darkgrey",
+      "name": "Nano 雪上型 ダークグレー",
+      "nameEn": "Nano Snow Dark Grey",
+      "std": "Nano 雪上型 (実測)",
+      "stdEn": "Nano Snow (measured)",
+      "code": "nano_snow-3",
+      "hex": "#82879b",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-nano_snow", "uniform"],
+        "country": ["tr"]
+      },
+      "note": "横長の塊。縁に丸い突起が並ぶ",
+      "noteEn": "Horizontal shapes with rounded bumps along the edges",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/nano_snow.jpg 4 --max-edge=600 --core=2 --median=3)。参照は Camopedia「Turkey」の布地写真 (https://www.camopedia.org/images/4/4f/Turkey17.jpg、権利表記なし) で、測色値ではない。白がわずかに青紫へ寄る写真で、補正はしていない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "nano_snow-brown",
+      "name": "Nano 雪上型 ブラウン",
+      "nameEn": "Nano Snow Brown",
+      "std": "Nano 雪上型 (実測)",
+      "stdEn": "Nano Snow (measured)",
+      "code": "nano_snow-4",
+      "hex": "#6e4838",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-nano_snow", "uniform"],
+        "country": ["tr"]
+      },
+      "note": "最も暗い版。横に連なる帯の中で粒に崩れる",
+      "noteEn": "Darkest color, breaking into grains within horizontal bands",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/nano_snow.jpg 4 --max-edge=600 --core=2 --median=3)。参照は Camopedia「Turkey」の布地写真 (https://www.camopedia.org/images/4/4f/Turkey17.jpg、権利表記なし) で、測色値ではない。白がわずかに青紫へ寄る写真で、補正はしていない。画像はリポジトリに含めない"
+    }
+  ]
+}

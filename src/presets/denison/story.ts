@@ -3,8 +3,8 @@ import { camopedia, wikipedia } from "../_shared/sources";
 
 export default {
   summary: {
-    ja: "1941 年末に英国の空挺部隊向けに作られたスモックの迷彩。初期のものは、染料を太い刷毛で手描きしていた。1970 年代に DPM 柄のスモックに替わるまで使われた。",
-    en: "The camouflage of the smock made for British airborne troops in late 1941. Early examples were painted by hand with broad brushes. It stayed in use until DPM smocks replaced it in the 1970s.",
+    ja: "英国の空挺部隊向けのスモックに使われた筆跡迷彩。導入は 1941 年末とも 1942 年ともいわれる。初期のものは、染料を太い刷毛で手描きしたとされる。1970 年代に DPM 柄のスモックへ替わるまで使われた。",
+    en: "A brushstroke camouflage used on the smock of British airborne troops, dated by different sources to late 1941 or 1942. Early examples are said to have been painted by hand with broad brushes. DPM smocks replaced it in the 1970s.",
   },
   trivia: {
     ja: "名前の由来とされるデニソン少佐については、当時の資料で裏付けが見つかっていない。",

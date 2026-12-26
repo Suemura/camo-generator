@@ -19,7 +19,8 @@ export default {
       {ink:'swipe', n:1.7, len:[420,680], wide:[130,220], angle:[.3,.9], bend:[.15,.5], r:[3.6,4.6], pitch:1.7, even:.45, fray:[.3,.75], loose:.35, gap:640, tries:24}]},
     {color:2, ripple:0, round:.4, cover:.33, resize:[.4,1.25], hair:true, fine:4, vein:{color:0}, draw:[
       {ink:'swipe', n:2.6, len:[520,860], wide:[150,250], angle:[-.9,.7], bend:[.15,.6], r:[4,5], even:.45, fray:[.12,.6], loose:.25, gash:14, gap:560, tries:24}]},
-    {color:2, ripple:4, round:3, cover:.07, resize:[.5,1.25], draw:[
-      {ink:'petal', n:1.2, len:[260,460], r:[55,95], angle:[-1.7,-.8], end:[.4,.8], point:.5, bow:.14, gap:700, tries:24}]},
+    // 短く払った筆跡。端まで毛の筋が残る
+    {color:2, ripple:0, round:.4, cover:.07, resize:[.4,1.25], hair:true, fine:4, draw:[
+      {ink:'swipe', n:1.5, len:[260,440], wide:[110,190], angle:[-1.8,-1], bend:[.1,.5], r:[4,5], even:.45, fray:[.1,.45], loose:.2, gap:640, tries:24}]},
   ],
 };

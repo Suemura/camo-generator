@@ -1,0 +1,61 @@
+{
+  "uses": {
+    "camo-palmenmuster": {
+      "ja": "パルメンムスター (ドイツ)",
+      "en": "Palmenmuster (Germany)"
+    }
+  },
+  "colors": [
+    {
+      "id": "palmenmuster-dark-green",
+      "name": "パルメンムスター ダークグリーン",
+      "nameEn": "Palmenmuster Dark Green",
+      "std": "パルメンムスター (実測)",
+      "stdEn": "Palmenmuster (measured)",
+      "code": "palmenmuster-1",
+      "hex": "#3f4a36",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-palmenmuster", "uniform"],
+        "country": ["de"]
+      },
+      "note": "地の色と、粒・葉の色",
+      "noteEn": "Ground color, also the specks and drawn leaves",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=3 --max-edge=555 --median=3 --core=2 --chroma=4。参照は Camopedia「Germany - pre-1945」(https://www.camopedia.org/index.php/Germany_-_pre-1945) の布地写真 Palmenmuster1.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "palmenmuster-orange-brown",
+      "name": "パルメンムスター オレンジブラウン",
+      "nameEn": "Palmenmuster Orange Brown",
+      "std": "パルメンムスター (実測)",
+      "stdEn": "Palmenmuster (measured)",
+      "code": "palmenmuster-2",
+      "hex": "#8c7b40",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-palmenmuster", "uniform"],
+        "country": ["de"]
+      },
+      "note": "縁のほつれた横長の塊",
+      "noteEn": "Horizontal masses with frayed edges",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=3 --max-edge=555 --median=3 --core=2 --chroma=4。参照は Camopedia「Germany - pre-1945」(https://www.camopedia.org/index.php/Germany_-_pre-1945) の布地写真 Palmenmuster1.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "palmenmuster-light-green",
+      "name": "パルメンムスター ライトグリーン",
+      "nameEn": "Palmenmuster Light Green",
+      "std": "パルメンムスター (実測)",
+      "stdEn": "Palmenmuster (measured)",
+      "code": "palmenmuster-3",
+      "hex": "#8b985f",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-palmenmuster", "uniform"],
+        "country": ["de"]
+      },
+      "note": "縁のほつれた塊と、片側が波打つ土手",
+      "noteEn": "Frayed masses and one-sided scalloped banks",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=3 --max-edge=555 --median=3 --core=2 --chroma=4。参照は Camopedia「Germany - pre-1945」(https://www.camopedia.org/index.php/Germany_-_pre-1945) の布地写真 Palmenmuster1.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

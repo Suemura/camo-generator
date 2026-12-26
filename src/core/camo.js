@@ -5396,6 +5396,48 @@ const INK = {
     }
     return out;
   },
+  // 低い土手 (椰子の葉迷彩系の黄緑): 横に並ぶ円の列で、上下どちらか片側だけが丸いこぶに波打ち、反対側はほぼ平ら
+  bank(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), out = [], sl = randRange(r, -.12, .12), up = r()<.5 ? -1 : 1;
+    for(let x=0;x<len;){
+      const env = Math.sin(Math.PI*(.12 + .76*x/len)), R = th*env*randRange(r, .6, 1.25);
+      out.push([x-len/2, x*sl - up*R*.45, R, 1.1], [x-len/2, x*sl + up*th*.1, th*env*.6, 1.6]);
+      x += R*randRange(r, .9, 1.4);
+    }
+    return out;
+  },
+  // 葉の束 (椰子の葉迷彩系): 縁が丸く波打つ雲形の塊を 1〜数個つなぎ、その中の何点かから笹の葉を放射状に出す。
+  // hubs: 塊の数、R: 塊 1 つの半径、cores: 1 つの塊で葉の出る点の数、leaves: 1 点から出る葉の数、long: 葉の長さ (R 比)、blade: 葉の半幅、tilt: 塊の並ぶ向きの範囲。
+  // 葉は shape.vein に入れ、版の vein が別の色で刷る
+  frond(r, L){
+    const n = L.hubs[0] + Math.floor(r()*(L.hubs[1]-L.hubs[0]+1)), out = [], vein = [], tilt = randRange(r, L.tilt[0], L.tilt[1]);
+    let x = 0, y = 0;
+    const hub = Array.from({length: n}, (_, i) => {
+      const R = randRange(r, L.R[0], L.R[1]);
+      if(i){ const a = tilt + randRange(r, -.35, .35); x += Math.cos(a)*R*1.3; y += Math.sin(a)*R*1.3; }
+      return [x, y, R];
+    });
+    for(const q of hub){ q[0] -= x/2; q[1] -= y/2; }
+    for(const [cx, cy, R] of hub){
+      out.push([cx, cy, R*.8, 1.1]);
+      const m = 9 + Math.floor(r()*4), p = r()*6.28;
+      for(let k=0;k<m;k++){ const a = p + (k + randRange(r, -.2, .2))/m*2*Math.PI, s = R*randRange(r, .24, .34); out.push([cx + Math.cos(a)*(R-s)*1.1, cy + Math.sin(a)*(R-s), s, 1]); }
+      // 葉の出る点は 1 つの塊に複数置き、中心から外す。中心の 1 点から出すと花か車輪に見える
+      const c = L.cores[0] + Math.floor(r()*(L.cores[1]-L.cores[0]+1)), p1 = r()*6.28;
+      for(let q=0;q<c;q++){
+        const o = p1 + (q + randRange(r, -.15, .15))/c*2*Math.PI, ox = cx + Math.cos(o)*R*.44, oy = cy + Math.sin(o)*R*.44, p2 = r()*6.28;
+        const k1 = L.leaves[0] + Math.floor(r()*(L.leaves[1]-L.leaves[0]+1));
+        for(let k=0;k<k1;k++){
+          const a = p2 + (k + randRange(r, -.42, .42))/k1*2*Math.PI, from = R*randRange(r, .03, .12), to = from + R*randRange(r, L.long[0], L.long[1])*(1 - .3*Math.cos(a-o));
+          const w = randRange(r, L.blade[0], L.blade[1]), bend = randRange(r, -.25, .25), pts = [], rad = [];
+          for(let i=0;i<=6;i++){ const v = i/6, d = from + (to-from)*v, b = a + bend*v; pts.push([ox + Math.cos(b)*d*1.05, oy + Math.sin(b)*d]); rad.push(Math.max(.8, w*Math.pow(Math.sin(Math.PI*(.06 + .9*v)), .8))); }
+          inkLine(pts, rad, vein);
+        }
+      }
+    }
+    out.vein = vein;
+    return out;
+  },
   // 小枝 (ワインリーフ系): 折れながら伸びる枝から、左右交互に細い枝が斜め前へ出る。根元が太く、先は細く尖る
   twig(r, L){
     const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), n = 5, a0 = r()*Math.PI*2, out = [];

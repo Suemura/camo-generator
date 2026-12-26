@@ -2,7 +2,7 @@
 // 識別点と再現:
 //   - 縁が丸く波打つ大きな塊の中に、笹の葉が放射状に重なる束が離れて置かれる → frond (葉は vein で暗緑に刷る)
 //   - 橙茶と黄緑の横長の塊は、縁が細く尖った毛にほつれ、互いに差し込む → flame を細かく短くする。黄緑の一部は毛が無く、片側だけが丸く波打つ → bank
-//   - 暗緑の小さな楕円と、横長の短い毛が群れて散る → 小さな dot と leaf を粗密の場に乗せる
+//   - 暗緑の小さな楕円と、横長の短い毛が群れて散る → 大小の混ざる spray と、dot・leaf を粗密の場に乗せる
 // 縁の毛。saegezahn76 の炎より細く短く、ほとんど曲げない
 const HAIR = {len:[8,40], pitch:[8,15], width:[6,11], curl:.2, notch:.9, fork:.1};
 
@@ -22,11 +22,12 @@ export default {
     {color:1, ripple:1, round:0, draw:[{ink:'leaf', n:50, len:[16,46], r:[4,8], gap:50, tries:8, clump:-.8}]},
     {color:2, ripple:1, round:0, draw:[{ink:'leaf', n:34, len:[16,44], r:[4,8], gap:50, tries:8, clump:-.4}]},
     {color:0, ripple:3, round:0, draw:[
-      {ink:'dot', n:170, r:[6,12], gap:36, tries:8, clump:1.8},
-      {ink:'leaf', n:130, len:[18,46], r:[5,9], gap:34, tries:8, clump:1.8}]},
+      {ink:'spray', n:15, n0:[10,26], len:[110,240], wide:[50,120], r:[4,12], gap:150, tries:12, clump:1},
+      {ink:'dot', n:40, r:[5,14], gap:60, tries:8, clump:1.8},
+      {ink:'leaf', n:120, len:[14,50], r:[4,9], gap:34, tries:8, clump:1.8}]},
     {color:1, ripple:0, round:2, cover:.085, resize:[.6,1.25,.03], bare:{w:10, vary:8, shift:[2,2]}, vein:{color:0}, draw:[
-      {ink:'frond', n:1.2, hubs:[2,2], R:[76,98], leaves:[13,18], blade:[4.5,8], tilt:[-.6,0], gap:600, tries:30}]},
+      {ink:'frond', n:1.2, hubs:[2,2], R:[80,100], cores:[2,3], leaves:[8,12], long:[.35,.75], blade:[4,7.5], tilt:[-.6,0], gap:600, tries:30}]},
     {color:2, ripple:0, round:2, cover:.065, resize:[.6,1.25,.03], vein:{color:0}, draw:[
-      {ink:'frond', n:1.2, hubs:[1,2], R:[76,98], leaves:[13,18], blade:[4.5,8], tilt:[-.6,0], gap:600, tries:60, beside:6, lap:.35}]},
+      {ink:'frond', n:1.2, hubs:[1,2], R:[80,100], cores:[2,3], leaves:[8,12], long:[.35,.75], blade:[4,7.5], tilt:[-.6,0], gap:600, tries:60, beside:6, lap:.35}]},
   ],
 };

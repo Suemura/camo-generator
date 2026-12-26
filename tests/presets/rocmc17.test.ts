@@ -34,13 +34,23 @@ describe("rocmc17 の面積比", () => {
 describe("rocmc17 の線", () => {
   const LINE = 3;
 
-  // 線は 1 セルより細くならないので、行を縮尺どおりに詰めると高い倍率で線の色が画面を埋める
-  it.each([0.7, 1, 2, 5, 10])("×%f: 線の色が消えも埋めもしない (6 シード)", (scale) => {
-    for (let seed = 1; seed <= 6; seed++) {
-      const s = share(generate(KEY, 512, 512, seed, scale).index, LINE);
-      expect(s, `seed ${seed}`).toBeGreaterThan(0.06);
-      expect(s, `seed ${seed}`).toBeLessThan(0.25);
-    }
+  // 線は 1 セルより細くならないので、行を縮尺どおりに詰めると、高い倍率では線の色が画面を埋め、低い倍率ではほとんど消える
+  it.each([0.4, 0.7, 1, 2, 5, 10])("×%f: 線の色が消えも埋めもしない (6 シードの平均)", (scale) => {
+    // 低い倍率では線が数本しか入らず、1 シードの値は大きく振れる
+    let sum = 0;
+    for (let seed = 1; seed <= 6; seed++)
+      sum += share(generate(KEY, 512, 512, seed, scale).index, LINE);
+    expect(sum / 6).toBeGreaterThan(0.07);
+    expect(sum / 6).toBeLessThan(0.2);
+  });
+
+  it("タイルにしないときも、線が左右に偏らない", () => {
+    const bins = new Array(8).fill(0);
+    for (let seed = 1; seed <= 16; seed++)
+      generate(KEY, 512, 512, seed, 1, { tileable: false }).index.forEach((v, i) => {
+        bins[(i % 512) >> 6] += +(v === LINE);
+      });
+    expect(Math.min(...bins) / Math.max(...bins)).toBeGreaterThan(0.75);
   });
 
   it("線は横へ走る: 横に続くセルの長さが、縦の 2 倍以上ある", () => {

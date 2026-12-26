@@ -5,7 +5,7 @@ export { PRESETS, type PresetKey } from "../presets/generated/presets.js";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "dots" | "shards" | "cells" | "rosettes" | "rain" | "grid" | "worm" | "layered" | "vine" | "branch" | "sheaf" | "drip" | "mottle" | "flakes" | "burst";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "dots" | "shards" | "cells" | "rosettes" | "rain" | "grid" | "worm" | "layered" | "vine" | "branch" | "sheaf" | "drip" | "mottle" | "flakes" | "scales" | "burst";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;
@@ -28,7 +28,7 @@ export interface GenResult {
   h: number;
   /**
    * 色インデックス。形状と色を分離するための正本。0..n-1 (n = colors.length) は色そのもの。
-   * kind: "layered" (flat 指定を除く) だけは n 以上も使い、2 色の中間を表す (blendIndex、復号は toRGBA)
+   * kind: "layered" (flat 指定を除く) と "scales" だけは n 以上も使い、2 色の中間を表す (blendIndex、復号は toRGBA)
    */
   index: Uint8Array;
   /** セルグリッド系 (クラスタ成長 / 格子) のみ: セルグリッド (SVG 出力用) */

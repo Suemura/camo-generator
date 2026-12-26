@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-sg_pixel09": {
+      "ja": "SAF ピクセル (シンガポール)",
+      "en": "SAF Pixelised (Singapore)"
+    }
+  },
+  "colors": [
+    {
+      "id": "sg-pixel09-tan",
+      "name": "シンガポール軍 タン",
+      "nameEn": "SAF Tan",
+      "std": "シンガポール軍 (実測)",
+      "stdEn": "SAF (measured)",
+      "code": "sg_pixel09-1",
+      "hex": "#c6bf9b",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-sg_pixel09", "uniform"],
+        "country": ["sg"]
+      },
+      "note": "地の色。最大面積",
+      "noteEn": "Ground color. Largest area",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --max-edge=600 --median=5 --chroma=2 --core=2 --crop=0,330,600,270。参照は Camopedia「Singapore」(https://www.camopedia.org/index.php/Singapore) の布地写真 Singapore5.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "sg-pixel09-blue-green",
+      "name": "シンガポール軍 ブルーグリーン",
+      "nameEn": "SAF Blue Green",
+      "std": "シンガポール軍 (実測)",
+      "stdEn": "SAF (measured)",
+      "code": "sg_pixel09-2",
+      "hex": "#88b09a",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-sg_pixel09", "uniform"],
+        "country": ["sg"]
+      },
+      "note": "地と入り組む大きな塊",
+      "noteEn": "Large clusters interlocking with the ground",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --max-edge=600 --median=5 --chroma=2 --core=2 --crop=0,330,600,270。参照は Camopedia「Singapore」(https://www.camopedia.org/index.php/Singapore) の布地写真 Singapore5.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "sg-pixel09-black",
+      "name": "シンガポール軍 ブラック",
+      "nameEn": "SAF Black",
+      "std": "シンガポール軍 (実測)",
+      "stdEn": "SAF (measured)",
+      "code": "sg_pixel09-3",
+      "hex": "#657273",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-sg_pixel09", "uniform"],
+        "country": ["sg"]
+      },
+      "note": "枝分かれした塊と粒。布では灰色がかって見える",
+      "noteEn": "Branching clusters and specks. Looks greyish on the cloth",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --max-edge=600 --median=5 --chroma=2 --core=2 --crop=0,330,600,270。参照は Camopedia「Singapore」(https://www.camopedia.org/index.php/Singapore) の布地写真 Singapore5.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "sg-pixel09-yellow-green",
+      "name": "シンガポール軍 イエローグリーン",
+      "nameEn": "SAF Yellow Green",
+      "std": "シンガポール軍 (実測)",
+      "stdEn": "SAF (measured)",
+      "code": "sg_pixel09-4",
+      "hex": "#c3ddb9",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-sg_pixel09", "uniform"],
+        "country": ["sg"]
+      },
+      "note": "緑のそばの小さな群れ。面積は最小",
+      "noteEn": "Small clusters near the green. Smallest area",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --max-edge=600 --median=5 --chroma=2 --core=2 --crop=0,330,600,270。参照は Camopedia「Singapore」(https://www.camopedia.org/index.php/Singapore) の布地写真 Singapore5.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

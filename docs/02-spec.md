@@ -111,7 +111,7 @@ GitHub Issues が正本。実装済み / 未着手の状態はここに写さな
 - **画像からパレット抽出 モーダル**: 画像プレビュー、抽出色 k 個（k = スロット数）、スロットへの対応をドラッグで並べ替え、適用
 - ~~実物比較モード~~: #22 で廃止。実物との比較は開発時に `node tools/render.mjs --compare`（`refs/` の画像と左右並べた PNG）で行う。権利上再配布できない参照画像も `refs/private/`（gitignore、push 防止 4 層）に置けば同じループで使える
 - **タイル表示**: 同じ出力を小さく敷き詰めて表示。A6 の境界検証をユーザーにも開放する
-- **3D モード**: three.js を選択時のみ動的 import。シームレスプレビューを CanvasTexture にして、ジャケット / ヘルメット / バックパック / 布 / 球のモデル（mm 単位シーン）に貼る。モデルは `tools/3d` で生成した GLB。布の UV は生地の実寸に対応し、縫い目で柄がずれるのは仕様どおり。背景は 3 種（スタジオ / 森 / 砂漠）を切り替えられる。スタジオはコードで描き、森と砂漠は CC0 の全周写真を `tools/3d/stages.mjs` で加工したもので、写真の地面を床に投影してモデルを置く。3D では形を変えずに輪郭の段差だけを整えて 2 倍に拡大する（高解像度で生成し直すと配置まで変わる柄があるため）。PNG 保存（長辺 2400px）、自動回転（操作で停止、`prefers-reduced-motion` で初期オフ）、視点リセットを持つ。実寸モード使用時は、模様の物理サイズからリピート数を算出して表示（刷り文字の「REPEAT W×H MM」）。px モードでは長辺 300mm を仮定。パレット変更は再生成せず CanvasTexture を再アップロード。WebGL 非対応時はフォールバック文言を表示
+- **3D モード**: three.js を選択時のみ動的 import。シームレスプレビューを CanvasTexture にして、ジャケット / 装備 / ヘルメット / バックパック / 布 / 球のモデル（mm 単位シーン）に貼る。「装備」は近年の歩兵装備（コンバットシャツ・パンツ、プレートキャリア、ハイカットヘルメットなど）を着けた全身マネキンで、上下の形は Crye Precision G3 を手本にする（製品名・ロゴは画面に出さない）。胴のニット・面ファスナー・膝当て・手袋・靴・テープ類は迷彩にせず柄の平均色に合わせる。容量が大きいので gzip した GLB（`.glbz`）で置き、読むときに展開する。全身では細部が小さいので、ポインターの位置へ寄り、寄っている間だけ注視点を動かせる（右ドラッグ / 2 本指）。モデルは `tools/3d` で生成した GLB。布の UV は生地の実寸に対応し、縫い目で柄がずれるのは仕様どおり。背景は 3 種（スタジオ / 森 / 砂漠）を切り替えられる。スタジオはコードで描き、森と砂漠は CC0 の全周写真を `tools/3d/stages.mjs` で加工したもので、写真の地面を床に投影してモデルを置く。3D では形を変えずに輪郭の段差だけを整えて 2 倍に拡大する（高解像度で生成し直すと配置まで変わる柄があるため）。PNG 保存（長辺 2400px）、自動回転（操作で停止、`prefers-reduced-motion` で初期オフ）、視点リセットを持つ。実寸モード使用時は、模様の物理サイズからリピート数を算出して表示（刷り文字の「REPEAT W×H MM」）。px モードでは長辺 300mm を仮定。パレット変更は再生成せず CanvasTexture を再アップロード。WebGL 非対応時はフォールバック文言を表示
 
 ### 2.6 状態と URL（A1）
 
@@ -266,7 +266,7 @@ src/
   styles/          tokens/ (§6), base/, ui.scss
   app/             App.tsx, About.tsx
 tools/             render.mjs (検証ハーネス、prototype から移動), gen-tokens.mjs, gen-src.mjs, 3d/ (3D モデルの Blender 生成と背景写真の加工)
-public/3d/         *.glb と {forest,desert}.{webp,hdr} (tools/3d 生成), fabric_normal.jpg, fabric_rough.jpg
+public/3d/         *.glb / *.glbz と {forest,desert}.{webp,hdr} (tools/3d 生成), fabric_normal.jpg, fabric_rough.jpg
 .agents/skills/design-system/SKILL.md  UI デザイン規約の正本
 AGENTS.md / .agents/                  共通規約・開発手順・役割
 .claude/ / .codex/                    製品固有の設定と読込入口

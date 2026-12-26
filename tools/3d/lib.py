@@ -2,8 +2,9 @@
 
 規約: 単位 m・Z up で組み、書き出し時に glTF の Y up へ変換する。
 UV は型紙上の実寸で「1.0 = 1m」。アプリ側はタイル実寸から repeat を決めるだけで柄が実寸になる。
-頂点色 = 焼き込み AO。マテリアル名 (camo / webbing / buckle / plastic / thread / lining / metal / hardware) をアプリ側で着色する。
+頂点色 = 焼き込み AO。マテリアル名 (camo / webbing / buckle / plastic / thread / lining / metal / hardware / knit / leather / mannequin / loop / rubber / lens) をアプリ側で着色する。
 """
+import gzip
 import json
 import struct
 
@@ -136,8 +137,9 @@ class Panel:
 class Build:
     """マテリアル別に三角形を溜め、AO を焼いて GLB に書く"""
 
-    def __init__(self):
-        self.parts = {}
+    def __init__(self, coarse=False):
+        """coarse: 縫い目の 1 針を平らな板にする (縫い目の多い全身モデルの容量対策)"""
+        self.parts, self.coarse = {}, coarse
 
     def add(self, mat, v, f, uv=None, n=None, occlude=True):
         v, f = np.asarray(v, float), np.asarray(f, int)
@@ -174,6 +176,11 @@ class Build:
         n /= np.linalg.norm(n, axis=1, keepdims=True)
         s = np.cross(b - a, n)
         s *= width / 2 / np.maximum(np.linalg.norm(s, axis=1, keepdims=True), 1e-9)
+        if self.coarse:
+            v = np.stack([a - s, a + s, b + s, b - s], 1) + n[:, None] * lift
+            f = (np.array([[0, 1, 2], [0, 2, 3]])[None] + np.arange(k)[:, None, None] * 4).reshape(-1, 3)
+            self.add("thread", v.reshape(-1, 3), f, None, np.repeat(n, 4, 0), occlude=False)
+            return
         e = (b - a) * 0.2
         v = np.stack([a - s, a + s, b + s, b - s, a + e + n * lift * 1.6, b - e + n * lift * 1.6], 1).reshape(-1, 3)
         o = np.arange(k)[:, None, None] * 6
@@ -221,6 +228,17 @@ class Build:
                 out.append(np.clip(a, 0, 1))
             self.ao[m] = out
 
+    def chunks(self):
+        """マテリアルごとの部品を、頂点番号が 16bit に収まる大きさに分ける (32bit だと索引の容量が倍になる)"""
+        for m, ps in self.parts.items():
+            a = k = 0
+            for i, p in enumerate(ps):
+                if k and k + len(p[0]) > 65535:
+                    yield m, ps[a:i], self.ao[m][a:i]
+                    a, k = i, 0
+                k += len(p[0])
+            yield m, ps[a:], self.ao[m][a:]
+
     def write(self, path):
         """KHR_mesh_quantization の GLB。位置 int16 / 法線 int8 / UV float32 / AO uint8"""
         allv = np.vstack([p[0] for ps in self.parts.values() for p in ps])
@@ -246,19 +264,19 @@ class Build:
 
         pad = lambda a: np.ascontiguousarray(np.hstack([a, np.zeros((len(a), 1), a.dtype)]))
         tris = 0
-        for m, ps in self.parts.items():
+        for m, ps, aos in self.chunks():
             o = np.r_[0, np.cumsum([len(p[0]) for p in ps])]
             v, n = R(np.vstack([p[0] for p in ps])), R(np.vstack([p[3] for p in ps]))
             f = np.vstack([p[1] + k for p, k in zip(ps, o)])
             uv = np.vstack([p[2] for p in ps]).astype("<f4")
-            ao = np.round(np.concatenate(self.ao[m]) * 255).astype("u1")
+            ao = np.round(np.concatenate(aos) * 255).astype("u1")
             tris += len(f)
             at = {
                 "POSITION": acc(pad(np.round((v - center) / scale * 32767).astype("<i2")), 5122, "VEC3", 34962, True, True),
                 "NORMAL": acc(pad(np.round(n * 127).astype("i1")), 5120, "VEC3", 34962, True),
                 "COLOR_0": acc(np.ascontiguousarray(np.stack([ao] * 3 + [np.full_like(ao, 255)], 1)), 5121, "VEC4", 34962, True),
             }
-            if m in ("camo", "webbing", "lining"):
+            if m in ("camo", "webbing", "lining", "knit", "loop"):
                 at["TEXCOORD_0"] = acc(uv, 5126, "VEC2", 34962)
             big = len(v) > 65535
             ix = acc(f.ravel().astype("<u4" if big else "<u2"), 5125 if big else 5123, "SCALAR", 34963)
@@ -279,9 +297,11 @@ class Build:
         }
         j = json.dumps(doc, separators=(",", ":")).encode()
         j += b" " * (-len(j) % 4)
+        glb = struct.pack("<4sIIII", b"glTF", 2, 28 + len(j) + len(blob), len(j), 0x4E4F534A) + j
+        glb += struct.pack("<II", len(blob), 0x004E4942) + blob
+        # .glbz: gzip した GLB。GLB は配信時に圧縮されないので、大きいモデルは先に縮めて読む側で展開する
         with open(path, "wb") as fp:
-            fp.write(struct.pack("<4sIIII", b"glTF", 2, 28 + len(j) + len(blob), len(j), 0x4E4F534A) + j)
-            fp.write(struct.pack("<II", len(blob), 0x004E4942) + blob)
+            fp.write(gzip.compress(glb, 9, mtime=0) if str(path).endswith(".glbz") else glb)
         print(f"{path}: {len(allv)} 頂点 / {tris} 三角形 / {(28 + len(j) + len(blob)) / 1024:.0f} KB")
 
 

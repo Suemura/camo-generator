@@ -971,6 +971,19 @@ export function genGrowth(w, h, seed, scale, P, opt={}){
   // 値の統合 (P.remap): 少ない色数で刷った派生 (EMR デザート) を元図案の版構成で成長させてから写す。
   // grid 側で写すので PNG と SVG が一致し、rng を消費しないため remap 無しの出力は変わらない
   if(P.remap) for(let i=0;i<grid.length;i++) grid[i] = P.remap[grid[i]];
+  // screen [[色], [色 a, 色 b, b の割合], ...] (PenCott 系): 成長させた値を「面の種類」とみなし、無地か、2 色を混ぜた網点に置き換える。
+  // 遠目には中間色、近くでは粒に見える。乱数で混ぜると塊とまばらな所ができて砂目になるので、ブルーノイズのしきい値で粒の間隔をそろえる
+  if(P.screen){
+    // blueNoise() には 0 のまま残る升があり、値の分布が均等でない。順位に直して、割合の指定どおりに混ざるようにする
+    // (blueNoise() 自体を直すと、階調に使っている既存の図案の絵が変わる)
+    const raw = blueNoise(), bn = new Float32Array(4096);
+    Array.from(raw.keys()).sort((p, q) => raw[p]-raw[q] || p-q).forEach((k, r) => { bn[k] = (r+.5)/4096; });
+    const ox = Math.floor(rng()*64), oy = Math.floor(rng()*64);
+    for(let y=0;y<gh;y++) for(let x=0;x<gw;x++){
+      const i = y*gw+x, [a, b, k] = P.screen[grid[i]];
+      grid[i] = b != null && bn[((y+oy)&63)*64 + ((x+ox)&63)] < k ? b : a;
+    }
+  }
   const index = new Uint8Array(w*h);
   for(let y=0;y<h;y++){
     const gy = wrap ? Math.min(gh-1, (y*gh/h)|0) : Math.min(gh-1, (y/ky/cellPx)|0);

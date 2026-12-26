@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-rocmc17": {
+      "ja": "デジタル虎斑 (台湾)",
+      "en": "Digital Tiger (Taiwan)"
+    }
+  },
+  "colors": [
+    {
+      "id": "rocmc17-dark-green",
+      "name": "海軍陸戦隊 デジタル虎斑 ダークグリーン",
+      "nameEn": "ROCMC Digital Tiger Dark Green",
+      "std": "海軍陸戦隊 デジタル虎斑 (実測)",
+      "stdEn": "ROCMC Digital Tiger (measured)",
+      "code": "rocmc17-1",
+      "hex": "#505e46",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-rocmc17", "uniform"],
+        "country": ["tw"]
+      },
+      "note": "地の色。最大面積",
+      "noteEn": "Ground color. Largest area",
+      "source": "app プリセット実測値 (preset.js)。布の拡大写真と制服の写真を同じ手順で測った平均 (手順は preset.js)。参照は Far East Tactical「ROC Equipment」(https://fareastmilsim.com/roc-equipment) と Camopedia「Taiwan」(https://www.camopedia.org/index.php/Taiwan) の写真 (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "rocmc17-dark-purple-grey",
+      "name": "海軍陸戦隊 デジタル虎斑 ダークパープルグレー",
+      "nameEn": "ROCMC Digital Tiger Dark Purple Grey",
+      "std": "海軍陸戦隊 デジタル虎斑 (実測)",
+      "stdEn": "ROCMC Digital Tiger (measured)",
+      "code": "rocmc17-2",
+      "hex": "#3e3d47",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-rocmc17", "uniform"],
+        "country": ["tw"]
+      },
+      "note": "横長の面",
+      "noteEn": "Horizontal areas",
+      "source": "app プリセット実測値 (preset.js)。布の拡大写真と制服の写真を同じ手順で測った平均 (手順は preset.js)。参照は Far East Tactical「ROC Equipment」(https://fareastmilsim.com/roc-equipment) と Camopedia「Taiwan」(https://www.camopedia.org/index.php/Taiwan) の写真 (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "rocmc17-dark-brown",
+      "name": "海軍陸戦隊 デジタル虎斑 ダークブラウン",
+      "nameEn": "ROCMC Digital Tiger Dark Brown",
+      "std": "海軍陸戦隊 デジタル虎斑 (実測)",
+      "stdEn": "ROCMC Digital Tiger (measured)",
+      "code": "rocmc17-3",
+      "hex": "#584840",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-rocmc17", "uniform"],
+        "country": ["tw"]
+      },
+      "note": "横長の面",
+      "noteEn": "Horizontal areas",
+      "source": "app プリセット実測値 (preset.js)。布の拡大写真と制服の写真を同じ手順で測った平均 (手順は preset.js)。参照は Far East Tactical「ROC Equipment」(https://fareastmilsim.com/roc-equipment) と Camopedia「Taiwan」(https://www.camopedia.org/index.php/Taiwan) の写真 (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "rocmc17-cream",
+      "name": "海軍陸戦隊 デジタル虎斑 クリーム",
+      "nameEn": "ROCMC Digital Tiger Cream",
+      "std": "海軍陸戦隊 デジタル虎斑 (実測)",
+      "stdEn": "ROCMC Digital Tiger (measured)",
+      "code": "rocmc17-4",
+      "hex": "#e2d0a3",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-rocmc17", "uniform"],
+        "country": ["tw"]
+      },
+      "note": "面の境目に沿う細い線と粒",
+      "noteEn": "Thin lines and specks along the edges",
+      "source": "app プリセット実測値 (preset.js)。布の拡大写真と制服の写真を同じ手順で測った平均 (手順は preset.js)。参照は Far East Tactical「ROC Equipment」(https://fareastmilsim.com/roc-equipment) と Camopedia「Taiwan」(https://www.camopedia.org/index.php/Taiwan) の写真 (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

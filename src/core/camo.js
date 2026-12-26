@@ -4909,10 +4909,11 @@ function inkThin(shape){
   });
 }
 // 筆の抜け: 図形の軸に沿う、両端の細い短い線を散らす。at(t, o) は軸の上の位置 t (0..1) から横へ o だけ離れた点、wide は散らす幅
-function inkGash(r, count, len, wide, at){
+// size {len: [最小, 最大], r: [最小, 最大]}: 抜けの長さと太さ (du)。省略すると細長い筋
+function inkGash(r, count, len, wide, at, size){
   const out = [];
   for(let g=Math.round(count*randRange(r, .6, 1.4));g>0;g--){
-    const t0 = randRange(r, .05, .8), l = randRange(r, 25, 85)/len, o = randRange(r, -.5, .5)*wide, n = Math.ceil(l*len/3), W = randRange(r, 1.3, 2.4);
+    const t0 = randRange(r, .05, .8), l = randRange(r, size?.len[0] ?? 25, size?.len[1] ?? 85)/len, o = randRange(r, -.5, .5)*wide, n = Math.ceil(l*len/3), W = randRange(r, size?.r[0] ?? 1.3, size?.r[1] ?? 2.4);
     for(let j=0;j<=n;j++){ const [x, y] = at(t0 + l*j/n, o); out.push([x, y, W*(.35 + .65*Math.sin(Math.PI*(j+.5)/(n+1))), 1]); }
   }
   return out;
@@ -5223,7 +5224,7 @@ const INK = {
   },
   // 乾いた平筆で弧に払った跡 (フィリピンの 7 色の筆跡系)。毛 1 束を弧に沿う細い線 1 本とし、横に並べて面にする。broom と違い、毛は弧に沿って曲がる。
   // wide: 筆の幅、bend: 弧の曲がり (rad)、r: 束の半径、pitch: 束の間隔 (半径比。2 を超えると 1 本ずつ離れる)、fray: [始端, 終端] の掠れる長さ (len 比)、
-  // loose: 片側の束を外へ開いて離す割合 (0..1)、tip: 終端を尖らせる量 (0 で平ら、1 で V 字)、gash: 抜けの数。抜けは shape.vein に入れ、版の vein が地の色で刷る
+  // loose: 片側の束を外へ開いて離す割合 (0..1)、tip: 終端を尖らせる量 (0 で平ら、1 で V 字)、gash: 抜けの数、slit: 抜けの長さと太さ (inkGash の size)。抜けは shape.vein に入れ、版の vein が地の色で刷る
   // oneway: 始端から終端への向きを angle のとおりに固定する (無指定では半数を反対向きにする)
   swipe(r, L){
     const len = randRange(r, L.len[0], L.len[1]), wide = randRange(r, L.wide[0], L.wide[1]), R = randRange(r, L.r[0], L.r[1]), out = [];
@@ -5246,7 +5247,7 @@ const INK = {
         out.push([x, y, w*(.25 + .75*Math.sqrt(Math.max(0, e))), 1]);
       }
     }
-    if(L.gash) out.vein = inkGash(r, L.gash, len, wide*.9, at);
+    if(L.gash) out.vein = inkGash(r, L.gash, len, wide*.9, at, L.slit);
     return out;
   },
   // 飛沫の群れ: いびつな小粒が楕円形に集まる。中心ほど密で、縁へまばらになる

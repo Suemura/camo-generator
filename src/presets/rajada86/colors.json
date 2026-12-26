@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-rajada86": {
+      "ja": "ラジャーダ (ブラジル)",
+      "en": "Rajada (Brazil)"
+    }
+  },
+  "colors": [
+    {
+      "id": "rajada86-pale-khaki",
+      "name": "ラジャーダ ペールカーキ",
+      "nameEn": "Rajada Pale Khaki",
+      "std": "ラジャーダ (実測)",
+      "stdEn": "Rajada (measured)",
+      "code": "rajada86-1",
+      "hex": "#c4c095",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-rajada86", "uniform"],
+        "country": ["br"]
+      },
+      "note": "布の地色",
+      "noteEn": "Ground color of the cloth",
+      "source": "app プリセット実測値 (preset.js)。現物の上着の写真 2 点を同じ手順で測った平均 (手順は preset.js)。参照は HopUp Airsoft の出品「Original Brazilian Army Lizard Camouflage Combat Uniform」(https://www.hopupairsoft.com/posts/0d3c3a7f-7873-4e1c-85c0-8ce7ac348c13、権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "rajada86-brown",
+      "name": "ラジャーダ ブラウン",
+      "nameEn": "Rajada Brown",
+      "std": "ラジャーダ (実測)",
+      "stdEn": "Rajada (measured)",
+      "code": "rajada86-2",
+      "hex": "#72583f",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-rajada86", "uniform"],
+        "country": ["br"]
+      },
+      "note": "先に描く筆跡",
+      "noteEn": "Strokes drawn first",
+      "source": "app プリセット実測値 (preset.js)。現物の上着の写真 2 点を同じ手順で測った平均 (手順は preset.js)。参照は HopUp Airsoft の出品「Original Brazilian Army Lizard Camouflage Combat Uniform」(https://www.hopupairsoft.com/posts/0d3c3a7f-7873-4e1c-85c0-8ce7ac348c13、権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "rajada86-green",
+      "name": "ラジャーダ グリーン",
+      "nameEn": "Rajada Green",
+      "std": "ラジャーダ (実測)",
+      "stdEn": "Rajada (measured)",
+      "code": "rajada86-3",
+      "hex": "#4e523a",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-rajada86", "uniform"],
+        "country": ["br"]
+      },
+      "note": "後に描く筆跡",
+      "noteEn": "Strokes drawn second",
+      "source": "app プリセット実測値 (preset.js)。現物の上着の写真 2 点を同じ手順で測った平均 (手順は preset.js)。参照は HopUp Airsoft の出品「Original Brazilian Army Lizard Camouflage Combat Uniform」(https://www.hopupairsoft.com/posts/0d3c3a7f-7873-4e1c-85c0-8ce7ac348c13、権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "rajada86-dark-brown",
+      "name": "ラジャーダ ダークブラウン",
+      "nameEn": "Rajada Dark Brown",
+      "std": "ラジャーダ (実測)",
+      "stdEn": "Rajada (measured)",
+      "code": "rajada86-4",
+      "hex": "#5c4c35",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-rajada86", "uniform"],
+        "country": ["br"]
+      },
+      "note": "茶と緑が重なった所。茶との差は小さい",
+      "noteEn": "Where brown and green overlap. Only slightly darker than the brown",
+      "source": "app プリセット実測値 (preset.js)。現物の上着の写真 2 点を同じ手順で測った平均 (手順は preset.js)。参照は HopUp Airsoft の出品「Original Brazilian Army Lizard Camouflage Combat Uniform」(https://www.hopupairsoft.com/posts/0d3c3a7f-7873-4e1c-85c0-8ce7ac348c13、権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

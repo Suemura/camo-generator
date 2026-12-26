@@ -5,9 +5,9 @@
 //   - 縁は滑らかで、タイガーストライプのような毛羽や細い筋は無い
 export default {
   name:'ハリマウ・ブラン風 (マレーシア)', kind:'layered', ref:'harimau94',
-  // 実測: node tools/extract-palette.mjs refs/private/harimau94.jpg 5 --max-edge=600 --median=5 --chroma=1.5 --core=2 (透かしの黄は除く)。
-  // 黒とされる版は、参照の布では紫みの暗い灰に見える
-  colors:[{name:'グリーン', hex:'#92a482'}, {name:'カーキ', hex:'#e5d6b9'}, {name:'ブラウン', hex:'#8d6c5f'}, {name:'ブラック', hex:'#534b64'}],
+  // 実測: node tools/extract-palette.mjs refs/private/harimau94_2.jpg 4 --crop=277,578,445,481 --max-edge=481 --median=3 --chroma=2 --core=2 (現物の上着の前身頃)
+  // 形の参照にした布の写真 (harimau94.jpg) は光で白く飛び、黒が紫がかった灰に写っている。着用写真や現物の上着よりずっと淡いので、色には使わない
+  colors:[{name:'グリーン', hex:'#384f34'}, {name:'カーキ', hex:'#ab9e7d'}, {name:'ブラウン', hex:'#5c483c'}, {name:'ブラック', hex:'#28292c'}],
   flat:true, plan:8, minFrag:60, rippleSize:[90,60],
   patches:[],
   marks:[

@@ -63,6 +63,8 @@ The generator uses a different method depending on what characterizes each patte
 | Branching bands | Picks routes through a mesh of points and draws them as unbroken, forking bands | Tundra |
 | Leaf sheaves | Gathers broad leaves, blades, hairlines and stippling into sheaves that each share one direction, overprinted on sharp-cornered shards | South African Police 2nd Pattern |
 | Speck competition | Lets every color compete for each rounded speck, so that specks alone build shapes of every size | NFP Green and Navy, Type 21 Starry Sky (square specks) |
+| Overlapping flakes | Stacks jagged flakes from large to small, each taking its color from a field of light and shade | A-TACS AU |
+| Stretched mesh | Prints clusters of hexagonal mesh, stretched outward from each center, over a blurred ground | Kryptek Highlander |
 | Dot-blended areas | Lays out plain color areas first, then scatters non-overlapping round dots to both sides of each border, sized and spaced by distance from it | Punktmuster |
 | Bursting patches | Place patches built from a few joined cores far apart, and break their edges into fine grains radiating outward | Bundeswehr Schneetarn |
 

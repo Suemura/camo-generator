@@ -25,8 +25,8 @@ describe("generate() は決定的", () => {
       const b = generate(key, 256, 256, 1234, 1.0).index;
       expect(a).toEqual(b);
       expect(a.length).toBe(256 * 256);
-      // layered だけは n 以上を 2 色の中間に使う (上限は tests/layered.test.ts)
-      if (PRESETS[key].kind !== "layered")
+      // layered と scales は n 以上を 2 色の中間に使う (上限は tests/layered.test.ts と tests/presets/kryptek.test.ts)
+      if (!["layered", "scales"].includes(PRESETS[key].kind))
         expect(Math.max(...a)).toBeLessThan(PRESETS[key].colors.length);
     });
     // アプリの Worker は常に progress を渡し、render.mjs やスナップショットは渡さない。

@@ -5,7 +5,7 @@ export { PRESETS, type PresetKey } from "../presets/generated/presets.js";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "dots" | "shards" | "cells" | "rosettes" | "rain" | "grid" | "worm" | "layered" | "vine" | "branch" | "sheaf" | "drip" | "mottle" | "burst";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "dots" | "shards" | "cells" | "rosettes" | "rain" | "grid" | "worm" | "layered" | "vine" | "branch" | "sheaf" | "drip" | "mottle" | "flakes" | "scales" | "burst";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;
@@ -28,7 +28,7 @@ export interface GenResult {
   h: number;
   /**
    * 色インデックス。形状と色を分離するための正本。0..n-1 (n = colors.length) は色そのもの。
-   * kind: "layered" (flat 指定を除く) だけは n 以上も使い、2 色の中間を表す (blendIndex、復号は toRGBA)
+   * kind: "layered" (flat 指定を除く) と "scales" だけは n 以上も使い、2 色の中間を表す (blendIndex、復号は toRGBA)
    */
   index: Uint8Array;
   /** セルグリッド系 (クラスタ成長 / 格子) のみ: セルグリッド (SVG 出力用) */
@@ -45,6 +45,8 @@ export function generate(key: PresetKey, w: number, h: number, seed: number, sca
 export function cellGrid(w: number, h: number, scale: number, P: Preset): { gw: number; gh: number };
 /** 斑点配置エンジン本体。テストで P.dots など単一の knob を外した出力と比較する用途に公開している */
 export function genGrowth(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
+/** genGrowth の screen のしきい値 (64×64、0..1)。テストで分布を確かめるために公開する */
+export function evenNoise(): Float32Array;
 export function genLayered(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 /** genLayered の saw の歯の長さ。テストで周期を確かめるために公開する */
 export function sawTooth(

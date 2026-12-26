@@ -54,18 +54,25 @@ describe("leaf70hu の葉のような縁", () => {
     expect(gain(KHAKI)).toBeLessThan(gain(BROWN) * 0.9);
   });
 
-  it("面積比が実測 (緑 0.31 / 青緑 0.34 / 茶 0.16 / カーキ 0.19) に追従し、茶とカーキはほとんど接しない (20 シード)", () => {
-    let touch = 0;
-    let rim = 0;
+  it("面積比が実測 (緑 0.31 / 青緑 0.34 / 茶 0.16 / カーキ 0.19) に追従する (20 シード)", () => {
     for (let seed = 1; seed <= 20; seed++) {
       const a = generate(KEY, W, W, seed, 1).index;
       [0.31, 0.34, 0.16, 0.19].forEach((v, c) => {
         expect(Math.abs(share(a, c) - v), `seed ${seed} / color ${c}`).toBeLessThan(0.08);
       });
+    }
+  }, 60_000);
+
+  // apart を外すと 0.05 前後まで増える
+  it("カーキの輪郭のうち茶に接するのは 3% 未満 (20 シードの合計)", () => {
+    let touch = 0;
+    let rim = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const a = generate(KEY, W, W, seed, 1).index;
       touch += edges(a, (p, q) => p === BROWN && q === KHAKI);
       rim += edges(a, (p, q) => p === KHAKI && q !== KHAKI);
     }
-    expect(touch / rim).toBeLessThan(0.08);
+    expect(touch / rim).toBeLessThan(0.03);
   }, 60_000);
 
   it("低スケールや細長い画像でも 4 色が揃う", () => {

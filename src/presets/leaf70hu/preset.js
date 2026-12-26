@@ -12,6 +12,7 @@ export default {
   colors:[{name:'ライトグリーン', hex:'#7ea886'}, {name:'ブルーグリーン', hex:'#5d8f7a'}, {name:'パープルブラウン', hex:'#ab787c'}, {name:'カーキ', hex:'#f9cf98'}],
   // 面積比の実測 (gen-src.mjs に同じ前処理、混色を除いて按分): 緑 0.31、青緑 0.34、茶 0.16、カーキ 0.19。青緑の cover は上の 2 色に覆われる分を含む
   // 参照 (600px 幅) を 512px とみなした寸法。frill は葉の裂片にあたる太い歯・細かい歯の 2 段。3 段以上にすると海岸線に見える
+  // apart は歯を植える前の胴どうしの距離なので、向かい合う歯の長さを見込んで広めに取る
   flat:true, iso:true, plan:8, minFrag:110,
   patches:[],
   marks:[
@@ -20,10 +21,10 @@ export default {
      frill:[{r:[13,24], step:2.6, len:[10,56], tip:[.5,.8], lean:.8, calm:.3}, {r:[6,11], step:2.3, len:[12,40], tip:[.55,.85], lean:.8, calm:.4}]},
     {color:2, ripple:0, round:1, cover:.17, bare:{w:7, vary:26, shift:[3,-3]}, draw:[
       {ink:'limb', n:6.6, len:[160,320], r:[26,46], bend:1, end:.5, lobes:2.4, arms:2, gap:430, tries:40, clear:16}],
-     frill:[{r:[11,20], step:2.6, len:[14,60], tip:[.4,.65], lean:.9, calm:.25}, {r:[5,9], step:2.2, len:[12,44], tip:[.4,.7], lean:1, calm:.45}]},
+     frill:[{r:[11,20], step:2.6, len:[14,56], tip:[.45,.7], lean:.9, calm:.25}, {r:[5,9], step:2.2, len:[12,40], tip:[.5,.75], lean:1, calm:.45}]},
     {color:3, ripple:0, round:1.5, cover:.18, avoid:[1], bare:{w:2, vary:22, shift:[-3,3]}, draw:[
-      {ink:'limb', n:3, len:[180,320], r:[40,72], bend:1.1, end:.5, lobes:2, arms:1.3, gap:560, tries:48, clear:20, apart:20},
-      {ink:'limb', n:5, len:[60,130], r:[13,26], bend:.8, end:.4, lobes:1.6, arms:.8, gap:300, tries:48, clear:20, apart:20}],
-     frill:[{r:[12,22], step:3.2, len:[8,48], tip:[.2,.5], lean:.9, calm:.1}, {r:[6,11], step:2.6, len:[6,28], tip:[.35,.65], lean:.9, calm:.2}]},
+      {ink:'limb', n:3, len:[180,320], r:[40,72], bend:1.1, end:.5, lobes:2, arms:1.3, gap:560, tries:48, clear:20, apart:36},
+      {ink:'limb', n:5, len:[60,130], r:[13,26], bend:.8, end:.4, lobes:1.6, arms:.8, gap:300, tries:48, clear:20, apart:36}],
+     frill:[{r:[12,22], step:3.2, len:[8,48], tip:[.2,.5], lean:.9, calm:.1}, {r:[6,11], step:2.6, len:[4,20], tip:[.4,.7], lean:.9, calm:.15}]},
   ],
 };

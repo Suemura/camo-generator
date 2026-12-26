@@ -4552,6 +4552,8 @@ function inkFrill(r, shape, F){
       body.push(s);
       into(cover, s[0], s[1], R, s);
     }
+    // 次の段が、歯に覆われて輪郭でなくなった所に植えないよう、歯も判定に加える。歯の途中に次の歯が接ぎ木されないよう、段の途中では加えない
+    if(L !== F[F.length-1]) for(const q of teeth) into(cover, q[0], q[1], q[2], q);
     body.push(...teeth);
   }
   return body.concat(loose);
@@ -4835,7 +4837,14 @@ export function genLayered(w, h, seed, scale, P, opt={}){
       for(let t=0;t<(D.tries ?? 14);t++){
         const x = rng()*W, y = rng()*H;
         let hit = 0, near = Infinity, touch = 0;
-        for(let q=0;q<shape.length;q+=3){
+        list.around(x, y, p => {
+          let dx = Math.abs(p[0]-x), dy = Math.abs(p[1]-y);
+          if(wrap){ dx = Math.min(dx, W-dx); dy = Math.min(dy, H-dy); }
+          near = Math.min(near, dx*dx + dy*dy*(P.iso ? 1 : 2.89));
+        });
+        // 重なりは増える一方なので、その時点で最良の候補に届かなくなったら残りの円は見ない (結果は変わらない)
+        const open = Math.min(1, Math.sqrt(near)/D.gap), extra = (D.clump ?? 0)*dens[cellIn(G, x, y)], most = extra + (beside ? 1.5 + 1e-6 : 0);
+        for(let q=0;q<shape.length && open - hit/shape.length*27 + most > top;q+=3){
           const px = shape[q][0]+x, py = shape[q][1]+y, k = cellIn(PG, px, py);
           if(D.clear == null){ if(F[k] > -18) hit++; }
           else for(let a=0;a<8;a++){   // clear: 円の中心ではなく縁で見て、先に置いた図形との間が 18 + clear du 以上空く位置を優先する (空きが無ければ近づく)
@@ -4843,19 +4852,14 @@ export function genLayered(w, h, seed, scale, P, opt={}){
           }
           if(avoid) for(const A of avoid){
             if(D.apart == null){ if(A[k] > -4) hit += .6; }
-            else for(let a=0;a<8;a++){   // apart: 避ける版との間も、円の縁で見て apart du 以上空く位置を優先する
+            else for(let a=0;a<8;a++){   // apart: 避ける版との間も、円の縁で見て apart du 以上空く位置を優先する。どちらも歯や粒 (frill) を植える前の胴なので、縁どうしの隙間はこれより狭い
               if(A[cellIn(PG, px + Math.cos(a*Math.PI/4)*(shape[q][2]+D.apart), py + Math.sin(a*Math.PI/4)*(shape[q][2]+D.apart))] > 0){ hit += .6; break; }
             }
           }
           if(D.onBrown && onBrown[cellIn(G, px, py)] < 0) hit += .4;
           if(beside && beside[k] > 0) touch++;
         }
-        list.around(x, y, p => {
-          let dx = Math.abs(p[0]-x), dy = Math.abs(p[1]-y);
-          if(wrap){ dx = Math.min(dx, W-dx); dy = Math.min(dy, H-dy); }
-          near = Math.min(near, dx*dx + dy*dy*(P.iso ? 1 : 2.89));
-        });
-        let score = Math.min(1, Math.sqrt(near)/D.gap) - hit/shape.length*27 + (D.clump ?? 0)*dens[cellIn(G, x, y)];
+        let score = open - hit/shape.length*27 + extra;
         // beside: 指定した版に 3 割ほど掛かる位置を好む (2 つの塊が縁を接して並ぶ図案)
         if(beside) score += 1.5*(1 - Math.min(1, Math.abs(touch/Math.ceil(shape.length/3) - .3)/.3));
         if(score > top){ top = score; best = [x, y]; }

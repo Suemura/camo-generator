@@ -1,10 +1,10 @@
 // ロシアの SS-Leto (夏)。迷彩服の名前からパルチザンと呼ばれる (2004 年頃〜)。樫の葉迷彩 (eichenlaub) の系統で、寸法は du (参照 350px 幅 = 1024 du)。
 // 識別点と再現:
 //   - 緑の地が広く空き、塊は群れて集まる → どの版も clump を強くし、同じ粗密の場に乗せる
-//   - 砂色の塊の縁が、短い角張った歯で細かく切れ込む → frill の len を短く密に植える
+//   - 砂色の塊の縁が、短い角張った歯で細かく切れ込む → frill の len を、太い段と細かい段の 2 つで植える
 //   - 砂色を灰茶、その外を暗緑が囲む。縁取りの幅は場所で大きく変わる → rims
 //   - 密な所では砂色に灰茶の楕円が並んで穴のように見える → on で砂色の内側に置く
-//   - 緑の上に、砂色の芯を持つ小さな輪と、暗い楕円が散る → 小さな dot と rims
+//   - 緑の上に、砂色の芯を持つ小さな輪と、暗い楕円が散る → 小さな dot と rims。細い三日月形の線も混ぜる → sweep
 export default {
   name:'パルチザン風 (ロシア)', kind:'layered', ref:'partizan',
   // 実測: node tools/extract-palette.mjs refs/private/partizan.jpg 5 --max-edge=350 --median=3 --core=1
@@ -20,10 +20,13 @@ export default {
     {color:2, ripple:2, round:2, cover:.25, draw:[
       {ink:'limb', n:9, len:[120,300], r:[24,48], bend:.9, end:.8, lobes:2.2, arms:1.6, gap:220, tries:36, clump:1.5, beside:0, lap:1}],
      frill:[{r:[9,17], step:2.8, out:[.1,.6]}]},
-    {color:3, ripple:0, round:1, cover:.225, rims:[{color:1, w:15, vary:24}, {color:2, w:8, vary:20}], draw:[
-      {ink:'limb', n:19, len:[90,230], r:[10,24], bend:1, end:.7, lobes:2, arms:2.8, gap:150, tries:40, clump:.8, beside:1, lap:1},
-      {ink:'dot', n:15, r:[9,17], gap:110, tries:24}],
-     frill:[{r:[6,11], step:2.1, len:[7,24], tip:[.7,1], lean:.5, calm:.15}]},
-    {color:2, on:2, ink:'dot', r:[9,16], cell:44, p:.8, margin:4, ripple:1},
+    // 緑に浮く細い三日月形の線
+    {color:2, ripple:0, round:0, draw:[{ink:'sweep', n:5, len:[60,130], r:[3,5], angle:[-.9,.9], bend:1.3, wave:.25, gap:300, tries:24, clump:-1}]},
+    // 砂色。歯は太い枝状の段と、その上の細かい段の 2 つ。1 段だけだと丸い波に見える
+    {color:3, ripple:0, round:0, cover:.225, rims:[{color:1, w:9, vary:26}, {color:2, w:3, vary:22}], draw:[
+      {ink:'limb', n:19, len:[90,230], r:[9,21], bend:1, end:.7, lobes:2, arms:2.8, gap:150, tries:40, clump:.8, beside:1, lap:1},
+      {ink:'dot', n:15, r:[7,17], gap:110, tries:24}],
+     frill:[{r:[6,10], step:2.7, len:[12,40], tip:[.45,.8], lean:1.1, calm:.25}, {r:[3,5], step:2.4, len:[7,18], tip:[.4,.8], lean:1, calm:.4}]},
+    {color:2, on:3, ink:'dot', r:[9,16], cell:44, p:.8, margin:4, ripple:1},
   ],
 };

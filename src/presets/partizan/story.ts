@@ -17,4 +17,5 @@ export default {
       url: "https://www.trex-arms.com/articles/partizan-russias-iconic-camo-pattern-957",
     },
   ],
+  related: ["eichenlaub"],
 } satisfies PresetStory;

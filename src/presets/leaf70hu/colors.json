@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-leaf70hu": {
+      "ja": "ハンガリー リーフ II",
+      "en": "Hungarian Leaf II"
+    }
+  },
+  "colors": [
+    {
+      "id": "leaf70hu-lightgreen",
+      "name": "ハンガリー リーフ II ライトグリーン",
+      "nameEn": "Hungarian Leaf II Light Green",
+      "std": "ハンガリー リーフ II (実測)",
+      "stdEn": "Hungarian Leaf II (measured)",
+      "code": "leaf70hu-1",
+      "hex": "#7ea886",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-leaf70hu", "uniform"],
+        "country": ["hu"]
+      },
+      "note": "地色。青緑と入り組み、茶とカーキの塊を縁取るようにのぞく",
+      "noteEn": "Ground color. Interlocks with the blue green and shows as a rim around the brown and khaki patches",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 5 --max-edge=600 --core=3 --median=7 --chroma=3。5 色のうち 1 色は版の境目と透かしの混色なので除く)。参照は Camopedia「Hungary8.jpg」(https://www.camopedia.org/images/4/43/Hungary8.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "leaf70hu-bluegreen",
+      "name": "ハンガリー リーフ II ブルーグリーン",
+      "nameEn": "Hungarian Leaf II Blue Green",
+      "std": "ハンガリー リーフ II (実測)",
+      "stdEn": "Hungarian Leaf II (measured)",
+      "code": "leaf70hu-2",
+      "hex": "#5d8f7a",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-leaf70hu", "uniform"],
+        "country": ["hu"]
+      },
+      "note": "枝を伸ばして広くつながる。最大面積",
+      "noteEn": "Spreads and connects in broad branches. Largest area",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 5 --max-edge=600 --core=3 --median=7 --chroma=3。5 色のうち 1 色は版の境目と透かしの混色なので除く)。参照は Camopedia「Hungary8.jpg」(https://www.camopedia.org/images/4/43/Hungary8.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "leaf70hu-purplebrown",
+      "name": "ハンガリー リーフ II パープルブラウン",
+      "nameEn": "Hungarian Leaf II Purple Brown",
+      "std": "ハンガリー リーフ II (実測)",
+      "stdEn": "Hungarian Leaf II (measured)",
+      "code": "leaf70hu-3",
+      "hex": "#ab787c",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-leaf70hu", "uniform"],
+        "country": ["hu"]
+      },
+      "note": "離れて散る塊。縁の切れ込みが最も深い",
+      "noteEn": "Scattered patches with the deepest notches along their edges",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 5 --max-edge=600 --core=3 --median=7 --chroma=3。5 色のうち 1 色は版の境目と透かしの混色なので除く)。参照は Camopedia「Hungary8.jpg」(https://www.camopedia.org/images/4/43/Hungary8.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "leaf70hu-khaki",
+      "name": "ハンガリー リーフ II カーキ",
+      "nameEn": "Hungarian Leaf II Khaki",
+      "std": "ハンガリー リーフ II (実測)",
+      "stdEn": "Hungarian Leaf II (measured)",
+      "code": "leaf70hu-4",
+      "hex": "#f9cf98",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-leaf70hu", "uniform"],
+        "country": ["hu"]
+      },
+      "note": "橙寄りの明るい塊。縁の切れ込みが浅い",
+      "noteEn": "Bright patches leaning toward orange, with shallow notches",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 5 --max-edge=600 --core=3 --median=7 --chroma=3。5 色のうち 1 色は版の境目と透かしの混色なので除く)。参照は Camopedia「Hungary8.jpg」(https://www.camopedia.org/images/4/43/Hungary8.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

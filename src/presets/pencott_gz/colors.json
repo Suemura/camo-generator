@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-pencott_gz": {
+      "ja": "ペンコット風 (商用)",
+      "en": "PenCott-inspired (commercial)"
+    }
+  },
+  "colors": [
+    {
+      "id": "pencott-gz-green",
+      "name": "ペンコット風 グリーン",
+      "nameEn": "PenCott-inspired Green",
+      "std": "ペンコット風 (実測)",
+      "stdEn": "PenCott-inspired (measured)",
+      "code": "pencott_gz-1",
+      "hex": "#688e3f",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-pencott_gz", "uniform"],
+        "country": ["uk"]
+      },
+      "note": "無地の角片と、焦げ茶と混ざる粒",
+      "noteEn": "Solid blocks, and specks mixed with dark brown",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=6 --max-edge=600 --chroma=2 --core=1 (透かしの黄と、粒が混ざった 1 色は除く)。参照は Camopedia「Commercial Camouflage Patterns」(https://www.camopedia.org/index.php/Commercial_Camouflage_Patterns) の図案画像 Pencott1.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "pencott-gz-dark-brown",
+      "name": "ペンコット風 ダークブラウン",
+      "nameEn": "PenCott-inspired Dark Brown",
+      "std": "ペンコット風 (実測)",
+      "stdEn": "PenCott-inspired (measured)",
+      "code": "pencott_gz-2",
+      "hex": "#463427",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-pencott_gz", "uniform"],
+        "country": ["uk"]
+      },
+      "note": "無地の角片と、ほかの 3 色と混ざる粒",
+      "noteEn": "Solid blocks, and specks mixed with the other three colors",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=6 --max-edge=600 --chroma=2 --core=1 (透かしの黄と、粒が混ざった 1 色は除く)。参照は Camopedia「Commercial Camouflage Patterns」(https://www.camopedia.org/index.php/Commercial_Camouflage_Patterns) の図案画像 Pencott1.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "pencott-gz-ochre",
+      "name": "ペンコット風 オーカー",
+      "nameEn": "PenCott-inspired Ochre",
+      "std": "ペンコット風 (実測)",
+      "stdEn": "PenCott-inspired (measured)",
+      "code": "pencott_gz-3",
+      "hex": "#a08741",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-pencott_gz", "uniform"],
+        "country": ["uk"]
+      },
+      "note": "白い粒を散らした地",
+      "noteEn": "Ground flecked with white",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=6 --max-edge=600 --chroma=2 --core=1 (透かしの黄と、粒が混ざった 1 色は除く)。参照は Camopedia「Commercial Camouflage Patterns」(https://www.camopedia.org/index.php/Commercial_Camouflage_Patterns) の図案画像 Pencott1.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "pencott-gz-off-white",
+      "name": "ペンコット風 オフホワイト",
+      "nameEn": "PenCott-inspired Off White",
+      "std": "ペンコット風 (実測)",
+      "stdEn": "PenCott-inspired (measured)",
+      "code": "pencott_gz-4",
+      "hex": "#dfd4c0",
+      "tags": {
+        "hue": "other",
+        "use": ["camo-pencott_gz", "uniform"],
+        "country": ["uk"]
+      },
+      "note": "小さな角片と粒。面積は最小",
+      "noteEn": "Small blocks and specks. Smallest area",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=6 --max-edge=600 --chroma=2 --core=1 (透かしの黄と、粒が混ざった 1 色は除く)。参照は Camopedia「Commercial Camouflage Patterns」(https://www.camopedia.org/index.php/Commercial_Camouflage_Patterns) の図案画像 Pencott1.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

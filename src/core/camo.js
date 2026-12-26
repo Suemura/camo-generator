@@ -5836,6 +5836,190 @@ export function genBranch(w, h, seed, scale, P, opt={}){
   return {type:'branch', w, h, index};
 }
 
+/* ================= 葉の束 (genSheaf、南アフリカ警察 2nd パターン系) ================= */
+// 図案そのものがペン画で、面・刃・1px の線・点描が 1 枚の版に同居する。実物の特徴と、それを担う仕組み:
+//   - 緑は 1 株ずつの草の束。根元は幅広の葉が重なって塗り潰しになり、所々に葉の形の抜きが残り、先は細い刃と線にほどける
+//     → 株ごとに向きと曲がりを 1 つだけ決め、葉・抜き・刃・線のすべてがそれに従う。1 本ずつ向きを振ると、ばらばらの草むらに見える
+//   - 刃は両端とも針のように尖り、左右の縁が別々に膨らむ。平行な線の列ではない → 扇形に開き、長さと太さを大きく変える
+//   - 赤茶は角の尖った破片。角の間の辺は内側へえぐれ、所々だけ丸く膨らむ → 頂点の間を弧で結んだ多角形
+//   - 緑と赤茶は互いに避けず、重なりは独立した第 3 の色になる (重なりの面積が、2 版の面積比の積にほぼ等しい) → 版ごとに独立に置く
+// genLayered の筆 (fang / sweep など) は円の列を格子の距離場で描くので、鋭い角が丸まり、格子の間隔より細い線が消える。
+// ここでは輪郭を多角形のまま持ち、出力の画素で直接塗る。角も線も出力解像度のとおりに出る。
+// 寸法はすべて du (参照布の 1px。scale 1 のキャンバス幅 = P.view)。配置と面積合わせは du の格子で行い、出力の画素数を見ない。
+// 周期的にしか作らないので opt.tileable は参照しない。index は版のビット和 (1: 破片、2: 束、3: 両方の重なり)。
+// P.shard / P.sheaf 共通: pitch 図形 1 個の升目の大きさ / frac 面積比
+//   shard: r 中心から角までの半径 / corners 角の数 / long 縦横比 / dent 辺をえぐる深さ (辺の長さ比) / bulge 丸く膨らむ辺の割合 /
+//     pair 2 つ目の片が角につながる確率 / horn 角が細長く伸びる確率
+//   sheaf: spine 背骨の長さ / bend 背骨の曲がり (rad) / fan 葉と刃の開き (rad) / root 根元の葉 / slit 葉の形の抜き / blade 刃 / hair 細線
+//     (それぞれ n 本数・len 長さ・w 最大の幅、rag は縁のちぎれ) / speck 点描 {n 群れの数, dots 1 群れの粒, size 群れの広がり, r 粒の半径}
+export function genSheaf(w, h, seed, scale, P, opt={}){
+  const progress = typeof opt.progress === 'function' ? opt.progress : null;
+  const { rw, rh } = refSize(w, h, opt), W = P.view*scale, H = W*rh/rw;
+  const thin = previewPx(rw, rh)*W/rw;   // 基準の画面で 1px にあたる du。これより細い線は、本数を減らして太さを保つ
+  const index = new Uint8Array(w*h);
+  // 多角形を非ゼロ規則で塗る。はみ出した分は反対の端へ折り返す
+  const fill = (map, mw, mh, pts, x, y, z, bit, cut) => {
+    const kx = mw/W, ky = mh/H, n = pts.length;
+    let lo = Infinity, hi = -Infinity;
+    for(const p of pts){ const v = (y + p[1]*z)*ky; if(v < lo) lo = v; if(v > hi) hi = v; }
+    const y0 = Math.ceil(lo-.5), rows = Math.ceil(hi-.5) - y0;
+    if(rows <= 0) return;
+    const hits = Array.from({length: rows}, () => []);
+    for(let i=0;i<n;i++){
+      const a = pts[i], b = pts[(i+1)%n], ay = (y + a[1]*z)*ky - .5, by = (y + b[1]*z)*ky - .5;
+      if(ay === by) continue;
+      const ax = (x + a[0]*z)*kx - .5, k = ((x + b[0]*z)*kx - .5 - ax)/(by-ay), dir = ay < by ? 1 : -1;
+      for(let j=Math.ceil(Math.min(ay, by));j<Math.max(ay, by);j++) hits[j-y0].push([ax + (j-ay)*k, dir]);
+    }
+    for(let j=0;j<rows;j++){
+      const row = wrapI(j+y0, mh)*mw, q = hits[j].sort((a, b) => a[0]-b[0]);
+      for(let i=0, turn=0;i<q.length-1;i++){
+        turn += q[i][1];
+        if(turn) for(let v=Math.ceil(q[i][0]);v<q[i+1][0];v++){
+          const k = row + wrapI(v, mw);
+          if(cut) map[k] &= ~bit; else map[k] |= bit;
+        }
+      }
+    }
+  };
+  // 刃: 緩く曲がる中心線の両側へ、別々に波打つ幅を足す。peak は最も太い所の位置で、両端は 0 まで細る
+  const blade = (r, x, y, a, len, wide, turn, peak, rag=0) => {
+    const m = rag ? 26 : 20, L = [], R = [], p = r()*6.28, q = r()*6.28, curl = randRange(r, -.25, .25);
+    for(let i=0;i<=m;i++){
+      const t = i/m, d = a + turn*t + curl*Math.sin(t*5 + p), v = t < peak ? Math.pow(t/peak, .65) : Math.pow((1-t)/(1-peak), .85);
+      const nx = -Math.sin(d), ny = Math.cos(d), s = wide/2*v;   // 三角関数がこの手法の計算時間の大半なので、下で使い回す
+      const l = s*(1 + .3*Math.sin(p + t*8) + (rag && r() < .16 ? randRange(r, -.5, 1)*rag : 0)), k = s*(1 + .3*Math.sin(q + t*9) + (rag && r() < .16 ? randRange(r, -.5, 1)*rag : 0));
+      L.push([x + nx*l, y + ny*l]); R.push([x - nx*k, y - ny*k]);
+      x += ny*len/m; y -= nx*len/m;
+    }
+    return L.concat(R.reverse());
+  };
+  const count = (r, [a, b]) => a + Math.floor(r()*(b-a+1));
+  const shard = (r, S) => {
+    const ops = [], size = randRange(r, S.r[0], S.r[1]);
+    // 角を持つ片 1 つ。o は片の中心、a0 は長い向き
+    const chip = (ox, oy, a0, size, n) => {
+      const long = Math.sqrt(randRange(r, S.long[0], S.long[1])), c = Math.cos(a0), s = Math.sin(a0), v = [], out = [];
+      for(let i=0;i<n;i++){
+        const a = (i + randRange(r, -.32, .32))*Math.PI*2/n, R = size*randRange(r, .55, 1.3), px = Math.cos(a)*R*long, py = Math.sin(a)*R/long;
+        v.push([ox + px*c - py*s, oy + px*s + py*c]);
+      }
+      for(let i=0;i<n;i++){
+        const p = v[i], q = v[(i+1)%n], dx = q[0]-p[0], dy = q[1]-p[1];
+        const d = r() < S.bulge ? -randRange(r, .15, .4) : randRange(r, S.dent[0], S.dent[1]), k = randRange(r, .25, .75);   // 正でえぐれ、負で膨らむ
+        const cx = p[0] + dx*k - dy*d*2, cy = p[1] + dy*k + dx*d*2, wob = randRange(r, -.05, .05), f = randRange(r, 6, 13);
+        for(let j=0;j<16;j++){
+          const t = j/16, o = wob*Math.sin(t*f)*(1-t)*t*4;
+          out.push([p[0]*(1-t)*(1-t) + 2*cx*t*(1-t) + q[0]*t*t - dy*o, p[1]*(1-t)*(1-t) + 2*cy*t*(1-t) + q[1]*t*t + dx*o]);
+        }
+      }
+      ops.push({pts: out});
+      return v;
+    };
+    const a0 = r()*Math.PI*2, v = chip(0, 0, a0, size, count(r, S.corners));
+    if(r() < S.pair){   // 2 つ目の片を角へつなぐ。首のくびれた、手足のある塊になる
+      const p = v[(r()*v.length)|0];
+      chip(p[0]*.95, p[1]*.95, a0 + randRange(r, .6, 1.8), size*randRange(r, .45, .75), 5);
+    }
+    if(r() < S.horn){
+      const p = v[(r()*v.length)|0], a = Math.atan2(p[1], p[0]);
+      ops.push({pts: blade(r, p[0]*.6, p[1]*.6, a + randRange(r, -.3, .3), size*randRange(r, 1.1, 1.9), size*randRange(r, .2, .36), randRange(r, -1.8, 1.8), .2)});
+    }
+    return ops;
+  };
+  // solid: 面積合わせに使う面だけを作り、乱数列の末尾にある細線と点描を省く
+  const sheaf = (r, S, solid) => {
+    const ops = [], a = r()*Math.PI*2, bend = (r() < .5 ? -1 : 1)*randRange(r, S.bend[0], S.bend[1]), g = randRange(r, .75, 1.2), len = randRange(r, S.spine[0], S.spine[1])*g;
+    // 株の背骨: 曲率 bend の弧。u は葉先へ向かう位置 (0..1 が背骨、1 より先は葉先)、v は横へのずれ (du)
+    const at = (u, v) => {
+      const d = a + bend*(u-.5), q = Math.abs(bend) < .05 ? null : len/bend;
+      const x = q ? q*(Math.sin(d) - Math.sin(a)) : Math.cos(a)*len*(u-.5), y = q ? q*(Math.cos(a) - Math.cos(d)) : Math.sin(a)*len*(u-.5);
+      return [x - Math.sin(d)*v, y + Math.cos(d)*v, d];
+    };
+    // tilt は背骨からの開き。同じ側の葉は同じ側へ開くので、向きが揃ったまま扇になる
+    const put = (K, u, v, tilt, turn, peak, extra) => {
+      const [x, y, d] = at(u, v*g), f = r();
+      ops.push({pts: blade(r, x, y, d + tilt, randRange(r, K.len[0], K.len[1])*g, (K.w[0] + (K.w[1]-K.w[0])*f*f)*(extra?.hair ? 1 : g), turn, peak, K.rag), ...extra});
+    };
+    const side = r() < .5 ? -1 : 1;
+    // 根元: 背骨の左右から交互に出る幅広の葉。重なって塗り潰しになり、葉先だけが縁から尖って出る
+    for(let n=count(r, S.root.n), k=0;k<n;k++){
+      const e = k%2 ? 1 : -1;
+      put(S.root, (k + r())/n*.95 - .25, e*randRange(r, 2, 14), e*randRange(r, .05, S.fan*.8), bend*.4 + randRange(r, -.4, .4), randRange(r, .35, .55));
+    }
+    for(let n=count(r, S.blade.n), k=0;k<n;k++){
+      const v = (k + randRange(r, .1, .9))/n*2 - 1;
+      put(S.blade, randRange(r, .45, 1.05), v*24, v*S.fan + randRange(r, -.12, .12), bend*randRange(r, .5, 1.5) + randRange(r, -.3, .3), randRange(r, .2, .5));
+    }
+    for(let k=count(r, S.slit.n);k>0;k--) put(S.slit, randRange(r, 0, 1.1), randRange(r, -30, 30), randRange(r, -.35, .35), bend*.5, randRange(r, .3, .7), {cut: true});
+    if(solid) return ops;
+    // 細線: 片側に並ぶ、肋骨のような弧の列
+    for(let n=count(r, S.hair.n), k=0, u0=randRange(r, -.1, .5), v0=randRange(r, 14, 40), t0=randRange(r, .2, .9);k<n;k++)
+      put(S.hair, u0 + randRange(r, -.12, .3), side*(v0 + k*randRange(r, 6, 10)), side*t0 + randRange(r, -.12, .12), bend + randRange(r, -.2, .2), .4, {hair: true, keep: r()});
+    const dots = [];
+    for(let k=count(r, S.speck.n);k>0;k--){
+      const [x, y, d] = at(randRange(r, -.1, 1.2), (r() < .7 ? side : -side)*randRange(r, 25, 65)), c = Math.cos(d), s = Math.sin(d), z = randRange(r, S.speck.size[0], S.speck.size[1]);
+      for(let i=count(r, S.speck.dots);i>0;i--){
+        const q = z*Math.sqrt(-Math.log(1 - r()*.95)), b = r()*6.28;
+        dots.push([x + c*Math.cos(b)*q*1.35 - s*Math.sin(b)*q*.8, y + s*Math.cos(b)*q*1.35 + c*Math.sin(b)*q*.8, randRange(r, S.speck.r[0], S.speck.r[1]), r()]);
+      }
+    }
+    ops.dots = dots;
+    return ops;
+  };
+  // 細線の幅は基準の画面の 1.5px、点描の直径は 1.24px を下限にする。それより細いものは残りを下限まで太らせ、
+  // その分だけ (細線は幅の比、点描は面積の比で) 数を減らす
+  const draw = (map, mw, mh, ops, x, y, z, bit, fine) => {
+    for(const o of ops) if(!o.hair) fill(map, mw, mh, o.pts, x, y, z, bit, o.cut);
+    if(!fine) return;
+    for(const o of ops) if(o.hair){
+      const m = o.pts.length/2, mid = Math.round(m*.4), a = o.pts[mid], b = o.pts[2*m-1-mid], d = Math.hypot(a[0]-b[0], a[1]-b[1])*z, need = thin*1.5;
+      if(o.keep > d/need) continue;
+      const k = Math.max(1, need/d);
+      fill(map, mw, mh, o.pts.map((p, i) => { const q = o.pts[2*m-1-i], cx = (p[0]+q[0])/2, cy = (p[1]+q[1])/2; return [cx + (p[0]-cx)*k, cy + (p[1]-cy)*k]; }), x, y, z, bit);
+    }
+    for(const [dx, dy, R, keep] of ops.dots ?? []){
+      const need = thin*.62, r = Math.max(R, need);
+      if(keep > (R/r)**2) continue;
+      fill(map, mw, mh, [0, 1, 2, 3, 4, 5, 6, 7].map(i => [Math.cos(i*Math.PI/4)*r, Math.sin(i*Math.PI/4)*r]), x + dx*z, y + dy*z, 1, bit);
+    }
+  };
+  const step = Math.max(2.5, Math.sqrt(W*H)/1000), gw = Math.max(8, Math.round(W/step)), gh = Math.max(8, Math.round(H/step));
+  [[P.shard, shard, 1], [P.sheaf, sheaf, 2]].forEach(([S, make, bit], li) => {
+    // 升目が多いとき (keep でないとき) は輪郭を保持せず、位置と乱数の開始点だけを残して、描くたびに作り直す。縦長の高スケールでは
+    // 図形が数万個になり、全頂点を持つと 2GB 近くになる。一部だけ保持する案は、回収が遅れて最大使用量がほとんど減らない。
+    // mulberry32 の状態は 1 回引くごとに一定の数だけ進むので、引いた回数から途中の状態を作れる
+    const salt = seed ^ (0x5e1f + li*0x2d3b), draws = mulberry32(salt), from = c => mulberry32((salt + Math.imul(c, 0x6D2B79F5)) | 0);
+    let calls = 0;
+    const rng = () => { calls++; return draws(); }, nx = Math.max(1, Math.round(W/S.pitch)), ny = Math.max(1, Math.round(H/S.pitch)), n = nx*ny, keep = n <= 2500;
+    const order = Array.from({length: n}, (_, i) => i), map = new Uint8Array(gw*gh), put = [], target = S.frac*gw*gh;
+    const area = m => { let on = 0; for(let i=0;i<m.length;i++) if(m[i]) on++; return on; };
+    for(let i=n-1;i>0;i--){ const j = (rng()*(i+1))|0; [order[i], order[j]] = [order[j], order[i]]; }
+    // 升目を 1 巡して足りなければ、半升ずらして置き足す。面積は 1 巡に 32 回ほど測る
+    const every = Math.max(1, Math.floor(n/32));
+    for(let k=0;k<n*3;k++){
+      const i = order[k%n], o = (k/n|0)*.5, x = (i%nx + .5 + o + randRange(rng, -.4, .4))*W/nx, y = ((i/nx|0) + .5 + o + randRange(rng, -.4, .4))*H/ny;
+      const start = calls, ops = make(rng, S);
+      put.push([start, x, y, keep ? ops : null]);
+      draw(map, gw, gh, ops, x, y, 1, bit);
+      if(k%every === 0 && area(map) >= target) break;
+    }
+    // 残りの差は全体の拡大縮小で合わせる。輪郭を太らせると、角と線の先が鈍る
+    let z = 1;
+    for(let t=0;t<4;t++){
+      const prev = z;
+      z = Math.max(.45, Math.min(1.35, z*Math.sqrt(target/Math.max(1, area(map)))));
+      if(z === prev || t === 3) break;   // 大きさが動かないときと、もう測らない最後の回は描き直さない
+      map.fill(0);
+      for(const [c, x, y, ops] of put) draw(map, gw, gh, ops ?? make(from(c), S, true), x, y, z, bit);
+    }
+    for(const [c, x, y, ops] of put) draw(index, w, h, ops ?? make(from(c), S), x, y, z, bit, true);
+    if(progress) progress((li+1)*.45);
+  });
+  if(progress) progress(1);
+  return {type:'sheaf', w, h, index};
+}
+
 /* ================= 滴る版の図案 (genDrip、Leibermuster 系) ================= */
 // 1945 年の Leibermuster。参照布で見える特徴と、それを担う仕組み:
 //   - 黒が最上層で、太い弧から指のような滴が真下へ垂れる → 背骨 1 本に、下側だけから出る先細りの滴を足した線の集合
@@ -6490,6 +6674,7 @@ export function generate(key, w, h, seed, scale, opt={}){
     case 'layered': return genLayered(w, h, seed, scale, P, opt);
     case 'vine':   return genVine(w, h, seed, scale, P, opt);
     case 'branch': return genBranch(w, h, seed, scale, P, opt);
+    case 'sheaf':  return genSheaf(w, h, seed, scale, P, opt);
     case 'drip':   return genDrip(w, h, seed, scale, P, opt);
     case 'mottle': return genMottle(w, h, seed, scale, P, opt);
     case 'burst':  return genBurst(w, h, seed, scale, P, opt);

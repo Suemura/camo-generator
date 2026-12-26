@@ -61,6 +61,7 @@ The generator uses a different method depending on what characterizes each patte
 | Layered gradients | Places brushstroke-like shapes over a smoothly shifting ground | MultiCam, OCP, MTP, BME, Telo mimetico, Soldier 2000, JGSDF Type 1, Flächentarn, VSR-93, Flora, TTsKO, 2015M, MKK “Amoeba”, M89 Oak Leaf, M-MDU-02, vz. 95, vz. 60 Mlok, M59 Rocoso, Mitchell, Wine Leaf, M1964 Vertical Lizard and TAZ 90 (flat colors), Jigsaw m/56 (flat colors with one-sided edging) |
 | Vine stripes | Overlaps meandering vertical strands into stripes with branches and gaps | Loreng Darah Mengalir |
 | Branching bands | Picks routes through a mesh of points and draws them as unbroken, forking bands | Tundra |
+| Leaf sheaves | Gathers broad leaves, blades, hairlines and stippling into sheaves that each share one direction, overprinted on sharp-cornered shards | South African Police 2nd Pattern |
 | Speck competition | Lets every color compete for each rounded speck, so that specks alone build shapes of every size | NFP Green and Navy, Type 21 Starry Sky (square specks) |
 | Dot-blended areas | Lays out plain color areas first, then scatters non-overlapping round dots to both sides of each border, sized and spaced by distance from it | Punktmuster |
 | Bursting patches | Place patches built from a few joined cores far apart, and break their edges into fine grains radiating outward | Bundeswehr Schneetarn |

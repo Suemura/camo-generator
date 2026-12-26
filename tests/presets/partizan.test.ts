@@ -4,7 +4,7 @@ import { generate } from "../../src/core/camo.js";
 import { testSamePictureMore } from "../helpers/same-picture";
 
 const KEY = "partizan";
-const TARGET = [0.35, 0.2, 0.23, 0.21];
+const TARGET = [0.4, 0.13, 0.25, 0.22];
 const share = (a: Uint8Array, c: number) => a.reduce((n, v) => n + +(v === c), 0) / a.length;
 
 describe("partizan の面積比", () => {

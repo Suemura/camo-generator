@@ -12,7 +12,9 @@ export default {
     {color:0, ratio:.035, eat:[1,2], min:.0006, max:.004, compact:.2, drift:1.6, jitter:1.6, wander:.6, elongX:1.8, stratify:8},
   ],
   ridge:{color:3, row:9, len:[10, 64], space:.4, thick:[.6, 2.4], slope:.3, sway:.5, snap:.3, gap:.045, speck:.26},
-  // 実測: node tools/extract-palette.mjs refs/private/rocmc17.png 5 --max-edge=600 --median=5 --chroma=4 --core=1 --flatten=200 (透かしの黄は除く)。
-  // 布の拡大写真で、制服の写真 (rocmc17_2) はこれよりずっと暗く、緑も濃い。撮り方の差とみて、図案の全体が写る布の値を採る
-  colors:[{name:'ダークグリーン', hex:'#606350'}, {name:'ダークパープルグレー', hex:'#5b5655'}, {name:'ダークブラウン', hex:'#6f5f55'}, {name:'クリーム', hex:'#f7f2d1'}],
+  // 実測: 布の拡大写真 (rocmc17_3) と制服の写真 (rocmc17_2) を同じ手順で測った平均。前者は青みに、後者は室内の照明で黄みに寄っているので、平均して偏りを打ち消す
+  //   node tools/extract-palette.mjs refs/private/rocmc17_3.png 4 --max-edge=512 --median=5 --chroma=3 --core=1 → #4e5d4e #3e3d47 #4c3b3f #e8dabc
+  //   node tools/extract-palette.mjs refs/private/rocmc17_2.jpg 4 --max-edge=600 --median=5 --chroma=3 --core=1 → #51603f #655541 #dcc68a (最も暗い #29291f は影と混ざって紫みが消えるので使わず、パープルグレーは前者だけの値)
+  // 形の参照にした布の写真 (rocmc17.png) は明るく写りすぎていて、ほかの写真より緑が灰みに、暗い面が淡く見えるので、色には使わない
+  colors:[{name:'ダークグリーン', hex:'#505e46'}, {name:'ダークパープルグレー', hex:'#3e3d47'}, {name:'ダークブラウン', hex:'#584840'}, {name:'クリーム', hex:'#e2d0a3'}],
 };

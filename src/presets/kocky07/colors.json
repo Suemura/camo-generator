@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-kocky07": {
+      "ja": "vz. 2007 Kocky (スロバキア)",
+      "en": "vz. 2007 Kocky (Slovakia)"
+    }
+  },
+  "colors": [
+    {
+      "id": "kocky07-brown",
+      "name": "vz. 2007 Kocky ブラウン",
+      "nameEn": "vz. 2007 Kocky Brown",
+      "std": "vz. 2007 Kocky (実測)",
+      "stdEn": "vz. 2007 Kocky (measured)",
+      "code": "kocky07-1",
+      "hex": "#9f8a7b",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-kocky07", "uniform"],
+        "country": ["sk"]
+      },
+      "note": "地の色",
+      "noteEn": "Ground color",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=600 --median=5 --chroma=3 --core=2 --flatten=200 (緑の明部として割れた 1 色は除く)。参照は Camopedia「Slovakia」(https://www.camopedia.org/index.php/Slovakia) の布地写真 Slovak3.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "kocky07-green",
+      "name": "vz. 2007 Kocky グリーン",
+      "nameEn": "vz. 2007 Kocky Green",
+      "std": "vz. 2007 Kocky (実測)",
+      "stdEn": "vz. 2007 Kocky (measured)",
+      "code": "kocky07-2",
+      "hex": "#97a468",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-kocky07", "uniform"],
+        "country": ["sk"]
+      },
+      "note": "横長の大きな面",
+      "noteEn": "Large horizontal areas",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=600 --median=5 --chroma=3 --core=2 --flatten=200 (緑の明部として割れた 1 色は除く)。参照は Camopedia「Slovakia」(https://www.camopedia.org/index.php/Slovakia) の布地写真 Slovak3.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "kocky07-grey",
+      "name": "vz. 2007 Kocky グレー",
+      "nameEn": "vz. 2007 Kocky Grey",
+      "std": "vz. 2007 Kocky (実測)",
+      "stdEn": "vz. 2007 Kocky (measured)",
+      "code": "kocky07-3",
+      "hex": "#7b7983",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-kocky07", "uniform"],
+        "country": ["sk"]
+      },
+      "note": "緑と茶の境に付く角片",
+      "noteEn": "Blocks along the edges of green and brown",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=600 --median=5 --chroma=3 --core=2 --flatten=200 (緑の明部として割れた 1 色は除く)。参照は Camopedia「Slovakia」(https://www.camopedia.org/index.php/Slovakia) の布地写真 Slovak3.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "kocky07-pale-pink",
+      "name": "vz. 2007 Kocky ペールピンク",
+      "nameEn": "vz. 2007 Kocky Pale Pink",
+      "std": "vz. 2007 Kocky (実測)",
+      "stdEn": "vz. 2007 Kocky (measured)",
+      "code": "kocky07-4",
+      "hex": "#dac9c3",
+      "tags": {
+        "hue": "other",
+        "use": ["camo-kocky07", "uniform"],
+        "country": ["sk"]
+      },
+      "note": "細い横棒と、離れたセル",
+      "noteEn": "Thin horizontal bars and isolated cells",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=600 --median=5 --chroma=3 --core=2 --flatten=200 (緑の明部として割れた 1 色は除く)。参照は Camopedia「Slovakia」(https://www.camopedia.org/index.php/Slovakia) の布地写真 Slovak3.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

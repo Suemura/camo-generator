@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-kocky07": {
+      "ja": "vz. 2007 Kocky (スロバキア)",
+      "en": "vz. 2007 Kocky (Slovakia)"
+    }
+  },
+  "colors": [
+    {
+      "id": "kocky07-brown",
+      "name": "vz. 2007 Kocky ブラウン",
+      "nameEn": "vz. 2007 Kocky Brown",
+      "std": "vz. 2007 Kocky (実測)",
+      "stdEn": "vz. 2007 Kocky (measured)",
+      "code": "kocky07-1",
+      "hex": "#705d42",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-kocky07", "uniform"],
+        "country": ["sk"]
+      },
+      "note": "地の色",
+      "noteEn": "Ground color",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --crop=580,180,400,400 --max-edge=700 --median=3 --chroma=2.5 --core=1。参照は売買サイト Bazoš (https://oblecenie.bazos.sk/inzeraty/vz-2007/) に載った現物の服の写真 (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "kocky07-green",
+      "name": "vz. 2007 Kocky グリーン",
+      "nameEn": "vz. 2007 Kocky Green",
+      "std": "vz. 2007 Kocky (実測)",
+      "stdEn": "vz. 2007 Kocky (measured)",
+      "code": "kocky07-2",
+      "hex": "#686c41",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-kocky07", "uniform"],
+        "country": ["sk"]
+      },
+      "note": "横長の大きな面",
+      "noteEn": "Large horizontal areas",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --crop=580,180,400,400 --max-edge=700 --median=3 --chroma=2.5 --core=1。参照は売買サイト Bazoš (https://oblecenie.bazos.sk/inzeraty/vz-2007/) に載った現物の服の写真 (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "kocky07-dark-grey",
+      "name": "vz. 2007 Kocky ダークグレー",
+      "nameEn": "vz. 2007 Kocky Dark Grey",
+      "std": "vz. 2007 Kocky (実測)",
+      "stdEn": "vz. 2007 Kocky (measured)",
+      "code": "kocky07-3",
+      "hex": "#484441",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-kocky07", "uniform"],
+        "country": ["sk"]
+      },
+      "note": "緑と茶の境に付く角片",
+      "noteEn": "Blocks along the edges of green and brown",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=4 --crop=100,150,420,250 --max-edge=700 --median=3 --chroma=2.5 --core=1。参照は売買サイト Bazoš (https://oblecenie.bazos.sk/inzeraty/vz-2007/) に載った現物の服の写真 (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "kocky07-beige",
+      "name": "vz. 2007 Kocky ベージュ",
+      "nameEn": "vz. 2007 Kocky Beige",
+      "std": "vz. 2007 Kocky (実測)",
+      "stdEn": "vz. 2007 Kocky (measured)",
+      "code": "kocky07-4",
+      "hex": "#bbb19d",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-kocky07", "uniform"],
+        "country": ["sk"]
+      },
+      "note": "細い横棒と、離れたセル",
+      "noteEn": "Thin horizontal bars and isolated cells",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --crop=580,180,400,400 --max-edge=700 --median=3 --chroma=2.5 --core=1。参照は売買サイト Bazoš (https://oblecenie.bazos.sk/inzeraty/vz-2007/) に載った現物の服の写真 (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

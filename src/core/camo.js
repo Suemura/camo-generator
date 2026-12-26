@@ -5868,7 +5868,9 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   // rims [{color, w, vary}] (flat かつ frill のある版専用。外側から順に書く): 塊のまわりに、別の色の帯を重ねて付ける (樫の葉迷彩の二重の縁取り)。
   // w: 塊の縁から帯の外側までの幅 (du)、vary: 幅のむら。bare は丸めた後の場から作るので 14 du までしか広がらない。
   // こちらは図形を w だけ太らせて描き直すので、いくら広くてもよい。歯の間が埋まり、外側の輪郭は塊より緩い波になる
-  const aura = P.marks.map(M => M.rims ? new Float32Array(N).fill(-40) : null), wide = M => Math.max(...M.rims.map(R => R.w));
+  // draw が距離を書くのは図形の縁から 18 du 先までで、その外は初期値のまま。むら (最大で vary の 2 倍) と cover の太らせ (最大 12 du) を足した
+  // 幅で描き、帯の縁が必ずその内側に来るようにする。足りないと帯が縦横の直線で切れ、塊の無い所にも斑が出る
+  const aura = P.marks.map(M => M.rims ? new Float32Array(N).fill(-1e4) : null), wide = M => 12 + Math.max(...M.rims.map(R => R.w + 2*R.vary));
   const beads = [];
   // order: 図形を置く版の順。省略すると刷り順 (marks の並び) と同じ。先に刷る版を、上に載る版の位置に合わせて置きたいときに使う (刷り順は変わらない)。
   // beside / avoid が見られるのは、この順で先に置いた版だけ

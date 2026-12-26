@@ -5427,6 +5427,22 @@ const INK = {
     }
     return out;
   },
+  // 虎縞 (マレーシアの M94 系): 両端が細く尖る横長の縞。背骨はゆるい S 字で、太さが途中で 1〜2 回ふくらむ。縁は滑らかで毛羽は無い。
+  // slope: 全体の傾きの範囲 (右下がりが正)、sway: うねりの深さ (太さ比)、fork: 端が二股に分かれる確率
+  stripe(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), sl = randRange(r, L.slope[0], L.slope[1]), out = [];
+    const p1 = r()*6.28, p2 = r()*6.28, f = randRange(r, .7, 1.2), sway = th*(L.sway ?? 1.1), peak = randRange(r, .3, .7), n = Math.max(6, Math.ceil(len/34));
+    const at = t => [(t-.5)*len, (t-.5)*len*sl + sway*Math.sin(p1 + t*6.28*f)];
+    const wide = t => th*Math.pow(Math.min(1, t < peak ? t/peak : (1-t)/(1-peak)), .62)*(.82 + .3*Math.sin(p2 + t*11));
+    const pts = [], rad = [];
+    for(let i=0;i<=n;i++){ const t = i/n; pts.push(at(t)); rad.push(Math.max(2, wide(t))); }
+    inkLine(pts, rad, out);
+    if(r() < (L.fork ?? .35)){   // 途中から短い枝が縞と同じ向きへ分かれ、先が尖る
+      const t = randRange(r, .55, .75), [x, y] = at(t), s = r()<.5 ? -1 : 1, d = r()<.5 ? -1 : 1, l = len*randRange(r, .14, .24);
+      inkLine([[x, y], [x + d*l*.5, y + s*th*1.1 + d*l*.5*sl], [x + d*l, y + s*th*1.7 + d*l*sl]], [wide(t)*.7, th*.4, 2], out);
+    }
+    return out;
+  },
   // 低い土手 (椰子の葉迷彩系の黄緑): 横に並ぶ円の列で、上下どちらか片側だけが丸いこぶに波打ち、反対側はほぼ平ら
   bank(r, L){
     const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), out = [], sl = randRange(r, -.12, .12), up = r()<.5 ? -1 : 1;

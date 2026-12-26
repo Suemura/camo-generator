@@ -5069,6 +5069,7 @@ const INK = {
   // 乾いた平筆で弧に払った跡 (フィリピンの 7 色の筆跡系)。毛 1 束を弧に沿う細い線 1 本とし、横に並べて面にする。broom と違い、毛は弧に沿って曲がる。
   // wide: 筆の幅、bend: 弧の曲がり (rad)、r: 束の半径、pitch: 束の間隔 (半径比。2 を超えると 1 本ずつ離れる)、fray: [始端, 終端] の掠れる長さ (len 比)、
   // loose: 片側の束を外へ開いて離す割合 (0..1)、tip: 終端を尖らせる量 (0 で平ら、1 で V 字)、gash: 抜けの数。抜けは shape.vein に入れ、版の vein が地の色で刷る
+  // even: 1 本の線に並べる円の間隔 (半径比、既定 1.1)。掠れた細い所は円が半径の 4 分の 1 まで縮むので、長く掠れる図案では詰めないと数珠に見える
   // oneway: 始端から終端への向きを angle のとおりに固定する (無指定では半数を反対向きにする)
   swipe(r, L){
     const len = randRange(r, L.len[0], L.len[1]), wide = randRange(r, L.wide[0], L.wide[1]), R = randRange(r, L.r[0], L.r[1]), out = [];
@@ -5084,7 +5085,7 @@ const INK = {
       const o = side*(t - .5 + v*v*loose*.5)*wide, V = Math.abs(2*t-1), mid = .06*Math.sin(p1 + t*3) + .03*Math.sin(p2 + t*8);
       const s0 = L.fray[0]*(r0 + .25*r()) + mid*Math.min(1, L.fray[0]*4), s1 = 1 - L.fray[1]*(r1 + .25*r()) - (L.tip ?? 0)*Math.pow(V, 1.4)*.9 + mid*Math.min(1, L.fray[1]*4);
       if(s1 - s0 < .08) continue;
-      const n = Math.max(3, Math.ceil((s1-s0)*len/(R*1.1))), w = R*(v ? randRange(r, .55, .95) : 1), wob = randRange(r, -.6, .6)*R;
+      const n = Math.max(3, Math.ceil((s1-s0)*len/(R*(L.even ?? 1.1)))), w = R*(v ? randRange(r, .55, .95) : 1), wob = randRange(r, -.6, .6)*R;
       const f0 = L.fray[0]*.55 + .02, f1 = L.fray[1]*.55 + .02;
       for(let j=0;j<=n;j++){
         const s = s0 + (s1-s0)*j/n, e = Math.min(1, (s-s0)/f0, (s1-s)/f1), [x, y] = at(s, o + wob*Math.sin(p2 + i + s*5));

@@ -5,7 +5,7 @@ export { PRESETS, type PresetKey } from "../presets/generated/presets.js";
 export interface PresetColor { name: string; hex: string; }
 export interface Preset {
   name: string;
-  kind: "quilt" | "growth" | "spots" | "splinter" | "dots" | "shards" | "cells" | "rosettes" | "rain" | "grid" | "worm" | "layered" | "vine" | "branch" | "sheaf" | "drip" | "mottle" | "scales" | "burst";
+  kind: "quilt" | "growth" | "spots" | "splinter" | "dots" | "shards" | "cells" | "rosettes" | "rain" | "grid" | "worm" | "layered" | "vine" | "branch" | "sheaf" | "drip" | "mottle" | "flakes" | "scales" | "burst";
   ref?: string;
   colors: PresetColor[];
   [k: string]: unknown;

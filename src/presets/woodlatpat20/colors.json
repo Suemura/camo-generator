@@ -1,0 +1,95 @@
+{
+  "uses": {
+    "camo-woodlatpat20": {
+      "ja": "WoodLatPat (ラトビア)",
+      "en": "WoodLatPat (Latvia)"
+    }
+  },
+  "colors": [
+    {
+      "id": "woodlatpat20-brown",
+      "name": "WoodLatPat ブラウン",
+      "nameEn": "WoodLatPat Brown",
+      "std": "WoodLatPat (実測)",
+      "stdEn": "WoodLatPat (measured)",
+      "code": "woodlatpat20-1",
+      "hex": "#795343",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-woodlatpat20", "uniform"],
+        "country": ["lv"]
+      },
+      "note": "楔や針のような片が混じる暗い破片",
+      "noteEn": "Dark shards, some thin as wedges or needles",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=450 --median=3 --core=1 --chroma=2 (混色の 1 色は除く)。参照は Camopedia「Latvia」(https://www.camopedia.org/index.php/Latvia) の布地写真 Latvia13.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "woodlatpat20-green",
+      "name": "WoodLatPat グリーン",
+      "nameEn": "WoodLatPat Green",
+      "std": "WoodLatPat (実測)",
+      "stdEn": "WoodLatPat (measured)",
+      "code": "woodlatpat20-2",
+      "hex": "#938b3d",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-woodlatpat20", "uniform"],
+        "country": ["lv"]
+      },
+      "note": "一部に黄色の粒が入る破片",
+      "noteEn": "Shards, some with yellow specks",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=450 --median=3 --core=1 --chroma=2 (混色の 1 色は除く)。参照は Camopedia「Latvia」(https://www.camopedia.org/index.php/Latvia) の布地写真 Latvia13.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "woodlatpat20-ochre",
+      "name": "WoodLatPat オーカー",
+      "nameEn": "WoodLatPat Ochre",
+      "std": "WoodLatPat (実測)",
+      "stdEn": "WoodLatPat (measured)",
+      "code": "woodlatpat20-3",
+      "hex": "#c7974f",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-woodlatpat20", "uniform"],
+        "country": ["lv"]
+      },
+      "note": "中くらいの破片",
+      "noteEn": "Medium shards",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=450 --median=3 --core=1 --chroma=2 (混色の 1 色は除く)。参照は Camopedia「Latvia」(https://www.camopedia.org/index.php/Latvia) の布地写真 Latvia13.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "woodlatpat20-yellow",
+      "name": "WoodLatPat イエロー",
+      "nameEn": "WoodLatPat Yellow",
+      "std": "WoodLatPat (実測)",
+      "stdEn": "WoodLatPat (measured)",
+      "code": "woodlatpat20-4",
+      "hex": "#dbc363",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-woodlatpat20", "uniform"],
+        "country": ["lv"]
+      },
+      "note": "明るい破片",
+      "noteEn": "Light shards",
+      "source": "app プリセット実測値 (preset.js)。範囲 132,358,8,16 の中央値。参照は Camopedia「Latvia」(https://www.camopedia.org/index.php/Latvia) の布地写真 Latvia13.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "woodlatpat20-pale-yellow",
+      "name": "WoodLatPat ペールイエロー",
+      "nameEn": "WoodLatPat Pale Yellow",
+      "std": "WoodLatPat (実測)",
+      "stdEn": "WoodLatPat (measured)",
+      "code": "woodlatpat20-5",
+      "hex": "#eeda83",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-woodlatpat20", "uniform"],
+        "country": ["lv"]
+      },
+      "note": "最も明るい破片と、緑に入る粒",
+      "noteEn": "Lightest shards, also the specks on the green",
+      "source": "app プリセット実測値 (preset.js)。範囲 28,335,8,10 と 122,285,6,8 の中央値の平均。参照は Camopedia「Latvia」(https://www.camopedia.org/index.php/Latvia) の布地写真 Latvia13.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

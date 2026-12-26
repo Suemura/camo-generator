@@ -11,4 +11,5 @@ export default {
     en: "The rows of rounded, bean-like shapes recall the spots of the earlier DPCU.",
   },
   sources: [camopedia("Australia"), wikipedia("Australian_Multicam_Camouflage_Uniform")],
+  related: ["auscam", "multicam", "mmpu"],
 } satisfies PresetStory;

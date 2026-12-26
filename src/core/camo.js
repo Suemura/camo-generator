@@ -784,6 +784,28 @@ function speckleGrow(grid, gw, gh, rng, {on, dot, density}, wrap){
     }
   }
 }
+// 縁の片側だけに付く 1 セル幅の影 (P.growShade)。海兵隊の雪上型は、灰の塊を少しずらして濃い版で刷ったように、
+// 濃い縁が左と下だけに、淡い縁が反対側だけに付く。rim / fray は向きを持たず、縁の色を片側に限れない。
+//   of    = 影を落とす塊の色、on = 影が乗る色、color = 影の色
+//   dx,dy = 影のずれ (セル)。塊をこの向きへずらした形のうち、塊の外に出た分が影になる
+//   keep  = 影を残す割合の目安、run = 途切れの長さ (セル)。1 なら縁の全部に付く。1 セルごとの乱数では点線になるので、
+//           低周波の場で区切って数セルずつ続けて残す
+// 成長の後で全体に掛ける: 層ごとに掛けると、同じ色の次の層が影を食い、塊の間にも影が挟まる。
+// 影から影が伸びないよう、判定は掛ける前の複製で行う。rng は消費しない
+function shadeGrow(grid, gw, gh, seed, {of, on, color, dx, dy, keep=1, run=5}, wrap){
+  const src = new Uint8Array(grid);
+  const nx = Math.max(1, Math.round(gw/run)), ny = Math.max(1, Math.round(gh/run));
+  const ns = seed ^ (0x3d1b + color*977);
+  for(let y=0;y<gh;y++) for(let x=0;x<gw;x++){
+    if(!on.includes(src[y*gw+x])) continue;
+    const px = x-dx, py = y-dy;
+    if(!wrap && (px<0 || px>=gw || py<0 || py>=gh)) continue;
+    if(src[wrapI(py,gh)*gw + wrapI(px,gw)] !== of) continue;
+    // 値ノイズは中央に寄るので、2 倍に広げてから割合と比べる
+    if(keep < 1 && 2*pvnoise(x/gw*nx, y/gh*ny, nx, ny, ns) - 0.5 > keep) continue;
+    grid[y*gw+x] = color;
+  }
+}
 // 縁のほつれ (層の fray): 塊の内部は詰まったまま、縁だけを角片で崩す (M-MDU-10)。
 // 塊の形 (成長) と縁の崩れ (ここ) を分ける。compact を下げて縁を荒らす方法では縁が櫛状に毛羽立つだけで、
 // 小さい層の種まきでは角片が縁から離れない。
@@ -968,6 +990,7 @@ export function genGrowth(w, h, seed, scale, P, opt={}){
     }
   }
   for(const sp of (P.growSpeckle ?? [])) speckleGrow(grid, gw, gh, rng, sp, wrap);
+  for(const S of (P.growShade ?? [])) shadeGrow(grid, gw, gh, seed, S, wrap);
   // 値の統合 (P.remap): 少ない色数で刷った派生 (EMR デザート) を元図案の版構成で成長させてから写す。
   // grid 側で写すので PNG と SVG が一致し、rng を消費しないため remap 無しの出力は変わらない
   if(P.remap) for(let i=0;i<grid.length;i++) grid[i] = P.remap[grid[i]];

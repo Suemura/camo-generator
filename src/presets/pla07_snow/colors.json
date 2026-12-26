@@ -1,0 +1,44 @@
+{
+  "uses": {
+    "camo-pla07_snow": {
+      "ja": "07 式 寒区雪地 (中国)",
+      "en": "Type 07 Snow (China)"
+    }
+  },
+  "colors": [
+    {
+      "id": "pla07_snow-white",
+      "name": "07 式 寒区雪地 ホワイト",
+      "nameEn": "Type 07 Snow White",
+      "std": "07 式 寒区雪地 (実測)",
+      "stdEn": "Type 07 Snow (measured)",
+      "code": "pla07_snow-1",
+      "hex": "#f4f4f4",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-pla07_snow", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "地色。面積の 9 割以上",
+      "noteEn": "Ground color, over 90% of the area",
+      "source": "app プリセット実測値 (preset.js)。5×5 がすべて同じ版の画素の中央値に、布地が中立の白になる倍率を掛けた補正値で、測色値ではない。白の明るさは判断値。参照は Camopedia「China89.png」(権利表記なし) の布の写真。画像はリポジトリに含めない (https://www.camopedia.org/images/c/ca/China89.png)"
+    },
+    {
+      "id": "pla07_snow-olivebrown",
+      "name": "07 式 寒区雪地 オリーブブラウン",
+      "nameEn": "Type 07 Snow Olive Brown",
+      "std": "07 式 寒区雪地 (実測)",
+      "stdEn": "Type 07 Snow (measured)",
+      "code": "pla07_snow-2",
+      "hex": "#765d40",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-pla07_snow", "uniform"],
+        "country": ["cn"]
+      },
+      "note": "斑を作る四角い点の色",
+      "noteEn": "Color of the square dots that form the patches",
+      "source": "app プリセット実測値 (preset.js)。5×5 がすべて同じ版の画素の中央値に、布地が中立の白になる倍率を掛けた補正値で、測色値ではない。白の明るさは判断値。参照は Camopedia「China89.png」(権利表記なし) の布の写真。画像はリポジトリに含めない (https://www.camopedia.org/images/c/ca/China89.png)"
+    }
+  ]
+}

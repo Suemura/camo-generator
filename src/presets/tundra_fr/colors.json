@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-tundra_fr": {
+      "ja": "Tundra (フランス)",
+      "en": "Tundra (France)"
+    }
+  },
+  "colors": [
+    {
+      "id": "tundra_fr-offwhite",
+      "name": "Tundra オフホワイト",
+      "nameEn": "Tundra Off White",
+      "std": "Tundra (実測)",
+      "stdEn": "Tundra (measured)",
+      "code": "tundra_fr-1",
+      "hex": "#c5c6c0",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-tundra_fr", "uniform"],
+        "country": ["fr"]
+      },
+      "note": "地の色。わずかに黄みがある。写真の露出のぶん灰色に寄る",
+      "noteEn": "Ground color, slightly yellowish. Reads gray because of the photo exposure",
+      "source": "app プリセット実測値 (preset.js)。2 つの白は明るさでは分かれないので、参照の上 280px を青みの強さで分け、それぞれの中央値を採った。参照は Camopedia「France」の布地写真 (https://www.camopedia.org/images/6/6d/France24.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "tundra_fr-white",
+      "name": "Tundra ホワイト",
+      "nameEn": "Tundra White",
+      "std": "Tundra (実測)",
+      "stdEn": "Tundra (measured)",
+      "code": "tundra_fr-2",
+      "hex": "#cccccc",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-tundra_fr", "uniform"],
+        "country": ["fr"]
+      },
+      "note": "地に重なる太い塊。オフホワイトとは青みだけが違う",
+      "noteEn": "Broad shapes over the ground. Differs from the off white only in its cooler tint",
+      "source": "app プリセット実測値 (preset.js)。2 つの白は明るさでは分かれないので、参照の上 280px を青みの強さで分け、それぞれの中央値を採った。参照は Camopedia「France」の布地写真 (https://www.camopedia.org/images/6/6d/France24.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "tundra_fr-olive",
+      "name": "Tundra オリーブグリーン",
+      "nameEn": "Tundra Olive Green",
+      "std": "Tundra (実測)",
+      "stdEn": "Tundra (measured)",
+      "code": "tundra_fr-3",
+      "hex": "#3b462e",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-tundra_fr", "uniform"],
+        "country": ["fr"]
+      },
+      "note": "枝分かれしながら続く太い帯",
+      "noteEn": "Broad branching bands",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/tundra_fr.jpg 3 --max-edge=600 --core=3 --median=5 --chroma=3 --crop=0,0,600,280)。参照は Camopedia「France」の布地写真 (https://www.camopedia.org/images/6/6d/France24.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "tundra_fr-pinktan",
+      "name": "Tundra ピンクタン",
+      "nameEn": "Tundra Pinkish Tan",
+      "std": "Tundra (実測)",
+      "stdEn": "Tundra (measured)",
+      "code": "tundra_fr-4",
+      "hex": "#9e8678",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-tundra_fr", "uniform"],
+        "country": ["fr"]
+      },
+      "note": "緑をよけて走る細い帯",
+      "noteEn": "Thinner bands that steer around the green",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/tundra_fr.jpg 3 --max-edge=600 --core=3 --median=5 --chroma=3 --crop=0,0,600,280)。参照は Camopedia「France」の布地写真 (https://www.camopedia.org/images/6/6d/France24.jpg、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

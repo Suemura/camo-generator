@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-harimau94": {
+      "ja": "ハリマウ・ブラン (マレーシア)",
+      "en": "Harimau Belang (Malaysia)"
+    }
+  },
+  "colors": [
+    {
+      "id": "harimau94-green",
+      "name": "ハリマウ・ブラン グリーン",
+      "nameEn": "Harimau Belang Green",
+      "std": "ハリマウ・ブラン (実測)",
+      "stdEn": "Harimau Belang (measured)",
+      "code": "harimau94-1",
+      "hex": "#92a482",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-harimau94", "uniform"],
+        "country": ["my"]
+      },
+      "note": "地の色",
+      "noteEn": "Ground color",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=600 --median=5 --chroma=1.5 --core=2 (透かしの黄は除く)。参照は Camopedia「Malaysia」(https://www.camopedia.org/index.php/Malaysia) の布地写真 Malaysia5.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "harimau94-khaki",
+      "name": "ハリマウ・ブラン カーキ",
+      "nameEn": "Harimau Belang Khaki",
+      "std": "ハリマウ・ブラン (実測)",
+      "stdEn": "Harimau Belang (measured)",
+      "code": "harimau94-2",
+      "hex": "#e5d6b9",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-harimau94", "uniform"],
+        "country": ["my"]
+      },
+      "note": "横長の面。面積は最小",
+      "noteEn": "Horizontal areas. Smallest area",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=600 --median=5 --chroma=1.5 --core=2 (透かしの黄は除く)。参照は Camopedia「Malaysia」(https://www.camopedia.org/index.php/Malaysia) の布地写真 Malaysia5.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "harimau94-brown",
+      "name": "ハリマウ・ブラン ブラウン",
+      "nameEn": "Harimau Belang Brown",
+      "std": "ハリマウ・ブラン (実測)",
+      "stdEn": "Harimau Belang (measured)",
+      "code": "harimau94-3",
+      "hex": "#8d6c5f",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-harimau94", "uniform"],
+        "country": ["my"]
+      },
+      "note": "横長の大きな面",
+      "noteEn": "Large horizontal areas",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=600 --median=5 --chroma=1.5 --core=2 (透かしの黄は除く)。参照は Camopedia「Malaysia」(https://www.camopedia.org/index.php/Malaysia) の布地写真 Malaysia5.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "harimau94-black",
+      "name": "ハリマウ・ブラン ブラック",
+      "nameEn": "Harimau Belang Black",
+      "std": "ハリマウ・ブラン (実測)",
+      "stdEn": "Harimau Belang (measured)",
+      "code": "harimau94-4",
+      "hex": "#534b64",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-harimau94", "uniform"],
+        "country": ["my"]
+      },
+      "note": "両端の尖った縞。布では紫みの暗い灰に見える",
+      "noteEn": "Stripes with pointed ends. Looks dark purplish grey on the cloth",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=600 --median=5 --chroma=1.5 --core=2 (透かしの黄は除く)。参照は Camopedia「Malaysia」(https://www.camopedia.org/index.php/Malaysia) の布地写真 Malaysia5.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

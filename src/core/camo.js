@@ -5222,6 +5222,42 @@ const INK = {
     }
     return out;
   },
+  // 太い刷毛を置いたまま、左右へ折り返しながら引いた長い一筆 (デニソン・スモック)。swipe は 1 つの円弧しか描けないので、蛇行する図案にはこちらを使う。
+  // 進む向きを、頭をつぶした正弦波で振る。まっすぐ引く所が長く、折り返しは短い。正弦波のままだと、どこも同じ強さで曲がり蛇に見える。wave: 1 往復の長さの目安 (du。折り返しの間隔と深さは一筆の中でも変える。そろえると、高スケールで等間隔に波打つ縦縞に見える)、swing: 向きの振れ幅 (rad。1.57 で真横まで振れ、それを超えると後戻りする)。全体の向きは angle、無ければ全方位。
+  // 毛 1 束を、筆の幅の中を平行に走る線 1 本とする。dry: 掠れる区間の数、dryLen: その長さ、depth: 掠れが縁から入る深さ (幅の割合)。
+  // 掠れは片側の縁から入り、1 束おきに線が抜けて、地が細長い筋で残る。続けて抜けると、筋ではなく丸い穴に見える。wide / r / pitch は swipe と同じ
+  meander(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), wide = randRange(r, L.wide[0], L.wide[1]), R = randRange(r, L.r[0], L.r[1]), out = [];
+    const a0 = L.angle ? randRange(r, L.angle[0], L.angle[1]) + (r()<.5 ? Math.PI : 0) : r()*6.28, swing = randRange(r, L.swing[0], L.swing[1]), k = 6.28/randRange(r, L.wave[0], L.wave[1]), p0 = r()*6.28, q0 = r()*6.28;
+    const N = Math.ceil(len/8), path = [];
+    let x = 0, y = 0, mx = 0, my = 0;
+    for(let i=0;i<=N;i++){
+      const f = k*len*i/N, a = a0 + swing*(.75 + .35*Math.sin(q0*2 + f*.31))*Math.tanh(2*Math.sin(p0 + f + 1.3*Math.sin(q0 + f*.43)));
+      path.push([x, y, a]); mx += x/(N+1); my += y/(N+1); x += Math.cos(a)*len/N; y += Math.sin(a)*len/N;
+    }
+    const at = (s, o) => { const f = Math.max(0, Math.min(N-1e-6, s/len*N)), i = f|0, u = f-i, p = path[i], q = path[i+1], a = p[2] + (q[2]-p[2])*u; return [p[0] + (q[0]-p[0])*u - Math.sin(a)*o - mx, p[1] + (q[1]-p[1])*u + Math.cos(a)*o - my]; };
+    // 掠れる区間は一筆の中にばらして置き、縁の側は区間ごとに変える
+    const zones = Array.from({length: L.dry ?? 0}, (_, i) => ({ s: len*(i + randRange(r, .15, .85))/L.dry, half: randRange(r, L.dryLen[0], L.dryLen[1])/2, side: r()<.5 ? -1 : 1, depth: randRange(r, L.depth[0], L.depth[1]) }));
+    const m = Math.max(3, Math.round(wide/(R*(L.pitch ?? 1.35)))), p1 = r()*6.28, p2 = r()*6.28;
+    let left = 0, on = null, e0 = 0, e1 = 0, odd = false;
+    for(let i=0;i<=m;i++){
+      const v = 2*i/m - 1, cap = wide*.5*(1 - Math.sqrt(Math.max(0, 1 - v*v)));
+      if(left-- <= 0){   // 1〜数本ずつ、太さをばらつかせてまとめ、掠れるかどうかと端の長さを決める
+        left = Math.floor(r()*r()*5); e0 = r(); e1 = r(); odd = !odd;
+        on = zones.map(z => { const d = (1 - z.side*v)/2, hit = d < z.depth && r() < (odd ? .85 : .2)*(1 - .55*d/z.depth); return hit ? [z.s - z.half*randRange(r, .55, 1), z.s + z.half*randRange(r, .55, 1)] : null; });
+      }
+      const s0 = cap + (L.fray?.[0] ?? 0)*(e0 + .2*r()), s1 = len - cap - (L.fray?.[1] ?? 0)*(e1 + .2*r()), n = Math.max(3, Math.ceil((s1-s0)/(R*.7)));
+      for(let j=0;j<=n;j++){
+        const s = s0 + (s1-s0)*j/n;
+        let e = Math.min(1, (s-s0)/(3*R) + .3, (s1-s)/(3*R) + .3);
+        for(const g of on) if(g) e = Math.min(e, Math.max(g[0]-s, s-g[1])/40);   // 抜けの両端で線を細らせる
+        if(e <= 0) continue;
+        const w = wide*(.5 + .09*Math.sin(p1 + s*.007) + .04*Math.sin(p2 + s*.021)), [px, py] = at(s, v*w);
+        out.push([px, py, R*w/(wide*.5)*(.3 + .7*Math.sqrt(Math.min(1, e))), 1]);   // 幅が広がる所では毛も太らせる。間隔だけが開くと、面が網目に割れる
+      }
+    }
+    return out;
+  },
   // 乾いた平筆で弧に払った跡 (フィリピンの 7 色の筆跡系)。毛 1 束を弧に沿う細い線 1 本とし、横に並べて面にする。broom と違い、毛は弧に沿って曲がる。
   // wide: 筆の幅、bend: 弧の曲がり (rad)、r: 束の半径、pitch: 束の間隔 (半径比。2 を超えると 1 本ずつ離れる)、fray: [始端, 終端] の掠れる長さ (len 比)、
   // loose: 片側の束を外へ開いて離す割合 (0..1)、tip: 終端を尖らせる量 (0 で平ら、1 で V 字)、gash: 抜けの数、slit: 抜けの長さと太さ (inkGash の size)。抜けは shape.vein に入れ、版の vein が地の色で刷る

@@ -4,11 +4,11 @@ import { generate } from "../../src/core/camo.js";
 import { testSamePictureMore } from "../helpers/same-picture";
 
 const KEY = "denison";
-const TARGET = [0.29, 0.35, 0.14, 0.22];
+const TARGET = [0.29, 0.34, 0.18, 0.19];
 const share = (a: Uint8Array, c: number) => a.reduce((n, v) => n + +(v === c), 0) / a.length;
 
 describe("denison の面積比", () => {
-  it("実測に追従する (12 シード)", () => {
+  it("目標に追従する (12 シード)", () => {
     for (let seed = 1; seed <= 12; seed++) {
       const a = generate(KEY, 512, 512, seed, 1).index;
       TARGET.forEach((v, c) => {

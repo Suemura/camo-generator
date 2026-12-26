@@ -1,0 +1,95 @@
+{
+  "uses": {
+    "camo-saegezahn76": {
+      "ja": "ゼーゲツァーン 1976",
+      "en": "Sägezahn 1976"
+    }
+  },
+  "colors": [
+    {
+      "id": "saegezahn76-darkgrey",
+      "name": "ゼーゲツァーン ダークグレー",
+      "nameEn": "Sägezahn Dark Grey",
+      "std": "ゼーゲツァーン 1976 (実測)",
+      "stdEn": "Sägezahn 1976 (measured)",
+      "code": "saegezahn76-1",
+      "hex": "#646865",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-saegezahn76", "uniform"],
+        "country": ["de"]
+      },
+      "note": "地色。ほかの 4 色の間を埋める暗い灰",
+      "noteEn": "Ground color. The dark grey that fills the space between the other four",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 6 --core --max-edge=600 --median=5 --chroma=2)。参照は Camopedia「Germany20.jpg」(https://www.camopedia.org/images/c/c5/Germany20.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "saegezahn76-greygreen",
+      "name": "ゼーゲツァーン グレーグリーン",
+      "nameEn": "Sägezahn Grey Green",
+      "std": "ゼーゲツァーン 1976 (実測)",
+      "stdEn": "Sägezahn 1976 (measured)",
+      "code": "saegezahn76-2",
+      "hex": "#92968f",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-saegezahn76", "uniform"],
+        "country": ["de"]
+      },
+      "note": "明るい灰。わずかに緑を帯びる",
+      "noteEn": "Pale grey with a slight green cast",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 6 --core --max-edge=600 --median=5 --chroma=2)。参照は Camopedia「Germany20.jpg」(https://www.camopedia.org/images/c/c5/Germany20.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "saegezahn76-lightgreen",
+      "name": "ゼーゲツァーン ライトグリーン",
+      "nameEn": "Sägezahn Light Green",
+      "std": "ゼーゲツァーン 1976 (実測)",
+      "stdEn": "Sägezahn 1976 (measured)",
+      "code": "saegezahn76-3",
+      "hex": "#879973",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-saegezahn76", "uniform"],
+        "country": ["de"]
+      },
+      "note": "最も明るく見える緑。面積が最大",
+      "noteEn": "The brightest-looking green, with the largest area",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 6 --core --max-edge=600 --median=5 --chroma=2)。参照は Camopedia「Germany20.jpg」(https://www.camopedia.org/images/c/c5/Germany20.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "saegezahn76-navy",
+      "name": "ゼーゲツァーン ネイビー",
+      "nameEn": "Sägezahn Navy",
+      "std": "ゼーゲツァーン 1976 (実測)",
+      "stdEn": "Sägezahn 1976 (measured)",
+      "code": "saegezahn76-4",
+      "hex": "#404b66",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-saegezahn76", "uniform"],
+        "country": ["de"]
+      },
+      "note": "最も暗い色。黒に近い紺",
+      "noteEn": "The darkest color, a navy close to black",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 6 --core --max-edge=600 --median=5 --chroma=2)。参照は Camopedia「Germany20.jpg」(https://www.camopedia.org/images/c/c5/Germany20.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "saegezahn76-redbrown",
+      "name": "ゼーゲツァーン レッドブラウン",
+      "nameEn": "Sägezahn Red Brown",
+      "std": "ゼーゲツァーン 1976 (実測)",
+      "stdEn": "Sägezahn 1976 (measured)",
+      "code": "saegezahn76-5",
+      "hex": "#886d6e",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-saegezahn76", "uniform"],
+        "country": ["de"]
+      },
+      "note": "面積が最小の赤茶",
+      "noteEn": "Red brown with the smallest area",
+      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs <参照> 6 --core --max-edge=600 --median=5 --chroma=2)。参照は Camopedia「Germany20.jpg」(https://www.camopedia.org/images/c/c5/Germany20.jpg、実物布地の写真、権利表記なし) で、測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

@@ -11,4 +11,5 @@ export default {
   env: ["marine", "transitional"],
   era: "1990s",
   svg: false,
+  colorNames: { ペールベージュ: "Pale Beige" },
 } satisfies PresetMeta;

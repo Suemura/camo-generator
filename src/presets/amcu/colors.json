@@ -21,7 +21,7 @@
       },
       "note": "地の色",
       "noteEn": "Ground color",
-      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=5 --chroma=2 --core=2 (透かしの黄と、版の境目の混色は除く)。参照は Camopedia「Australia」(https://www.camopedia.org/index.php/Australia) の布地写真 Australia14.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=5 --chroma=2 --core=2 (透かしの黄と、版の境目の混色は除く)。参照は Camopedia「Australia」(https://www.camopedia.org/index.php/Australia) の布地写真 Australia14.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
     },
     {
       "id": "amcu-yellow-green",
@@ -38,7 +38,7 @@
       },
       "note": "横長の大きな面",
       "noteEn": "Large horizontal areas",
-      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=5 --chroma=2 --core=2 (透かしの黄と、版の境目の混色は除く)。参照は Camopedia「Australia」(https://www.camopedia.org/index.php/Australia) の布地写真 Australia14.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=5 --chroma=2 --core=2 (透かしの黄と、版の境目の混色は除く)。参照は Camopedia「Australia」(https://www.camopedia.org/index.php/Australia) の布地写真 Australia14.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
     },
     {
       "id": "amcu-ochre",
@@ -55,7 +55,7 @@
       },
       "note": "横長の大きな面",
       "noteEn": "Large horizontal areas",
-      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=5 --chroma=2 --core=2 (透かしの黄と、版の境目の混色は除く)。参照は Camopedia「Australia」(https://www.camopedia.org/index.php/Australia) の布地写真 Australia14.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=5 --chroma=2 --core=2 (透かしの黄と、版の境目の混色は除く)。参照は Camopedia「Australia」(https://www.camopedia.org/index.php/Australia) の布地写真 Australia14.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
     },
     {
       "id": "amcu-red-brown",
@@ -72,7 +72,7 @@
       },
       "note": "端の尖った中くらいの塊",
       "noteEn": "Medium patches with pointed ends",
-      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=5 --chroma=2 --core=2 (透かしの黄と、版の境目の混色は除く)。参照は Camopedia「Australia」(https://www.camopedia.org/index.php/Australia) の布地写真 Australia14.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=5 --chroma=2 --core=2 (透かしの黄と、版の境目の混色は除く)。参照は Camopedia「Australia」(https://www.camopedia.org/index.php/Australia) の布地写真 Australia14.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
     },
     {
       "id": "amcu-dark-grey-green",
@@ -89,7 +89,7 @@
       },
       "note": "豆形の小さな塊",
       "noteEn": "Small bean-shaped blobs",
-      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=5 --chroma=2 --core=2 (透かしの黄と、版の境目の混色は除く)。参照は Camopedia「Australia」(https://www.camopedia.org/index.php/Australia) の布地写真 Australia14.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=5 --chroma=2 --core=2 (透かしの黄と、版の境目の混色は除く)。参照は Camopedia「Australia」(https://www.camopedia.org/index.php/Australia) の布地写真 Australia14.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
     },
     {
       "id": "amcu-pale-pink",
@@ -106,7 +106,7 @@
       },
       "note": "最後に刷る丸い塊。面積は最小。隣の色との混色で実際よりくすんで測れている可能性がある",
       "noteEn": "Rounded blobs printed last. Smallest area. May read duller than the cloth because of mixing with neighbours",
-      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=8 --max-edge=600 --median=5 --chroma=2 --core=2 (透かしの黄と、版の境目の混色は除く)。参照は Camopedia「Australia」(https://www.camopedia.org/index.php/Australia) の布地写真 Australia14.jpg で、布の測色値ではない。画像はリポジトリに含めない"
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=7 --max-edge=600 --median=5 --chroma=3 --core=2 --crop=0,0,600,280。参照は Camopedia「Australia」(https://www.camopedia.org/index.php/Australia) の布地写真 Australia14.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
     }
   ]
 }

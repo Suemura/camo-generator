@@ -1,0 +1,95 @@
+{
+  "uses": {
+    "camo-sanmarco90": {
+      "ja": "サン・マルコ海兵連隊 (イタリア)",
+      "en": "San Marco Marines (Italy)"
+    }
+  },
+  "colors": [
+    {
+      "id": "sanmarco90-red-brown",
+      "name": "サン・マルコ海兵連隊 レッドブラウン",
+      "nameEn": "San Marco Marines Red Brown",
+      "std": "サン・マルコ海兵連隊 (実測)",
+      "stdEn": "San Marco Marines (measured)",
+      "code": "sanmarco90-1",
+      "hex": "#9c6a54",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-sanmarco90", "uniform"],
+        "country": ["it"]
+      },
+      "note": "地の色。最大面積",
+      "noteEn": "Ground color. Largest area",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=600 --median=5 --chroma=2 --core=2。参照は Camopedia「Italy」(https://www.camopedia.org/index.php/Italy) の布地写真 Italy5.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "sanmarco90-ochre",
+      "name": "サン・マルコ海兵連隊 オーカー",
+      "nameEn": "San Marco Marines Ochre",
+      "std": "サン・マルコ海兵連隊 (実測)",
+      "stdEn": "San Marco Marines (measured)",
+      "code": "sanmarco90-2",
+      "hex": "#d9b27c",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-sanmarco90", "uniform"],
+        "country": ["it"]
+      },
+      "note": "粒が広く散る大きな塊",
+      "noteEn": "Large patches with widely scattered specks",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=600 --median=5 --chroma=2 --core=2。参照は Camopedia「Italy」(https://www.camopedia.org/index.php/Italy) の布地写真 Italy5.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "sanmarco90-olive-green",
+      "name": "サン・マルコ海兵連隊 オリーブグリーン",
+      "nameEn": "San Marco Marines Olive Green",
+      "std": "サン・マルコ海兵連隊 (実測)",
+      "stdEn": "San Marco Marines (measured)",
+      "code": "sanmarco90-3",
+      "hex": "#757248",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-sanmarco90", "uniform"],
+        "country": ["it"]
+      },
+      "note": "黄土に寄り添う塊",
+      "noteEn": "Patches alongside the ochre",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=600 --median=5 --chroma=2 --core=2。参照は Camopedia「Italy」(https://www.camopedia.org/index.php/Italy) の布地写真 Italy5.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "sanmarco90-black",
+      "name": "サン・マルコ海兵連隊 ブラック",
+      "nameEn": "San Marco Marines Black",
+      "std": "サン・マルコ海兵連隊 (実測)",
+      "stdEn": "San Marco Marines (measured)",
+      "code": "sanmarco90-4",
+      "hex": "#3e353b",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-sanmarco90", "uniform"],
+        "country": ["it"]
+      },
+      "note": "腕の出た離れた塊。縁の散りは少ない",
+      "noteEn": "Separate patches with arms and tighter edges",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=600 --median=5 --chroma=2 --core=2。参照は Camopedia「Italy」(https://www.camopedia.org/index.php/Italy) の布地写真 Italy5.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "sanmarco90-pale-grey",
+      "name": "サン・マルコ海兵連隊 ペールグレー",
+      "nameEn": "San Marco Marines Pale Grey",
+      "std": "サン・マルコ海兵連隊 (実測)",
+      "stdEn": "San Marco Marines (measured)",
+      "code": "sanmarco90-5",
+      "hex": "#d2c0ac",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-sanmarco90", "uniform"],
+        "country": ["it"]
+      },
+      "note": "小さな塊と飛沫。面積は最小",
+      "noteEn": "Small patches and spatter. Smallest area",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=600 --median=5 --chroma=2 --core=2。参照は Camopedia「Italy」(https://www.camopedia.org/index.php/Italy) の布地写真 Italy5.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

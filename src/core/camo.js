@@ -5776,6 +5776,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   const dens = noise(520, 380, 0x61);              // 前景の粗密
   const area = W*H/(1024*1024);
   const inks = P.marks.map(() => new Float32Array(N).fill(-40));
+  P.marks.forEach((M, mi) => { if(M.spray) inks[mi].pad = 38; });   // spray の粒が届く外側まで距離を書く (既定は縁の外 18 du まで)
   // vein {color, r}: 図形ごとの葉脈 (shape.vein)。葉と同じ色の下地が見えている所にだけ刷るので、後に刷る版の葉には隠れる (同じ版の葉どうしでは隠れない)。
   // hair (版の指定): 小枝の細い先。fine (du) は、その下限を頭打ちにする。細い線や粒が密に並ぶ図形では、高スケールで下限が効くと隙間が埋まり、面積が増えるため。
   // どちらも resize のある版だけで使い、描く格子と縮小プレビューの 1 画素を割って途切れないよう、半径に下限 thin (du) を置く
@@ -5792,7 +5793,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   const cellIn = (g, x, y) => wrapI(Math.round(y/g.sy), g.gh)*g.gw + wrapI(Math.round(x/g.sx), g.gw);
   const draw = (F, shape, ox, oy, {gw, gh, sx, sy} = G) => {
     for(const s of shape){
-      const x = s[0]+ox, y = s[1]+oy, r = s[2], ax = s[3], R = r+18, bx = R*ax;
+      const x = s[0]+ox, y = s[1]+oy, r = s[2], ax = s[3], R = r+(F.pad ?? 18), bx = R*ax;
       for(let j=Math.floor((y-R)/sy);j<=(y+R)/sy;j++){
         if(!wrap && (j<0 || j>=gh)) continue;
         const row = wrapI(j, gh)*gw, dy = j*sy-y, top = r - Math.abs(dy);
@@ -6083,7 +6084,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
         S[j*gw+i] = B.w + (E[at(i-i0, j-j0)]*(1-a) + E[at(i-i0-1, j-j0)]*a)*(1-b) + (E[at(i-i0, j-j0-1)]*(1-a) + E[at(i-i0-1, j-j0-1)]*a)*b + ripple[j*gw+i]*B.vary;
       iBare = keep(S, 32);
     }
-    layers.push({ ...M, iBare, iVein: M.vein ? keep(veins[mi], 40) : null, iEdge: keep(M.dry && side ? dryEdge(E, M.dry) : M.saw && dryK > 0 ? sawEdge(E, M.saw, 0x100 + mi*0x10) : M.flame && flameK > 0 ? flameEdge(E, F, M.flame, 0x500 + mi*0x10) : E, 16) });
+    layers.push({ ...M, iSpray: M.spray ? keep(rounded(F, 40, M.round ?? 3), 40) : null, iBare, iVein: M.vein ? keep(veins[mi], 40) : null, iEdge: keep(M.dry && side ? dryEdge(E, M.dry) : M.saw && dryK > 0 ? sawEdge(E, M.saw, 0x100 + mi*0x10) : M.flame && flameK > 0 ? flameEdge(E, F, M.flame, 0x500 + mi*0x10) : E, 16) });
     inks[mi] = veins[mi] = null;
   });
 
@@ -6094,6 +6095,22 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   // 1 つの色を複数の組に使ってよい。重なりの色を次の版の下の色にもできる (白 → 白+赤 → その上の黒)。
   // どの画素も 1 色だけを持つことが前提なので、base や to (2 色の混色) とは併用できない
   if(P.flat && P.overprint) for(const L of layers) L.mix = overprintTable(P, L.color);
+  // spray [最小, 最大] (版の指定、flat 専用): スプレーを吹いたように、縁を細かい粒へ散らす (サン・マルコ海兵連隊)。値は縁から粒が届く距離 (du) で、
+  // 場 iSoft で変える。最大は 34 (図形の距離を縁の外 38 du まで書く)。粒は塊の側にも同じだけ食い込む。欠片除去 (minFrag) とは併用しない。
+  // 粒の大きさは P.mist (du)。プレビューの 1.5 画素を下回らせない (それより細かいと、書き出しと別の粒になる)
+  const mists = !P.marks.some(M => M.spray) ? null : [[1, .62, 0x1c1], [2.7, .38, 0x1c2]].map(([k, amp, salt]) => {
+    const size = Math.max(P.mist ?? 2.6, 1.5*previewPx(rw, rh)/ru)*k, nx = Math.max(2, Math.round(W/size)), ny = Math.max(2, Math.round(H/size)), g = new Float32Array(nx*ny);
+    for(let q=0;q<nx*ny;q++) g[q] = hash2(q%nx, (q/nx)|0, seed ^ salt);
+    return { amp, nx, ny, g };
+  });
+  const mist = (x, y) => {   // 0..1、平均 .5
+    let s = 0;
+    for(const { amp, nx, ny, g } of mists){
+      const X = x/w*nx, Y = y/h*ny, i = Math.floor(X), j = Math.floor(Y), a = X-i, b = Y-j, i0 = i%nx, i1 = (i+1)%nx, r0 = (j%ny)*nx, r1 = ((j+1)%ny)*nx;
+      s += amp*((g[r0+i0]*(1-a) + g[r0+i1]*a)*(1-b) + (g[r1+i0]*(1-a) + g[r1+i1]*a)*b);
+    }
+    return s;
+  };
   const guard = P.marks.some(M => M.on != null) ? new Uint8Array(w*h) : null;   // 小斑と、輪の穴を欠片除去から守る
   const ribs = layers.some(L => L.iVein != null) ? new Uint8Array(w*h) : null;   // 葉脈の通る画素。値は葉の版の番号 + 1
   const spline = t => [(1-t)*(1-t)*(1-t)/6, (3*t*t*t-6*t*t+4)/6, (-3*t*t*t+3*t*t+3*t+1)/6, t*t*t/6];
@@ -6136,6 +6153,10 @@ export function genLayered(w, h, seed, scale, P, opt={}){
           if(mx < .98) al = Math.min(1, Math.max(0, .5 + (al-.5)/Math.max(.04, 5*mx-4)));
         }
         if(P.flat) al = al >= .5 ? 1 : 0;
+        if(L.iSpray != null){
+          const reach = L.spray[0] + (L.spray[1]-L.spray[0])*sstep(-.3, .3, v[iSoft]), d = v[L.iSpray];
+          al = d > reach ? 1 : d < -reach ? 0 : d > (mist(x, y) - .5)*2.8*reach ? 1 : 0;
+        }
         // halo (幅 du、flat 専用): 先に刷った色との境に、地色の細い線を残す。幅を場 iSoft で変え、線を所々で途切れさせる
         if(al <= 0 && L.halo && wt[0] < 1 && v[L.iEdge] > -L.halo*sstep(-.25, .2, v[iSoft])){ wt.fill(0); wt[0] = 1; }
         if(al <= 0) continue;

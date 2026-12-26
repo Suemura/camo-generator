@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-partizan": {
+      "ja": "パルチザン (ロシア)",
+      "en": "Partizan (Russia)"
+    }
+  },
+  "colors": [
+    {
+      "id": "partizan-green",
+      "name": "パルチザン グリーン",
+      "nameEn": "Partizan Green",
+      "std": "パルチザン (実測)",
+      "stdEn": "Partizan (measured)",
+      "code": "partizan-1",
+      "hex": "#7c9a7c",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-partizan", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "地の色。最大面積",
+      "noteEn": "Ground color. Largest area",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=350 --median=3 --core=1 (砂色と灰茶の混色 1 色は除く)。参照は Camopedia「Russia」(https://www.camopedia.org/index.php/Russia) の布地写真 Russia36.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "partizan-black-green",
+      "name": "パルチザン ブラックグリーン",
+      "nameEn": "Partizan Black Green",
+      "std": "パルチザン (実測)",
+      "stdEn": "Partizan (measured)",
+      "code": "partizan-2",
+      "hex": "#404c48",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-partizan", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "砂色を囲む外側の縁と、群れの下の塊",
+      "noteEn": "Outer edge around the sand and the masses beneath the clusters",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=350 --median=3 --core=1 (砂色と灰茶の混色 1 色は除く)。参照は Camopedia「Russia」(https://www.camopedia.org/index.php/Russia) の布地写真 Russia36.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "partizan-grey-brown",
+      "name": "パルチザン グレーブラウン",
+      "nameEn": "Partizan Grey Brown",
+      "std": "パルチザン (実測)",
+      "stdEn": "Partizan (measured)",
+      "code": "partizan-3",
+      "hex": "#666a64",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-partizan", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "砂色を囲む内側の縁と、砂色の中の楕円",
+      "noteEn": "Inner edge around the sand and the ovals inside it",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=350 --median=3 --core=1 (砂色と灰茶の混色 1 色は除く)。参照は Camopedia「Russia」(https://www.camopedia.org/index.php/Russia) の布地写真 Russia36.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    },
+    {
+      "id": "partizan-sand",
+      "name": "パルチザン サンド",
+      "nameEn": "Partizan Sand",
+      "std": "パルチザン (実測)",
+      "stdEn": "Partizan (measured)",
+      "code": "partizan-4",
+      "hex": "#e6cbab",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-partizan", "uniform"],
+        "country": ["ru"]
+      },
+      "note": "縁の切れ込んだ塊と、小さな輪の芯",
+      "noteEn": "Notched patches and the cores of small rings",
+      "source": "app プリセット実測値 (preset.js)。extract-palette.mjs k=5 --max-edge=350 --median=3 --core=1 (砂色と灰茶の混色 1 色は除く)。参照は Camopedia「Russia」(https://www.camopedia.org/index.php/Russia) の布地写真 Russia36.jpg (権利表記なし) で、布の測色値ではない。画像はリポジトリに含めない"
+    }
+  ]
+}

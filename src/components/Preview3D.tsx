@@ -16,6 +16,8 @@ const STAGE_LABEL: Record<Stage3D, MessageKey> = {
   studio: "preview3d.stage.studio",
   forest: "preview3d.stage.forest",
   desert: "preview3d.stage.desert",
+  snow: "preview3d.stage.snow",
+  sea: "preview3d.stage.sea",
 };
 const CAPTURE_EDGE = 2400;
 /** 布の上に重なる操作部の高さ (TopBar と .controls)。狭い画面では上が 2 段になる */

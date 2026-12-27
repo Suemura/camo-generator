@@ -139,7 +139,7 @@ The following source pattern files are based on public domain or CC0 material:
 Other assets and references:
 
 - 3D preview fabrics: [Fabric 036](https://ambientcg.com/a/Fabric036) from ambientCG (CC0, downscaled)
-- 3D preview backgrounds: [Forest Slope](https://polyhaven.com/a/forest_slope) (Andreas Mischok) and [Goegap](https://polyhaven.com/a/goegap) (Greg Zaal) from Poly Haven (CC0, modified)
+- 3D preview backgrounds: [Forest Slope](https://polyhaven.com/a/forest_slope) (Andreas Mischok), [Goegap](https://polyhaven.com/a/goegap) (Greg Zaal), [Horn-koppe Snow](https://polyhaven.com/a/horn-koppe_snow) (Grzegorz Wronkowski) and [Thompson's Beach Overlook](https://polyhaven.com/a/thompsons_beach_overlook) (Dario Barresi) from Poly Haven (CC0, modified)
 - 3D rendering: [three.js](https://threejs.org/) (MIT)
 - Parts of `prototype/experimental/`: informed by the algorithms in [camogen](https://github.com/glederrey/camogen) (MIT)
 - Typefaces: [Murecho](https://github.com/positype/Murecho-Project), [Shippori Antique B1](https://github.com/fontdasu/ShipporiAntique) (SIL OFL 1.1)

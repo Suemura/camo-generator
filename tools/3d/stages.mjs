@@ -1,23 +1,26 @@
 // 3D プレビューの屋外背景を Poly Haven の全周写真 (CC0) から作る。
-//   node tools/3d/stages.mjs <元画像のフォルダ>
+//   node tools/3d/stages.mjs <元画像のフォルダ> [forest desert snow sea]
 // フォルダには <名前>.jpg (Tonemapped JPG、8192×4096) と <名前>.hdr (1k) を置く。名前は下の STAGES。
-// 太陽がカメラから見て左手前 (方位 SUN_AZ) に来るよう横に回してから書き出す。
+// 太陽がカメラから見て左手前 (方位 SUN_AZ) に来るよう横に回してから書き出す。舞台を省くとすべて作る。
 // 出力: public/3d/<舞台>.webp  見える背景。カメラはほとんど見上げないので仰角 22.5° より上は切り落とす
 //       public/3d/<舞台>.hdr   環境光。太陽は影を落とす光源として別に置くので、二重にならないよう抑える
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
-// mirror: 左右反転。太陽を左手前に置いたまま、初期の視点の正面に開けた景色 (岩山) を持ってくる
+// mirror: 左右反転。太陽を左手前に置いたまま、初期の視点の正面に開けた景色 (岩山・霧氷の林) を持ってくる
+// sun: 太陽の方位。左手前では海が正面に来ないので、海だけ左奥へ回す (太陽が高く、影は短い)
 const STAGES = {
   forest: { name: "forest_slope", mirror: false },
   desert: { name: "goegap", mirror: true },
+  snow: { name: "horn-koppe_snow", mirror: true },
+  sea: { name: "thompsons_beach_overlook", mirror: false, sun: 165 },
 };
 /** atan2(z, x)、度。初期の視点は +z 側にある */
 const SUN_AZ = 135;
 /** 6144px 幅での画素数 */
 const FAR_BLUR = 4;
-const src = process.argv[2];
+const [src, ...only] = process.argv.slice(2);
 if (!src) throw new Error("元画像のフォルダを指定してください");
 const out = (name) => fileURLToPath(new URL(`../../public/3d/${name}`, import.meta.url));
 
@@ -67,7 +70,8 @@ function writeHdr(path, w, h, rgb) {
 
 const lum = (a, i) => a[i] * 0.2126 + a[i + 1] * 0.7152 + a[i + 2] * 0.0722;
 
-for (const [stage, { name, mirror }] of Object.entries(STAGES)) {
+for (const [stage, { name, mirror, sun: sunAz = SUN_AZ }] of Object.entries(STAGES)) {
+  if (only.length && !only.includes(stage)) continue;
   const { w, h, rgb } = readHdr(`${src}/${name}.hdr`);
   if (mirror)
     for (let y = 0; y < h; y++)
@@ -92,7 +96,7 @@ for (const [stage, { name, mirror }] of Object.entries(STAGES)) {
   const l = Math.hypot(...sun);
   // 横に回す量 (画像幅に対する割合)。環境光の 1/4 縮小とずれないよう 4 画素単位
   const az = (Math.atan2(sun[2], sun[0]) * 180) / Math.PI;
-  const turn = ((((SUN_AZ - az) / 360) % 1) + 1) % 1;
+  const turn = ((((sunAz - az) / 360) % 1) + 1) % 1;
   const roll = Math.round((turn * w) / 4) * 4;
   // 1/4 に縮小し、平均輝度を 1 にそろえる
   const W = w / 4;

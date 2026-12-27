@@ -107,24 +107,26 @@ ShaderChunk.tonemapping_pars_fragment = ShaderChunk.tonemapping_pars_fragment.re
 );
 
 // ポケットの縁・ベルトの下・装備の隙間に溜まる影 (AO)。モデルの頂点色に焼き込んである (tools/3d/lib.py の bake_ao)。
-// 値のまま掛けると明るい迷彩ではほとんど見えないので、濃くしてから使う。開けた面は 1 なので柄の色は変わらない。
+// 値のまま掛けると明るい迷彩ではほとんど見えないので、濃くしてから使う。広い面もひだで 0.9 前後まで下がっているので、
+// 先に 1 へ寄せて柄の色を保ち、隙間だけを濃くする。
 // 主光源にも少し効かせ、環境光・映り込み・毛羽の光にはさらに掛ける (隙間の奥まで届く光は少ない)。
 // DEEP_AO はモデルごとに切り替える (ModelSpec の deepAo)
 ShaderChunk.color_fragment = `
 #if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
+  vec4 bakedAo = vColor;
   #ifdef DEEP_AO
-    diffuseColor.rgb *= pow( vColor.rgb, vec3( 1.6 ) );
-  #else
-    diffuseColor.rgb *= vColor.rgb;
+    bakedAo.rgb = pow( min( vColor.rgb * 1.15, 1.0 ), vec3( 1.9 ) );
   #endif
+  diffuseColor *= bakedAo;
 #endif`;
 ShaderChunk.aomap_fragment += `
 #if defined( DEEP_AO ) && defined( STANDARD ) && ( defined( USE_COLOR ) || defined( USE_COLOR_ALPHA ) )
-  reflectedLight.indirectDiffuse *= vColor.r;
-  reflectedLight.indirectSpecular *= vColor.r * vColor.r;
+  float openness = min( vColor.r * 1.15, 1.0 );
+  reflectedLight.indirectDiffuse *= openness;
+  reflectedLight.indirectSpecular *= openness * openness;
   #ifdef USE_SHEEN
-    sheenSpecularDirect *= vColor.r;
-    sheenSpecularIndirect *= vColor.r * vColor.r;
+    sheenSpecularDirect *= openness;
+    sheenSpecularIndirect *= openness * openness;
   #endif
 #endif`;
 

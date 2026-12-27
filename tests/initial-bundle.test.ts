@@ -12,7 +12,7 @@ const IMPORT = /^(?:import|export)\s+(?!type\b)(?:[^;"']*?\sfrom\s+)?["']([^"']+
 function resolve(from: string, id: string) {
   if (!/^[.@]\.?\//.test(id)) return null; // npm のパッケージ
   const base = id.startsWith("@/") ? path.join(src, id.slice(2)) : path.resolve(from, "..", id);
-  const found = ["", ".ts", ".tsx", "/index.ts"].find((ext) => {
+  const found = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"].find((ext) => {
     const f = base + ext;
     return fs.existsSync(f) && fs.statSync(f).isFile();
   });

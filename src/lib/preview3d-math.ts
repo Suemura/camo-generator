@@ -1,9 +1,18 @@
 // 3D プレビューの純粋ロジック (three.js 非依存。Vitest で検証する)。
 // シーンは mm 単位。全モデルの UV は「1.0 = 生地 1m」で作ってあり (tools/3d、球は実行時)、
 // タイルの物理サイズだけでリピート数が決まる。実寸モードでは「この生地で仕立てたらこう見える」を再現する。
+// 塗装する車両だけは生地の寸法に意味がないので、柄を拡大して貼る (patternScale)。
 import type { AppState, Unit } from "./state";
 
-export const MODELS_3D = ["jacket", "mannequin", "helmet", "backpack", "cloth", "sphere"] as const;
+export const MODELS_3D = [
+  "jacket",
+  "mannequin",
+  "helmet",
+  "backpack",
+  "vehicle",
+  "cloth",
+  "sphere",
+] as const;
 export type Model3D = (typeof MODELS_3D)[number];
 
 export const STAGES_3D = ["studio", "forest", "desert", "snow", "sea"] as const;
@@ -45,7 +54,15 @@ function safeRepeat(tileMm: number): number {
   return Math.min(REPEAT_MAX, Math.max(REPEAT_MIN, r));
 }
 
-/** 迷彩テクスチャのリピート数 (生地 1m あたり)。モデルに依らない */
+/**
+ * 柄を実寸の何倍で貼るか。車両の迷彩は服の柄を刷るのではなく、離れて効く大きな斑を塗る。
+ * 実寸のままだと 30cm の柄が車体に十数回並び、細かい地紋にしか見えない
+ */
+export function patternScale(model: Model3D): number {
+  return model === "vehicle" ? 8 : 1;
+}
+
+/** 迷彩テクスチャのリピート数 (1m あたり)。tile は拡大後の寸法 */
 export function textureRepeat(tile: { w: number; h: number }): { x: number; y: number } {
   return { x: safeRepeat(tile.w), y: safeRepeat(tile.h) };
 }
@@ -98,7 +115,7 @@ export function rng(seed: number): () => number {
 }
 
 /** GLB を gzip で置いてあるモデル (容量が大きいもの)。読むときに展開する */
-export const PACKED_MODELS: readonly Model3D[] = ["mannequin"];
+export const PACKED_MODELS: readonly Model3D[] = ["mannequin", "vehicle"];
 
 /** 面ファスナーの画像 1 枚の物理サイズ (mm) */
 export const LOOP_TILE_MM = 40;

@@ -171,6 +171,7 @@ export const en: Record<MessageKey, string> = {
   "preview.sphere": "Sphere",
   "preview.cloth": "Cloth",
   "preview.backpack": "Backpack",
+  "preview.vehicle": "Vehicle",
   "preview.canvas": "Generated camouflage",
   "preview.generatingHi": "Rendering full resolution",
   "preview.generating": "Generating…",

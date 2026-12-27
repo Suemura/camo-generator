@@ -5,6 +5,7 @@ import {
   type FabricSettings,
   fabricPainter,
   gridVisibility,
+  paintedLayer,
   parseFabric,
   serializeFabric,
   weaveVisibility,
@@ -185,5 +186,16 @@ describe("布の質感の URL", () => {
     for (const v of [null, "", "abc", "50", "x30", "r", "NaN", "rInfinity"]) {
       expect(parseFabric(v), String(v)).toEqual(FABRIC_OFF);
     }
+  });
+});
+
+describe("paintedLayer", () => {
+  it("塗装には格子と織り目を重ねず、拡大した柄の寸法で褪色と汚れを計算する", () => {
+    const settings = only({ ripstop: 50, weave: 40, fade: 30, soil: 20 });
+    expect(paintedLayer({ settings, seed: 3, tile: { w: 300, h: 200 } }, 8)).toEqual({
+      settings: { ...settings, ripstop: 0, weave: 0 },
+      seed: 3,
+      tile: { w: 2400, h: 1600 },
+    });
   });
 });

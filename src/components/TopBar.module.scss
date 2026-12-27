@@ -38,8 +38,9 @@
   // モードごとの操作は幅を使うので、2 段目に置く。数の多いモデルの切替は字も小さくする
   .bar > .groups { position: static; }
   .second { position: absolute; top: calc(var(--touch-target) + var(--space-1_5) + var(--space-1)); right: var(--space-2); }
-  .models {
-    > * { padding: 0 var(--space-1); font-size: var(--text-xs); } }
+  // それでも入りきらない幅では横に送る
+  .models { max-width: calc(100% - 2 * var(--space-2)); overflow-x: auto; scrollbar-width: none;
+    > * { flex: none; padding: 0 var(--space-0_5); font-size: var(--text-xs); } }
 }
 @media (max-width: 379px) { .brand { padding: 0 var(--space-1); font-size: var(--text-xs); } }
 @media (max-width: 359px) {

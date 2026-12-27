@@ -17,7 +17,7 @@ import { I18nProvider, type MessageKey, useI18n } from "@/i18n";
 import { areaShares } from "@/lib/area";
 import { downloadBlob, exportFilename, exportRaster, type Format, gridToSvg } from "@/lib/export";
 import { generateAsync, PREVIEW_EDGE } from "@/lib/generate";
-import { type Model3D, tileSizeMm } from "@/lib/preview3d-math";
+import { type Model3D, patternScale, tileSizeMm } from "@/lib/preview3d-math";
 import { generateRequest } from "@/lib/request";
 import { canShareUrl, copyLink, shareImage } from "@/lib/share";
 import { slotsOf } from "@/lib/slots";
@@ -298,6 +298,7 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
 
   const px = outputPx(state);
   const tile = tileSizeMm(state);
+  const k = patternScale(model);
   const size = state.unit === "px" ? "" : `${state.w} × ${state.h} ${state.unit}, `;
 
   return (
@@ -397,7 +398,7 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
         extra={[
           `${size}${px.w} × ${px.h} px`,
           mode === "3d"
-            ? `Repeat ${Math.round(tile.w)} × ${Math.round(tile.h)} mm`
+            ? `Repeat ${Math.round(tile.w * k)} × ${Math.round(tile.h * k)} mm`
             : `${slots.length} colors`,
         ]}
       />

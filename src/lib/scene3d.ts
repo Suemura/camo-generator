@@ -52,6 +52,12 @@ import {
   UV_UNIT_MM,
 } from "./preview3d-math";
 import {
+  applySurface,
+  type SurfaceKind,
+  type SurfaceOptions,
+  surfaceMap,
+} from "./preview3d-surface";
+import {
   disposeOutdoor,
   loadOutdoor,
   type Outdoor,
@@ -65,6 +71,9 @@ const FABRIC = { normal: "/3d/fabric_normal.jpg", rough: "/3d/fabric_rough.jpg" 
 // 布地マップを取得できないときの代わり (凹凸なし / 粗さはマテリアルの値のまま)
 const FLAT_NORMAL = "rgb(128,128,255)";
 const FLAT_ROUGH = "rgb(255,255,255)";
+
+/** 軍靴に多い、くすんだ茶のスエード */
+const SUEDE = 0x7a664b;
 
 /** 吊るした布の下端から地面まで */
 const HANG_MM = 700;
@@ -281,32 +290,108 @@ normal = normalize(tbn * mapN);
     };
     const std = (color: ColorRepresentation, roughness: number, metalness = 0) =>
       new MeshStandardMaterial({ color, roughness, metalness, vertexColors: true });
-    const webbing = std(0x777777, 0.85);
-    webbing.normalMap = this.texture(FABRIC.normal, FLAT_NORMAL);
-    webbing.normalScale = new Vector2(0.9, 0.9);
+    const webbing = std(0x777777, 0.78);
     const lining = std(0x444444, 1);
     const { loop, lens } = this.createSpecials();
     webbing.side = lining.side = DoubleSide;
-    const plastic = std(0x1d1e1f, 0.5);
+    const plastic = std(0x252627, 0.55);
     plastic.side = DoubleSide;
-    const knit = std(0x777777, 1);
-    knit.normalMap = this.texture(FABRIC.normal, FLAT_NORMAL);
-    knit.normalScale = new Vector2(0.5, 0.5);
+    // 綿混の編み地とスエードは、毛羽が斜めの光を拾って輪郭が白む
+    const fuzzy = (color: ColorRepresentation, sheen: number) =>
+      new MeshPhysicalMaterial({
+        color,
+        roughness: 1,
+        vertexColors: true,
+        sheen,
+        sheenRoughness: 0.6,
+        specularIntensity: 0.35,
+      });
+    const knit = fuzzy(0x777777, 0.5);
     knit.side = DoubleSide;
-    const buckle = std(0x555555, 0.55);
+    const buckle = std(0x555555, 0.6);
     buckle.side = DoubleSide;
+    const nylon = std(0x555555, 0.82);
+    const leather = fuzzy(0x6b5a43, 0.45);
+    const glove = fuzzy(0x555555, 0.45);
+    const ribknit = std(0x555555, 0.95);
+    const rubber = std(0x777777, 0.7);
+    const sole = std(0x1b1a18, 0.92);
+    // 迷彩を刷ったヘルメットの殻。砂を混ぜた艶消しの塗装で、布の織り目は出さない
+    const paint = std(0xffffff, 0.72);
+    const polymer = std(0x777777, 0.62);
+    // 弾倉の樹脂。粗い梨地で、光をほとんど返さない
+    const pmag = new MeshPhysicalMaterial({
+      color: 0x323334,
+      roughness: 0.95,
+      specularIntensity: 0.55,
+      vertexColors: true,
+      side: DoubleSide,
+    });
+    const hypalon = std(0x6b5a43, 0.8);
+    hypalon.side = DoubleSide;
+    const surface = (
+      m: MeshStandardMaterial,
+      kind: SurfaceKind,
+      o: Omit<SurfaceOptions, "map" | "kind" | "crumple">,
+      fold = 0,
+    ) =>
+      applySurface(m, {
+        ...o,
+        kind,
+        map: this.surface(kind),
+        crumple: fold ? { map: this.crumpleMap, amount: fold } : undefined,
+      });
+    surface(webbing, "webbing", { bump: 0.75, shade: 0.85, uv: true }, 0.07);
+    surface(knit, "knit", { bump: 0.6, shade: 0.8, uv: true }, 0.15);
+    surface(nylon, "nylon", { bump: 0.6, shade: 0.8 }, 0.22);
+    surface(leather, "suede", { bump: 0.45, shade: 0.9 }, 0.16);
+    surface(glove, "suede", { bump: 0.4, shade: 0.8 }, 0.1);
+    surface(ribknit, "rib", { bump: 0.8, shade: 0.9, uv: true }, 0.1);
+    surface(rubber, "molded", { bump: 0.22, shade: 0.8 });
+    surface(sole, "molded", { bump: 0.35, shade: 1 });
+    surface(plastic, "molded", { bump: 0.2, shade: 0.8 });
+    surface(pmag, "molded", { bump: 0.6, shade: 0.9 });
+    surface(hypalon, "molded", { bump: 0.12, shade: 0.6 });
+    surface(polymer, "molded", { bump: 0.14, shade: 0.7 });
+    surface(paint, "molded", { bump: 0.3, shade: 0.35 });
+    surface(buckle, "molded", { bump: 0.16, shade: 0.8 });
     return {
       buckle,
       camo,
+      paint,
+      polymer,
+      // プレートキャリアの肩の合成ゴム
+      hypalon,
+      pmag,
+      // 弾倉の残弾窓と、その奥の薬莢
+      window: new MeshPhysicalMaterial({
+        color: 0x8f918e,
+        transparent: true,
+        opacity: 0.2,
+        roughness: 0.3,
+        depthWrite: false,
+      }),
+      brass: std(0xc89a50, 0.34, 0.75),
+      // 弾倉のバネと、弾を押し上げる灰色の樹脂の板
+      spring: std(0x989ea5, 0.36, 0.6),
+      follower: std(0x6c7175, 0.75),
+      // 台座の金属枠と、暗視装置を引くゴムひも
+      shroud: std(0x4a4238, 0.45, 0.55),
+      cord: std(0x555555, 0.9),
       webbing,
       lining,
       knit,
       loop,
       lens,
       // 膝当ての半硬質の樹脂
-      rubber: std(0x777777, 0.62),
-      // 手袋と靴のスエード
-      leather: std(0x444444, 0.92),
+      rubber,
+      // 手袋のスエードと、甲の縦うねの編み地
+      glove,
+      ribknit,
+      // 靴のスエード、靴の胴やあご当てのナイロン、靴底
+      leather,
+      nylon,
+      sole,
       mannequin: std(0xb9b6ae, 0.7),
       thread: std(0x888888, 0.9),
       plastic,
@@ -314,6 +399,24 @@ normal = normalize(tbn * mapN);
       // ファスナーの金具。軍用品は光らない黒染め
       hardware: std(0x3a3b3c, 0.42, 0.7),
     };
+  }
+
+  /** 無地素材の表面の画像 */
+  private surface(kind: SurfaceKind): Texture {
+    let t = this.textures.get(kind);
+    if (!t) {
+      const size = 512;
+      const c = document.createElement("canvas");
+      c.width = c.height = size;
+      const px = new Uint8ClampedArray(surfaceMap(kind, size));
+      c.getContext("2d")?.putImageData(new ImageData(px, size, size), 0, 0);
+      t = new CanvasTexture(c);
+      t.wrapS = t.wrapT = RepeatWrapping;
+      t.colorSpace = NoColorSpace;
+      t.anisotropy = this.anisotropy();
+      this.textures.set(kind, t);
+    }
+    return t;
   }
 
   /** 面ファスナーの起毛と、眼鏡のレンズ */
@@ -523,7 +626,8 @@ normal = normalize(tbn * mapN);
     this.src = src;
     const first = !this.mats.camo.map;
     this.mats.camo.map = t;
-    if (first) this.mats.camo.needsUpdate = true;
+    this.mats.paint.map = t;
+    if (first) this.mats.camo.needsUpdate = this.mats.paint.needsUpdate = true;
     this.tintTrim();
   }
 
@@ -553,14 +657,30 @@ normal = normalize(tbn * mapN);
     );
     this.mats.webbing.color.copy(avg).multiplyScalar(0.8);
     this.mats.buckle.color.copy(avg).multiplyScalar(0.5);
+    // ヘルメットのレールと台座の樹脂は、柄の明るい地色に合わせて成形される
+    this.mats.polymer.color.copy(avg).multiplyScalar(1.15);
+    this.mats.cord.color.copy(avg).multiplyScalar(0.7);
     this.mats.lining.color.copy(avg).multiplyScalar(0.4);
-    this.mats.knit.color.copy(avg).multiplyScalar(0.95);
+    const knit = this.mats.knit as MeshPhysicalMaterial;
+    knit.color.copy(avg).multiplyScalar(0.95);
+    knit.sheenColor.copy(avg).multiplyScalar(0.7);
     // ループ面は迷彩にせず 1 色で織るので、柄の中で明るく浮く
     const loop = this.mats.loop as MeshPhysicalMaterial;
     loop.color.copy(avg).multiplyScalar(2.1);
     loop.sheenColor.copy(avg).multiplyScalar(0.8);
     this.mats.rubber.color.copy(avg).multiplyScalar(0.9);
-    this.mats.leather.color.copy(avg).multiplyScalar(0.42);
+    this.mats.nylon.color.copy(avg).multiplyScalar(0.5);
+    // 手袋は柄に近い 1 色で揃える (実物の色展開も灰・緑・茶の単色)
+    const glove = this.mats.glove as MeshPhysicalMaterial;
+    glove.color.copy(avg).multiplyScalar(0.62);
+    glove.sheenColor.copy(glove.color);
+    this.mats.ribknit.color.copy(avg).multiplyScalar(0.52);
+    // 靴の革は柄によらず茶系が多い。柄の色へ半分だけ寄せる
+    const leather = this.mats.leather as MeshPhysicalMaterial;
+    leather.color.set(SUEDE).lerp(avg, 0.4).multiplyScalar(0.8);
+    leather.sheenColor.copy(leather.color);
+    // 合成ゴムは、迷彩でも地色より濃い茶や緑の 1 色で作られる
+    this.mats.hypalon.color.set(SUEDE).lerp(avg, 0.35).multiplyScalar(0.62);
     this.mats.thread.color.copy(avg).multiplyScalar(1.15);
     this.invalidate();
   }

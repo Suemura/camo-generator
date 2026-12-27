@@ -87,7 +87,7 @@ def knee(B, tree, axis, sx):
 
 def sleeves(B, shirt):
     arm = np.linalg.norm(ELBOW - SHOULDER) + 0.25
-    at_t = lambda t: (arm - 0.012 - t) * (SLEEVE_L + 0.17) / (arm + 0.02)  # 肩先からの距離 → 型紙の高さ
+    at_t = lambda t: (arm - 0.092 - t) * (SLEEVE_L + 0.17) / (arm - 0.016)  # 肩先からの距離 → 型紙の高さ
     _, o, f = sleeve_frame([0.2])
     turn = math.atan2(ELBOW_OUT @ f[0], ELBOW_OUT @ o[0]) / (math.pi * 0.96)  # 肘の向き (型紙の半幅に対する割合)
     for sx, n in ((1, "SR"), (-1, "SL")):

@@ -77,15 +77,15 @@ class Garment:
 mirror = lambda edges: [np.asarray(e)[::-1] * [-1, 1] for e in reversed(edges)]
 
 # ---- シャツ ----
-HW, HEM, PIT = 0.296, 0.965, 1.262  # 身頃の半幅 (胸囲 1.18m)、裾、袖ぐりの底
-NECK_F, NECK_B = np.array([0.07, 1.522]), np.array([0.066, 1.566])
-CUFF, BICEP, SLEEVE_L = 0.108, 0.226, 0.492  # 袖口と上腕の半幅、袖下丈
+HW, HEM, PIT = 0.284, 0.965, 1.262  # 身頃の半幅 (胸囲 1.14m)、裾、袖ぐりの底
+NECK_F, NECK_B = np.array([0.07, 1.51]), np.array([0.066, 1.522])
+CUFF, BICEP, SLEEVE_L = 0.1, 0.212, 0.408  # 袖口と上腕の半幅、袖下丈
 
 
 def sleeve_frame(t):
     """袖の中心線。t = 0 が肩先、正が手首側、負が首側。戻り値: 位置・外向き・前向き"""
     t = np.asarray(t, float)
-    neck = np.array([0.075, 0.02, 1.55])
+    neck = np.array([0.075, 0.02, 1.518])
     dn, d1, d2 = norm(neck - SHOULDER), norm(ELBOW - SHOULDER), norm(WRIST - ELBOW)
     up, fo = np.linalg.norm(ELBOW - SHOULDER), np.linalg.norm(WRIST - ELBOW)
     P = SHOULDER + np.outer(np.maximum(-t, 0), dn) + np.outer(np.clip(t, 0, up), d1) + np.outer(np.maximum(t - up, 0), d2)
@@ -115,7 +115,7 @@ def shirt():
     side = resample([(HW - 0.03, HEM), (HW - 0.035, 1.07), ap], seam_n(PIT - HEM))
     # 袖ぐりは脇から首元へ一気に上がる (ラグラン)
     rag = {"F": bezier(ap, (HW - 0.085, PIT + 0.03), (0.135, 1.42), NECK_F), "B": bezier(ap, (HW - 0.07, PIT + 0.03), (0.125, 1.45), NECK_B)}
-    nk = {"F": bezier(NECK_F, (0.066, 1.497), (0.035, 1.482), (0, 1.481)), "B": bezier(NECK_B, (0.05, 1.557), (0.025, 1.553), (0, 1.553))}
+    nk = {"F": bezier(NECK_F, (0.066, 1.488), (0.035, 1.476), (0, 1.475)), "B": bezier(NECK_B, (0.05, 1.512), (0.025, 1.507), (0, 1.507))}
     nr = {b: seam_n(length(rag[b])) for b in "FB"}
 
     def place(sg):
@@ -146,7 +146,7 @@ def shirt():
             h = (lo + hi) / 2
             lo, hi = (h, hi) if length(cap(h, s)) < length(rag[b]) * 1.01 else (lo, h)
         hs[b] = h
-    hw = lambda y: np.interp(y, [0, 0.05, L * 0.5, L], [CUFF, CUFF + 0.008, 0.18, BICEP])
+    hw = lambda y: np.interp(y, [0, 0.05, L * 0.5, L], [CUFF, CUFF + 0.008, 0.172, BICEP])
     yy = np.linspace(0, L, seam_n(L) + 1)
     e = [
         resample([(-CUFF, 0), (CUFF, 0)], seam_n(2 * CUFF)), np.stack([hw(yy), yy], 1), resample(cap(hs["F"], 1), nr["F"]),
@@ -156,7 +156,7 @@ def shirt():
     for s, name in ((1, "SR"), (-1, "SL")):
         def sleeve(uv, s=s):
             x, y = uv.T
-            c, o, f = sleeve_frame(arm - 0.012 - y * (arm + 0.02) / (L + 0.17))
+            c, o, f = sleeve_frame(arm - 0.092 - y * (arm - 0.016) / (L + 0.17))
             w = hw(np.clip(y, 0, L))
             a = np.clip(x / w, -1, 1) * math.pi * 0.96
             r = w / math.pi * 1.12
@@ -176,7 +176,7 @@ def shirt():
         a = np.arctan2(x[:, 1] / 0.116, x[:, 0] / 0.16)
         return np.stack([0.161 * np.cos(a), 0.118 * np.sin(a), np.full(len(x), 1.0)], 1)
 
-    fld = Field(lambda p: np.minimum(wearer(p), hand(p)), (-0.62, -0.32, 0.75), (0.62, 0.3, 1.75))
+    fld = Field(lambda p: np.minimum(wearer(p), hand(p)), (-0.62, -0.32, 0.7), (0.62, 0.3, 1.75))
     G.solve(fld, [(460, 5.0, 0.99), (110, 5.0, 0.93)], pin=(hems, tuck), bend=4e-7, squash=0.6)
     return G
 
@@ -196,7 +196,7 @@ def shirt_details(B, G):
 
 
 def collar(B, G):
-    """前をファスナーで開ける高い立ち襟。後ろが高く、首に沿って内側へ倒れる"""
+    """前をファスナーで開ける高い立ち襟。首に沿って内側へ倒れる"""
     w = G.w
     f, b = w[G.E["F"][3]], w[G.E["B"][3]]
     r, l = w[G.E["SR"][3]], w[G.E["SL"][3]]
@@ -211,11 +211,12 @@ def collar(B, G):
     c = R.mean(0)
     o = norm((R - c) * [1, 1, 0])
     th = np.linspace(0, 2 * np.pi, len(R) + 1)[:-1]
-    H = 0.066 - 0.011 * np.cos(th)
-    # 首より大きめに作り、上へ行くほど首に寄せる
-    neck = np.array([0, 0.012])
+    # 首は上へ行くほど前へ傾くので、襟の後ろも前へ倒して首に沿わせる (まっすぐ立てると後ろへ反り、首の後ろが盛り上がって見える)
+    neck = np.array([0, -0.0015])
     prof = [(0.0, -0.05), (0.0035, 0.0), (0.0045, 0.12), (0.0045, 0.35), (0.004, 0.6), (0.003, 0.85), (0.002, 0.985), (0.0, 1.0), (-0.0016, 0.985), (-0.002, 0.8), (-0.002, 0.4), (-0.002, 0.05)]
-    ell = np.stack([0.0785 * o[:, 0], 0.084 * o[:, 1]], 1) + neck
+    ell = np.stack([0.0725 * o[:, 0], 0.0715 * o[:, 1]], 1) + neck
+    # 上端は前から後ろへまっすぐ上がる一つの平面で切る。襟ぐりから同じ高さで立てると、首の横で上端が S 字に持ち上がる
+    H = 1.576 + 0.2 * ell[:, 1] - R[:, 2]
     rows = []
     for d, k in prof:
         q = R.copy()

@@ -213,7 +213,7 @@ URL クエリが正本。状態変更は `history.replaceState` で即時反映�
 
 - 1024px 生成: 300ms 以内（現状同等）
 - 4096px: 進捗表示付きで約 10 秒以内に完了（多段解像度）。生成は Web Worker で UI をブロックしない。プレビューは粗い結果を先に出し、書き出し中も更新する。書き出しは生成中なら取り消せる
-- 初期表示: JS 総量 300KB gzip 以下を目標。`digsrc.js`（AOR 実物マップ、約 280KB）はプリセット選択時に動的 import。three.js（約 135KB gzip）は 3D モード選択時のみ動的ロード
+- 初期表示: 初期 JS は gzip 300KB 以下を目標。生成コア（`camo.js`・図案）は Worker 側だけが持ち、メインスレッドの予備経路（`src/lib/generate.ts` の `loadCore`）だけが動的 import する。カラーライブラリは後から読む（`src/lib/use-color-library.ts`）。静的経路の番人は `tests/initial-bundle.test.ts`。`digsrc.js`（AOR 実物マップ、約 280KB）は図案を使うときだけ読む。three.js（約 135KB gzip）は 3D モード選択時のみ動的ロード
 
 ### 3.9 布の質感
 
@@ -257,9 +257,9 @@ URL クエリが正本。状態変更は `history.replaceState` で即時反映�
 
 ```
 src/
-  core/            camo.js, m81src.js, dcusrc.js, digsrc.js (依存ゼロ維持), camo.d.ts
+  core/            camo.js, paint.js (着色・hash2。camo.js と図案を import しない), m81src.js, dcusrc.js, digsrc.js (依存ゼロ維持), camo.d.ts
   workers/         palette-extract.worker.ts, generate.worker.ts
-  lib/             state.ts（URL 状態）, png.ts, share.ts, export.ts, area.ts, slots.ts, scene3d.ts, scene3d-stage.ts, preview3d-math.ts, preview3d-surface.ts, webgl.ts ...
+  lib/             state.ts（URL 状態）, png.ts, share.ts, export.ts, area.ts, slots.ts, use-color-library.ts, scene3d.ts, scene3d-stage.ts, preview3d-math.ts, preview3d-surface.ts, webgl.ts ...
   components/      TopBar, Selvage（下端の帯）, ColorPanel, FabricPanel, ExportPanel, Preview, Preview3D ...
   presets/         <key>/ (プリセット 1 件分のデータ), _shared/ (共有図案), generated/ (一覧。git 管理外)
   data/            palette-library.json, presets-meta.ts (絞り込みの軸), preset-stories.ts (関連迷彩)
@@ -307,7 +307,7 @@ docs/design/DESIGN.md                 トークンの素の値の原本
 ```
 
 - ビルドコマンド: `pnpm build`（Vite → `dist/`）
-- キャッシュ: ハッシュ付きアセットは Vite 既定で immutable 扱い。`index.html` は no-cache（Static Assets の既定挙動）
+- キャッシュ: `/assets/*`（ハッシュ付き）は `public/_headers` で `max-age=0, stale-while-revalidate` を付ける（immutable にしない理由は同ファイルのコメント）。Cloudflare の既定は `max-age=0, must-revalidate`。`index.html` は no-cache（Static Assets の既定挙動）
 - ヘッダー: `public/_headers` で `X-Content-Type-Options`, `Referrer-Policy`, CSP（`default-src 'self'`、`font-src 'self' data:`。インライン script 不可のためテーマ初期化は `public/theme.js`）
 - Cloudflare の Web Analytics ビーコン自動注入は CSP で遮断される（プライバシー表記と整合）。コンソールエラーを消すなら Worker 設定で Web Analytics を無効化する
 - カスタムドメイン: **`camo-generator.suemura.app`**（既存の `image-converter.suemura.app` と同じ命名）。`suemura.app` ゾーンは Cloudflare 管理下なので、`wrangler.jsonc` の `routes` に `custom_domain: true` で宣言すれば DNS レコードと証明書は自動発行される。ダッシュボード操作は不要

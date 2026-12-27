@@ -1,8 +1,9 @@
 // 色スロットの表示名と、ライブラリ色との対応
-import { PRESETS } from "@/core/camo.js";
-import { type LibraryColor, libraryByHex, libraryById, libraryLabel } from "@/data/palette";
+
+import type { LibraryColor } from "@/data/palette";
 import type { Lang } from "@/i18n";
 import { colorRole } from "@/i18n/color-roles";
+import { PRESETS } from "@/presets/generated/presets.js";
 import { type AppState, defaultPalette, effectivePalette } from "./state";
 
 export interface Slot {
@@ -18,19 +19,34 @@ export interface Slot {
   isDefault: boolean;
 }
 
-function resolve(hex: string, id: string | undefined): LibraryColor | undefined {
-  const byId = libraryById(id);
+/** カラーライブラリ。大きいので後から読む (use-color-library.ts) */
+export type ColorLibrary = typeof import("@/data/palette");
+
+function resolve(
+  library: ColorLibrary,
+  hex: string,
+  id: string | undefined,
+): LibraryColor | undefined {
+  const byId = library.libraryById(id);
   if (byId && byId.hex.toLowerCase() === hex.toLowerCase()) return byId;
-  return libraryByHex(hex);
+  return library.libraryByHex(hex);
 }
 
-/** ids: スロット → ライブラリ id (同じ hex が複数の規格にあるときの確定用。URL には hex しか無い) */
-export function slotsOf(state: AppState, ids: (string | undefined)[], lang: Lang): Slot[] {
+/**
+ * ids: スロット → ライブラリ id (同じ hex が複数の規格にあるときの確定用。URL には hex しか無い)
+ * library: 読み込み前は null。その間は、ライブラリ色の名称と規格が付かない
+ */
+export function slotsOf(
+  state: AppState,
+  ids: (string | undefined)[],
+  lang: Lang,
+  library: ColorLibrary | null,
+): Slot[] {
   const def = defaultPalette(state.preset);
   const roles = PRESETS[state.preset].colors.map((c) => colorRole(c.name, lang));
   return effectivePalette(state).map((hex, i) => {
-    const lib = resolve(hex, ids[i]);
-    const l = lib && libraryLabel(lib, lang);
+    const lib = library ? resolve(library, hex, ids[i]) : undefined;
+    const l = lib && library?.libraryLabel(lib, lang);
     const isDefault = hex.toLowerCase() === def[i].toLowerCase();
     return {
       hex,

@@ -91,11 +91,7 @@ export function genSheaf(w: number, h: number, seed: number, scale: number, P: P
 export function genDrip(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
 /** 弾ける斑の本体。筋などの単一の knob を外した出力と比較するテスト用 */
 export function genBurst(w: number, h: number, seed: number, scale: number, P: Preset, opt?: GenerateOptions): GenResult;
-/** 2 色 lo < hi の中間を表す index (step 1..11、大きいほど hi 寄り)。n = 色数 (7 以下) */
-export function blendIndex(n: number, lo: number, hi: number, step: number): number;
-export function toRGBA(res: GenResult, palette: string[]): Uint8ClampedArray<ArrayBuffer>;
-export function hexToRgb(hex: string): [number, number, number];
-export function hash2(ix: number, iy: number, seed: number): number;
+export { blendIndex, hash2, hexToRgb, toRGBA } from "./paint.js";
 export function mulberry32(seed: number): () => number;
 /** 虫食い縞 (genWorm) の縞の本数。プレビューと書き出しで一致することをテストするために公開している */
 export function wormGrid(w: number, h: number, scale: number, P: Preset): { nx: number; ny: number };

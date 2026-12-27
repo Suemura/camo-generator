@@ -215,7 +215,14 @@ export function Shelf({ value, onChange, onOpen, theme, onToggleTheme }: Props) 
                   onKeyDown={onKeyDown}
                 >
                   <span className={styles.bolt}>
-                    <img src={thumb(k)} alt="" width={256} height={256} decoding="async" />
+                    <img
+                      src={thumb(k)}
+                      alt=""
+                      width={256}
+                      height={256}
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </span>
                   <span className={styles.text}>
                     <span>{name}</span> <small>{origin(k)}</small>

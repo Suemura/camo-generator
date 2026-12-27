@@ -1,6 +1,7 @@
 // アプリ状態と URL クエリの相互変換。URL が状態の正本 (docs/02-spec.md §2.6)。
-import { PRESETS, type PresetKey } from "@/core/camo.js";
+
 import { PRESET_KEYS } from "@/data/presets-meta";
+import { PRESETS, type PresetKey } from "@/presets/generated/presets.js";
 import { FABRIC_OFF, type FabricSettings, parseFabric, serializeFabric } from "./fabric";
 
 export type Unit = "px" | "mm" | "in";

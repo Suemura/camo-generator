@@ -11,13 +11,15 @@ describe("検証プロトタイプの同期", () => {
     const start = html.indexOf("<script>") + "<script>".length;
     // REFS より後ろは DOM を触る UI コードなので、生成コアの末尾 (registerSources の呼び出し) で切る
     const end = html.indexOf("\n", html.lastIndexOf("registerSources({"));
-    const { PRESETS, generate } = new Function(
-      `${html.slice(start, end)}\nreturn { PRESETS, generate };`,
+    const { PRESETS, generate, toRGBA } = new Function(
+      `${html.slice(start, end)}\nreturn { PRESETS, generate, toRGBA };`,
     )() as typeof import("../src/core/camo.js");
 
     expect(PRESETS).toEqual(corePresets);
     for (const key of Object.keys(PRESETS) as (keyof typeof PRESETS)[]) {
       expect(() => generate(key, 64, 64, 1234, 1.0), key).not.toThrow();
     }
+    const palette = PRESETS.woodland.colors.map((c) => c.hex);
+    expect(toRGBA(generate("woodland", 64, 64, 1234, 1), palette)).toHaveLength(64 * 64 * 4);
   });
 });

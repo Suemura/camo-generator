@@ -2,7 +2,7 @@
 // タイリング (縦横に並べる) / 3D。
 // 実物リファレンスとの比較はアプリ外 (tools/render.mjs --compare、refs/README.md)。
 import { useEffect, useMemo, useRef, useState } from "react";
-import { type GenResult, PRESETS } from "@/core/camo.js";
+import type { GenResult } from "@/core/camo.js";
 import { useI18n } from "@/i18n";
 import { drawToCanvas } from "@/lib/export";
 import { type FabricLayer, fabricActive } from "@/lib/fabric";
@@ -12,6 +12,7 @@ import { generateRequest } from "@/lib/request";
 import { type AppState, effectivePalette } from "@/lib/state";
 import { sheetInset, type TileGrid, tileLayout } from "@/lib/tiling";
 import { outputPx } from "@/lib/units";
+import { PRESETS } from "@/presets/generated/presets.js";
 import styles from "./Preview.module.scss";
 import { Preview3D } from "./Preview3D";
 
@@ -67,6 +68,7 @@ export function Preview(props: Props) {
   const [generating, setGenerating] = useState(false);
   const [progress, setProgress] = useState(0);
   const [coarse, setCoarse] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [area, setArea] = useState({ w: 0, h: 0, dpr: 1 });
   const out = outputPx(state);
   const pal = effectivePalette(state);
@@ -79,6 +81,7 @@ export function Preview(props: Props) {
     const timer = setTimeout(async () => {
       try {
         setGenerating(true);
+        setFailed(false);
         setProgress(0);
         const tag = {
           preset: state.preset,
@@ -99,8 +102,11 @@ export function Preview(props: Props) {
         if (!alive) return;
         onRes({ ...r, ...tag });
       } catch (e) {
-        // 失敗 (Worker/メイン双方の確保失敗、チャンク取得失敗など) は粗い結果を残しつつバッジを畳む
-        if (alive) console.error(e);
+        // 失敗 (Worker/メイン双方の確保失敗、チャンク取得失敗など) は、出ている絵を残して知らせる
+        if (alive) {
+          console.error(e);
+          setFailed(true);
+        }
       } finally {
         if (alive) {
           setGenerating(false);
@@ -239,6 +245,14 @@ export function Preview(props: Props) {
           <span className={styles.spinner} aria-hidden="true" />
           <span>{coarse ? t("preview.generatingHi") : t("preview.generating")}</span>
           {coarse && <span aria-hidden="true">{Math.round(progress * 100)}%</span>}
+        </div>
+      )}
+      {failed && !generating && (
+        <div className={`${styles.badge} ${mode === "3d" ? styles.badge3d : ""}`} role="alert">
+          <span>{t("preview.failed")}</span>
+          <button type="button" className="link" onClick={() => window.location.reload()}>
+            {t("error.reload")}
+          </button>
         </div>
       )}
     </section>

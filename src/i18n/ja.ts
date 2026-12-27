@@ -88,6 +88,8 @@ export const ja = {
   "library.count": "{n} 色",
   "library.filter": "絞り込み",
   "library.empty": "該当する色がありません。",
+  "library.loading": "カラーライブラリを読み込み中…",
+  "library.failed": "カラーライブラリを読み込めませんでした",
 
   "shelf.title": "迷彩を選んで、\n自分の一枚を作る。",
   "shelf.search": "名前、国、年で検索",
@@ -169,6 +171,7 @@ export const ja = {
   "preview.canvas": "生成された迷彩",
   "preview.generatingHi": "高解像度を生成中",
   "preview.generating": "生成中…",
+  "preview.failed": "生成できませんでした",
   "preview.3d": "3D",
 
   "preview3d.aria": "生成された迷彩の 3D プレビュー",

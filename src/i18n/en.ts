@@ -91,6 +91,8 @@ export const en: Record<MessageKey, string> = {
   "library.count": "{n} colors",
   "library.filter": "Filter",
   "library.empty": "No matching colors.",
+  "library.loading": "Loading the color library…",
+  "library.failed": "Failed to load the color library",
 
   "shelf.title": "Pick a camo,\nmake it your own.",
   "shelf.search": "Name, country or year",
@@ -172,6 +174,7 @@ export const en: Record<MessageKey, string> = {
   "preview.canvas": "Generated camouflage",
   "preview.generatingHi": "Rendering full resolution",
   "preview.generating": "Generating…",
+  "preview.failed": "Could not generate the pattern",
   "preview.3d": "3D",
 
   "preview3d.aria": "3D preview of the generated camouflage",

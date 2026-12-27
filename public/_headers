@@ -3,3 +3,10 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+# ファイル名に内容のハッシュが入る生成物だけ。確認を待たずに手元の写しを使い、更新の確認は裏で行う。
+# immutable にはしない。無い名前には index.html が 200 で返り (wrangler.jsonc の not_found_handling)、この規則も
+# 付くので、デプロイの切り替わりに当たった人の手元で、JS の URL に HTML が長く固定されてしまう。
+# max-age も 0 にして、その場合でも裏の確認が済めば次の読み込みで直るようにする
+/assets/*
+  Cache-Control: public, max-age=0, stale-while-revalidate=31536000

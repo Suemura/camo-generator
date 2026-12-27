@@ -86,18 +86,16 @@ interface ModelSpec {
   /** 接地するもの (床と影を出す) */
   floor: boolean;
   zoom: number;
-  /** 焼き込んだ影を濃くする。装備は形を作り直している途中なので、焼き込みのまま使う */
-  deepAo: boolean;
   /** 背が高く細いモデル。縦に収め、寄ったときは注視点を動かして頭や足元を見られるようにする */
   tall?: boolean;
 }
 const SPEC: Record<Model3D, ModelSpec> = {
-  jacket: { crumple: 0.24, view: [-22, 7], floor: true, zoom: 1.3, deepAo: true },
-  mannequin: { crumple: 0.2, view: [-28, 5], floor: true, zoom: 1.04, deepAo: false, tall: true },
-  helmet: { crumple: 0.16, view: [-32, 12], floor: true, zoom: 1.2, deepAo: true },
-  backpack: { crumple: 0.15, view: [-30, 10], floor: true, zoom: 1.12, deepAo: true },
-  cloth: { crumple: 0.2, view: [-16, 3], floor: false, zoom: 1.08, deepAo: true },
-  sphere: { crumple: 0.07, view: [-20, 12], floor: true, zoom: 1.5, deepAo: true },
+  jacket: { crumple: 0.24, view: [-22, 7], floor: true, zoom: 1.3 },
+  mannequin: { crumple: 0.2, view: [-28, 5], floor: true, zoom: 1.04, tall: true },
+  helmet: { crumple: 0.16, view: [-32, 12], floor: true, zoom: 1.2 },
+  backpack: { crumple: 0.15, view: [-30, 10], floor: true, zoom: 1.12 },
+  cloth: { crumple: 0.2, view: [-16, 3], floor: false, zoom: 1.08 },
+  sphere: { crumple: 0.07, view: [-20, 12], floor: true, zoom: 1.5 },
 };
 const FOV = 28;
 
@@ -119,17 +117,17 @@ ShaderChunk.tonemapping_pars_fragment = ShaderChunk.tonemapping_pars_fragment.re
 // 値のまま掛けると明るい迷彩ではほとんど見えないので、濃くしてから使う。広い面もひだで 0.9 前後まで下がっているので、
 // 先に 1 へ寄せて柄の色を保ち、隙間だけを濃くする。
 // 主光源にも少し効かせ、環境光・映り込み・毛羽の光にはさらに掛ける (隙間の奥まで届く光は少ない)。
-// DEEP_AO はモデルごとに切り替える (ModelSpec の deepAo)
+// SOFT_AO を付けたマテリアルは焼き込みのまま使う
 ShaderChunk.color_fragment = `
 #if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
   vec4 bakedAo = vColor;
-  #ifdef DEEP_AO
+  #ifndef SOFT_AO
     bakedAo.rgb = pow( min( vColor.rgb * 1.15, 1.0 ), vec3( 1.9 ) );
   #endif
   diffuseColor *= bakedAo;
 #endif`;
 ShaderChunk.aomap_fragment += `
-#if defined( DEEP_AO ) && defined( STANDARD ) && ( defined( USE_COLOR ) || defined( USE_COLOR_ALPHA ) )
+#if defined( STANDARD ) && ! defined( SOFT_AO ) && ( defined( USE_COLOR ) || defined( USE_COLOR_ALPHA ) )
   float openness = min( vColor.r * 1.15, 1.0 );
   reflectedLight.indirectDiffuse *= openness;
   reflectedLight.indirectSpecular *= openness * openness;
@@ -381,6 +379,12 @@ normal = normalize(tbn * mapN);
     surface(polymer, "molded", { bump: 0.14, shade: 0.7 });
     surface(paint, "molded", { bump: 0.3, shade: 0.35 });
     surface(buckle, "molded", { bump: 0.16, shade: 0.8 });
+    // 焼き込みでは透明な残弾窓やゴーグルも光を遮るので、その奥の影を濃くすると残弾や目元が黒く沈む。
+    // 顔はメッシュが粗く、濃くするとあご紐の影の縁がひげのように毛羽立つ
+    const softAo = (m: MeshStandardMaterial) => {
+      m.defines = { ...m.defines, SOFT_AO: "" };
+      return m;
+    };
     return {
       buckle,
       camo,
@@ -397,10 +401,10 @@ normal = normalize(tbn * mapN);
         roughness: 0.3,
         depthWrite: false,
       }),
-      brass: std(0xc89a50, 0.34, 0.75),
+      brass: softAo(std(0xc89a50, 0.34, 0.75)),
       // 弾倉のバネと、弾を押し上げる灰色の樹脂の板
-      spring: std(0x989ea5, 0.36, 0.6),
-      follower: std(0x6c7175, 0.75),
+      spring: softAo(std(0x989ea5, 0.36, 0.6)),
+      follower: softAo(std(0x6c7175, 0.75)),
       // 台座の金属枠と、暗視装置を引くゴムひも
       shroud: std(0x4a4238, 0.45, 0.55),
       cord: std(0x555555, 0.9),
@@ -418,7 +422,7 @@ normal = normalize(tbn * mapN);
       leather,
       nylon,
       sole,
-      mannequin: std(0xb9b6ae, 0.7),
+      mannequin: softAo(std(0xb9b6ae, 0.7)),
       thread: std(0x888888, 0.9),
       plastic,
       metal: std(0xb8bbbd, 0.32, 1),
@@ -744,13 +748,6 @@ normal = normalize(tbn * mapN);
     camo.roughnessMap = this.texture(FABRIC.rough, FLAT_ROUGH);
     camo.normalScale.set(0.8, 0.8);
     camo.needsUpdate = true;
-    for (const m of Object.values(this.mats)) {
-      if ("DEEP_AO" in (m.defines ?? {}) === spec.deepAo) continue;
-      m.defines = { ...m.defines };
-      if (spec.deepAo) m.defines.DEEP_AO = "";
-      else delete m.defines.DEEP_AO;
-      m.needsUpdate = true;
-    }
     this.crumpleAmount.value = spec.crumple;
     // vNormalMapUv は織り目の倍率が掛かっているので戻す。1 枚 = 260mm
     this.crumpleScale.value = FABRIC_TILE_MM / 260;

@@ -15,7 +15,8 @@ import { ALL_ENVS, ENV_SHORT, PRESET_META, type PresetEnv } from "@/data/presets
 import { useI18n } from "@/i18n";
 import { drawToCanvas } from "@/lib/export";
 import { generateAsync } from "@/lib/generate";
-import { searchText, useOrigin } from "@/lib/preset-text";
+import { searchPresets } from "@/lib/preset-search";
+import { useOrigin } from "@/lib/preset-text";
 import { decades } from "@/lib/shelf";
 import { defaultPalette } from "@/lib/state";
 import { PresetPickerDrawer } from "./PresetPickerDrawer";
@@ -117,12 +118,8 @@ function neighbor(from: HTMLElement, all: HTMLElement[], [dx, dy]: [number, numb
 
 const ALL = SHELF.flatMap((d) => d.items);
 function find(env: PresetEnv | null, q: string) {
-  const needle = q.trim().toLowerCase();
-  return ALL.filter(
-    (k) =>
-      (!env || PRESET_META[k].env.includes(env)) &&
-      (!needle || searchText(PRESET_META[k]).includes(needle)),
-  );
+  const found = new Set(searchPresets(q));
+  return ALL.filter((k) => found.has(k) && (!env || PRESET_META[k].env.includes(env)));
 }
 
 export function Shelf({ value, onChange, onOpen, theme, onToggleTheme }: Props) {

@@ -89,7 +89,7 @@ Issue（#21 のサブ Issue）
 `src/presets/<key>/colors.json`（既存の規格色を用途タブに出すときだけ、§3.1 のとおり共有の `palette-library.json` も）。`{ "uses": {...}, "colors": [...] }` の形で、`colors` に §3.2 のエントリ、`uses` に新しい用途タグの見出し（`"camo-<key>": { "ja": ..., "en": ... }`。無いとテストが落ちる）を書く。
 
 - `src/data/palette-library.json` は規格色など、特定のプリセットに属さない色の置き場。プリセットの実測色は足さない（分割前からある一部の実測色は、並びを保つために残してある）
-- 国タグが新しければ `src/data/countries.ts` の `COUNTRY_LABEL` に追加する
+- 国タグが新しければ `src/data/countries.ts` の `COUNTRY_LABEL` に追加する。検索で別の呼び方（現在の国名・軍の通称など）も効かせるなら、同じファイルの `COUNTRY_ALIAS` に空白区切りで足す（任意）
 - 日本語を含む `name` / `std` / `code` / `note` には `*En` を付ける（`tests/i18n-data.test.ts` が検証する）
 - 測り方で新しい判断があったときだけ `docs/design/palette-library-sources.md`「実測で判断が要った点」に箇条書きを足す。「第 N 弾」のような追加履歴の節は作らない
 

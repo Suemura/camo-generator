@@ -2,17 +2,28 @@
   > *, .group { pointer-events: auto; } }
 .brand { flex: none; display: flex; align-items: center; height: var(--touch-target); padding: 0 var(--space-2); background: var(--color-bg); color: var(--color-fg); font-size: var(--text-lg); font-weight: 900; text-decoration: none; white-space: nowrap;
   &:hover { background: var(--color-bg-hover); } }
-.bar > .groups { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1_5); pointer-events: none; }
+.bar > .groups, .row { display: flex; justify-content: flex-end; gap: var(--space-1_5); pointer-events: none; }
+.row { flex-wrap: wrap; }
 // 布の上に浮く札。枠線は付けず、地の色の面だけで布から切り離す
 .group { display: flex; background: var(--color-bg); color: var(--color-fg);
-  > * {
+  > *, .count > * {
     display: flex; align-items: center; min-height: var(--touch-target); padding: 0 var(--space-2); border: 0; background: transparent; color: inherit;
     font-size: var(--text-sm); font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer;
     &:hover { background: var(--color-bg-hover); }
     &[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-fg); }
     &:focus-visible { box-shadow: var(--focus-ring-inset); }
+    &[aria-disabled="true"] { color: var(--color-fg-subtle); cursor: default; }
   } }
+.group.tiles { > span, > span:hover, .count > span { padding: 0; background: transparent; cursor: auto; }
+  .count > span { padding-left: var(--space-1_5); }
+  .count > button { justify-content: center; min-width: var(--touch-target); padding: 0; }
+  .count > input { width: 3ch; min-height: 0; height: var(--space-4); padding: 0; background: var(--color-bg-hover); text-align: center; cursor: text; box-sizing: content-box; }
+  // 「自動」の間は、枚数の欄が効いていないことを弱い字で示す
+  &[data-auto] .count > input, &[data-auto] > span { color: var(--color-fg-muted); font-weight: 400; } }
 
+// 横に並ばない幅では枚数の操作を下の段に置く。押した「タイリング」の位置がずれないようにするため
+// (布の余白は src/lib/tiling.ts の sheetInset)
+@media (max-width: 1239px) { .bar > .groups { flex-direction: column-reverse; justify-content: flex-start; align-items: flex-end; } }
 // 詰めないと 2 段目の「表示」と「サイト操作」が横に並ばず 3 段になる。3 段目は 3D の被写体に掛かる
 // (Preview3D.tsx の insetFor は 2 段ぶんまでしか避けない)
 @media (max-width: 799px) {
@@ -21,10 +32,17 @@
   .group > * { padding: 0 var(--space-1_5); }
 }
 @media (max-width: 699px) {
-  .bar { padding-block: var(--space-1_5); }
+  .bar { padding-block: var(--space-1_5); gap: var(--space-1); }
+  .group > * { padding: 0 var(--space-1); }
   .site { display: none; }
-  // モデルの切替は 数が多く幅を使うので、2 段目に小さい字で置く
+  // モードごとの操作は幅を使うので、2 段目に置く。数の多いモデルの切替は字も小さくする
   .bar > .groups { position: static; }
-  .models { position: absolute; top: calc(var(--touch-target) + var(--space-1_5) + var(--space-1)); right: var(--space-2);
+  .second { position: absolute; top: calc(var(--touch-target) + var(--space-1_5) + var(--space-1)); right: var(--space-2); }
+  .models {
     > * { padding: 0 var(--space-1); font-size: var(--text-xs); } }
+}
+@media (max-width: 379px) { .brand { padding: 0 var(--space-1); font-size: var(--text-xs); } }
+@media (max-width: 359px) {
+  .row > .group > * { padding: 0 var(--space-0_5); font-size: var(--text-xs); }
+  .group.tiles .count > span { display: none; }
 }

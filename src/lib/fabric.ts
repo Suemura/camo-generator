@@ -1,7 +1,7 @@
 // 布の質感: 着色済み RGBA に重ねる後処理 (docs/02-spec.md §3.9)。
 // 形状 (index) には触れない純関数で、座標はすべて mm で定義する。画素数が違っても同じ布に見え、
 // プレビューと書き出しの細かさが揃う。繰り返しは必ず画像の幅・高さを割り切る数に丸めるので、端もつながる。
-import { hash2 } from "@/core/camo.js";
+import { hash2 } from "@/core/paint.js";
 
 export interface FabricSettings {
   /** リップストップ格子の強さ 0..100 */

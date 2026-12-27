@@ -1,6 +1,5 @@
 // 入口の棚と編集画面 (docs/02-spec.md §2)。/about のみ別ページ。
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ColorPanel } from "@/components/ColorPanel";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ExportPanel } from "@/components/ExportPanel";
 import { ExtractDialog } from "@/components/ExtractDialog";
@@ -30,6 +29,7 @@ import {
 } from "@/lib/state";
 import { DEFAULT_TILES, type TileSetting } from "@/lib/tiling";
 import { outputPx } from "@/lib/units";
+import { useColorLibrary } from "@/lib/use-color-library";
 import { About } from "./About";
 import styles from "./App.module.scss";
 import { useTheme } from "./useTheme";
@@ -145,7 +145,12 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
   useEffect(() => onPreset(state.preset), [state.preset, onPreset]);
 
   const palette = effectivePalette(state);
-  const slots = slotsOf(state, slotIds, lang);
+  // 色名の表示とパネルに使う。最初の絵の邪魔をしないよう、要るときか絵が出た後に読む
+  const colors = useColorLibrary(
+    panel === "color" || state.palette !== null || res !== null,
+    panel === "color",
+  );
+  const slots = slotsOf(state, slotIds, lang, colors.value?.library ?? null);
   const slot = Math.min(picked, slots.length - 1); // 色数の少ない柄に替えたとき
   const change = useCallback(
     (patch: Partial<AppState>) => {
@@ -337,8 +342,18 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
               {t("common.close")}
             </button>
           </div>
-          {panel === "color" && (
-            <ColorPanel
+          {panel === "color" && !colors.value && (
+            <p className="hint" role="status">
+              {t(colors.failed ? "library.failed" : "library.loading")}{" "}
+              {colors.failed && (
+                <button type="button" className="link" onClick={() => window.location.reload()}>
+                  {t("error.reload")}
+                </button>
+              )}
+            </p>
+          )}
+          {panel === "color" && colors.value && (
+            <colors.value.ColorPanel
               slots={slots}
               slot={slot}
               onSlot={setPicked}

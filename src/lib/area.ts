@@ -1,5 +1,6 @@
 // 色ごとの面積比 (帯の面積バー用)
-import { type GenResult, toRGBA } from "@/core/camo.js";
+import type { GenResult } from "@/core/camo.js";
+import { toRGBA } from "@/core/paint.js";
 
 /**
  * 各色が占める面積の割合 (合計 1)。

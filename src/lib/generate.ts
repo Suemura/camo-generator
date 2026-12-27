@@ -1,12 +1,7 @@
 // 生成の非同期窓口。Web Worker で実行し UI をブロックしない (Issue #3)。
 // Worker が使えない環境 (古いブラウザ・テスト) ではメインスレッドにフォールバックする。
-import {
-  type GenResult,
-  generate,
-  hasSources,
-  type PresetKey,
-  registerSources,
-} from "@/core/camo.js";
+import type { GenResult, PresetKey } from "@/core/camo.js";
+import { PRESETS } from "@/presets/generated/presets.js";
 import type { WorkerRequest, WorkerResponse } from "@/workers/generate.worker";
 import { LIMITS } from "./state";
 
@@ -26,18 +21,21 @@ export interface GenerateRequest {
   ref?: Size;
 }
 
-let sourcesLoading: Promise<void> | null = null;
-/** AOR 実物マップ (約 280KB) は必要になった時だけ読む (メインスレッド用) */
-export function ensureSources(preset: PresetKey): Promise<void> {
-  if (hasSources(preset)) return Promise.resolve();
-  sourcesLoading ??= import("@/core/digsrc.js")
-    .then((m) => registerSources(m))
-    .catch((e) => {
-      // 取得失敗 (オフライン・デプロイ直後のハッシュずれ等) はキャッシュを捨てて次回再試行できるようにする
-      sourcesLoading = null;
-      throw e;
-    });
-  return sourcesLoading;
+/** digsrc.js の追加データが要る図案 (camo.js の registerSources が登録するもの) */
+const EXTRA_SRC = new Set<unknown>(["aor1", "aor2"]);
+/** 生成コアを読み込まずに、追加データの要否だけを見る */
+export const needsExtraSource = (preset: PresetKey) => EXTRA_SRC.has(PRESETS[preset]?.src);
+
+/**
+ * メインスレッドで生成するときだけ、生成コア (と AOR の実物マップ) を読む。
+ * 普段は Worker が持っているので、静的 import に戻すと同じものが初期バンドルにも入り、初回表示が遅くなる
+ */
+async function loadCore(preset: PresetKey) {
+  const core = await import("@/core/camo.js");
+  if (!core.hasSources(preset)) {
+    core.registerSources(await import("@/core/digsrc.js"));
+  }
+  return core;
 }
 
 export type Progress = (fraction: number) => void;
@@ -185,7 +183,7 @@ function createLane(other: () => LaneApi): LaneApi {
       if (running === job) finish();
     };
     try {
-      await ensureSources(job.req.preset);
+      const { generate } = await loadCore(job.req.preset);
       // 描画フレームを 1 つ譲ってから実行 (進捗表示を描かせる)
       await new Promise((r) => setTimeout(r, 32));
       if (running !== job) return; // 待つ間に取り消された
@@ -212,7 +210,7 @@ function createLane(other: () => LaneApi): LaneApi {
       runOnMain(running);
       return;
     }
-    if (!hasSources(req.preset)) heavy = req.preset;
+    if (needsExtraSource(req.preset)) heavy = req.preset;
     worker.w.postMessage({ id, req } satisfies WorkerRequest);
   }
 

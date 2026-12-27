@@ -1,5 +1,6 @@
 // 出力: index マップ → 画像 Blob / SVG 文字列 (docs/02-spec.md §2.3 / §3.2)
-import { type GenResult, toRGBA } from "@/core/camo.js";
+import type { GenResult } from "@/core/camo.js";
+import { toRGBA } from "@/core/paint.js";
 import { type FabricLayer, fabricActive, fabricPainter } from "./fabric";
 import { withDpi } from "./png";
 

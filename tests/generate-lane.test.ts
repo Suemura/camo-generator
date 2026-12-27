@@ -293,6 +293,22 @@ describe("メインスレッドへのフォールバックと復帰", () => {
     generateAsync(req(4), undefined, { lane: "preview" });
     expect(FakeWorker.all).toHaveLength(3);
   });
+  it("生成コアを読み込めなければ例外になり、次の要求は進む", async () => {
+    vi.doMock("../src/core/camo.js", () => {
+      throw new Error("Failed to fetch");
+    });
+    try {
+      const a = generateAsync(req(1));
+      const b = generateAsync(req(2));
+      FakeWorker.all[0].onerror?.();
+      await expect(a).rejects.toThrow();
+      await vi.waitFor(() => expect(live()[0]?.seeds).toEqual([2]));
+      live()[0].reply();
+      await expect(b).resolves.toBe(result);
+    } finally {
+      vi.doUnmock("../src/core/camo.js");
+    }
+  });
   it("メインでも失敗した要求は例外になり、次の要求は進む", async () => {
     const a = generateAsync({ ...req(1), preset: "nope" as "marpat" });
     const b = generateAsync(req(2));

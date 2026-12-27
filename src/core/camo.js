@@ -1,6 +1,7 @@
 // 迷彩生成コア (browser / node 共用, 依存なし)
 // すべて座標ハッシュベースの決定的生成。同一シード → 同一結果。
 'use strict';
+import { BLEND_STEPS, blendIndex, hash2, hexToRgb, toRGBA } from './paint.js';
 import { M81_SRC_W, M81_SRC_H, M81_SRC_RLE } from './m81src.js';
 import { DCU_SRC_W, DCU_SRC_H, DCU_SRC_RLE } from './dcusrc.js';
 import { JGSDF2_SRC_W, JGSDF2_SRC_H, JGSDF2_SRC_RLE } from './jgsdf2src.js';
@@ -19,17 +20,11 @@ import { PRESETS } from '../presets/generated/presets.js';
 // 静的 import の目安: m81src (24KB) / dcusrc (18KB) / jgsdf2src (24KB) / dpmsrc (22KB) /
 // auscamsrc (20KB) / tigerstripesrc (45KB) / brushstrokesrc (46KB) / lizardsrc (47KB) / erdlsrc (52KB) /
 // taz83src (58KB) / vegetatosrc (45KB) / wz93src (21KB) は
-// 数十 KB オーダーで初期バンドルへの影響が小さいため静的 import する。
-// AOR1/AOR2 の実物マップ (digsrc.js, 約 280KB) は 1 桁大きく初期バンドルを膨らませるため、
+// 数十 KB オーダーなので静的 import する (このファイルごと生成 Worker 側に入り、画面の初期バンドルには入らない)。
+// AOR1/AOR2 の実物マップ (digsrc.js, 約 280KB) は 1 桁大きく、使うプリセットも限られるため、
 // 利用側が動的 import して registerSources() で渡す (ブラウザ: src/lib/generate.ts、Node: tools/render.mjs)。
 
 /* ================= 決定的乱数・ノイズ ================= */
-export function hash2(ix, iy, seed){
-  let h = Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263) ^ Math.imul(seed|0, 1274126177);
-  h = Math.imul(h ^ (h >>> 13), 1103515245);
-  h ^= h >>> 16;
-  return (h >>> 0) / 4294967296;
-}
 function fade(t){ return t*t*t*(t*(t*6-15)+10); }
 // 周期 value noise。格子を nx×ny に固定し、格子 index を mod で畳んでトーラス上で連続にする。
 // vnoise / fbm は非周期なので、tileable 生成で使うと継ぎ目に低周波の段差が出る
@@ -65,10 +60,6 @@ export function quantile(field, q){
   for(let i=0;i<n;i+=step) s.push(field[i]);
   s.sort((a,b)=>a-b);
   return s[Math.min(s.length-1, Math.max(0, Math.floor(q*s.length)))];
-}
-export function hexToRgb(hex){
-  const v = parseInt(hex.slice(1), 16);
-  return [(v>>16)&255, (v>>8)&255, v&255];
 }
 
 function genField(w, h, seed, opt){
@@ -4816,12 +4807,8 @@ export function genWorm(w, h, seed, scale, P, opt={}){
 
 /* ================= 多層グラデーション (マルチカム系) ================= */
 // 実物の識別点は「輪郭はくっきり、面の中は無段階に色が移る」こと。離散色の帯では階調が等高線に見えるため、
-// index の n 以上を「2 色の中間」に割り当てて階調を表す: 組 (lo < hi) を辞書順に並べ、各組 BLEND_STEPS 段。
+// index の n 以上を「2 色の中間」に割り当てて階調を表す: 組 (lo < hi) を辞書順に並べ、各組 BLEND_STEPS 段 (blendIndex は paint.js)。
 // 復号に要るのは色数 n だけなので、形状と着色の分離は保たれる (Uint8 に収まるのは n <= 7)。
-const BLEND_STEPS = 11;
-export function blendIndex(n, lo, hi, step){   // step 1..BLEND_STEPS (大きいほど hi 寄り)
-  return n + (lo*(2*n-1-lo)/2 + (hi-lo-1))*BLEND_STEPS + step - 1;
-}
 // 周期 gradient noise。value noise (pvnoise) は閾値で切ると格子に沿った角張りが輪郭に出る
 function pgnoise(gx, gy, nx, ny, seed){ return pgnoiseOf(nx, ny, seed)(gx, gy); }
 // 同じ格子のノイズを走査順に何度も引く用。直前と同じ升なら四隅の勾配 (重い三角関数) を使い回す
@@ -7842,6 +7829,7 @@ function burstRim(on, nx, ny, R, grain, ranked){
 }
 
 export { PRESETS };
+export { blendIndex, hash2, hexToRgb, toRGBA };
 
 /* ================= 生成入口 ================= */
 // opt.tileable (既定 true): 出力を上下左右に並べても境界が連続するトーラス生成
@@ -7871,18 +7859,4 @@ export function generate(key, w, h, seed, scale, opt={}){
     case 'burst':  return genBurst(w, h, seed, scale, P, opt);
     default: throw new Error('unknown kind: ' + P.kind);
   }
-}
-export function toRGBA(res, palette){
-  const rgb = palette.map(hexToRgb), n = rgb.length;
-  // n 以上は 2 色の中間 (blendIndex)。その上限を超える index (クイルトの未塗布 255 など) は下の参照で例外になる
-  if(n <= 7) for(let lo=0;lo<n;lo++) for(let hi=lo+1;hi<n;hi++) for(let st=1;st<=BLEND_STEPS;st++){
-    const t = st/(BLEND_STEPS+1);
-    rgb.push(rgb[lo].map((c, k) => Math.round(c + (rgb[hi][k]-c)*t)));
-  }
-  const img = new Uint8ClampedArray(res.w*res.h*4);
-  for(let i=0;i<res.index.length;i++){
-    const c = rgb[res.index[i]];
-    img[i*4]=c[0]; img[i*4+1]=c[1]; img[i*4+2]=c[2]; img[i*4+3]=255;
-  }
-  return img;
 }

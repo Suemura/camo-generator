@@ -28,7 +28,7 @@ import {
   effectivePalette,
   hasState,
 } from "@/lib/state";
-import type { TileGrid } from "@/lib/tiling";
+import { DEFAULT_TILES, type TileSetting } from "@/lib/tiling";
 import { outputPx } from "@/lib/units";
 import { About } from "./About";
 import styles from "./App.module.scss";
@@ -124,8 +124,8 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
   const { t, lang, pick } = useI18n();
   const toast = useToast();
   const [mode, setMode] = useState<ViewMode>("fill");
-  // タイリングの枚数 (null は画面が埋まるまで)。表示モードと同様に URL には含めない
-  const [grid, setGrid] = useState<TileGrid | null>(null);
+  // タイリングの枚数。表示モードと同様に URL には含めない
+  const [tiles, setTiles] = useState<TileSetting>(DEFAULT_TILES);
   const [shownEdge, setShownEdge] = useState(PREVIEW_EDGE);
   // 3D モデル (表示モードと同様に URL には含めない)
   const [model, setModel] = useState<Model3D>("jacket");
@@ -300,7 +300,7 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
         <Preview
           state={state}
           mode={mode}
-          grid={grid}
+          grid={tiles.auto ? null : tiles}
           onShownEdge={setShownEdge}
           model={model}
           res={res}
@@ -312,8 +312,8 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
         <TopBar
           mode={mode}
           onMode={setMode}
-          grid={grid}
-          onGrid={setGrid}
+          tiles={tiles}
+          onTiles={setTiles}
           model={model}
           onModel={setModel}
           onCopyLink={onCopyLink}

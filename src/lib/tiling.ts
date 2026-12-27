@@ -9,7 +9,11 @@ export interface TileGrid {
   rows: number;
 }
 export const TILE_MAX = 50;
-export const DEFAULT_GRID: TileGrid = { cols: 3, rows: 2 };
+/** タイリングの設定。auto の間も、入れた枚数は欄に残しておく */
+export interface TileSetting extends TileGrid {
+  auto: boolean;
+}
+export const DEFAULT_TILES: TileSetting = { auto: true, cols: 3, rows: 2 };
 
 /** 自動で並べるときの 1 枚の長辺 (CSS px)。狭い画面でも継ぎ目が縦横に見える大きさにする */
 const autoEdge = (width: number) => (width < 700 ? 192 : 384);
@@ -25,8 +29,8 @@ export function sheetInset({ w, h }: Size, tiling: boolean) {
   // パネルを開いて低くなったときは避ける余地がない。豆粒にせず、操作部の後ろに置く
   if (h < 280) return { top: 8, side: 8, bottom: 8 };
   if (w < 700) return { top: tiling ? 116 : 68, side: 16, bottom: 16 };
-  const twoRows = w < (tiling ? 1240 : 800);
-  return { top: twoRows ? 136 : 84, side: 32, bottom: 24 };
+  const rows = 1 + Number(w < 850) + Number(tiling && w < 1240);
+  return { top: 32 + rows * 52, side: 32, bottom: 24 };
 }
 
 export interface TileLayout {

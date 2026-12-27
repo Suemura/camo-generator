@@ -21,6 +21,14 @@ const ONE: TileGrid = { cols: 1, rows: 1 };
 
 export type Tagged = GenResult & { preset: string; colors: number; seed: number };
 
+/** 着色済みの 1 枚 */
+interface Painted {
+  src: GenResult;
+  key: string;
+  fabric: FabricLayer;
+  canvas: HTMLCanvasElement;
+}
+
 interface Props {
   state: AppState;
   mode: ViewMode;
@@ -59,7 +67,7 @@ export function Preview(props: Props) {
   const [generating, setGenerating] = useState(false);
   const [progress, setProgress] = useState(0);
   const [coarse, setCoarse] = useState(false);
-  const [area, setArea] = useState({ w: 0, h: 0 });
+  const [area, setArea] = useState({ w: 0, h: 0, dpr: 1 });
   const out = outputPx(state);
   const pal = effectivePalette(state);
 
@@ -112,23 +120,25 @@ export function Preview(props: Props) {
   useEffect(() => {
     const el = root.current;
     if (!el || !sheet) return;
-    const ro = new ResizeObserver(() => setArea({ w: el.clientWidth, h: el.clientHeight }));
+    const measure = () =>
+      setArea({ w: el.clientWidth, h: el.clientHeight, dpr: window.devicePixelRatio || 1 });
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
-  }, [sheet]);
+    // 別のモニタへ移すと、寸法は同じまま画素の細かさだけが変わる
+    const mq = window.matchMedia(`(resolution: ${area.dpr}dppx)`);
+    mq.addEventListener("change", measure);
+    return () => {
+      ro.disconnect();
+      mq.removeEventListener("change", measure);
+    };
+  }, [sheet, area.dpr]);
 
   const fabric = useFabricLayer(state, res);
   const shape = fits(res, state) ? res : null;
   const layout = useMemo(() => {
     if (!sheet || !shape || !area.w || !area.h) return null;
     const inset = sheetInset(area, mode === "tile");
-    return tileLayout(
-      area,
-      shape,
-      mode === "fit" ? ONE : grid,
-      inset,
-      window.devicePixelRatio || 1,
-    );
+    return tileLayout(area, shape, mode === "fit" ? ONE : grid, inset, area.dpr);
   }, [sheet, mode, shape, area, grid]);
   const shownEdge = layout ? Math.max(layout.tile.w, layout.tile.h) : 0;
   useEffect(() => {
@@ -138,6 +148,8 @@ export function Preview(props: Props) {
   const enlarge = !sheet || (!!shape && shownEdge > Math.max(shape.w, shape.h));
   const fine = useMemo(() => (shape && enlarge ? scale2x(shape) : null), [shape, enlarge]);
   const drawn = useRef<{ src: GenResult; mode: ViewMode } | null>(null);
+
+  const painted = useRef<Painted | null>(null);
 
   // 着色・描画。3D の着色は Preview3D 側
   useEffect(() => {
@@ -150,8 +162,14 @@ export function Preview(props: Props) {
         drawToCanvas(src, pal, el, fabric);
         return;
       }
-      const full = document.createElement("canvas");
-      drawToCanvas(src, pal, full, fabric);
+      // 着色した 1 枚は、寸法や枚数だけが変わったときに使い回す
+      const key = pal.join();
+      let full = painted.current;
+      if (full?.src !== src || full.key !== key || full.fabric !== fabric) {
+        full = { src, key, fabric, canvas: document.createElement("canvas") };
+        drawToCanvas(src, pal, full.canvas, fabric);
+        painted.current = full;
+      }
       // 先に 1 枚を表示の画素数へ縮めてから並べる。並べながら縮めると、細かい柄がちらつき、継ぎ目に筋が出る
       const one = document.createElement("canvas");
       one.width = layout.tile.w;
@@ -159,9 +177,9 @@ export function Preview(props: Props) {
       const g = one.getContext("2d");
       if (!g) return;
       g.imageSmoothingQuality = "high";
-      g.drawImage(full, 0, 0, one.width, one.height);
-      el.width = Math.round(area.w * (window.devicePixelRatio || 1));
-      el.height = Math.round(area.h * (window.devicePixelRatio || 1));
+      g.drawImage(full.canvas, 0, 0, one.width, one.height);
+      el.width = Math.round(area.w * area.dpr);
+      el.height = Math.round(area.h * area.dpr);
       const ctx = el.getContext("2d");
       const pattern = ctx?.createPattern(one, "repeat");
       if (!ctx || !pattern) return;
@@ -197,7 +215,9 @@ export function Preview(props: Props) {
       )}
       {/* 書き出し中もプレビューは更新されるので、絵を覆わない */}
       {busy && (
-        <div className={`${styles.busy} ${mode === "3d" || mode === "tile" ? styles.busy2 : ""}`}>
+        <div
+          className={`${styles.busy} ${mode === "3d" ? styles.busy3d : mode === "tile" ? styles.busyTile : ""}`}
+        >
           <div className={styles.busyText} role="status" aria-live="polite">
             <span className={styles.spinner} aria-hidden="true" />
             <span>{busy}</span>

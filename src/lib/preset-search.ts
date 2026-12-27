@@ -84,25 +84,63 @@ const storyFields = (k: PresetKey) => [
   ...both(PRESET_STORIES[k].trivia),
 ];
 
-// 「us」が brush や Australia の途中に当たらないよう、3 文字までの英数字は単語の頭だけに当てる
-const hit = (e: Entry, term: string) =>
-  /^[a-z0-9]{1,3}$/.test(term) ? e.heads.some((h) => h.startsWith(term)) : e.text.includes(term);
+/** 国名・別名。長いものから照らす */
+const COUNTRY_NAMES = [
+  ...new Set(
+    Object.keys(COUNTRY_LABEL).flatMap((c) => [
+      ...both(COUNTRY_LABEL[c]).flatMap((l) => l.split("/")),
+      ...(COUNTRY_ALIAS[c] ?? "").split(" "),
+    ]),
+  ),
+]
+  .map((s) => words(s).join(""))
+  .filter((s) => s.length > 1)
+  .sort((a, b) => b.length - a.length);
+
+const known = (term: string) =>
+  PRESET_KEYS.some((k) => hit(lookup(byMeta, k, metaFields), term, k));
 
 /**
- * 検索語に合う迷彩。空白で区切った語をすべて含むものを、一覧の順のまま返す。
+ * 検索語を照らし合わせる単位に分ける。日本語は区切らずに打つので、「アメリカ海兵隊」は国名の後ろで、
+ * 「米国の迷彩」は「の」で切る。どの柄にも当てはまる「迷彩」は条件にしない。
+ */
+function termsOf(q: string): string[] {
+  return q
+    .split(/[\s、,，・]+|の/)
+    .map((s) =>
+      words(s)
+        .join("")
+        .replace(/(迷彩服?|camo(uflage)?)$/, ""),
+    )
+    .flatMap((term) => {
+      if (!term || known(term)) return [term];
+      const bare = term.replace(/[軍風柄]$/, "");
+      if (bare && known(bare)) return [bare];
+      const name = COUNTRY_NAMES.find((n) => bare.startsWith(n));
+      return name ? [name, bare.slice(name.length)] : [term];
+    })
+    .filter(Boolean);
+}
+
+// 「us」が brush や Australia の途中に当たらないよう、3 文字までの英数字は単語の頭だけに当てる。
+// 2 文字の国コードはその国だけを指す (us が USSR に、uk が Ukraine に当たるため)
+function hit(e: Entry, term: string, key: PresetKey) {
+  if (term.length === 2 && term in COUNTRY_LABEL) return PRESET_META[key].country === term;
+  if (/^[a-z0-9]{1,3}$/.test(term)) return e.heads.some((h) => h.startsWith(term));
+  return e.text.includes(term);
+}
+
+/**
+ * 検索語に合う迷彩。語をすべて含むものを、一覧の順のまま返す。
  * 名前・国・年代・用途・系統で見つからないときだけ、由来の説明文まで広げる。
  */
 export function searchPresets(q: string): PresetKey[] {
-  // 区切り記号は語の中では無視する (M-81 = M81)
-  const terms = fold(q)
-    .split(/\s+/)
-    .map((s) => words(s).join(""))
-    .filter(Boolean);
+  const terms = termsOf(q);
   if (!terms.length) return PRESET_KEYS;
   const find = (cache: typeof byMeta, fields: typeof metaFields) =>
     PRESET_KEYS.filter((k) => {
       const e = lookup(cache, k, fields);
-      return terms.every((term) => hit(e, term));
+      return terms.every((term) => hit(e, term, k));
     });
   const direct = find(byMeta, metaFields);
   return direct.length ? direct : find(byStory, storyFields);

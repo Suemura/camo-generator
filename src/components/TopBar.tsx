@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import type { Theme } from "@/app/useTheme";
 import { type MessageKey, useI18n } from "@/i18n";
 import { MODELS_3D, type Model3D } from "@/lib/preview3d-math";
-import { DEFAULT_GRID, parseTileCount, TILE_MAX, type TileGrid } from "@/lib/tiling";
+import { parseTileCount, TILE_MAX, type TileSetting } from "@/lib/tiling";
 import type { ViewMode } from "./Preview";
 import styles from "./TopBar.module.scss";
 
@@ -26,8 +26,8 @@ const MODEL_LABEL: Record<Model3D, MessageKey> = {
 interface Props {
   mode: ViewMode;
   onMode: (m: ViewMode) => void;
-  grid: TileGrid | null;
-  onGrid: (g: TileGrid | null) => void;
+  tiles: TileSetting;
+  onTiles: (t: TileSetting) => void;
   model: Model3D;
   onModel: (m: Model3D) => void;
   onCopyLink: () => void;
@@ -38,7 +38,7 @@ interface Props {
 }
 
 export function TopBar(props: Props) {
-  const { mode, onMode, grid, onGrid, model, onModel } = props;
+  const { mode, onMode, tiles, onTiles, model, onModel } = props;
   const { onCopyLink, theme, onToggleTheme, onHome } = props;
   const { t } = useI18n();
   return (
@@ -55,80 +55,76 @@ export function TopBar(props: Props) {
         Camo Generator
       </a>
       <div className={styles.groups}>
-        {mode === "3d" && (
-          <div
-            className={`${styles.group} ${styles.second} ${styles.models}`}
-            role="group"
-            aria-label={t("preview.model")}
-          >
-            {MODELS_3D.map((m) => (
-              <button key={m} type="button" aria-pressed={model === m} onClick={() => onModel(m)}>
-                {t(MODEL_LABEL[m])}
+        {mode === "tile" && <TileControls tiles={tiles} onTiles={onTiles} />}
+        <div className={styles.row}>
+          {mode === "3d" && (
+            <div
+              className={`${styles.group} ${styles.second} ${styles.models}`}
+              role="group"
+              aria-label={t("preview.model")}
+            >
+              {MODELS_3D.map((m) => (
+                <button key={m} type="button" aria-pressed={model === m} onClick={() => onModel(m)}>
+                  {t(MODEL_LABEL[m])}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className={styles.group} role="group" aria-label={t("preview.viewMode")}>
+            {MODES.map((m) => (
+              <button
+                key={m.key}
+                type="button"
+                aria-pressed={mode === m.key}
+                title={m.long && t(m.long)}
+                onClick={() => onMode(m.key)}
+              >
+                {t(m.label)}
               </button>
             ))}
           </div>
-        )}
-        {mode === "tile" && <TileControls grid={grid} onGrid={onGrid} />}
-        <div className={styles.group} role="group" aria-label={t("preview.viewMode")}>
-          {MODES.map((m) => (
-            <button
-              key={m.key}
-              type="button"
-              aria-pressed={mode === m.key}
-              title={m.long && t(m.long)}
-              onClick={() => onMode(m.key)}
-            >
-              {t(m.label)}
+          <nav className={`${styles.group} ${styles.site}`} aria-label={t("header.actions")}>
+            <button type="button" onClick={onCopyLink}>
+              {t("header.copyLink")}
             </button>
-          ))}
+            <SiteLinks theme={theme} onToggleTheme={onToggleTheme} />
+          </nav>
         </div>
-        <nav className={`${styles.group} ${styles.site}`} aria-label={t("header.actions")}>
-          <button type="button" onClick={onCopyLink}>
-            {t("header.copyLink")}
-          </button>
-          <SiteLinks theme={theme} onToggleTheme={onToggleTheme} />
-        </nav>
       </div>
     </header>
   );
 }
 
 /** タイリングの枚数。「自動」は画面が埋まるまで並べ、数を入れるとその枚数ちょうどを収める */
-function TileControls({ grid, onGrid }: Pick<Props, "grid" | "onGrid">) {
+function TileControls({ tiles, onTiles }: Pick<Props, "tiles" | "onTiles">) {
   const { t } = useI18n();
-  // 「自動」に戻しても、入れた枚数は欄に残しておく
-  const [last, setLast] = useState(grid ?? DEFAULT_GRID);
-  const set = (patch: Partial<TileGrid>) => {
-    const next = { ...last, ...patch };
-    setLast(next);
-    onGrid(next);
-  };
+  const set = (patch: Partial<TileSetting>) => onTiles({ ...tiles, auto: false, ...patch });
   return (
     <div
       className={`${styles.group} ${styles.second} ${styles.tiles}`}
       role="group"
       aria-label={t("preview.tileGrid")}
-      data-auto={!grid || undefined}
+      data-auto={tiles.auto || undefined}
     >
       <button
         type="button"
-        aria-pressed={!grid}
+        aria-pressed={tiles.auto}
         title={t("preview.tileAutoLong")}
-        onClick={() => onGrid(grid ? null : last)}
+        onClick={() => set({ auto: !tiles.auto })}
       >
         {t("preview.tileAuto")}
       </button>
       <Count
         name={t("preview.tileAcross")}
         label={t("preview.tileCols")}
-        value={last.cols}
+        value={tiles.cols}
         onChange={(cols) => set({ cols })}
       />
       <span aria-hidden="true">×</span>
       <Count
         name={t("preview.tileDown")}
         label={t("preview.tileRows")}
-        value={last.rows}
+        value={tiles.rows}
         onChange={(rows) => set({ rows })}
       />
     </div>
@@ -155,7 +151,7 @@ function Count(props: CountProps) {
       <button
         type="button"
         aria-label={`${label} −1`}
-        disabled={value <= 1}
+        aria-disabled={value <= 1}
         onClick={() => step(-1)}
       >
         −
@@ -183,7 +179,7 @@ function Count(props: CountProps) {
       <button
         type="button"
         aria-label={`${label} +1`}
-        disabled={value >= TILE_MAX}
+        aria-disabled={value >= TILE_MAX}
         onClick={() => step(1)}
       >
         +

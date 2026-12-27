@@ -35,10 +35,27 @@ describe("迷彩の検索", () => {
     expect(searchPresets(q)).toContain(key);
   });
   it("短い英字は単語の途中に当てない (Brushstroke や Australia の us)", () => {
-    const hits = searchPresets("us");
-    expect(hits).toEqual(expect.arrayContaining(of("us")));
-    expect(hits).not.toContain("brushstroke");
-    expect(hits).not.toContain("auscam");
+    expect(searchPresets("us")).toEqual(of("us"));
+    expect(searchPresets("UK")).toEqual(of("uk"));
+    expect(searchPresets("cam")).not.toContain("m05");
+  });
+  it.each([
+    ["アメリカ軍", "アメリカ"],
+    ["アメリカ迷彩", "アメリカ"],
+    ["米国の迷彩", "米国"],
+    ["自衛隊の迷彩", "自衛隊"],
+    ["雪迷彩", "雪"],
+    ["森林迷彩", "森林"],
+    ["アメリカ、砂漠", "アメリカ 砂漠"],
+    ["アメリカ海兵隊", "アメリカ 海兵隊"],
+    ["ドイツ砂漠迷彩", "ドイツ 砂漠"],
+    ["woodland camo", "woodland"],
+  ])("区切らない言い方: %s = %s", (q, same) => {
+    expect(searchPresets(q)).toEqual(searchPresets(same));
+    expect(searchPresets(q).length).toBeGreaterThan(0);
+  });
+  it("「迷彩」だけなら絞り込まない", () => {
+    expect(searchPresets("迷彩")).toEqual(PRESET_KEYS);
   });
   it("環境の長い英語ラベルでウッドランド以外が並ばない", () => {
     expect(searchPresets("woodland")).not.toContain("cadpat_ar");

@@ -1,5 +1,5 @@
 // 迷彩プリセットのピッカー: 大カテゴリ (すべて / 用途 / 国 / 系統 / 年代) をタブで切替、
-// その軸のタグをチップで絞り込む。タグ未選択時はタグごとに見出しを付けてグループ表示する。
+// その軸のタグをチップ (数の多い国だけはプルダウン) で絞り込む。タグ未選択時はタグごとに見出しを付けてグループ表示する。
 // 各カードの ⓘ から由来の説明 (PresetDetail) に切り替えられる。選択前に読み比べられるよう、選択とは別のボタンにしている。
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { PresetKey } from "@/core/camo.js";
@@ -16,7 +16,7 @@ import {
   type PresetMeta,
 } from "@/data/presets-meta";
 import { type L10n, type Lang, type MessageKey, pickOr, useI18n } from "@/i18n";
-import { searchText } from "@/lib/preset-text";
+import { searchPresets } from "@/lib/preset-search";
 import { Icon } from "./Icon";
 import { PresetDetail } from "./PresetDetail";
 import styles from "./PresetPickerDrawer.module.scss";
@@ -43,9 +43,15 @@ const AXIS_KEY: Record<Axis, MessageKey> = {
 
 const country = (code: string): L10n => COUNTRY_LABEL[code] ?? { ja: code, en: code };
 
+/** その国の迷彩の数 */
+const countIn = (code: string) => PRESET_KEYS.filter((k) => PRESET_META[k].country === code).length;
+
 const TAGS: Record<Exclude<Axis, "all">, { key: string; label: L10n }[]> = {
   env: ALL_ENVS.map((k) => ({ key: k, label: ENV_LABEL[k] })),
-  country: ALL_PRESET_COUNTRIES.map((k) => ({ key: k, label: country(k) })),
+  // 数の多い国から並べる (同数は一覧の順)
+  country: [...ALL_PRESET_COUNTRIES]
+    .sort((a, b) => countIn(b) - countIn(a))
+    .map((k) => ({ key: k, label: country(k) })),
   group: PRESET_GROUPS.map((g) => ({ key: g.key, label: g.label })),
   era: ALL_ERAS.map((k) => ({ key: k, label: ERA_LABEL[k] })),
 };
@@ -106,9 +112,8 @@ export function PresetPickerDrawer({ open, current, initialDetail, onPick, onClo
     return () => window.removeEventListener("keydown", onKey);
   }, [open, detail, onClose]);
 
-  const needle = q.trim().toLowerCase();
   const groups = useMemo((): { key: string; label: string | null; items: PresetKey[] }[] => {
-    const base = PRESET_KEYS.filter((k) => !needle || searchText(PRESET_META[k]).includes(needle));
+    const base = searchPresets(q);
     if (axis === "all") return [{ key: "all", label: null, items: base }];
     if (tag)
       return [
@@ -121,7 +126,7 @@ export function PresetPickerDrawer({ open, current, initialDetail, onPick, onClo
         items: base.filter((k) => hasTag(PRESET_META[k], axis, tg.key)),
       }))
       .filter((g) => g.items.length);
-  }, [axis, tag, needle, lang]);
+  }, [axis, tag, q, lang]);
   // 用途は複数タグを持てるので、グループの合計ではなく実プリセット数を数える
   const total = new Set(groups.flatMap((g) => g.items)).size;
 
@@ -171,7 +176,9 @@ export function PresetPickerDrawer({ open, current, initialDetail, onPick, onClo
           <>
             <input
               ref={first}
-              className="input"
+              className={`input ${styles.search}`}
+              type="search"
+              aria-label={t("shelf.searchLabel")}
               placeholder={t("picker.search")}
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -193,7 +200,23 @@ export function PresetPickerDrawer({ open, current, initialDetail, onPick, onClo
                 </button>
               ))}
             </div>
-            {axis !== "all" && (
+            {/* 国は数が多く、チップを並べると一覧の場所がなくなる */}
+            {axis === "country" && (
+              <select
+                className={`select ${styles.country}`}
+                aria-label={t("axis.country")}
+                value={tag ?? ""}
+                onChange={(e) => setTag(e.target.value || null)}
+              >
+                <option value="">{t("picker.allCountries")}</option>
+                {TAGS.country.map((tg) => (
+                  <option key={tg.key} value={tg.key}>
+                    {pick(tg.label)} ({countIn(tg.key)})
+                  </option>
+                ))}
+              </select>
+            )}
+            {axis !== "all" && axis !== "country" && (
               <div className={styles.chips} aria-label={t(AXIS_KEY[axis])}>
                 <button
                   type="button"
@@ -216,7 +239,9 @@ export function PresetPickerDrawer({ open, current, initialDetail, onPick, onClo
                 ))}
               </div>
             )}
-            <p className="hint">{t("picker.count", { n: total })}</p>
+            <p className="hint" role="status">
+              {total ? t("picker.count", { n: total }) : t("shelf.empty")}
+            </p>
             <div ref={list} className={styles.list}>
               {groups.map((g) => {
                 const headingId = `preset-tag-${g.key}`;

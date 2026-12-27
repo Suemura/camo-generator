@@ -1,4 +1,5 @@
-// 布: 生成した柄を画面いっぱいに敷く。一枚布 (出力 1 枚を画面に合わせて拡大) / タイル (縮めて並べる) / 3D。
+// 布: 生成した柄の見せ方。拡大 (1 枚を画面いっぱいに広げ、余りは切る) / 全体 (1 枚を切らずに出す) /
+// タイリング (縦横に並べる) / 3D。
 // 実物リファレンスとの比較はアプリ外 (tools/render.mjs --compare、refs/README.md)。
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type GenResult, PRESETS } from "@/core/camo.js";
@@ -9,19 +10,24 @@ import { generateAsync } from "@/lib/generate";
 import { type Model3D, scale2x, textureRepeat, tileSizeMm } from "@/lib/preview3d-math";
 import { generateRequest } from "@/lib/request";
 import { type AppState, effectivePalette } from "@/lib/state";
+import { sheetInset, type TileGrid, tileLayout } from "@/lib/tiling";
 import { outputPx } from "@/lib/units";
 import styles from "./Preview.module.scss";
 import { Preview3D } from "./Preview3D";
 
-export type ViewMode = "single" | "tile" | "3d";
-/** タイル表示の 1 枚の長辺 (CSS px)。狭い画面でも継ぎ目が縦横に見える大きさにする */
-export const tileEdge = (width: number) => (width < 700 ? 192 : 384);
+export type ViewMode = "fill" | "fit" | "tile" | "3d";
+/** 全体表示は 1 × 1 枚のタイリングとして描く */
+const ONE: TileGrid = { cols: 1, rows: 1 };
 
 export type Tagged = GenResult & { preset: string; colors: number; seed: number };
 
 interface Props {
   state: AppState;
   mode: ViewMode;
+  /** タイリングの枚数。null は画面が埋まるまで並べる */
+  grid: TileGrid | null;
+  /** 1 枚の長辺が画面で何画素になったか (全体・タイリングのとき) */
+  onShownEdge: (px: number) => void;
   model: Model3D;
   /** 表示中の形状。面積の帯と書き出しの見本が使う */
   res: Tagged | null;
@@ -45,7 +51,8 @@ export const fits = (res: Tagged | null, state: AppState): res is Tagged =>
   !!res && res.preset === state.preset && effectivePalette(state).length >= res.colors;
 
 export function Preview(props: Props) {
-  const { state, mode, model, res, onRes, busy, busyProgress, onCancelBusy } = props;
+  const { state, mode, grid, onShownEdge, model, res, onRes } = props;
+  const { busy, busyProgress, onCancelBusy } = props;
   const { t } = useI18n();
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -100,56 +107,77 @@ export function Preview(props: Props) {
     };
   }, [state.preset, state.seed, state.scale, state.tileable, out.w, out.h, onRes]);
 
-  // タイルは画面の画素に合わせて並べるので、布の寸法を追う
+  const sheet = mode === "fit" || mode === "tile";
+  // 画面の画素に合わせて並べるので、布の寸法を追う
   useEffect(() => {
     const el = root.current;
-    if (!el || mode !== "tile") return;
+    if (!el || !sheet) return;
     const ro = new ResizeObserver(() => setArea({ w: el.clientWidth, h: el.clientHeight }));
     ro.observe(el);
     return () => ro.disconnect();
-  }, [mode]);
+  }, [sheet]);
 
   const fabric = useFabricLayer(state, res);
   const shape = fits(res, state) ? res : null;
-  // 画面いっぱいに広げると粗さが見えるので、輪郭を整えて 2 倍にする。形は変わらない
-  const fine = useMemo(() => (shape && mode !== "tile" ? scale2x(shape) : null), [shape, mode]);
-  const drawn = useRef<GenResult | null>(null);
+  const layout = useMemo(() => {
+    if (!sheet || !shape || !area.w || !area.h) return null;
+    const inset = sheetInset(area, mode === "tile");
+    return tileLayout(
+      area,
+      shape,
+      mode === "fit" ? ONE : grid,
+      inset,
+      window.devicePixelRatio || 1,
+    );
+  }, [sheet, mode, shape, area, grid]);
+  const shownEdge = layout ? Math.max(layout.tile.w, layout.tile.h) : 0;
+  useEffect(() => {
+    if (shownEdge) onShownEdge(shownEdge);
+  }, [shownEdge, onShownEdge]);
+  // 大きく見せると粗さが見えるので、輪郭を整えて 2 倍にする。形は変わらない
+  const enlarge = !sheet || (!!shape && shownEdge > Math.max(shape.w, shape.h));
+  const fine = useMemo(() => (shape && enlarge ? scale2x(shape) : null), [shape, enlarge]);
+  const drawn = useRef<{ src: GenResult; mode: ViewMode } | null>(null);
 
   // 着色・描画。3D の着色は Preview3D 側
   useEffect(() => {
     const el = canvas.current;
-    if (!el || mode === "3d") return;
-    if (mode === "tile") {
-      if (!shape || !area.w || !area.h) return;
-      const tmp = document.createElement("canvas");
-      drawToCanvas(shape, pal, tmp, fabric);
-      const dpr = window.devicePixelRatio || 1;
-      el.width = Math.round(area.w * dpr);
-      el.height = Math.round(area.h * dpr);
-      drawn.current = null;
-      const ctx = el.getContext("2d");
-      const pattern = ctx?.createPattern(tmp, "repeat");
-      if (!ctx || !pattern) return;
-      const k = (tileEdge(area.w) * dpr) / Math.max(shape.w, shape.h);
-      pattern.setTransform(new DOMMatrix().scale(k));
-      ctx.imageSmoothingQuality = "high";
-      ctx.fillStyle = pattern;
-      ctx.fillRect(0, 0, el.width, el.height);
-      return;
-    }
-    if (!fine) return;
+    const src = fine ?? shape;
+    if (!el || mode === "3d" || !src || (sheet && !layout)) return;
     const draw = () => {
-      drawn.current = fine;
-      drawToCanvas(fine, pal, el, fabric);
+      drawn.current = { src, mode };
+      if (!layout) {
+        drawToCanvas(src, pal, el, fabric);
+        return;
+      }
+      const full = document.createElement("canvas");
+      drawToCanvas(src, pal, full, fabric);
+      // 先に 1 枚を表示の画素数へ縮めてから並べる。並べながら縮めると、細かい柄がちらつき、継ぎ目に筋が出る
+      const one = document.createElement("canvas");
+      one.width = layout.tile.w;
+      one.height = layout.tile.h;
+      const g = one.getContext("2d");
+      if (!g) return;
+      g.imageSmoothingQuality = "high";
+      g.drawImage(full, 0, 0, one.width, one.height);
+      el.width = Math.round(area.w * (window.devicePixelRatio || 1));
+      el.height = Math.round(area.h * (window.devicePixelRatio || 1));
+      const ctx = el.getContext("2d");
+      const pattern = ctx?.createPattern(one, "repeat");
+      if (!ctx || !pattern) return;
+      ctx.translate(layout.x, layout.y);
+      ctx.fillStyle = pattern;
+      ctx.fillRect(0, 0, layout.w, layout.h);
     };
-    if (drawn.current !== fine || !fabricActive(fabric.settings)) {
+    const same = drawn.current?.src === src && drawn.current.mode === mode;
+    if (!same || !fabricActive(fabric.settings)) {
       draw();
       return;
     }
-    // 質感は 2 倍に拡大した画素ぶんの計算になるので、色や強さを動かしている間は積まず、止まった値で 1 回描く
+    // 質感は拡大した画素ぶんの計算になるので、色や強さを動かしている間は積まず、止まった値で 1 回描く
     const timer = setTimeout(draw, 80);
     return () => clearTimeout(timer);
-  }, [shape, fine, pal, mode, fabric, area]);
+  }, [shape, fine, pal, mode, sheet, layout, fabric, area]);
 
   const repeat = useMemo(() => textureRepeat(fabric.tile), [fabric.tile]);
 
@@ -169,7 +197,7 @@ export function Preview(props: Props) {
       )}
       {/* 書き出し中もプレビューは更新されるので、絵を覆わない */}
       {busy && (
-        <div className={`${styles.busy} ${mode === "3d" ? styles.busy3d : ""}`}>
+        <div className={`${styles.busy} ${mode === "3d" || mode === "tile" ? styles.busy2 : ""}`}>
           <div className={styles.busyText} role="status" aria-live="polite">
             <span className={styles.spinner} aria-hidden="true" />
             <span>{busy}</span>

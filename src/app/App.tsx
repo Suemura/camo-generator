@@ -5,7 +5,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ExportPanel } from "@/components/ExportPanel";
 import { ExtractDialog } from "@/components/ExtractDialog";
 import { FabricPanel } from "@/components/FabricPanel";
-import { fits, Preview, type Tagged, tileEdge, type ViewMode } from "@/components/Preview";
+import { fits, Preview, type Tagged, type ViewMode } from "@/components/Preview";
 import { Sample } from "@/components/Sample";
 import { PANEL_ID, type Panel, Selvage, Ticker } from "@/components/Selvage";
 import { Shelf, type ShelfState } from "@/components/Shelf";
@@ -28,6 +28,7 @@ import {
   effectivePalette,
   hasState,
 } from "@/lib/state";
+import type { TileGrid } from "@/lib/tiling";
 import { outputPx } from "@/lib/units";
 import { About } from "./About";
 import styles from "./App.module.scss";
@@ -122,7 +123,10 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
   const [state, update] = useUrlState();
   const { t, lang, pick } = useI18n();
   const toast = useToast();
-  const [mode, setMode] = useState<ViewMode>("single");
+  const [mode, setMode] = useState<ViewMode>("fill");
+  // タイリングの枚数 (null は画面が埋まるまで)。表示モードと同様に URL には含めない
+  const [grid, setGrid] = useState<TileGrid | null>(null);
+  const [shownEdge, setShownEdge] = useState(PREVIEW_EDGE);
   // 3D モデル (表示モードと同様に URL には含めない)
   const [model, setModel] = useState<Model3D>("jacket");
   const [res, setRes] = useState<Tagged | null>(null);
@@ -296,6 +300,8 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
         <Preview
           state={state}
           mode={mode}
+          grid={grid}
+          onShownEdge={setShownEdge}
           model={model}
           res={res}
           onRes={setRes}
@@ -306,6 +312,8 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
         <TopBar
           mode={mode}
           onMode={setMode}
+          grid={grid}
+          onGrid={setGrid}
           model={model}
           onModel={setModel}
           onCopyLink={onCopyLink}
@@ -345,8 +353,8 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
             <FabricPanel
               state={state}
               shownEdge={
-                mode === "tile"
-                  ? Math.min(PREVIEW_EDGE, tileEdge(window.innerWidth) * window.devicePixelRatio)
+                mode === "fit" || mode === "tile"
+                  ? Math.min(PREVIEW_EDGE * 2, shownEdge)
                   : PREVIEW_EDGE * 2
               }
               onChange={update}

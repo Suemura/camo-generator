@@ -1,13 +1,16 @@
 // 布の上に置く操作。左にサイト名、右に見せ方と全体の操作
+import { useEffect, useState } from "react";
 import type { Theme } from "@/app/useTheme";
 import { type MessageKey, useI18n } from "@/i18n";
 import { MODELS_3D, type Model3D } from "@/lib/preview3d-math";
+import { DEFAULT_GRID, parseTileCount, TILE_MAX, type TileGrid } from "@/lib/tiling";
 import type { ViewMode } from "./Preview";
 import styles from "./TopBar.module.scss";
 
-const MODES: { key: ViewMode; label: MessageKey }[] = [
-  { key: "single", label: "preview.single" },
-  { key: "tile", label: "preview.tile" },
+const MODES: { key: ViewMode; label: MessageKey; long?: MessageKey }[] = [
+  { key: "fill", label: "preview.fill", long: "preview.fillLong" },
+  { key: "fit", label: "preview.fit", long: "preview.fitLong" },
+  { key: "tile", label: "preview.tile", long: "preview.tileLong" },
   { key: "3d", label: "preview.3d" },
 ];
 
@@ -23,6 +26,8 @@ const MODEL_LABEL: Record<Model3D, MessageKey> = {
 interface Props {
   mode: ViewMode;
   onMode: (m: ViewMode) => void;
+  grid: TileGrid | null;
+  onGrid: (g: TileGrid | null) => void;
   model: Model3D;
   onModel: (m: Model3D) => void;
   onCopyLink: () => void;
@@ -33,7 +38,8 @@ interface Props {
 }
 
 export function TopBar(props: Props) {
-  const { mode, onMode, model, onModel, onCopyLink, theme, onToggleTheme, onHome } = props;
+  const { mode, onMode, grid, onGrid, model, onModel } = props;
+  const { onCopyLink, theme, onToggleTheme, onHome } = props;
   const { t } = useI18n();
   return (
     <header className={styles.bar}>
@@ -51,7 +57,7 @@ export function TopBar(props: Props) {
       <div className={styles.groups}>
         {mode === "3d" && (
           <div
-            className={`${styles.group} ${styles.models}`}
+            className={`${styles.group} ${styles.second} ${styles.models}`}
             role="group"
             aria-label={t("preview.model")}
           >
@@ -62,12 +68,14 @@ export function TopBar(props: Props) {
             ))}
           </div>
         )}
+        {mode === "tile" && <TileControls grid={grid} onGrid={onGrid} />}
         <div className={styles.group} role="group" aria-label={t("preview.viewMode")}>
           {MODES.map((m) => (
             <button
               key={m.key}
               type="button"
               aria-pressed={mode === m.key}
+              title={m.long && t(m.long)}
               onClick={() => onMode(m.key)}
             >
               {t(m.label)}
@@ -82,6 +90,105 @@ export function TopBar(props: Props) {
         </nav>
       </div>
     </header>
+  );
+}
+
+/** タイリングの枚数。「自動」は画面が埋まるまで並べ、数を入れるとその枚数ちょうどを収める */
+function TileControls({ grid, onGrid }: Pick<Props, "grid" | "onGrid">) {
+  const { t } = useI18n();
+  // 「自動」に戻しても、入れた枚数は欄に残しておく
+  const [last, setLast] = useState(grid ?? DEFAULT_GRID);
+  const set = (patch: Partial<TileGrid>) => {
+    const next = { ...last, ...patch };
+    setLast(next);
+    onGrid(next);
+  };
+  return (
+    <div
+      className={`${styles.group} ${styles.second} ${styles.tiles}`}
+      role="group"
+      aria-label={t("preview.tileGrid")}
+      data-auto={!grid || undefined}
+    >
+      <button
+        type="button"
+        aria-pressed={!grid}
+        title={t("preview.tileAutoLong")}
+        onClick={() => onGrid(grid ? null : last)}
+      >
+        {t("preview.tileAuto")}
+      </button>
+      <Count
+        name={t("preview.tileAcross")}
+        label={t("preview.tileCols")}
+        value={last.cols}
+        onChange={(cols) => set({ cols })}
+      />
+      <span aria-hidden="true">×</span>
+      <Count
+        name={t("preview.tileDown")}
+        label={t("preview.tileRows")}
+        value={last.rows}
+        onChange={(rows) => set({ rows })}
+      />
+    </div>
+  );
+}
+
+interface CountProps {
+  /** 見える短い見出し。読み上げには label を使う */
+  name: string;
+  label: string;
+  value: number;
+  onChange: (n: number) => void;
+}
+
+function Count(props: CountProps) {
+  const { name, label, value, onChange } = props;
+  // 打ち替える途中の空欄などはそのまま見せ、枚数として読めたときだけ反映する
+  const [draft, setDraft] = useState(String(value));
+  useEffect(() => setDraft(String(value)), [value]);
+  const step = (d: number) => onChange(Math.min(TILE_MAX, Math.max(1, value + d)));
+  return (
+    <span className={styles.count}>
+      <span aria-hidden="true">{name}</span>
+      <button
+        type="button"
+        aria-label={`${label} −1`}
+        disabled={value <= 1}
+        onClick={() => step(-1)}
+      >
+        −
+      </button>
+      <input
+        type="text"
+        inputMode="numeric"
+        aria-label={label}
+        title={`${label} (1–${TILE_MAX})`}
+        value={draft}
+        onFocus={(e) => e.target.select()}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          const n = parseTileCount(e.target.value);
+          if (n) onChange(n);
+        }}
+        onKeyDown={(e) => {
+          const d = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+          if (!d) return;
+          e.preventDefault();
+          step(d);
+        }}
+        onBlur={() => setDraft(String(value))}
+      />
+      <button
+        type="button"
+        aria-label={`${label} +1`}
+        disabled={value >= TILE_MAX}
+        onClick={() => step(1)}
+      >
+        +
+      </button>
+    </span>
   );
 }
 

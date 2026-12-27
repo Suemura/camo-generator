@@ -6,7 +6,7 @@ import type { AppState, Unit } from "./state";
 export const MODELS_3D = ["jacket", "mannequin", "helmet", "backpack", "cloth", "sphere"] as const;
 export type Model3D = (typeof MODELS_3D)[number];
 
-export const STAGES_3D = ["studio", "forest", "desert"] as const;
+export const STAGES_3D = ["studio", "forest", "desert", "snow", "sea"] as const;
 export type Stage3D = (typeof STAGES_3D)[number];
 
 /** 球の直径 (mm)。歪みの確認用に残した基準形状。他のモデルの寸法は tools/3d が正本 */

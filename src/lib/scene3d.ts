@@ -77,16 +77,18 @@ interface ModelSpec {
   /** 接地するもの (床と影を出す) */
   floor: boolean;
   zoom: number;
+  /** 焼き込んだ影を濃くする。装備は形を作り直している途中なので、焼き込みのまま使う */
+  deepAo: boolean;
   /** 背が高く細いモデル。縦に収め、寄ったときは注視点を動かして頭や足元を見られるようにする */
   tall?: boolean;
 }
 const SPEC: Record<Model3D, ModelSpec> = {
-  jacket: { crumple: 0.24, view: [-22, 7], floor: true, zoom: 1.3 },
-  mannequin: { crumple: 0.2, view: [-28, 5], floor: true, zoom: 1.04, tall: true },
-  helmet: { crumple: 0.16, view: [-32, 12], floor: true, zoom: 1.2 },
-  backpack: { crumple: 0.15, view: [-30, 10], floor: true, zoom: 1.12 },
-  cloth: { crumple: 0.2, view: [-16, 3], floor: false, zoom: 1.08 },
-  sphere: { crumple: 0.07, view: [-20, 12], floor: true, zoom: 1.5 },
+  jacket: { crumple: 0.24, view: [-22, 7], floor: true, zoom: 1.3, deepAo: true },
+  mannequin: { crumple: 0.2, view: [-28, 5], floor: true, zoom: 1.04, deepAo: false, tall: true },
+  helmet: { crumple: 0.16, view: [-32, 12], floor: true, zoom: 1.2, deepAo: true },
+  backpack: { crumple: 0.15, view: [-30, 10], floor: true, zoom: 1.12, deepAo: true },
+  cloth: { crumple: 0.2, view: [-16, 3], floor: false, zoom: 1.08, deepAo: true },
+  sphere: { crumple: 0.07, view: [-20, 12], floor: true, zoom: 1.5, deepAo: true },
 };
 const FOV = 28;
 
@@ -103,6 +105,28 @@ ShaderChunk.tonemapping_pars_fragment = ShaderChunk.tonemapping_pars_fragment.re
   return color * rolled / peak;
 }`,
 );
+
+// ポケットの縁・ベルトの下・装備の隙間に溜まる影 (AO)。モデルの頂点色に焼き込んである (tools/3d/lib.py の bake_ao)。
+// 値のまま掛けると明るい迷彩ではほとんど見えないので、濃くしてから使う。開けた面は 1 なので柄の色は変わらない。
+// 主光源にも少し効かせ、環境光・映り込み・毛羽の光にはさらに掛ける (隙間の奥まで届く光は少ない)。
+// DEEP_AO はモデルごとに切り替える (ModelSpec の deepAo)
+ShaderChunk.color_fragment = `
+#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
+  #ifdef DEEP_AO
+    diffuseColor.rgb *= pow( vColor.rgb, vec3( 1.6 ) );
+  #else
+    diffuseColor.rgb *= vColor.rgb;
+  #endif
+#endif`;
+ShaderChunk.aomap_fragment += `
+#if defined( DEEP_AO ) && defined( STANDARD ) && ( defined( USE_COLOR ) || defined( USE_COLOR_ALPHA ) )
+  reflectedLight.indirectDiffuse *= vColor.r;
+  reflectedLight.indirectSpecular *= vColor.r * vColor.r;
+  #ifdef USE_SHEEN
+    sheenSpecularDirect *= vColor.r;
+    sheenSpecularIndirect *= vColor.r * vColor.r;
+  #endif
+#endif`;
 
 /** モデルを読む。gzip で置いてあるものは展開する (サーバーが展開済みで返した場合はそのまま使う) */
 async function loadGltf(model: Model3D) {
@@ -598,6 +622,13 @@ normal = normalize(tbn * mapN);
     camo.roughnessMap = this.texture(FABRIC.rough, FLAT_ROUGH);
     camo.normalScale.set(0.8, 0.8);
     camo.needsUpdate = true;
+    for (const m of Object.values(this.mats)) {
+      if ("DEEP_AO" in (m.defines ?? {}) === spec.deepAo) continue;
+      m.defines = { ...m.defines };
+      if (spec.deepAo) m.defines.DEEP_AO = "";
+      else delete m.defines.DEEP_AO;
+      m.needsUpdate = true;
+    }
     this.crumpleAmount.value = spec.crumple;
     // vNormalMapUv は織り目の倍率が掛かっているので戻す。1 枚 = 260mm
     this.crumpleScale.value = FABRIC_TILE_MM / 260;

@@ -37,9 +37,12 @@ export function AboutJa() {
           <a href={LINKS.ambientCgFabric036}>{CREDITS.ambientCg}</a> (CC0)
         </li>
         <li>
-          背景 (森 / 砂漠): <a href={LINKS.polyHavenForest}>{CREDITS.forestTitle}</a> /{" "}
-          <a href={LINKS.polyHavenDesert}>{CREDITS.desertTitle}</a> — {CREDITS.forestAuthor} /{" "}
-          {CREDITS.desertAuthor}, {CREDITS.polyHaven} (CC0)
+          背景 (森 / 砂漠 / 雪 / 海): <a href={LINKS.polyHavenForest}>{CREDITS.forestTitle}</a> /{" "}
+          <a href={LINKS.polyHavenDesert}>{CREDITS.desertTitle}</a> /{" "}
+          <a href={LINKS.polyHavenSnow}>{CREDITS.snowTitle}</a> /{" "}
+          <a href={LINKS.polyHavenSea}>{CREDITS.seaTitle}</a> — {CREDITS.forestAuthor} /{" "}
+          {CREDITS.desertAuthor} / {CREDITS.snowAuthor} / {CREDITS.seaAuthor}, {CREDITS.polyHaven}{" "}
+          (CC0)
         </li>
         <li>
           3D 描画は <a href={LINKS.threeJs}>{CREDITS.threeJs}</a> (MIT)

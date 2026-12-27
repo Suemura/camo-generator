@@ -139,7 +139,7 @@ MARPAT、MultiCam などの名称は、それぞれの権利者の商標です�
 その他の素材と参考実装:
 
 - 3D プレビューの布地: ambientCG「[Fabric 036](https://ambientcg.com/a/Fabric036)」（CC0、縮小して使用）
-- 3D プレビューの背景: Poly Haven「[Forest Slope](https://polyhaven.com/a/forest_slope)」（Andreas Mischok）「[Goegap](https://polyhaven.com/a/goegap)」（Greg Zaal）（いずれも CC0、加工して使用）
+- 3D プレビューの背景: Poly Haven「[Forest Slope](https://polyhaven.com/a/forest_slope)」（Andreas Mischok）「[Goegap](https://polyhaven.com/a/goegap)」（Greg Zaal）「[Horn-koppe Snow](https://polyhaven.com/a/horn-koppe_snow)」（Grzegorz Wronkowski）「[Thompson's Beach Overlook](https://polyhaven.com/a/thompsons_beach_overlook)」（Dario Barresi）（いずれも CC0、加工して使用）
 - 3D 描画: [three.js](https://threejs.org/)（MIT）
 - `prototype/experimental/` の一部: [camogen](https://github.com/glederrey/camogen)（MIT）のアルゴリズムを参考
 - フォント: [Murecho](https://github.com/positype/Murecho-Project)、[Shippori Antique B1](https://github.com/fontdasu/ShipporiAntique)（SIL OFL 1.1）

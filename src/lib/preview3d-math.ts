@@ -3,7 +3,7 @@
 // タイルの物理サイズだけでリピート数が決まる。実寸モードでは「この生地で仕立てたらこう見える」を再現する。
 import type { AppState, Unit } from "./state";
 
-export const MODELS_3D = ["jacket", "helmet", "backpack", "cloth", "sphere"] as const;
+export const MODELS_3D = ["jacket", "mannequin", "helmet", "backpack", "cloth", "sphere"] as const;
 export type Model3D = (typeof MODELS_3D)[number];
 
 export const STAGES_3D = ["studio", "forest", "desert"] as const;
@@ -95,6 +95,68 @@ export function rng(seed: number): () => number {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+/** GLB を gzip で置いてあるモデル (容量が大きいもの)。読むときに展開する */
+export const PACKED_MODELS: readonly Model3D[] = ["mannequin"];
+
+/** 面ファスナーの画像 1 枚の物理サイズ (mm) */
+export const LOOP_TILE_MM = 40;
+
+/**
+ * 面ファスナーのループ面 (法線マップと明暗、どちらも RGBA・上下左右でつながる)。
+ * 実物は直径 1mm 強の細い糸の輪が向きもばらばらに重なる。無地の布に見えないよう、輪を 1 本ずつ描く。
+ */
+export function loopPileMaps(size: number, seed = 11) {
+  const h = new Float32Array(size * size);
+  const r = rng(seed);
+  const px = size / LOOP_TILE_MM;
+  const loops = Math.round(LOOP_TILE_MM * LOOP_TILE_MM * 2.6);
+  for (let k = 0; k < loops; k++) {
+    const cx = r() * size;
+    const cy = r() * size;
+    const turn = r() * Math.PI * 2;
+    const a = (0.5 + r() * 0.45) * px;
+    const b = a * (0.35 + r() * 0.5);
+    const top = 0.35 + 0.65 * (k / loops); // 後から描く輪ほど上に重なる
+    const from = r() * Math.PI * 2;
+    const steps = Math.ceil(a * 6);
+    for (let i = 0; i <= steps; i++) {
+      const t = from + (i / steps) * Math.PI * 1.6;
+      const u = Math.cos(t) * a;
+      const v = Math.sin(t) * b;
+      const x = cx + u * Math.cos(turn) - v * Math.sin(turn);
+      const y = cy + u * Math.sin(turn) + v * Math.cos(turn);
+      const lift = top * (0.6 + 0.4 * Math.sin((i / steps) * Math.PI));
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const q = Math.floor(y + dy + size) % size;
+          const p = Math.floor(x + dx + size) % size;
+          const z = lift * (dx || dy ? 0.72 : 1);
+          if (z > h[q * size + p]) h[q * size + p] = z;
+        }
+      }
+    }
+  }
+  const normal = new Uint8ClampedArray(size * size * 4);
+  const shade = new Uint8ClampedArray(size * size * 4);
+  const at = (x: number, y: number) => h[((y + size) % size) * size + ((x + size) % size)];
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const nx = (at(x - 1, y) - at(x + 1, y)) * 1.6;
+      const ny = (at(x, y + 1) - at(x, y - 1)) * 1.6;
+      const l = Math.hypot(nx, ny, 1);
+      const o = (y * size + x) * 4;
+      normal[o] = (nx / l) * 127.5 + 127.5;
+      normal[o + 1] = (ny / l) * 127.5 + 127.5;
+      normal[o + 2] = (1 / l) * 127.5 + 127.5;
+      // 糸の間は影になって暗い
+      const s = 90 + 165 * Math.min(1, at(x, y) * 1.1);
+      shade[o] = shade[o + 1] = shade[o + 2] = s;
+      normal[o + 3] = shade[o + 3] = 255;
+    }
+  }
+  return { normal, shade };
 }
 
 /**

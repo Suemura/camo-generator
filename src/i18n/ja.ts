@@ -149,6 +149,7 @@ export const ja = {
   "preview.tile": "タイル",
   "preview.model": "3D モデル",
   "preview.jacket": "ジャケット",
+  "preview.mannequin": "装備",
   "preview.helmet": "ヘルメット",
   "preview.sphere": "球",
   "preview.cloth": "布",

@@ -106,31 +106,8 @@ def ribbon2(B, P, N, width, thick, **k):
     ribbon(B, P[::-1], -N[::-1], width, thick / 2, **k)
 
 
-def helmet(out):
-    """ACH 型ヘルメット + 布カバー。中央の帯と左右 2 枚の 3 枚はぎを実際に展開してから被せる"""
-    rx, ry, rz = 0.122, 0.142, 0.148
-    st = 0.0062
-
-    def rim(a):
-        """縁の高さ。前 (−y) は眉の上、耳は深く、後ろはその中間"""
-        c = -np.sin(a)
-        return -0.052 + 0.05 * np.clip(c, 0, 1) ** 1.6 + 0.012 * np.clip(-c, 0, 1) ** 2
-
-    def shell(q, off=0.0):
-        """単位円板 → 殻の表面。r は頂点からの子午線距離"""
-        r, a = np.linalg.norm(q, axis=1), np.arctan2(q[:, 1], q[:, 0])
-        zr = rim(a)
-        q90 = rz * 1.45
-        tot = q90 - zr
-        l = np.clip(r, 0, 1.05) * tot
-        t = np.clip(l / q90, 0, 1) * np.pi / 2
-        z = np.where(l < q90, rz * np.cos(t), q90 - l)
-        k = np.sin(t) ** 0.94
-        ear = np.exp(-((np.abs(np.cos(a)) - 1) / 0.12) ** 2) * np.clip((0.03 - z) / 0.08, 0, 1)
-        fl = 0.007 * np.clip((r - 0.86) / 0.14, 0, 1) ** 2
-        R = np.stack([(rx + 0.008 * ear + fl + off) * k * np.cos(a), (ry + fl + off) * k * np.sin(a), z + off * np.cos(t)], 1)
-        return R
-
+def cover(B, shell, st, limit):
+    """殻に被せる布カバー。中央の帯と左右 2 枚の 3 枚はぎを展開し、しわを寄せて出力する。戻り値: 頂点と三角形"""
     # 円板を左右 2 本の縫い目で 3 枚に分ける
     a0 = math.radians(52)
     A = lambda s, e, n: np.stack([np.cos(np.linspace(s, e, n + 1)), np.sin(np.linspace(s, e, n + 1))], 1)
@@ -182,8 +159,8 @@ def helmet(out):
     X = X + n0 * 0.004
     X0, N0 = X - n0 * 0.004, n0
 
-    # しわの高さの上限。バンドの下では押さえられている
-    lim = 0.0035 + 0.0075 * np.clip(np.abs(X0[:, 2] - 0.012) / 0.03 - 0.3, 0, 1)
+    # しわの高さの上限
+    lim = limit(X0)
 
     def push(x):
         """殻の内側へ入らない (対応点の法線方向だけ見る)"""
@@ -198,7 +175,6 @@ def helmet(out):
     sm = np.unique(w[[a for a, _ in pairs]])
     X[sm] -= n[sm] * 0.0012
     n = vertex_normals(X, WF)
-    B = Build()
     P, N = X[w], n[w]
     B.add("camo", P, F, UV, N)
     # 縫い目の両側にステッチ
@@ -211,6 +187,37 @@ def helmet(out):
         tgt = np.array([0, 0, 0.16]) if k == 0 else np.array([(1 if k == 1 else -1) * 0.13, 0, 0.0])
         s *= np.sign((s * (tgt - p)).sum(1, keepdims=True))
         B.stitches(p + s * 0.0045 - q * 0.0002, q)
+    return X, WF
+
+
+def helmet(out):
+    """ACH 型ヘルメット + 布カバー。中央の帯と左右 2 枚の 3 枚はぎを実際に展開してから被せる"""
+    rx, ry, rz = 0.122, 0.142, 0.148
+    st = 0.0062
+
+    def rim(a):
+        """縁の高さ。前 (−y) は眉の上、耳は深く、後ろはその中間"""
+        c = -np.sin(a)
+        return -0.052 + 0.05 * np.clip(c, 0, 1) ** 1.6 + 0.012 * np.clip(-c, 0, 1) ** 2
+
+    def shell(q, off=0.0):
+        """単位円板 → 殻の表面。r は頂点からの子午線距離"""
+        r, a = np.linalg.norm(q, axis=1), np.arctan2(q[:, 1], q[:, 0])
+        zr = rim(a)
+        q90 = rz * 1.45
+        tot = q90 - zr
+        l = np.clip(r, 0, 1.05) * tot
+        t = np.clip(l / q90, 0, 1) * np.pi / 2
+        z = np.where(l < q90, rz * np.cos(t), q90 - l)
+        k = np.sin(t) ** 0.94
+        ear = np.exp(-((np.abs(np.cos(a)) - 1) / 0.12) ** 2) * np.clip((0.03 - z) / 0.08, 0, 1)
+        fl = 0.007 * np.clip((r - 0.86) / 0.14, 0, 1) ** 2
+        R = np.stack([(rx + 0.008 * ear + fl + off) * k * np.cos(a), (ry + fl + off) * k * np.sin(a), z + off * np.cos(t)], 1)
+        return R
+
+    B = Build()
+    # バンドの下のしわは押さえられている
+    X, WF = cover(B, shell, st, lambda x: 0.0035 + 0.0075 * np.clip(np.abs(x[:, 2] - 0.012) / 0.03 - 0.3, 0, 1))
     # 縁の折り返しと内側の殻
     a = np.linspace(0, 2 * np.pi, 181)[:-1]
     c = np.stack([np.cos(a), np.sin(a)], 1)

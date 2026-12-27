@@ -13,13 +13,18 @@
     &:focus-visible { box-shadow: var(--focus-ring-inset); }
   } }
 
-@media (max-width: 699px) {
-  .bar { padding: var(--space-1_5) var(--space-2); }
+// 詰めないと 2 段目の「表示」と「サイト操作」が横に並ばず 3 段になる。3 段目は 3D の被写体に掛かる
+// (Preview3D.tsx の insetFor は 2 段ぶんまでしか避けない)
+@media (max-width: 799px) {
+  .bar { padding-inline: var(--space-2); }
   .brand { font-size: var(--text-sm); padding: 0 var(--space-1_5); }
-  .site { display: none; }
   .group > * { padding: 0 var(--space-1_5); }
-  // モデルの切替は 5 択で幅を使うので、2 段目に置く
+}
+@media (max-width: 699px) {
+  .bar { padding-block: var(--space-1_5); }
+  .site { display: none; }
+  // モデルの切替は 数が多く幅を使うので、2 段目に小さい字で置く
   .bar > .groups { position: static; }
   .models { position: absolute; top: calc(var(--touch-target) + var(--space-1_5) + var(--space-1)); right: var(--space-2);
-    > * { padding: 0 var(--space-1); } }
+    > * { padding: 0 var(--space-1); font-size: var(--text-xs); } }
 }

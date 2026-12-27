@@ -152,6 +152,7 @@ export const en: Record<MessageKey, string> = {
   "preview.tile": "Tile",
   "preview.model": "3D model",
   "preview.jacket": "Jacket",
+  "preview.mannequin": "Loadout",
   "preview.helmet": "Helmet",
   "preview.sphere": "Sphere",
   "preview.cloth": "Cloth",

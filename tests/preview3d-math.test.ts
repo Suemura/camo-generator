@@ -1,9 +1,12 @@
 import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import {
   crumpleNormalMap,
   fitDistance,
+  loopPileMaps,
   MODELS_3D,
+  PACKED_MODELS,
   scale2x,
   textureRepeat,
   tileSizeMm,
@@ -128,12 +131,33 @@ describe("crumpleNormalMap", () => {
   });
 });
 
+describe("loopPileMaps", () => {
+  it("決定的で、法線は長さ 1・表向き、糸と隙間の明暗がある", () => {
+    const a = loopPileMaps(64);
+    expect(loopPileMaps(64)).toEqual(a);
+    let lo = 255;
+    let hi = 0;
+    for (let i = 0; i < a.normal.length; i += 4) {
+      const n = [0, 1, 2].map((k) => a.normal[i + k] / 127.5 - 1);
+      expect(Math.hypot(...n)).toBeCloseTo(1, 1);
+      expect(n[2]).toBeGreaterThan(0);
+      lo = Math.min(lo, a.shade[i]);
+      hi = Math.max(hi, a.shade[i]);
+    }
+    expect(hi - lo).toBeGreaterThan(60);
+  });
+});
+
 // tools/3d の生成物が実行時の前提 (マテリアル名・実寸 UV・AO) を満たしているか
 describe("public/3d/*.glb", () => {
   const COMP = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 } as const;
   for (const model of MODELS_3D.filter((m) => m !== "sphere")) {
     it(model, () => {
-      const buf = readFileSync(new URL(`../public/3d/${model}.glb`, import.meta.url));
+      const packed = PACKED_MODELS.includes(model);
+      const file = readFileSync(
+        new URL(`../public/3d/${model}.${packed ? "glbz" : "glb"}`, import.meta.url),
+      );
+      const buf = packed ? gunzipSync(file) : file;
       expect(buf.toString("latin1", 0, 4)).toBe("glTF");
       expect(buf.readUInt32LE(8)).toBe(buf.length);
       const jl = buf.readUInt32LE(12);
@@ -151,6 +175,12 @@ describe("public/3d/*.glb", () => {
           "plastic",
           "metal",
           "hardware",
+          "knit",
+          "loop",
+          "rubber",
+          "lens",
+          "leather",
+          "mannequin",
         ]).toContain(n);
       const read = (i: number, k: number, n: number) => {
         const a = doc.accessors[i];

@@ -85,7 +85,7 @@ def box(B, mat, c, half, r, rot=None, k=5):
             B.grid(mat, P + c, flip=sg < 0)
 
 
-def ribbon(B, P, N, width, thick, shift=(0, 0), nw=5):
+def ribbon(B, P, N, width, thick, shift=(0, 0), nw=5, mat="webbing"):
     """中心線 P・法線 N に沿うテープ (MOLLE・ストラップ)。UV は実寸"""
     t = np.gradient(P, axis=0)
     t /= np.linalg.norm(t, axis=1, keepdims=True)
@@ -97,7 +97,7 @@ def ribbon(B, P, N, width, thick, shift=(0, 0), nw=5):
     G = P[:, None] + s[:, None] * w[None, :, None] + N[:, None] * h[None, :, None]
     G = np.concatenate([G[:1] - N[0] * h[None, :, None], G, G[-1:] - N[-1] * h[None, :, None]])
     uv = np.stack(np.meshgrid(np.r_[d[0], d, d[-1]] + shift[0], w + shift[1], indexing="ij"), -1)
-    B.grid("webbing", G, uv, flip=False)
+    B.grid(mat, G, uv, flip=False)
 
 
 def ribbon2(B, P, N, width, thick, **k):

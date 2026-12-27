@@ -55,10 +55,11 @@ class Surf:
         return S
 
 
-def upright(S, c, size, radius=0.25):
-    """S の c に立てた、ゆるく湾曲した面。中身の詰まったポーチは体の丸みになじみきらない"""
+def upright(S, c, size, radius=0.25, tilt=0.35):
+    """S の c に立てた、ゆるく湾曲した面。中身の詰まったポーチは体の丸みになじみきらない。
+    tilt: 面の上下の傾きに従う割合"""
     P, N = S.at(np.asarray(c, float))
-    N = unit(N * [1, 1, 0.35])
+    N = unit(N * [1, 1, tilt])
     s = unit(np.cross([0, 0, 1.0], N))
     x, y = np.meshgrid(np.linspace(-0.6, 0.6, 13) * size[0], np.linspace(-0.6, 0.6, 7) * size[1], indexing="ij")
     return Surf(P + x[..., None] * s + y[..., None] * np.cross(N, s) - (x * x / (2 * radius))[..., None] * N, N)

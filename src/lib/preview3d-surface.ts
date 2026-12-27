@@ -36,8 +36,12 @@ function noise(cx: number, cy: number, r: () => number) {
   };
 }
 
-/** 素材ごとの高さ (0〜1) と、糸や染めのむら (1 前後の倍率) */
-function sampler(kind: SurfaceKind, r: () => number): (u: number, v: number) => [number, number] {
+/** 素材ごとの高さ (0〜1) と、糸や染めのむら (1 前後の倍率)。u, v は画像 1 枚が 1 周期 */
+export function surfaceSampler(
+  kind: SurfaceKind,
+  seed = 5,
+): (u: number, v: number) => [number, number] {
+  const r = rng(seed);
   const mm = SURFACE_TILE_MM[kind];
   const blotch = noise(5, 5, r);
   const fine = noise(97, 97, r);
@@ -52,7 +56,7 @@ function sampler(kind: SurfaceKind, r: () => number): (u: number, v: number) => 
       const across = Math.sin(Math.PI * wrap(v * yarns, 1));
       const along = Math.abs(Math.sin(Math.PI * (u * picks + (j % 2) / 2)));
       const h = Math.sqrt(across) * (0.3 + 0.7 * Math.sqrt(along));
-      return [h * (0.9 + 0.1 * fibre(u, v)), tone[j] * (0.84 + 0.32 * fibre(u, v))];
+      return [h * (0.9 + 0.1 * fibre(u, v)), tone[wrap(j, yarns)] * (0.84 + 0.32 * fibre(u, v))];
     };
   }
   if (kind === "knit") {
@@ -92,7 +96,7 @@ function sampler(kind: SurfaceKind, r: () => number): (u: number, v: number) => 
       const b = Math.sin(Math.PI * wrap(v * n, 1));
       const over = (i + j) % 2 === 0;
       const h = over ? Math.sqrt(a) * (0.45 + 0.55 * b) : Math.sqrt(b) * (0.45 + 0.55 * a);
-      return [h, (over ? warp[i] : weft[j]) * (0.86 + 0.28 * fine(u, v))];
+      return [h, (over ? warp[wrap(i, n)] : weft[wrap(j, n)]) * (0.86 + 0.28 * fine(u, v))];
     };
   }
   if (kind === "suede") {
@@ -124,7 +128,7 @@ const RELIEF: Record<SurfaceKind, number> = {
 
 /** 表面の画像 (RGBA)。RG = 法線の傾き、B = 濃淡 (128 で等倍)。上下左右でつながる */
 export function surfaceMap(kind: SurfaceKind, size: number, seed = 5): Uint8ClampedArray {
-  const at = sampler(kind, rng(seed));
+  const at = surfaceSampler(kind, seed);
   const h = new Float32Array(size * size);
   const c = new Float32Array(size * size);
   for (let y = 0; y < size; y++) {
@@ -141,7 +145,8 @@ export function surfaceMap(kind: SurfaceKind, size: number, seed = 5): Uint8Clam
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const nx = (p(x - 1, y) - p(x + 1, y)) * k;
-      const ny = (p(x, y - 1) - p(x, y + 1)) * k;
+      // テクスチャは flipY で貼る (v が増える向き = 行 y が減る向き) ので、G は下の行との差
+      const ny = (p(x, y + 1) - p(x, y - 1)) * k;
       const l = Math.hypot(nx, ny, 1);
       const o = (y * size + x) * 4;
       out[o] = (nx / l) * 127.5 + 127.5;
@@ -154,14 +159,18 @@ export function surfaceMap(kind: SurfaceKind, size: number, seed = 5): Uint8Clam
 }
 
 export interface SurfaceOptions {
-  map: Texture;
+  /** 画像。シェーダーを組むとき (そのマテリアルを初めて描くとき) に呼ぶ */
+  map: () => Texture;
   kind: SurfaceKind;
   /** 凹凸と濃淡の強さ */
   bump: number;
   shade: number;
   /** 折れじわ (数 cm の凹凸)。布のたるみや革の馴染み */
   crumple?: { map: { value: Texture }; amount: number };
-  /** 型紙の UV に沿わせる。無い部品は 3 方向からの投影で貼る */
+  /**
+   * 型紙の UV に沿わせる。無指定は 3 方向からの投影で貼る。
+   * 指定していても、UV を持たない部品 (GLB では全頂点が同じ値) は投影に落とす
+   */
   uv?: boolean;
 }
 
@@ -169,14 +178,14 @@ export interface SurfaceOptions {
 const CRUMPLE_MM = 210;
 
 /**
- * 素材に表面を重ねる。UV を持たない部品 (靴・手袋・樹脂) は、立体の座標から 3 方向に投影する。
+ * 素材に表面を重ねる。UV を使わないもの (靴・手袋・樹脂) は、立体の座標から 3 方向に投影する。
  * モデルは動かずカメラだけが回るので、ワールド座標 (mm) がそのまま実寸になる。
  */
 export function applySurface(mat: MeshStandardMaterial, o: SurfaceOptions) {
   const mm = SURFACE_TILE_MM[o.kind];
   mat.customProgramCacheKey = () => `surface-${o.uv ? "uv" : "tri"}-${o.crumple ? 1 : 0}`;
   mat.onBeforeCompile = (s) => {
-    s.uniforms.surfaceMap = { value: o.map };
+    s.uniforms.surfaceMap = { value: o.map() };
     // UV は 1.0 = 1m、投影は mm
     s.uniforms.surfaceScale = { value: (o.uv ? 1000 : 1) / mm };
     s.uniforms.surfaceBump = { value: o.bump };
@@ -226,17 +235,25 @@ vec3 surfW = pow(abs(normalize(vSurfN)), vec3(5.0));
 surfW /= surfW.x + surfW.y + surfW.z;
 ${
   o.uv
-    ? "vec4 surf = vec4(texture2D(surfaceMap, vSurfUv * surfaceScale).xyz, 0.0);\nfloat surfTone = surf.z;"
-    : "vec4 surf = surfTri(surfaceMap, vSurfP * surfaceScale, surfW);\nfloat surfTone = surf.w;"
+    ? `// UV が面の中で変わらない部品は、画像の 1 点を引き伸ばさないよう投影にする
+bool surfFlat = fwidth(vSurfUv) == vec2(0.0);
+vec4 surf;
+if (surfFlat) surf = surfTri(surfaceMap, vSurfP * surfaceScale * 0.001, surfW);
+else {
+  vec3 t = texture2D(surfaceMap, vSurfUv * surfaceScale).xyz;
+  surf = vec4(t.xy, 0.0, t.z);
+}`
+    : "vec4 surf = surfTri(surfaceMap, vSurfP * surfaceScale, surfW);"
 }
-diffuseColor.rgb *= mix(1.0, surfTone * 2.0, surfaceShade);`,
+diffuseColor.rgb *= mix(1.0, surf.w * 2.0, surfaceShade);`,
       )
       .replace(
         "#include <normal_fragment_maps>",
         `#include <normal_fragment_maps>
 ${
   o.uv
-    ? `{
+    ? `if (surfFlat) normal = normalize(normal + (viewMatrix * vec4(surf.xyz, 0.0)).xyz * surfaceBump);
+else {
   vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition);
   vec2 s0 = dFdx(vSurfUv), s1 = dFdy(vSurfUv);
   vec3 a = cross(q1, normal), b = cross(normal, q0);

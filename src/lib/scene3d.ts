@@ -338,7 +338,7 @@ normal = normalize(tbn * mapN);
       applySurface(m, {
         ...o,
         kind,
-        map: this.surface(kind),
+        map: () => this.surface(kind),
         crumple: fold ? { map: this.crumpleMap, amount: fold } : undefined,
       });
     surface(webbing, "webbing", { bump: 0.75, shade: 0.85, uv: true }, 0.07);

@@ -54,7 +54,7 @@ def skull(B):
     c = np.stack([np.cos(a), np.sin(a)], 1)
     L = dome_len(rim(a))
     band = 1 - 0.0085 / L  # 縁の帯の始まり
-    rows, lay_ = [], []
+    rows = []
     for k in np.r_[np.linspace(0.004, 0.97, 62)]:
         rows.append((k * band, 0.0, k * band * L))
     for d, off in ((0.9915, 0.0), (1.0, 0.0), (1.008, 0.0007)):

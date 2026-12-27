@@ -1,15 +1,9 @@
-// カラーライブラリと色のパネルを後から読む。全迷彩の実測色を含んで大きく、色を触るまで要らないため、
-// 初期バンドルに入れない。静的に import すると分割が効かなくなるので、型以外はここを通す。
+// カラーライブラリを後から読む。全迷彩の実測色を含んで大きく、色を触るまで要らないため、初期バンドルに入れない。
+// 静的に import すると分割が効かなくなるので、型以外はここを通す。
 import { useEffect, useState } from "react";
+import type { ColorLibrary } from "./slots";
 
-const load = async () => {
-  const [library, { ColorPanel }] = await Promise.all([
-    import("@/data/palette"),
-    import("@/components/ColorPanel"),
-  ]);
-  return { library, ColorPanel };
-};
-let loaded: Awaited<ReturnType<typeof load>> | null = null;
+let loaded: ColorLibrary | null = null;
 
 /**
  * want: 読み始めてよいか。open: 色のパネルが開いているか。
@@ -28,7 +22,7 @@ export function useColorLibrary(want: boolean, open: boolean) {
     }
     let alive = true;
     setFailed(false);
-    load().then(
+    import("@/data/palette").then(
       (v) => {
         loaded = v;
         if (alive) setValue(v);
@@ -42,5 +36,5 @@ export function useColorLibrary(want: boolean, open: boolean) {
       alive = false;
     };
   }, [want, open]);
-  return { value, failed };
+  return { library: value, failed };
 }

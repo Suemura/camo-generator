@@ -44,8 +44,7 @@ describe("初期バンドル", () => {
     );
   });
   it("生成コア・図案・カラーライブラリを含まない", () => {
-    const heavy =
-      /^core\/(camo|\w+src)\.js$|^data\/palette|\/colors\.json$|^components\/ColorPanel\.tsx$/;
+    const heavy = /^core\/(camo|\w+src)\.js$|^data\/palette|\/colors\.json$/;
     expect(files.filter((f) => heavy.test(f))).toEqual([]);
   });
 });

@@ -1,22 +1,14 @@
 // 色のパネル: 使っている色を並べ、選んだ 1 色をライブラリ・自由な色・画像から差し替える。
 // 選んでも閉じない。布を見ながら続けて試せるようにするため。
 import { useMemo, useState } from "react";
-import {
-  ALL_COUNTRIES,
-  ALL_USES,
-  COUNTRY_LABEL,
-  HUE_LABEL,
-  type Hue,
-  LIBRARY,
-  type LibraryColor,
-  libraryLabel,
-  USE_LABEL,
-} from "@/data/palette";
+import type { Hue, LibraryColor } from "@/data/palette";
 import { type L10n, useI18n } from "@/i18n";
-import type { Slot } from "@/lib/slots";
+import type { ColorLibrary, Slot } from "@/lib/slots";
 import styles from "./ColorPanel.module.scss";
 
 interface Props {
+  /** 大きいので静的 import せず、読み込めたものを受け取る (use-color-library.ts) */
+  library: ColorLibrary;
   slots: Slot[];
   slot: number;
   onSlot: (i: number) => void;
@@ -28,12 +20,11 @@ interface Props {
 }
 
 type Filter = "all" | Hue | "country" | "use";
-const HUES = Object.keys(HUE_LABEL) as Hue[];
 const asIs = (k: string): L10n => ({ ja: k, en: k });
-const TAGS = {
+const tagsOf = ({ ALL_COUNTRIES, ALL_USES, COUNTRY_LABEL, USE_LABEL }: ColorLibrary) => ({
   country: ALL_COUNTRIES.map((k) => ({ key: k, label: COUNTRY_LABEL[k] ?? asIs(k) })),
   use: ALL_USES.map((k) => ({ key: k, label: USE_LABEL[k] ?? asIs(k) })),
-};
+});
 
 const searchText = (c: LibraryColor) =>
   [c.name, c.nameEn, c.std, c.stdEn, c.code, c.codeEn, c.note, c.noteEn, c.hex]
@@ -47,6 +38,8 @@ function shortCode(std: string, code: string) {
 }
 
 export function ColorPanel(props: Props) {
+  const { LIBRARY, HUE_LABEL, libraryLabel } = props.library;
+  const TAGS = useMemo(() => tagsOf(props.library), [props.library]);
   const { slots, slot, onSlot, onHex, onLibrary, onResetSlot, onResetAll, onExtract } = props;
   const { t, lang, pick } = useI18n();
   const current = slots[slot];
@@ -65,7 +58,7 @@ export function ColorPanel(props: Props) {
     if (filter === "country" || filter === "use")
       return LIBRARY.filter((c) => c.tags[filter].includes(tag));
     return LIBRARY.filter((c) => c.tags.hue === filter);
-  }, [needle, filter, tag]);
+  }, [LIBRARY, needle, filter, tag]);
 
   const choose = (f: Filter) => {
     setQ("");
@@ -74,7 +67,7 @@ export function ColorPanel(props: Props) {
   };
   const filters: { key: Filter; label: string }[] = [
     { key: "all", label: t("common.all") },
-    ...HUES.map((h) => ({ key: h, label: pick(HUE_LABEL[h]) })),
+    ...(Object.keys(HUE_LABEL) as Hue[]).map((h) => ({ key: h, label: pick(HUE_LABEL[h]) })),
     { key: "country", label: t("axis.country") },
     { key: "use", label: t("axis.use") },
   ];

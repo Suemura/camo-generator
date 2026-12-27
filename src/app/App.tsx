@@ -1,5 +1,6 @@
 // 入口の棚と編集画面 (docs/02-spec.md §2)。/about のみ別ページ。
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ColorPanel } from "@/components/ColorPanel";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ExportPanel } from "@/components/ExportPanel";
 import { ExtractDialog } from "@/components/ExtractDialog";
@@ -145,12 +146,12 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
   useEffect(() => onPreset(state.preset), [state.preset, onPreset]);
 
   const palette = effectivePalette(state);
-  // 色名の表示とパネルに使う。最初の絵の邪魔をしないよう、要るときか絵が出た後に読む
+  // 色名の表示と色のパネルに使う。最初の絵の邪魔をしないよう、要るときか絵が出た後に読む
   const colors = useColorLibrary(
     panel === "color" || state.palette !== null || res !== null,
     panel === "color",
   );
-  const slots = slotsOf(state, slotIds, lang, colors.value?.library ?? null);
+  const slots = slotsOf(state, slotIds, lang, colors.library);
   const slot = Math.min(picked, slots.length - 1); // 色数の少ない柄に替えたとき
   const change = useCallback(
     (patch: Partial<AppState>) => {
@@ -342,7 +343,7 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
               {t("common.close")}
             </button>
           </div>
-          {panel === "color" && !colors.value && (
+          {panel === "color" && !colors.library && (
             <p className="hint" role="status">
               {t(colors.failed ? "library.failed" : "library.loading")}{" "}
               {colors.failed && (
@@ -352,8 +353,9 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
               )}
             </p>
           )}
-          {panel === "color" && colors.value && (
-            <colors.value.ColorPanel
+          {panel === "color" && colors.library && (
+            <ColorPanel
+              library={colors.library}
               slots={slots}
               slot={slot}
               onSlot={setPicked}

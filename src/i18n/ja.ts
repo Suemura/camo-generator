@@ -167,6 +167,8 @@ export const ja = {
   "preview3d.stage.studio": "スタジオ",
   "preview3d.stage.forest": "森",
   "preview3d.stage.desert": "砂漠",
+  "preview3d.stage.snow": "雪",
+  "preview3d.stage.sea": "海",
   "preview3d.view": "視点と保存",
   "preview3d.spin": "回転",
   "preview3d.spinLong": "自動回転",

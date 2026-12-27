@@ -113,6 +113,30 @@ ShaderChunk.tonemapping_pars_fragment = ShaderChunk.tonemapping_pars_fragment.re
 }`,
 );
 
+// ポケットの縁・ベルトの下・装備の隙間に溜まる影 (AO)。モデルの頂点色に焼き込んである (tools/3d/lib.py の bake_ao)。
+// 値のまま掛けると明るい迷彩ではほとんど見えないので、濃くしてから使う。広い面もひだで 0.9 前後まで下がっているので、
+// 先に 1 へ寄せて柄の色を保ち、隙間だけを濃くする。
+// 主光源にも少し効かせ、環境光・映り込み・毛羽の光にはさらに掛ける (隙間の奥まで届く光は少ない)。
+// SOFT_AO を付けたマテリアルは焼き込みのまま使う
+ShaderChunk.color_fragment = `
+#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
+  vec4 bakedAo = vColor;
+  #ifndef SOFT_AO
+    bakedAo.rgb = pow( min( vColor.rgb * 1.15, 1.0 ), vec3( 1.9 ) );
+  #endif
+  diffuseColor *= bakedAo;
+#endif`;
+ShaderChunk.aomap_fragment += `
+#if defined( STANDARD ) && ! defined( SOFT_AO ) && ( defined( USE_COLOR ) || defined( USE_COLOR_ALPHA ) )
+  float openness = min( vColor.r * 1.15, 1.0 );
+  reflectedLight.indirectDiffuse *= openness;
+  reflectedLight.indirectSpecular *= openness * openness;
+  #ifdef USE_SHEEN
+    sheenSpecularDirect *= openness;
+    sheenSpecularIndirect *= openness * openness;
+  #endif
+#endif`;
+
 /** モデルを読む。gzip で置いてあるものは展開する (サーバーが展開済みで返した場合はそのまま使う) */
 async function loadGltf(model: Model3D) {
   if (!PACKED_MODELS.includes(model)) return new GLTFLoader().loadAsync(`/3d/${model}.glb`);
@@ -355,6 +379,12 @@ normal = normalize(tbn * mapN);
     surface(polymer, "molded", { bump: 0.14, shade: 0.7 });
     surface(paint, "molded", { bump: 0.3, shade: 0.35 });
     surface(buckle, "molded", { bump: 0.16, shade: 0.8 });
+    // 焼き込みでは透明な残弾窓やゴーグルも光を遮るので、その奥の影を濃くすると残弾や目元が黒く沈む。
+    // 顔はメッシュが粗く、濃くするとあご紐の影の縁がひげのように毛羽立つ
+    const softAo = (m: MeshStandardMaterial) => {
+      m.defines = { ...m.defines, SOFT_AO: "" };
+      return m;
+    };
     return {
       buckle,
       camo,
@@ -371,10 +401,10 @@ normal = normalize(tbn * mapN);
         roughness: 0.3,
         depthWrite: false,
       }),
-      brass: std(0xc89a50, 0.34, 0.75),
+      brass: softAo(std(0xc89a50, 0.34, 0.75)),
       // 弾倉のバネと、弾を押し上げる灰色の樹脂の板
-      spring: std(0x989ea5, 0.36, 0.6),
-      follower: std(0x6c7175, 0.75),
+      spring: softAo(std(0x989ea5, 0.36, 0.6)),
+      follower: softAo(std(0x6c7175, 0.75)),
       // 台座の金属枠と、暗視装置を引くゴムひも
       shroud: std(0x4a4238, 0.45, 0.55),
       cord: std(0x555555, 0.9),
@@ -392,7 +422,7 @@ normal = normalize(tbn * mapN);
       leather,
       nylon,
       sole,
-      mannequin: std(0xb9b6ae, 0.7),
+      mannequin: softAo(std(0xb9b6ae, 0.7)),
       thread: std(0x888888, 0.9),
       plastic,
       metal: std(0xb8bbbd, 0.32, 1),

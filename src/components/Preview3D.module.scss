@@ -21,3 +21,12 @@
   .plate > button { padding: 0 var(--space-1); font-size: var(--text-xs); }
   .badge { left: var(--space-2); }
 }
+// 背景の選択肢と視点の操作を 1 段に収める。余った幅は押しやすさに回す
+@media (max-width: 479px) {
+  .plate { flex: 1 1 auto;
+    > button { flex: 1 1 auto; padding: 0 var(--space-0_5); } }
+}
+@media (max-width: 359px) {
+  .controls { inset-inline: var(--space-1); gap: var(--space-0_5); }
+  .plate > button { padding: 0; }
+}

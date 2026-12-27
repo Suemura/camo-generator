@@ -28,10 +28,11 @@ export interface StageLight {
   shadow: number;
 }
 
-/** 太陽の向き。方位は左手前に固定してある */
-function sunDir(elevation: number): [number, number, number] {
+/** 太陽の向き (度)。方位は atan2(z, x) で、ふつうは左手前 (tools/3d/stages.mjs の SUN_AZ) */
+function sunDir(elevation: number, azimuth = 135): [number, number, number] {
   const e = (elevation * Math.PI) / 180;
-  return [-Math.cos(e) * Math.SQRT1_2, Math.sin(e), Math.cos(e) * Math.SQRT1_2];
+  const a = (azimuth * Math.PI) / 180;
+  return [Math.cos(e) * Math.cos(a), Math.sin(e), Math.cos(e) * Math.sin(a)];
 }
 
 // スタジオは無彩色。主光源が当たる面がパレットの色とほぼ同じ明るさになるよう合わせてある
@@ -54,6 +55,19 @@ export const STAGE_LIGHT: Record<Stage3D, StageLight> = {
     key: { color: 0xfff3e2, intensity: 2.6, dir: sunDir(46.6) },
     rim: { color: 0xffffff, intensity: 0, dir: [0.8, 0.4, -0.8] },
     shadow: 0.6,
+  },
+  // 雪面の照り返しで影側も明るい
+  snow: {
+    env: 0.78,
+    key: { color: 0xfff6ea, intensity: 2.4, dir: sunDir(28.3) },
+    rim: { color: 0xffffff, intensity: 0, dir: [0.8, 0.4, -0.8] },
+    shadow: 0.42,
+  },
+  sea: {
+    env: 0.75,
+    key: { color: 0xfff6ea, intensity: 2.9, dir: sunDir(64, 165) },
+    rim: { color: 0xffffff, intensity: 0, dir: [0.8, 0.4, -0.8] },
+    shadow: 0.5,
   },
 };
 
@@ -99,7 +113,7 @@ export interface Outdoor {
  * maxWidth: 背景の横幅の上限 (スマートフォンでは GPU メモリを抑える)
  */
 export async function loadOutdoor(
-  stage: "forest" | "desert",
+  stage: Exclude<Stage3D, "studio">,
   maxWidth: number,
   anisotropy: number,
 ): Promise<Outdoor> {

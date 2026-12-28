@@ -47,6 +47,7 @@ import {
   loopPileMaps,
   type Model3D,
   PACKED_MODELS,
+  patternScale,
   SPHERE_D_MM,
   type Stage3D,
   UV_UNIT_MM,
@@ -88,12 +89,33 @@ interface ModelSpec {
   zoom: number;
   /** 背が高く細いモデル。縦に収め、寄ったときは注視点を動かして頭や足元を見られるようにする */
   tall?: boolean;
+  /** 横に長いモデルで 1 未満にする。zoom で高さ側に詰めたぶん、縦長の画面で前後が切れるのを防ぐ */
+  slim?: number;
+  /** 寄れる距離の下限 (外接球の半径に対する比)。大きいモデルでカメラが中へ入るのを防ぐ */
+  closest?: number;
+  /** 引ける距離の上限 (初期の距離に対する比)。大きいモデルで離れると、背景の写真の地面が放射状に伸びて見える */
+  farthest?: number;
+  /** 背景の写真を貼った半球の倍率。大きいモデルは遠くから見るので、等倍だと地面が放射状に伸びて見える */
+  surroundings?: number;
+  /** 接地面のにじんだ影: 横と奥の広がり (底面に対する比) と濃さ。床下が狭く暗い車両は、底面の近くを濃くする */
+  contact?: [number, number, number];
 }
 const SPEC: Record<Model3D, ModelSpec> = {
   jacket: { crumple: 0.24, view: [-22, 7], floor: true, zoom: 1.3 },
   mannequin: { crumple: 0.2, view: [-28, 5], floor: true, zoom: 1.04, tall: true },
   helmet: { crumple: 0.16, view: [-32, 12], floor: true, zoom: 1.2 },
   backpack: { crumple: 0.15, view: [-30, 10], floor: true, zoom: 1.12 },
+  vehicle: {
+    crumple: 0,
+    view: [-52, 9],
+    floor: true,
+    zoom: 1.7,
+    slim: 0.62,
+    closest: 1.12,
+    farthest: 1.25,
+    surroundings: 2,
+    contact: [1.2, 1.3, 1.8],
+  },
   cloth: { crumple: 0.2, view: [-16, 3], floor: false, zoom: 1.08 },
   sphere: { crumple: 0.07, view: [-20, 12], floor: true, zoom: 1.5 },
 };
@@ -173,7 +195,7 @@ export class Scene3D {
   private radius = 200;
   private size = { w: 1, h: 1 };
   private inset = { top: 0, bottom: 0 };
-  /** 高さ / 横の広がり。縦長の画面で横幅に合わせて小さくなりすぎないようにする (tall のみ 1 以外) */
+  /** 高さ / 横の広がり。縦長の画面で横幅に合わせて小さくなりすぎないようにする (SPEC の tall / slim) */
   private slim = 1;
   /** 初期構図の距離と、寄ったときに注視点を動かせる範囲 */
   private home = 1;
@@ -353,6 +375,28 @@ normal = normalize(tbn * mapN);
     });
     const hypalon = std(0x6b5a43, 0.8);
     hypalon.side = DoubleSide;
+    const tire = std(0x1d1d1c, 0.94);
+    // 車体の塗装。面が大きいので、艶消しでも斜めから空を淡く映す
+    const body = std(0xffffff, 0.66);
+    // 塗り分けない足回りと金具。車体の地色に近い濃い 1 色
+    const enamel = std(0x555555, 0.7);
+    // 車の窓。中が暗いので、色の濃い鏡のように見える
+    const glass = new MeshPhysicalMaterial({
+      color: 0x10151a,
+      transparent: true,
+      opacity: 0.66,
+      roughness: 0.05,
+      depthWrite: false,
+    });
+    // 灯火。奥の反射板まで作らず、磨いた面で代える
+    const lamp = (color: number, roughness: number, metalness = 0) =>
+      new MeshPhysicalMaterial({
+        color,
+        roughness,
+        metalness,
+        clearcoat: 1,
+        clearcoatRoughness: 0.08,
+      });
     const surface = (
       m: MeshStandardMaterial,
       kind: SurfaceKind,
@@ -379,6 +423,9 @@ normal = normalize(tbn * mapN);
     surface(polymer, "molded", { bump: 0.14, shade: 0.7 });
     surface(paint, "molded", { bump: 0.3, shade: 0.35 });
     surface(buckle, "molded", { bump: 0.16, shade: 0.8 });
+    surface(tire, "molded", { bump: 0.3, shade: 1 });
+    surface(body, "molded", { bump: 0.05, shade: 0.25 });
+    surface(enamel, "molded", { bump: 0.12, shade: 0.5 });
     // 焼き込みでは透明な残弾窓やゴーグルも光を遮るので、その奥の影を濃くすると残弾や目元が黒く沈む。
     // 顔はメッシュが粗く、濃くするとあご紐の影の縁がひげのように毛羽立つ
     const softAo = (m: MeshStandardMaterial) => {
@@ -390,6 +437,13 @@ normal = normalize(tbn * mapN);
       camo,
       paint,
       polymer,
+      body,
+      enamel,
+      tire,
+      glass,
+      headlamp: lamp(0xb9bec2, 0.22, 0.85),
+      amber: lamp(0xc4550c, 0.25),
+      redlamp: lamp(0x8a0d0a, 0.25),
       // プレートキャリアの肩の合成ゴム
       hypalon,
       pmag,
@@ -601,15 +655,23 @@ normal = normalize(tbn * mapN);
       light.userData.dir = new Vector3(...c.dir).normalize();
     }
     this.floor.material.opacity = l.shadow;
-    this.contact.material.opacity = l.shadow * 1.5;
+    this.shadeContact();
     this.placeLights();
     this.placeGround();
     this.invalidate();
   }
 
+  private shadeContact() {
+    const k = (this.model && SPEC[this.model].contact?.[2]) ?? 1;
+    this.contact.material.opacity = Math.min(1, STAGE_LIGHT[this.stage].shadow * 1.5 * k);
+  }
+
   /** 屋外では写真の地面にモデルを置く */
   private placeGround() {
-    if (this.outdoor) this.outdoor.sky.position.y = this.groundY - 1;
+    if (this.outdoor) {
+      this.outdoor.sky.position.y = this.groundY - 1;
+      this.outdoor.sky.scale.setScalar((this.model && SPEC[this.model].surroundings) ?? 1);
+    }
   }
 
   /** カメラと注視点の範囲。注視点の位置と距離で変わるので、動かすたびに求め直す */
@@ -651,13 +713,14 @@ normal = normalize(tbn * mapN);
     t.colorSpace = SRGBColorSpace;
     t.wrapS = t.wrapT = RepeatWrapping;
     t.anisotropy = this.anisotropy();
-    t.repeat.set(this.repeat.x, this.repeat.y);
     this.map = t;
+    this.placePattern();
     this.src = src;
     const first = !this.mats.camo.map;
     this.mats.camo.map = t;
-    this.mats.paint.map = t;
-    if (first) this.mats.camo.needsUpdate = this.mats.paint.needsUpdate = true;
+    this.mats.paint.map = this.mats.body.map = t;
+    if (first)
+      for (const m of [this.mats.camo, this.mats.paint, this.mats.body]) m.needsUpdate = true;
     this.tintTrim();
   }
 
@@ -687,6 +750,7 @@ normal = normalize(tbn * mapN);
     );
     this.mats.webbing.color.copy(avg).multiplyScalar(0.8);
     this.mats.buckle.color.copy(avg).multiplyScalar(0.5);
+    this.mats.enamel.color.copy(avg).multiplyScalar(0.6);
     // ヘルメットのレールと台座の樹脂は、柄の明るい地色に合わせて成形される
     this.mats.polymer.color.copy(avg).multiplyScalar(1.15);
     this.mats.cord.color.copy(avg).multiplyScalar(0.7);
@@ -717,8 +781,14 @@ normal = normalize(tbn * mapN);
 
   setRepeat(r: { x: number; y: number }) {
     this.repeat = r;
-    this.map?.repeat.set(r.x, r.y);
+    this.placePattern();
     this.invalidate();
+  }
+
+  /** 柄の大きさを、いま表示しているモデルに合わせる (読み込み中は前のモデルのまま) */
+  private placePattern() {
+    const k = this.model ? patternScale(this.model) : 1;
+    this.map?.repeat.set(this.repeat.x / k, this.repeat.y / k);
   }
 
   /** モデルを切り替える。読み込み中は前のモデルを出したままにし、後から来た要求を優先する */
@@ -740,6 +810,7 @@ normal = normalize(tbn * mapN);
     if (this.object) this.scene.remove(this.object);
     this.object = obj;
     this.model = model;
+    this.placePattern();
     this.scene.add(obj);
 
     const spec = SPEC[model];
@@ -755,14 +826,16 @@ normal = normalize(tbn * mapN);
     const box = new Box3().setFromObject(obj);
     const size = box.getSize(new Vector3());
     this.radius = size.length() / 2;
-    this.slim = spec.tall ? size.y / Math.hypot(size.x, size.z) : 1;
+    this.slim = spec.tall ? size.y / Math.hypot(size.x, size.z) : (spec.slim ?? 1);
     this.roam = spec.tall ? size.y / 2 : 0;
     this.controls.enablePan = this.controls.zoomToCursor = spec.tall ?? false;
     this.floor.visible = this.contact.visible = spec.floor;
     this.floor.position.y = box.min.y - 0.5;
     this.floor.scale.setScalar(this.radius * 12);
     this.contact.position.y = box.min.y;
-    this.contact.scale.set(size.x * 1.7, 1, size.z * 1.9);
+    const [cx, cz] = spec.contact ?? [1.7, 1.9];
+    this.contact.scale.set(size.x * cx, 1, size.z * cz);
+    this.shadeContact();
     this.groundY = spec.floor ? box.min.y : box.min.y - HANG_MM;
     this.placeGround();
     this.placeLights();
@@ -793,7 +866,7 @@ normal = normalize(tbn * mapN);
       const name = (m.material as Material).name;
       (m.material as Material).dispose();
       m.material = this.mats[name] ?? this.mats.plastic;
-      m.castShadow = name !== "thread" && name !== "lens";
+      m.castShadow = name !== "thread" && name !== "lens" && name !== "glass";
       m.receiveShadow = true;
     }
     group.add(root);
@@ -836,15 +909,14 @@ normal = normalize(tbn * mapN);
     this.controls.update();
     this.controls.enableDamping = true;
     this.home = dist;
-    this.controls.minDistance = dist * (spec.tall ? 0.09 : 0.3);
-    this.controls.maxDistance = dist * 1.8;
+    this.limitDistance();
     this.controls.target.set(0, 0, 0);
     this.camera.position.set(
       Math.sin(az) * Math.cos(el) * dist,
       Math.sin(el) * dist,
       Math.cos(az) * Math.cos(el) * dist,
     );
-    this.camera.near = dist * (spec.tall ? 0.02 : 0.05);
+    this.camera.near = dist * (spec.tall || spec.closest ? 0.02 : 0.05);
     this.camera.far = Math.max(dist * 20, 80_000);
     this.camera.updateProjectionMatrix();
     this.limitView();
@@ -864,9 +936,8 @@ normal = normalize(tbn * mapN);
     this.camera.updateProjectionMatrix();
     // 画面の縦横比が変わっても被写体が同じ大きさに見えるよう距離を合わせる
     const k = this.frameDistance(1) / before;
-    this.controls.minDistance *= k;
-    this.controls.maxDistance *= k;
     this.home *= k;
+    this.limitDistance();
     this.scaleDistance(k);
     this.render();
   }
@@ -884,7 +955,9 @@ normal = normalize(tbn * mapN);
     try {
       // 保存画像には操作部が無いので、被写体を中央に戻し、避けていた分だけ近づく
       this.camera.clearViewOffset();
-      this.scaleDistance(this.frameDistance(1, { top: 0, bottom: 0 }) / this.frameDistance(1));
+      const closer = this.frameDistance(1, { top: 0, bottom: 0 }) / this.frameDistance(1);
+      const closest = this.radius * ((this.model && SPEC[this.model].closest) ?? 0);
+      this.scaleDistance(Math.max(closer, closest / position.distanceTo(this.controls.target)));
       this.renderer.setPixelRatio(1);
       this.renderer.setSize(Math.round(size.x * k), Math.round(size.y * k), false);
       this.renderer.render(this.scene, this.camera);
@@ -903,6 +976,15 @@ normal = normalize(tbn * mapN);
       this.shiftView();
       this.render();
     }
+  }
+
+  private limitDistance() {
+    const spec = this.model && SPEC[this.model];
+    this.controls.minDistance = Math.max(
+      this.home * (spec?.tall ? 0.09 : 0.3),
+      this.radius * (spec?.closest ?? 0),
+    );
+    this.controls.maxDistance = this.home * (spec?.farthest ?? 1.8);
   }
 
   /** 注視点までの距離を k 倍にする */

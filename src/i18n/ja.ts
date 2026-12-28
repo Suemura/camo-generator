@@ -168,6 +168,7 @@ export const ja = {
   "preview.sphere": "球",
   "preview.cloth": "布",
   "preview.backpack": "バックパック",
+  "preview.vehicle": "車両",
   "preview.canvas": "生成された迷彩",
   "preview.generatingHi": "高解像度を生成中",
   "preview.generating": "生成中…",

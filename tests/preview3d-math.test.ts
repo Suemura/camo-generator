@@ -7,6 +7,7 @@ import {
   loopPileMaps,
   MODELS_3D,
   PACKED_MODELS,
+  patternScale,
   scale2x,
   textureRepeat,
   tileSizeMm,
@@ -46,6 +47,15 @@ describe("textureRepeat", () => {
   });
   it("極端値は clamp", () => {
     expect(textureRepeat({ w: 0.001, h: 1e9 })).toEqual({ x: 200, y: 0.05 });
+  });
+});
+
+describe("patternScale", () => {
+  it("塗装する車両だけ柄を拡大し、生地で作るモデルは実寸のまま", () => {
+    for (const m of MODELS_3D) {
+      if (m === "vehicle") expect(patternScale(m)).toBeGreaterThan(1);
+      else expect(patternScale(m)).toBe(1);
+    }
   });
 });
 
@@ -164,7 +174,9 @@ describe("public/3d/*.glb", () => {
       const doc = JSON.parse(buf.toString("utf8", 20, 20 + jl));
       const bin = buf.subarray(28 + jl);
       const names = doc.materials.map((m: { name: string }) => m.name);
-      expect(names).toContain("camo");
+      // 迷彩を貼る素材。車両は布ではなく塗装
+      const printed = model === "vehicle" ? "body" : "camo";
+      expect(names).toContain(printed);
       for (const n of names)
         expect([
           "camo",
@@ -195,6 +207,13 @@ describe("public/3d/*.glb", () => {
           "glove",
           "sole",
           "mannequin",
+          "body",
+          "enamel",
+          "tire",
+          "glass",
+          "headlamp",
+          "amber",
+          "redlamp",
         ]).toContain(n);
       const read = (i: number, k: number, n: number) => {
         const a = doc.accessors[i];
@@ -206,7 +225,7 @@ describe("public/3d/*.glb", () => {
         return a.componentType === 5125 ? bin.readUInt32LE(o) : bin.readUInt16LE(o);
       };
       const scale = doc.nodes[0].scale[0];
-      const camo = doc.meshes[0].primitives[names.indexOf("camo")];
+      const camo = doc.meshes[0].primitives[names.indexOf(printed)];
       expect(Object.keys(camo.attributes).sort()).toEqual([
         "COLOR_0",
         "NORMAL",

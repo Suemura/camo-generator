@@ -5,9 +5,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { GenResult } from "@/core/camo.js";
 import { useI18n } from "@/i18n";
 import { drawToCanvas } from "@/lib/export";
-import { type FabricLayer, fabricActive } from "@/lib/fabric";
+import { type FabricLayer, fabricActive, paintedLayer } from "@/lib/fabric";
 import { generateAsync } from "@/lib/generate";
-import { type Model3D, scale2x, textureRepeat, tileSizeMm } from "@/lib/preview3d-math";
+import {
+  type Model3D,
+  patternScale,
+  scale2x,
+  textureRepeat,
+  tileSizeMm,
+} from "@/lib/preview3d-math";
 import { generateRequest } from "@/lib/request";
 import { type AppState, effectivePalette } from "@/lib/state";
 import { sheetInset, type TileGrid, tileLayout } from "@/lib/tiling";
@@ -204,6 +210,10 @@ export function Preview(props: Props) {
   }, [shape, fine, pal, mode, sheet, layout, fabric, area]);
 
   const repeat = useMemo(() => textureRepeat(fabric.tile), [fabric.tile]);
+  const layer = useMemo(
+    () => (model === "vehicle" ? paintedLayer(fabric, patternScale(model)) : fabric),
+    [fabric, model],
+  );
 
   return (
     <section ref={root} className={styles.preview} aria-label={t("preview.aria")}>
@@ -213,7 +223,7 @@ export function Preview(props: Props) {
           palette={pal}
           model={model}
           repeat={repeat}
-          fabric={fabric}
+          fabric={layer}
           fileName={`camo-${state.preset}-${state.seed}`}
         />
       ) : (

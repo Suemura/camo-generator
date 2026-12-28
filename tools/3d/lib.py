@@ -2,7 +2,7 @@
 
 規約: 単位 m・Z up で組み、書き出し時に glTF の Y up へ変換する。
 UV は型紙上の実寸で「1.0 = 1m」。アプリ側はタイル実寸から repeat を決めるだけで柄が実寸になる。
-頂点色 = 焼き込み AO。マテリアル名 (camo / webbing / buckle / plastic / thread / lining / metal / hardware / knit / ribknit / glove / leather / nylon / sole / mannequin / loop / rubber / lens / paint / polymer / hypalon / pmag / window / brass / follower / spring / shroud / cord) をアプリ側で着色する。
+頂点色 = 焼き込み AO。マテリアル名 (camo / webbing / buckle / plastic / thread / lining / metal / hardware / knit / ribknit / glove / leather / nylon / sole / mannequin / loop / rubber / lens / paint / polymer / hypalon / pmag / window / brass / follower / spring / shroud / cord / body / enamel / tire / glass / headlamp / amber / redlamp) をアプリ側で着色する。
 """
 import gzip
 import json
@@ -276,7 +276,7 @@ class Build:
                 "NORMAL": acc(pad(np.round(n * 127).astype("i1")), 5120, "VEC3", 34962, True),
                 "COLOR_0": acc(np.ascontiguousarray(np.stack([ao] * 3 + [np.full_like(ao, 255)], 1)), 5121, "VEC4", 34962, True),
             }
-            if m in ("camo", "webbing", "lining", "knit", "ribknit", "paint", "loop"):
+            if m in ("camo", "webbing", "lining", "knit", "ribknit", "paint", "loop", "body"):
                 at["TEXCOORD_0"] = acc(uv, 5126, "VEC2", 34962)
             big = len(v) > 65535
             ix = acc(f.ravel().astype("<u4" if big else "<u2"), 5125 if big else 5123, "SCALAR", 34963)

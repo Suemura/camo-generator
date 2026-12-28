@@ -46,6 +46,13 @@ export function parseFabric(v: string | null): FabricSettings {
   return f;
 }
 
+/** 布ではなく塗装に重ねる質感。織りの格子と目は無く、褪色と汚れは拡大した柄の上でも実寸のままにする */
+export const paintedLayer = (l: FabricLayer, scale: number): FabricLayer => ({
+  ...l,
+  settings: { ...l.settings, ripstop: 0, weave: 0 },
+  tile: { w: l.tile.w * scale, h: l.tile.h * scale },
+});
+
 export interface FabricLayer {
   settings: FabricSettings;
   seed: number;

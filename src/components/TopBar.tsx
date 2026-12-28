@@ -19,6 +19,7 @@ const MODEL_LABEL: Record<Model3D, MessageKey> = {
   mannequin: "preview.mannequin",
   helmet: "preview.helmet",
   backpack: "preview.backpack",
+  vehicle: "preview.vehicle",
   cloth: "preview.cloth",
   sphere: "preview.sphere",
 };

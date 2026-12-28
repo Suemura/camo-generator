@@ -181,6 +181,14 @@ describe("生地", () => {
     }
   });
 
+  it("写らなくなる寸法の手前で、糸のむらだけが残らない", () => {
+    // 帆布の糸の周期 2.2mm が 2.5px を少し上回る寸法
+    const a = paint(400, 400, only({ cloth: 4, relief: 100 }), { w: 348, h: 348 });
+    for (let i = 0; i < a.length; i += 4) {
+      if (Math.abs(a[i] - GREY[0]) > 3) throw new Error(`${i}: ${a[i]}`);
+    }
+  });
+
   it("凹凸 0% なら生地を選んでいても 1 画素も変えない", () => {
     expect(paint(256, 200, only({ cloth: 1, relief: 0 }))).toEqual(flat(256, 200));
   });

@@ -154,7 +154,11 @@ export function clothSpec(kind: ClothKind, tile: Size, grid: number): ClothSpec 
       };
       return {
         layers: [
-          { ...fit({ period: { w: grid, h: grid }, relief: cords }, grid / 2, 1), step: 0.12 },
+          {
+            ...fit({ period: { w: grid, h: grid }, relief: cords }, grid / 2, 1),
+            res: 16,
+            step: 0.12,
+          },
           base(0.5, 0.8),
         ],
         yarn: 0.5,
@@ -273,6 +277,10 @@ export interface ShadedLayer {
   w: number;
   h: number;
   count: Size;
+  /** 1 周期の糸の本数 (yarn が 0 の編み地では使わない) */
+  yarns: Size;
+  /** 何割の強さで写るか */
+  visible: number;
   /** 地の色に掛ける明暗 / 白く足す照り / 経糸の割合 */
   shade: Float32Array;
   gloss: Float32Array;
@@ -343,6 +351,11 @@ export function shadeLayers(spec: ClothSpec, size: Size, tile: Size): ShadedLaye
       w,
       h,
       count: l.count,
+      yarns: {
+        w: Math.round(l.period.w / spec.yarn),
+        h: Math.round(l.period.h / spec.yarn),
+      },
+      visible,
       shade: blur(shade, w, h, bx, by),
       gloss: blur(gloss, w, h, bx, by),
       over: blur(over, w, h, bx, by),

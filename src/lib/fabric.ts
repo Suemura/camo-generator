@@ -2,7 +2,7 @@
 // 形状 (index) には触れない純関数で、座標はすべて mm で定義する。画素数が違っても同じ布に見え、
 // プレビューと書き出しの細かさが揃う。繰り返しは必ず画像の幅・高さを割り切る数に丸めるので、端もつながる。
 import { hash2 } from "@/core/paint.js";
-import { type ClothSpec, clothOf, clothSpec, type ShadedLayer, shadeLayers } from "./cloth";
+import { clothOf, clothSpec, type ShadedLayer, shadeLayers } from "./cloth";
 
 export interface FabricSettings {
   /** 生地の種類。0 = なし、1 から CLOTHS の順 */
@@ -329,17 +329,15 @@ function clothRows(l: ShadedLayer, w: number) {
   };
 }
 
-/** 糸 1 本ごとの濃さの差 (0 中心)。1 画素に何本も入るときは平均する */
-function yarnTone(px: number, mm: number, spec: ClothSpec, seed: number): Float32Array {
-  if (!spec.yarn) return new Float32Array(px);
-  const n = repeats(mm, spec.yarn);
+/** n 本の糸 1 本ごとの濃さの差 (0 中心)。1 画素に何本も入るときは平均する */
+function yarnTone(px: number, n: number, slub: number, seed: number): Float32Array {
   const SUB = 8;
   return Float32Array.from({ length: px }, (_, i) => {
     let sum = 0;
     for (let k = 0; k < SUB; k++) {
       sum += hash2(Math.floor(((i + (k + 0.5) / SUB) / px) * n), 0, seed) - 0.5;
     }
-    return (sum / SUB) * spec.slub;
+    return (sum / SUB) * slub;
   });
 }
 
@@ -391,8 +389,14 @@ export function fabricPainter(w: number, h: number, layer: FabricLayer) {
   // 糸の向きが分かれる層 (織り) が写らない寸法では、糸の濃さの差も描かない
   const yarns = layers.at(-1);
   const threads = spec && yarns && layers.length === spec.layers.length ? spec : null;
-  const warpTone = threads ? yarnTone(w, tile.w, threads, seed ^ 0x4a11) : null;
-  const weftTone = threads ? yarnTone(h, tile.h, threads, seed ^ 0x4a37) : null;
+  const tones = (axis: "w" | "h", px: number, salt: number) =>
+    threads?.yarn && yarns
+      ? yarnTone(px, yarns.count[axis] * yarns.yarns[axis], threads.slub, seed ^ salt)
+      : new Float32Array(px);
+  const warpTone = tones("w", w, 0x4a11);
+  const weftTone = tones("h", h, 0x4a37);
+  // 糸の浮き沈みと同じ割合で薄くする。むらだけが残ると、写らないはずの寸法でざらつく
+  const tint = relief * (threads && yarns ? yarns.visible : 0);
   const strand = threads ? (threads.yarn || 1.7) / 3 : 0;
   const warpFibre = threads?.fibre ? noise(0x5b09, [[[strand, 4], threads.fibre]]) : [];
   const weftFibre = threads?.fibre ? noise(0x5b71, [[[4, strand], threads.fibre]]) : [];
@@ -533,10 +537,10 @@ export function fabricPainter(w: number, h: number, layer: FabricLayer) {
           shade += relief * l.shade[at];
           gloss += relief * l.gloss[at];
         }
-        if (yarns && warpTone && weftTone) {
+        if (yarns && tint > 0) {
           const warp = yarns.over[yarns.row + yarns.x[x]];
           const tone = warp * (warpTone[x] + warpRow[x]) + (1 - warp) * (weftTone[y] + weftRow[x]);
-          shade += relief * tone;
+          shade += tint * tone;
         }
         // 地の色に比例する陰影だけでは黒い布の糸が見えない。実物は表面の照りで見えるので、
         // 真っ黒に近い色だけ照りを強める (明度 64 で通常に戻る)

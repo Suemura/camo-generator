@@ -5,11 +5,11 @@
 import type { AppState, Unit } from "./state";
 
 export const MODELS_3D = [
-  "jacket",
   "mannequin",
-  "helmet",
-  "backpack",
   "vehicle",
+  "backpack",
+  "jacket",
+  "helmet",
   "cloth",
   "sphere",
 ] as const;

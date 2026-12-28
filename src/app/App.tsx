@@ -129,7 +129,7 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
   const [tiles, setTiles] = useState<TileSetting>(DEFAULT_TILES);
   const [shownEdge, setShownEdge] = useState(PREVIEW_EDGE);
   // 3D モデル (表示モードと同様に URL には含めない)
-  const [model, setModel] = useState<Model3D>("jacket");
+  const [model, setModel] = useState<Model3D>("mannequin");
   const [res, setRes] = useState<Tagged | null>(null);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [picked, setPicked] = useState(0);

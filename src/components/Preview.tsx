@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { GenResult } from "@/core/camo.js";
 import { useI18n } from "@/i18n";
 import { drawToCanvas } from "@/lib/export";
-import { type FabricLayer, fabricActive, paintedLayer } from "@/lib/fabric";
+import { type FabricLayer, fabricActive, paintedLayer, withoutCloth } from "@/lib/fabric";
 import { generateAsync } from "@/lib/generate";
 import {
   type Model3D,
@@ -211,7 +211,7 @@ export function Preview(props: Props) {
 
   const repeat = useMemo(() => textureRepeat(fabric.tile), [fabric.tile]);
   const layer = useMemo(
-    () => (model === "vehicle" ? paintedLayer(fabric, patternScale(model)) : fabric),
+    () => (model === "vehicle" ? paintedLayer(fabric, patternScale(model)) : withoutCloth(fabric)),
     [fabric, model],
   );
 
@@ -224,6 +224,7 @@ export function Preview(props: Props) {
           model={model}
           repeat={repeat}
           fabric={layer}
+          cloth={state.fabric}
           fileName={`camo-${state.preset}-${state.seed}`}
         />
       ) : (

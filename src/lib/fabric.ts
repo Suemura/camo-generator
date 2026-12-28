@@ -2,11 +2,16 @@
 // 形状 (index) には触れない純関数で、座標はすべて mm で定義する。画素数が違っても同じ布に見え、
 // プレビューと書き出しの細かさが揃う。繰り返しは必ず画像の幅・高さを割り切る数に丸めるので、端もつながる。
 import { hash2 } from "@/core/paint.js";
+import { type ClothSpec, clothOf, clothSpec, type ShadedLayer, shadeLayers } from "./cloth";
 
 export interface FabricSettings {
+  /** 生地の種類。0 = なし、1 から CLOTHS の順 */
+  cloth: number;
+  /** 生地の凹凸の強さ 0..100。RELIEF_NORMAL で実物相当 */
+  relief: number;
   /** リップストップ格子の強さ 0..100 */
   ripstop: number;
-  /** 格子の間隔 (mm) */
+  /** 格子の間隔 (mm)。生地のリップストップと、重ねる格子の両方に使う */
   grid: number;
   /** 織り目の強さ 0..100 */
   weave: number;
@@ -16,20 +21,44 @@ export interface FabricSettings {
   soil: number;
 }
 
-export const FABRIC_OFF: FabricSettings = { ripstop: 0, grid: 6, weave: 0, fade: 0, soil: 0 };
+export const RELIEF_NORMAL = 60;
+export const FABRIC_OFF: FabricSettings = {
+  cloth: 0,
+  relief: RELIEF_NORMAL,
+  ripstop: 0,
+  grid: 6,
+  weave: 0,
+  fade: 0,
+  soil: 0,
+};
 export const FABRIC_LIMITS = { strength: { min: 0, max: 100 }, grid: { min: 3, max: 20 } };
 
-export const fabricActive = (f: FabricSettings) =>
-  f.ripstop > 0 || f.weave > 0 || f.fade > 0 || f.soil > 0;
+/** 格子の間隔が見た目に効くか */
+export const usesGrid = (f: FabricSettings) => f.ripstop > 0 || clothOf(f.cloth) === "ripstop";
 
-/** URL の fx。例 r40g8w30f20s10 = 格子 40% / 8mm、織り 30%、褪色 20%、汚し 10%。無い項目は既定値 */
-const URL_KEYS = { r: "ripstop", g: "grid", w: "weave", f: "fade", s: "soil" } as const;
+export const fabricActive = (f: FabricSettings) =>
+  f.cloth > 0 || f.ripstop > 0 || f.weave > 0 || f.fade > 0 || f.soil > 0;
+
+/**
+ * URL の fx。例 c1d80g8f20s10 = リップストップ生地 / 凹凸 80% / 格子 8mm、褪色 20%、汚し 10%。無い項目は既定値。
+ * r (格子) と w (織り) は生地を選べなかった頃の設定で、共有 URL のために同じ見た目で残す
+ */
+const URL_KEYS = {
+  c: "cloth",
+  d: "relief",
+  r: "ripstop",
+  g: "grid",
+  w: "weave",
+  f: "fade",
+  s: "soil",
+} as const;
 
 export function serializeFabric(f: FabricSettings): string {
   if (!fabricActive(f)) return "";
   let out = "";
   for (const [key, name] of Object.entries(URL_KEYS)) {
-    if (name === "grid" && f.ripstop === 0) continue;
+    if (name === "grid" && !usesGrid(f)) continue;
+    if (name === "relief" && f.cloth === 0) continue;
     if (f[name] !== FABRIC_OFF[name]) out += key + f[name];
   }
   return out;
@@ -40,16 +69,26 @@ export function parseFabric(v: string | null): FabricSettings {
   for (const m of (v ?? "").matchAll(/([a-z])(-?\d+(?:\.\d+)?)/g)) {
     const name = URL_KEYS[m[1] as keyof typeof URL_KEYS];
     if (!name) continue;
+    if (name === "cloth") {
+      f.cloth = clothOf(Number(m[2])) ? Number(m[2]) : 0;
+      continue;
+    }
     const { min, max } = name === "grid" ? FABRIC_LIMITS.grid : FABRIC_LIMITS.strength;
     f[name] = Math.min(max, Math.max(min, Math.round(Number(m[2])))) || min;
   }
   return f;
 }
 
+/** 3D では生地の凹凸を立体の陰影で出すので、柄のテクスチャには描き込まない */
+export const withoutCloth = (l: FabricLayer): FabricLayer => ({
+  ...l,
+  settings: { ...l.settings, cloth: 0 },
+});
+
 /** 布ではなく塗装に重ねる質感。織りの格子と目は無く、褪色と汚れは拡大した柄の上でも実寸のままにする */
 export const paintedLayer = (l: FabricLayer, scale: number): FabricLayer => ({
   ...l,
-  settings: { ...l.settings, ripstop: 0, weave: 0 },
+  settings: { ...l.settings, cloth: 0, ripstop: 0, weave: 0 },
   tile: { w: l.tile.w * scale, h: l.tile.h * scale },
 });
 
@@ -276,6 +315,34 @@ class Octave {
   }
 }
 
+/** 生地の表を画像の行と列で引く。at(v) で行を選び、x が列ごとの位置 */
+function clothRows(l: ShadedLayer, w: number) {
+  const index = (n: number, count: number, size: number) =>
+    Int32Array.from({ length: n }, (_, i) => Math.floor((((i + 0.5) / n) * count * size) % size));
+  return {
+    ...l,
+    x: index(w, l.count.w, l.w),
+    row: 0,
+    at(v: number) {
+      this.row = Math.floor((v * l.count.h * l.h) % l.h) * l.w;
+    },
+  };
+}
+
+/** 糸 1 本ごとの濃さの差 (0 中心)。1 画素に何本も入るときは平均する */
+function yarnTone(px: number, mm: number, spec: ClothSpec, seed: number): Float32Array {
+  if (!spec.yarn) return new Float32Array(px);
+  const n = repeats(mm, spec.yarn);
+  const SUB = 8;
+  return Float32Array.from({ length: px }, (_, i) => {
+    let sum = 0;
+    for (let k = 0; k < SUB; k++) {
+      sum += hash2(Math.floor(((i + (k + 0.5) / SUB) / px) * n), 0, seed) - 0.5;
+    }
+    return (sum / SUB) * spec.slub;
+  });
+}
+
 /**
  * w×h の画像に質感を重ねる関数を作る。返り値は RGBA の帯 (幅は w、y0 行目から) をその場で書き換える。
  * 帯の切り方で結果は変わらないので、大きな書き出しは数十行ずつ処理できる。
@@ -315,6 +382,20 @@ export function fabricPainter(w: number, h: number, layer: FabricLayer) {
           [[24, yarnMm], 0.6],
         ])
       : [];
+
+  // 生地。陰影は 1 周期の表から引き、糸ごとの濃さと繊維のむらだけは画像全体で変える
+  const kind = clothOf(s.cloth);
+  const spec = kind && s.relief > 0 ? clothSpec(kind, tile, s.grid) : null;
+  const relief = s.relief / RELIEF_NORMAL;
+  const layers = spec ? shadeLayers(spec, { w, h }, tile).map((l) => clothRows(l, w)) : [];
+  // 糸の向きが分かれる層 (織り) が写らない寸法では、糸の濃さの差も描かない
+  const yarns = layers.at(-1);
+  const threads = spec && yarns && layers.length === spec.layers.length ? spec : null;
+  const warpTone = threads ? yarnTone(w, tile.w, threads, seed ^ 0x4a11) : null;
+  const weftTone = threads ? yarnTone(h, tile.h, threads, seed ^ 0x4a37) : null;
+  const strand = threads ? (threads.yarn || 1.7) / 3 : 0;
+  const warpFibre = threads?.fibre ? noise(0x5b09, [[[strand, 4], threads.fibre]]) : [];
+  const weftFibre = threads?.fibre ? noise(0x5b71, [[[4, strand], threads.fibre]]) : [];
 
   // リップストップ
   const ribX = rip > 0 ? ribProfile(w, tile.w, s.grid) : null;
@@ -368,7 +449,9 @@ export function fabricPainter(w: number, h: number, layer: FabricLayer) {
       : [];
 
   const row = () => new Float32Array(w);
-  const [slubRow, fadeRow, creaseRow, dustRow, stainRow, speckRow] = [
+  const [warpRow, weftRow, slubRow, fadeRow, creaseRow, dustRow, stainRow, speckRow] = [
+    row(),
+    row(),
     row(),
     row(),
     row(),
@@ -387,6 +470,11 @@ export function fabricPainter(w: number, h: number, layer: FabricLayer) {
       const y = y0 + r;
       const v = (y + 0.5) / h;
       if (lut) fill(slub, v, slubRow);
+      for (const l of layers) l.at(v);
+      if (threads) {
+        fill(warpFibre, v, warpRow);
+        fill(weftFibre, v, weftRow);
+      }
       if (fade > 0) {
         fill(fadeNoise, v, fadeRow);
         fill(creaseNoise, v, creaseRow);
@@ -439,13 +527,24 @@ export function fabricPainter(w: number, h: number, layer: FabricLayer) {
         let shade = 0;
         if (lut) shade += weave * (0.6 * lut[lutY + lutX[x]] + 0.035 * slubRow[x]);
         if (rip > 0) shade += rip * 0.42 * line;
+        let gloss = 0;
+        for (const l of layers) {
+          const at = l.row + l.x[x];
+          shade += relief * l.shade[at];
+          gloss += relief * l.gloss[at];
+        }
+        if (yarns && warpTone && weftTone) {
+          const warp = yarns.over[yarns.row + yarns.x[x]];
+          const tone = warp * (warpTone[x] + warpRow[x]) + (1 - warp) * (weftTone[y] + weftRow[x]);
+          shade += relief * tone;
+        }
         // 地の色に比例する陰影だけでは黒い布の糸が見えない。実物は表面の照りで見えるので、
         // 真っ黒に近い色だけ照りを強める (明度 64 で通常に戻る)
         const dark = Math.max(0, 1 - (0.299 * R + 0.587 * G + 0.114 * B) / 64);
         const sheen = 20 + 80 * dark * dark;
-        rgba[o] = R + shade * (R + sheen);
-        rgba[o + 1] = G + shade * (G + sheen);
-        rgba[o + 2] = B + shade * (B + sheen);
+        rgba[o] = R + shade * (R + sheen) + gloss;
+        rgba[o + 1] = G + shade * (G + sheen) + gloss;
+        rgba[o + 2] = B + shade * (B + sheen) + gloss;
       }
     }
   };

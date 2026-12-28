@@ -163,9 +163,11 @@ export function Shelf({ value, onChange, onOpen, theme, onToggleTheme }: Props) 
 
   return (
     <div className={styles.page} style={LAYOUT}>
-      <h1 tabIndex={-1} className={styles.title}>
-        {t("shelf.title")}
-      </h1>
+      <header className={styles.intro}>
+        <h1 tabIndex={-1}>{t("shelf.title")}</h1>
+        <p>{t("shelf.lede", { n: ALL.length })}</p>
+        <p className={styles.facts}>{t("shelf.facts")}</p>
+      </header>
       <div className={styles.tools}>
         <input
           className={`input ${styles.search}`}

@@ -94,7 +94,10 @@ export const en: Record<MessageKey, string> = {
   "library.loading": "Loading the color library…",
   "library.failed": "Failed to load the color library",
 
-  "shelf.title": "Pick a camo,\nmake it your own.",
+  "shelf.title": "Camo Pattern Generator",
+  "shelf.lede":
+    "Pick from {n} camouflage patterns, change the colors and scale, and save a seamless texture that tiles with no visible joins.",
+  "shelf.facts": "For wallpapers, 3D and games / PNG, JPG, WebP / No sign-up",
   "shelf.search": "Name, country or year",
   "shelf.searchLabel": "Search camouflage",
   "shelf.decade": "{year}s",

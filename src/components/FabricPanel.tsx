@@ -1,7 +1,7 @@
 // 布の質感 (生地の種類 / 褪色 / 汚し) の調整。描画は src/lib/fabric.ts と cloth.ts
 import { useEffect, useRef, useState } from "react";
 import { type MessageKey, useI18n } from "@/i18n";
-import { CLOTHS, clothOf, clothVisibility } from "@/lib/cloth";
+import { CLOTHS, type ClothKind, clothOf, clothVisibility } from "@/lib/cloth";
 import {
   FABRIC_LIMITS,
   FABRIC_OFF,
@@ -17,6 +17,17 @@ import { tileSizeMm } from "@/lib/preview3d-math";
 import type { AppState } from "@/lib/state";
 import { outputPx } from "@/lib/units";
 import styles from "./FabricPanel.module.scss";
+
+const CLOTH_NAME: Record<ClothKind | "none", MessageKey> = {
+  none: "fabric.cloth.none",
+  ripstop: "fabric.cloth.ripstop",
+  twill: "fabric.cloth.twill",
+  hbt: "fabric.cloth.hbt",
+  canvas: "fabric.cloth.canvas",
+  cordura: "fabric.cloth.cordura",
+  knit: "fabric.cloth.knit",
+  quilt: "fabric.cloth.quilt",
+};
 
 type Slider = Exclude<keyof FabricSettings, "cloth">;
 const SLIDERS: Record<Slider, { label: MessageKey; note: MessageKey }> = {
@@ -120,7 +131,7 @@ export function FabricPanel({ state, shownEdge, onChange }: Props) {
             onClick={() => choose(id)}
           >
             <ClothSample id={id} />
-            {t(`fabric.cloth.${clothOf(id) ?? "none"}`)}
+            {t(CLOTH_NAME[clothOf(id) ?? "none"])}
           </button>
         ))}
       </fieldset>

@@ -6,14 +6,7 @@
 
 **▶ [アプリを開く](https://camo-generator.suemura.app)**（インストール・登録不要）
 
-<p>
-  <img src="public/thumbs/woodland.jpg" width="128" alt="ウッドランド風">
-  <img src="public/thumbs/marpat.jpg" width="128" alt="デジタル・ウッドランド風">
-  <img src="public/thumbs/tigerstripe.jpg" width="128" alt="タイガーストライプ風">
-  <img src="public/thumbs/flecktarn.jpg" width="128" alt="フレックターン風">
-  <img src="public/thumbs/splinter.jpg" width="128" alt="スプリンター風">
-  <img src="public/thumbs/multicam.jpg" width="128" alt="マルチカム風">
-</p>
+<a href="https://camo-generator.suemura.app"><img src="docs/hero.webp" width="100%" alt="6 種類の迷彩の装備を着けたマネキンが、それぞれ同じ柄の布の前に並ぶ画像"></a>
 
 ## 特長
 

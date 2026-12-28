@@ -6,14 +6,7 @@ A web app that generates camouflage patterns from a seed value. Create patterns 
 
 **▶ [Open the app](https://camo-generator.suemura.app)** (no installation or sign-up)
 
-<p>
-  <img src="public/thumbs/woodland.jpg" width="128" alt="Woodland-inspired pattern">
-  <img src="public/thumbs/marpat.jpg" width="128" alt="Digital Woodland-inspired pattern">
-  <img src="public/thumbs/tigerstripe.jpg" width="128" alt="Tigerstripe-inspired pattern">
-  <img src="public/thumbs/flecktarn.jpg" width="128" alt="Flecktarn-inspired pattern">
-  <img src="public/thumbs/splinter.jpg" width="128" alt="Splinter-inspired pattern">
-  <img src="public/thumbs/multicam.jpg" width="128" alt="MultiCam-inspired pattern">
-</p>
+<a href="https://camo-generator.suemura.app"><img src="docs/hero.webp" width="100%" alt="Six mannequins in different camouflage gear, each standing in front of fabric in the same pattern"></a>
 
 ## Features
 

@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import { presetsDir, writeIndexes } from "./tools/gen-presets.mjs";
+import { siteHtml } from "./tools/site-html.ts";
 
 writeIndexes();
 
@@ -23,7 +24,7 @@ const presetIndex: Plugin = {
 };
 
 export default defineConfig({
-  plugins: [react(), presetIndex],
+  plugins: [react(), presetIndex, siteHtml()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   css: { preprocessorOptions: { scss: { api: "modern-compiler" } } },
   // chunkSizeWarningLimit: three.js (3D プレビュー) は動的 import の別チャンクで ~700KB。初期バンドルには入らない

@@ -40,6 +40,45 @@
 .make { order: 1; min-height: 52px; padding: 0 var(--space-3); font-size: var(--text-md); font-weight: 800; text-decoration: none; }
 .more { order: 2; }
 
+// ---- 見せ方の比較用。案が決まったら 1 つに絞って上へ統合する ----
+.intro { z-index: 1; grid-area: 1 / 1 / 2 / span var(--left);
+  h1 { font-size: clamp(var(--text-3xl), 3.4vw, var(--text-5xl)); font-weight: 900; line-height: 1.2; white-space: nowrap;
+    &:focus-visible { box-shadow: none; } }
+  > p { margin: var(--space-1) 0 0; max-width: 27em; font-size: var(--text-md); line-height: 1.7; word-break: auto-phrase; text-wrap: pretty; }
+  > .facts { color: var(--color-fg-muted); font-size: var(--text-sm); } }
+.worn, .steps { z-index: 1; }
+
+.recolor { position: relative;
+  canvas { display: block; width: 100%; height: 100%; object-fit: cover; } }
+.dots { position: absolute; left: 0; bottom: 0; display: flex; gap: var(--space-0_5); padding: var(--space-0_5); background: var(--color-shelf);
+  i { width: 24px; height: 24px; border: 1px solid var(--color-slot-border); border-radius: var(--radius-full); } }
+.tiles { background-size: 50% auto; }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2);
+  > li { counter-increment: step; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0;
+    > :first-child { display: block; width: 100%; height: clamp(150px, 14vw, 200px); object-fit: contain; }
+    > .flat { object-fit: cover; }
+    > b { font-size: var(--text-sm); font-weight: 700; line-height: 1.4;
+      &::before { content: counter(step); margin-right: 0.6em; } } } }
+
+@media (min-width: 1024px) and (not (pointer: coarse)) {
+  .page[data-top="a"] .hero { width: clamp(180px, 18vw, 250px); }
+
+  .page[data-top="b"] { --side: 3;
+    .intro, .detail { grid-column-end: span calc(var(--left) - var(--side)); }
+    .worn { grid-area: 1 / calc(var(--left) - var(--side) + 1) / 3 / span var(--side); align-self: start; display: flex; flex-direction: column; align-items: center; max-height: 460px;
+      > img { display: block; }
+      > :first-child { order: 2; width: 100%; }
+      > :last-child { height: clamp(150px, 13.5vw, 190px); width: auto; } }
+    h1 { font-size: clamp(var(--text-xl), 3.2vw, var(--text-5xl)); }
+    .hero { width: 112px; align-self: flex-start; }
+    .story { -webkit-line-clamp: 3; line-clamp: 3; } }
+
+  .page[data-top="c"] { --head: 490px; grid-template-rows: auto auto minmax(0, 1fr);
+    .steps { grid-area: 2 / 1 / 3 / span var(--left); }
+    .detail { grid-area: 3 / 1 / 4 / span var(--left); }
+    .hero, .origin, .story { display: none; } }
+}
+
 // 検索と絞り込みが 3〜4 段に折り返す幅
 @media (max-width: 1279px) { .page { --tools: 200px; --story: 3; } }
 
@@ -72,4 +111,10 @@
   .origin, .story { display: none; }
   .make { grid-area: 1 / 2 / 3 / 3; padding: 0 var(--space-2); font-size: var(--text-sm); }
   .more { justify-self: start; font-size: var(--text-xs); &:focus-visible { box-shadow: var(--focus-ring-inset); } }
+  .intro { h1 { font-size: clamp(1.7rem, 5vw, var(--text-4xl)); } > p { font-size: var(--text-sm); } > .facts { display: none; } }
+  .worn { display: grid; grid-template-columns: 2fr 5fr; align-items: end; justify-content: center; gap: var(--space-2); margin: 0 auto; max-width: 560px;
+    > img { display: block; width: 100%; }
+    > :first-child { order: 2; } }
+  .steps { gap: var(--space-1); > li { gap: var(--space-0_5); > :first-child { height: clamp(76px, 20vw, 180px); } > b { font-size: var(--text-xs); &::before { margin-right: 0.4em; } } } }
+  .dots { gap: 2px; padding: 2px; i { width: 12px; height: 12px; } }
 }

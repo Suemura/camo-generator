@@ -116,6 +116,42 @@ function neighbor(from: HTMLElement, all: HTMLElement[], [dx, dy]: [number, numb
   return best;
 }
 
+// 見せ方の比較用 (?top=a / b / c)。案が決まったら 1 つに絞る
+type Top = "now" | "a" | "b" | "c";
+const TOP = (new URLSearchParams(window.location.search).get("top") ?? "a") as Top;
+/** 3D で着せた姿の静止画。比較用に一部の柄だけ用意している */
+const worn = (model: "jacket" | "vehicle", k: PresetKey) => `/top/${model}-${k}.webp`;
+
+const TINTS = ["#d9d4c7", "#8fa3ad", "#4a6274", "#1f2d3a"];
+const recolor = (k: PresetKey) => defaultPalette(k).map((_, i) => TINTS[i % TINTS.length]);
+/** 同じ柄を別の色で塗った見本 */
+function Recolored({ preset }: { preset: PresetKey }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const palette = recolor(preset);
+  useEffect(() => {
+    let alive = true;
+    generateAsync({ preset, ...THUMB, tileable: true }).then(
+      (res) => {
+        if (alive && canvas.current) drawToCanvas(res, recolor(preset), canvas.current);
+      },
+      (e) => console.error(e),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [preset]);
+  return (
+    <div className={styles.recolor}>
+      <canvas ref={canvas} aria-hidden="true" />
+      <span className={styles.dots} aria-hidden="true">
+        {[...new Set(palette)].map((c) => (
+          <i key={c} style={{ background: c }} />
+        ))}
+      </span>
+    </div>
+  );
+}
+
 const ALL = SHELF.flatMap((d) => d.items);
 function find(env: PresetEnv | null, q: string) {
   const found = new Set(searchPresets(q));
@@ -162,10 +198,44 @@ export function Shelf({ value, onChange, onOpen, theme, onToggleTheme }: Props) 
   ];
 
   return (
-    <div className={styles.page} style={LAYOUT}>
-      <h1 tabIndex={-1} className={styles.title}>
-        {t("shelf.title")}
-      </h1>
+    <div className={styles.page} data-top={TOP} style={LAYOUT}>
+      {TOP === "now" ? (
+        <h1 tabIndex={-1} className={styles.title}>
+          {t("shelf.title")}
+        </h1>
+      ) : (
+        <header className={styles.intro}>
+          <h1 tabIndex={-1}>{t("shelf.name")}</h1>
+          <p>{t(`shelf.lede.${TOP}`, { n: ALL.length })}</p>
+          {TOP === "a" && <p className={styles.facts}>{t("shelf.facts")}</p>}
+        </header>
+      )}
+      {TOP === "b" && (
+        <div className={styles.worn}>
+          <img src={worn("vehicle", preset)} alt={t("shelf.wornVehicle", { name: label })} />
+          <img src={worn("jacket", preset)} alt={t("shelf.wornJacket", { name: label })} />
+        </div>
+      )}
+      {TOP === "c" && (
+        <ol className={styles.steps}>
+          <li>
+            <img className={styles.flat} src={thumb(preset)} alt="" />
+            <b>{t("shelf.step1")}</b>
+          </li>
+          <li>
+            <Recolored preset={preset} />
+            <b>{t("shelf.step2")}</b>
+          </li>
+          <li>
+            <img src={worn("jacket", preset)} alt="" />
+            <b>{t("shelf.step3")}</b>
+          </li>
+          <li>
+            <span className={styles.tiles} style={{ backgroundImage: `url(${thumb(preset)})` }} />
+            <b>{t("shelf.step4")}</b>
+          </li>
+        </ol>
+      )}
       <div className={styles.tools}>
         <input
           className={`input ${styles.search}`}

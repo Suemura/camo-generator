@@ -92,6 +92,19 @@ export const ja = {
   "library.failed": "カラーライブラリを読み込めませんでした",
 
   "shelf.title": "迷彩を選んで、\n自分の一枚を作る。",
+  "shelf.name": "迷彩柄ジェネレーター",
+  "shelf.lede.a":
+    "世界の迷彩 {n} 種類から柄を選び、色や大きさを変えて、壁紙や 3D のテクスチャに使える画像として保存できます。",
+  "shelf.lede.b":
+    "{n} 種類の迷彩から選んで色を変え、服や車両に着せて 3D で確かめられます。仕上げた柄は、継ぎ目のないテクスチャ画像として保存できます。",
+  "shelf.lede.c": "{n} 種類の迷彩をもとに自分の配色で柄を作り、テクスチャや壁紙に使えます。",
+  "shelf.facts": "継ぎ目なく並べられる画像 / PNG・JPG・WebP / 登録不要",
+  "shelf.step1": "柄を選ぶ",
+  "shelf.step2": "色と大きさを変える",
+  "shelf.step3": "3D で着せて確かめる",
+  "shelf.step4": "継ぎ目のない画像で保存",
+  "shelf.wornVehicle": "{name}を塗った車両",
+  "shelf.wornJacket": "{name}で仕立てたジャケット",
   "shelf.search": "名前、国、年で検索",
   "shelf.searchLabel": "迷彩を検索",
   "shelf.decade": "{year} 年代",

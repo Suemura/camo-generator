@@ -91,7 +91,10 @@ export const ja = {
   "library.loading": "カラーライブラリを読み込み中…",
   "library.failed": "カラーライブラリを読み込めませんでした",
 
-  "shelf.title": "迷彩を選んで、\n自分の一枚を作る。",
+  "shelf.title": "迷彩柄ジェネレーター",
+  "shelf.lede":
+    "世界の迷彩 {n} 種類から柄を選び、色や大きさを変えて、つなぎ目のないシームレステクスチャとして保存できます。",
+  "shelf.facts": "壁紙・3D・ゲームの素材に / PNG・JPG・WebP / 登録不要",
   "shelf.search": "名前、国、年で検索",
   "shelf.searchLabel": "迷彩を検索",
   "shelf.decade": "{year} 年代",

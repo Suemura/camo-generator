@@ -20,7 +20,8 @@
 @media (max-width: 699px) {
   .controls { left: var(--space-2); right: var(--space-2); bottom: var(--space-1); }
   .plate > button { padding: 0 var(--space-1); font-size: var(--text-xs); }
-  .badge { left: var(--space-2); }
+  // 幅 320px では全画面モードの切替に掛かる。再試行を押せるよう手前に出す
+  .badge { left: var(--space-2); z-index: 3; }
 }
 // 背景の選択肢と視点の操作を 1 段に収める。余った幅は押しやすさに回す
 @media (max-width: 479px) {

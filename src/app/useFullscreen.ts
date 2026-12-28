@@ -1,4 +1,4 @@
-import { type RefObject, useCallback, useEffect, useState } from "react";
+import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 
 /** 操作が止まってから、布の上の操作部を隠すまで (ms) */
 const IDLE_MS = 3000;
@@ -9,43 +9,62 @@ const IDLE_MS = 3000;
  */
 export function useFullscreen() {
   const [full, setFull] = useState(false);
+  // ブラウザの全画面は遅れて切り替わる。待つ間に気が変わっても、最後に望んだ状態へ合わせる
+  const want = useRef(false);
+  const pending = useRef(false);
+
+  const set = useCallback((on: boolean) => {
+    want.current = on;
+    setFull(on);
+  }, []);
+  const settle = useCallback(() => {
+    if (pending.current) return;
+    if (!document.fullscreenElement) set(false);
+    else if (!want.current) document.exitFullscreen().catch(() => {});
+  }, [set]);
 
   const toggle = useCallback(() => {
-    if (full) {
-      setFull(false);
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    if (want.current) {
+      set(false);
+      if (document.fullscreenElement) settle();
       return;
     }
-    setFull(true);
+    set(true);
     // 通知やダイアログも見えるよう、布だけでなくページ全体を広げる
-    document.documentElement.requestFullscreen?.().catch(() => {});
-  }, [full]);
+    const request = document.documentElement.requestFullscreen?.();
+    if (!request) return;
+    pending.current = true;
+    request.then(
+      () => {
+        pending.current = false;
+        settle();
+      },
+      () => {
+        pending.current = false; // 断られたら、ページ内で広げたままにする
+      },
+    );
+  }, [set, settle]);
+
+  useEffect(() => {
+    // ブラウザ側の操作 (Esc など) で抜けたときも帯を戻す
+    document.addEventListener("fullscreenchange", settle);
+    return () => {
+      document.removeEventListener("fullscreenchange", settle);
+      // 「戻る」で棚へ移ったとき
+      want.current = false;
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    };
+  }, [settle]);
 
   useEffect(() => {
     if (!full) return;
-    // ブラウザ側の操作 (Esc など) で抜けたときも帯を戻す
-    const onChange = () => {
-      if (!document.fullscreenElement) setFull(false);
-    };
     // ブラウザの全画面でないときの Esc はページに届く
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !e.isComposing && !document.fullscreenElement) setFull(false);
+      if (e.key === "Escape" && !e.isComposing && !document.fullscreenElement) set(false);
     };
-    document.addEventListener("fullscreenchange", onChange);
     window.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("fullscreenchange", onChange);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [full]);
-
-  // 「戻る」で棚へ移ったとき
-  useEffect(
-    () => () => {
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    },
-    [],
-  );
+    return () => window.removeEventListener("keydown", onKey);
+  }, [full, set]);
 
   return { full, toggle };
 }
@@ -57,30 +76,40 @@ export function useIdle(root: RefObject<HTMLElement | null>, active: boolean): b
   useEffect(() => {
     if (!active) return;
     let timer = 0;
+    let hidden = false;
     const wake = () => {
+      hidden = false;
       setIdle(false);
       clearTimeout(timer);
       timer = window.setTimeout(() => {
-        if (root.current?.querySelector("[data-controls]:is(:focus-visible, :has(:focus-visible))"))
-          wake();
-        else setIdle(true);
+        const el = root.current;
+        if (el?.querySelector("[data-controls]:is(:focus-visible, :has(:focus-visible))")) wake();
+        else {
+          hidden = true;
+          setIdle(true);
+        }
       }, IDLE_MS);
     };
-    // 指では触れた時点で出さない。出すと、同じ指が離れたときに現れたボタンを押してしまう。
+    // 指では、隠れている間に触れても出さない。出すと、同じ指が離れたときに現れたボタンを押してしまう。
     // 布を回している間も隠したままになり、軽く叩いたとき (click) だけ出る
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "touch") wake();
+    const onPointer = (e: PointerEvent) => {
+      if (e.pointerType !== "touch" || !hidden) wake();
+    };
+    // 横に送れる操作部は、送っている間 pointermove が来ない
+    const onScroll = () => {
+      if (!hidden) wake();
     };
     wake();
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("click", wake, true);
-    window.addEventListener("keydown", wake, true);
+    const ctrl = new AbortController();
+    const opt = { capture: true, passive: true, signal: ctrl.signal };
+    window.addEventListener("pointerdown", onPointer, opt);
+    window.addEventListener("pointermove", onPointer, opt);
+    window.addEventListener("scroll", onScroll, opt);
+    for (const type of ["click", "keydown", "focusin"]) window.addEventListener(type, wake, opt);
     return () => {
       clearTimeout(timer);
       setIdle(false);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("click", wake, true);
-      window.removeEventListener("keydown", wake, true);
+      ctrl.abort();
     };
   }, [active, root]);
 

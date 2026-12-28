@@ -94,20 +94,10 @@ export const en: Record<MessageKey, string> = {
   "library.loading": "Loading the color library…",
   "library.failed": "Failed to load the color library",
 
-  "shelf.title": "Pick a camo,\nmake it your own.",
-  "shelf.name": "Camo Pattern Generator",
-  "shelf.lede.a":
-    "Pick from {n} camouflage patterns, change the colors and scale, and save an image for wallpapers or 3D textures.",
-  "shelf.lede.b":
-    "Pick from {n} camouflage patterns, change the colors, and see them on clothing and vehicles in 3D. Save the result as a seamless texture.",
-  "shelf.lede.c": "Recolor any of {n} camouflage patterns and use them as textures or wallpapers.",
-  "shelf.facts": "Tiles seamlessly / PNG, JPG, WebP / No sign-up",
-  "shelf.step1": "Pick a pattern",
-  "shelf.step2": "Change colors and scale",
-  "shelf.step3": "Try it on in 3D",
-  "shelf.step4": "Save a seamless image",
-  "shelf.wornVehicle": "Vehicle painted in {name}",
-  "shelf.wornJacket": "Jacket made in {name}",
+  "shelf.title": "Camo Pattern Generator",
+  "shelf.lede":
+    "Pick from {n} camouflage patterns, change the colors and scale, and save a seamless texture that tiles with no visible joins.",
+  "shelf.facts": "For wallpapers, 3D and games / PNG, JPG, WebP / No sign-up",
   "shelf.search": "Name, country or year",
   "shelf.searchLabel": "Search camouflage",
   "shelf.decade": "{year}s",

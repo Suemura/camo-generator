@@ -6,7 +6,8 @@
 .view { flex: 1; min-height: 0; }
 .canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; &:active { cursor: grabbing; } }
 .controls {
-  position: absolute; left: var(--space-4); right: var(--space-4); bottom: var(--space-2);
+  // 右端は全画面モードの切替 (App.module.scss の .expand) のぶんを空ける
+  position: absolute; left: var(--space-4); right: calc(var(--space-4) + var(--touch-target) + var(--space-1)); bottom: var(--space-2);
   display: flex; justify-content: space-between; gap: var(--space-1); pointer-events: none;
   > * { pointer-events: auto; }
 }
@@ -19,7 +20,8 @@
 @media (max-width: 699px) {
   .controls { left: var(--space-2); right: var(--space-2); bottom: var(--space-1); }
   .plate > button { padding: 0 var(--space-1); font-size: var(--text-xs); }
-  .badge { left: var(--space-2); }
+  // 幅 320px では全画面モードの切替に掛かる。再試行を押せるよう手前に出す
+  .badge { left: var(--space-2); z-index: 3; }
 }
 // 背景の選択肢と視点の操作を 1 段に収める。余った幅は押しやすさに回す
 @media (max-width: 479px) {

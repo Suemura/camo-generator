@@ -43,7 +43,7 @@ export function TopBar(props: Props) {
   const { onCopyLink, theme, onToggleTheme, onHome } = props;
   const { t } = useI18n();
   return (
-    <header className={styles.bar}>
+    <header className={styles.bar} data-controls>
       <a
         href="/"
         className={styles.brand}

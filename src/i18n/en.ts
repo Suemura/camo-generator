@@ -164,6 +164,8 @@ export const en: Record<MessageKey, string> = {
   "preview.tileDown": "H",
   "preview.tileCols": "Tiles across",
   "preview.tileRows": "Tiles down",
+  "preview.full": "Full screen",
+  "preview.fullExit": "Exit full screen",
   "preview.model": "3D model",
   "preview.jacket": "Jacket",
   "preview.mannequin": "Loadout",

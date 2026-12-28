@@ -7,6 +7,8 @@ const PATHS = {
   moon: "M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z",
   lock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",
   unlock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 7.7-1.5",
+  expand: "M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6",
+  shrink: "M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6",
 } as const;
 
 export function Icon({ name }: { name: keyof typeof PATHS }) {

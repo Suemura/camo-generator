@@ -13,17 +13,16 @@
   }
   document.documentElement.dataset.theme = t;
 
-  var l;
+  // 保存を読めない環境でも /ja は日本語にするので、try の外で決める
+  var l = /^\/ja\/?$/.test(location.pathname) ? "ja" : null;
   try {
-    l = localStorage.getItem("lang");
-    if (/^\/ja\/?$/.test(location.pathname)) {
-      l = "ja";
-    } else if (l !== "ja" && l !== "en") {
+    l = l || localStorage.getItem("lang");
+    if (l !== "ja" && l !== "en") {
       var nav = (navigator.languages && navigator.languages[0]) || navigator.language || "";
       l = /^ja(-|$)/i.test(nav) ? "ja" : "en";
     }
   } catch (e) {
-    l = "en";
+    l = l || "en";
   }
   document.documentElement.lang = l;
 })();

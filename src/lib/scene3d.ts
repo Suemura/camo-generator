@@ -955,7 +955,9 @@ normal = normalize(tbn * mapN);
     try {
       // 保存画像には操作部が無いので、被写体を中央に戻し、避けていた分だけ近づく
       this.camera.clearViewOffset();
-      this.scaleDistance(this.frameDistance(1, { top: 0, bottom: 0 }) / this.frameDistance(1));
+      const closer = this.frameDistance(1, { top: 0, bottom: 0 }) / this.frameDistance(1);
+      const closest = this.radius * ((this.model && SPEC[this.model].closest) ?? 0);
+      this.scaleDistance(Math.max(closer, closest / position.distanceTo(this.controls.target)));
       this.renderer.setPixelRatio(1);
       this.renderer.setSize(Math.round(size.x * k), Math.round(size.y * k), false);
       this.renderer.render(this.scene, this.camera);

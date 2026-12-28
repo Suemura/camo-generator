@@ -62,7 +62,7 @@ export function patternScale(model: Model3D): number {
   return model === "vehicle" ? 8 : 1;
 }
 
-/** 迷彩テクスチャのリピート数 (1m あたり)。tile は拡大後の寸法 */
+/** 迷彩テクスチャのリピート数 (1m あたり)。tile は実寸で、patternScale の拡大は含まない */
 export function textureRepeat(tile: { w: number; h: number }): { x: number; y: number } {
   return { x: safeRepeat(tile.w), y: safeRepeat(tile.h) };
 }

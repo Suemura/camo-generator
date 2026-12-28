@@ -40,7 +40,7 @@
   .second { position: absolute; top: calc(var(--touch-target) + var(--space-1_5) + var(--space-1)); right: var(--space-2); }
   // それでも入りきらない幅では横に送る
   .models { max-width: calc(100% - 2 * var(--space-2)); overflow-x: auto; scrollbar-width: none;
-    > * { flex: none; padding: 0 var(--space-0_5); font-size: var(--text-xs); } }
+    > * { flex: none; justify-content: center; min-width: var(--space-3); padding: 0 var(--space-0_5); font-size: var(--text-xs); } }
 }
 @media (max-width: 379px) { .brand { padding: 0 var(--space-1); font-size: var(--text-xs); } }
 @media (max-width: 359px) {

@@ -13,6 +13,7 @@ import {
 } from "../src/lib/fabric";
 import { DEFAULT_STATE, parseState, serializeState } from "../src/lib/state";
 import { WEARS } from "../src/lib/wear";
+import { WRINKLES } from "../src/lib/wrinkle";
 
 const GREY = [120, 110, 90];
 const flat = (w: number, h: number) => {
@@ -41,6 +42,10 @@ const EFFECTS: [string, FabricSettings][] = [
   ["全部", { ...FABRIC_OFF, ripstop: 60, grid: 9, weave: 60, fade: 60, soil: 60 }],
   ...CLOTHS.map((kind, i): [string, FabricSettings] => [`生地 ${kind}`, only({ cloth: i + 1 })]),
   ...WEARS.map((kind, i): [string, FabricSettings] => [`使い込み ${kind}`, only({ wear: i + 1 })]),
+  ...WRINKLES.map((kind, i): [string, FabricSettings] => [
+    `しわ ${kind}`,
+    only({ wrinkle: i + 1 }),
+  ]),
 ];
 
 describe("布の質感", () => {
@@ -236,7 +241,9 @@ describe("布の質感の URL", () => {
     expect(serializeFabric(only({ relief: 80, worn: 20, fade: 5 }))).toBe("f5");
     expect(serializeFabric(only({ wear: 3, worn: 100 }))).toBe("u3v100");
     expect(parseFabric("u3v100")).toEqual(only({ wear: 3, worn: 100 }));
-    expect(parseFabric("u99")).toEqual(FABRIC_OFF);
+    expect(serializeFabric(only({ wrinkle: 2, depth: 80 }))).toBe("n2m80");
+    expect(parseFabric("n2m80")).toEqual(only({ wrinkle: 2, depth: 80 }));
+    expect(parseFabric("u99n9")).toEqual(FABRIC_OFF);
     // まだ無い番号は「なし」にする (別の生地に化けさせない)
     for (const v of ["c99", "c-1", "c1.5"]) expect(parseFabric(v).cloth, v).toBe(0);
   });
@@ -262,9 +269,9 @@ describe("布の質感の URL", () => {
 
 describe("paintedLayer", () => {
   it("塗装には格子と織り目を重ねず、拡大した柄の寸法で褪色と汚れを計算する", () => {
-    const settings = only({ cloth: 2, ripstop: 50, weave: 40, fade: 30, soil: 20 });
+    const settings = only({ cloth: 2, wrinkle: 1, ripstop: 50, weave: 40, fade: 30, soil: 20 });
     expect(paintedLayer({ settings, seed: 3, tile: { w: 300, h: 200 } }, 8)).toEqual({
-      settings: { ...settings, cloth: 0, ripstop: 0, weave: 0 },
+      settings: { ...settings, cloth: 0, wrinkle: 0, ripstop: 0, weave: 0 },
       seed: 3,
       tile: { w: 2400, h: 1600 },
     });

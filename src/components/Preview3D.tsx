@@ -4,7 +4,13 @@ import type { GenResult } from "@/core/camo.js";
 import { type MessageKey, useI18n } from "@/i18n";
 import { clothOf } from "@/lib/cloth";
 import { downloadBlob, drawToCanvas } from "@/lib/export";
-import { type FabricLayer, type FabricSettings, fabricActive, RELIEF_NORMAL } from "@/lib/fabric";
+import {
+  type FabricLayer,
+  type FabricSettings,
+  fabricActive,
+  RELIEF_NORMAL,
+  WRINKLE_NORMAL,
+} from "@/lib/fabric";
 import { type Model3D, STAGES_3D, type Stage3D } from "@/lib/preview3d-math";
 import type { Scene3D } from "@/lib/scene3d";
 import { hasWebGL } from "@/lib/webgl";
@@ -157,6 +163,12 @@ export function Preview3D({ res, palette, model, repeat, fabric, cloth, fileName
     const timer = setTimeout(apply, 80);
     return () => clearTimeout(timer);
   }, [clothId, grid, relief, status]);
+
+  // 立体には型紙ごとの折れじわがあるので、しわの種類によらずその強さだけを変える
+  const crumple = cloth.wrinkle > 0 ? 1 + 2 * (cloth.depth / WRINKLE_NORMAL) : 1;
+  useEffect(() => {
+    if (status === "ready") sceneRef.current?.setCrumple(crumple);
+  }, [crumple, status]);
 
   useEffect(() => {
     const scene = sceneRef.current;

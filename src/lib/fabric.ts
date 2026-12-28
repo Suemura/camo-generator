@@ -5,6 +5,7 @@ import { hash2 } from "@/core/paint.js";
 import { CLOTHS, clothOf, clothSpec, type ShadedLayer, shadeLayers } from "./cloth";
 import { type Cells, clamp01, fillRow, octaves, repeats, smooth } from "./octave";
 import { WEARS, wearPainter } from "./wear";
+import { WRINKLES, wrinklePainter } from "./wrinkle";
 
 export interface FabricSettings {
   /** 生地の種類。0 = なし、1 から CLOTHS の順 */
@@ -21,6 +22,10 @@ export interface FabricSettings {
   wear: number;
   /** 使い込みの強さ 0..100 */
   worn: number;
+  /** しわ。0 = なし、1 から WRINKLES の順 */
+  wrinkle: number;
+  /** しわの深さ 0..100 */
+  depth: number;
   /** 褪色の強さ 0..100 */
   fade: number;
   /** 汚しの強さ 0..100 */
@@ -29,6 +34,7 @@ export interface FabricSettings {
 
 export const RELIEF_NORMAL = 60;
 export const WORN_NORMAL = 60;
+export const WRINKLE_NORMAL = 60;
 export const FABRIC_OFF: FabricSettings = {
   cloth: 0,
   relief: RELIEF_NORMAL,
@@ -37,6 +43,8 @@ export const FABRIC_OFF: FabricSettings = {
   weave: 0,
   wear: 0,
   worn: WORN_NORMAL,
+  wrinkle: 0,
+  depth: WRINKLE_NORMAL,
   fade: 0,
   soil: 0,
 };
@@ -46,7 +54,13 @@ export const FABRIC_LIMITS = { strength: { min: 0, max: 100 }, grid: { min: 3, m
 export const usesGrid = (f: FabricSettings) => f.ripstop > 0 || clothOf(f.cloth) === "ripstop";
 
 export const fabricActive = (f: FabricSettings) =>
-  f.cloth > 0 || f.ripstop > 0 || f.weave > 0 || f.wear > 0 || f.fade > 0 || f.soil > 0;
+  f.cloth > 0 ||
+  f.ripstop > 0 ||
+  f.weave > 0 ||
+  f.wear > 0 ||
+  f.wrinkle > 0 ||
+  f.fade > 0 ||
+  f.soil > 0;
 
 /**
  * URL の fx。例 c1d80g8f20s10 = リップストップ生地 / 凹凸 80% / 格子 8mm、褪色 20%、汚し 10%。無い項目は既定値。
@@ -60,9 +74,14 @@ const URL_KEYS = {
   w: "weave",
   u: "wear",
   v: "worn",
+  n: "wrinkle",
+  m: "depth",
   f: "fade",
   s: "soil",
 } as const;
+
+/** 種類を番号で持つ項目 */
+const KINDS = { cloth: CLOTHS, wear: WEARS, wrinkle: WRINKLES };
 
 export function serializeFabric(f: FabricSettings): string {
   if (!fabricActive(f)) return "";
@@ -71,6 +90,7 @@ export function serializeFabric(f: FabricSettings): string {
     if (name === "grid" && !usesGrid(f)) continue;
     if (name === "relief" && f.cloth === 0) continue;
     if (name === "worn" && f.wear === 0) continue;
+    if (name === "depth" && f.wrinkle === 0) continue;
     if (f[name] !== FABRIC_OFF[name]) out += key + f[name];
   }
   return out;
@@ -81,10 +101,11 @@ export function parseFabric(v: string | null): FabricSettings {
   for (const m of (v ?? "").matchAll(/([a-z])(-?\d+(?:\.\d+)?)/g)) {
     const name = URL_KEYS[m[1] as keyof typeof URL_KEYS];
     if (!name) continue;
-    if (name === "cloth" || name === "wear") {
+    const kinds = KINDS[name as keyof typeof KINDS];
+    if (kinds) {
       // まだ無い番号は「なし」。範囲に丸めると別の種類に化ける
       const id = Number(m[2]);
-      f[name] = (name === "cloth" ? CLOTHS : WEARS)[id - 1] ? id : 0;
+      f[name] = kinds[id - 1] ? id : 0;
       continue;
     }
     const { min, max } = name === "grid" ? FABRIC_LIMITS.grid : FABRIC_LIMITS.strength;
@@ -93,16 +114,16 @@ export function parseFabric(v: string | null): FabricSettings {
   return f;
 }
 
-/** 3D では生地の凹凸を立体の陰影で出すので、柄のテクスチャには描き込まない */
+/** 3D では生地の凹凸としわを立体の陰影で出すので、柄のテクスチャには描き込まない */
 export const withoutCloth = (l: FabricLayer): FabricLayer => ({
   ...l,
-  settings: { ...l.settings, cloth: 0 },
+  settings: { ...l.settings, cloth: 0, wrinkle: 0 },
 });
 
 /** 布ではなく塗装に重ねる質感。織りの格子と目は無く、褪色・汚れ・使い込みは拡大した柄の上でも実寸のままにする */
 export const paintedLayer = (l: FabricLayer, scale: number): FabricLayer => ({
   ...l,
-  settings: { ...l.settings, cloth: 0, ripstop: 0, weave: 0 },
+  settings: { ...l.settings, cloth: 0, wrinkle: 0, ripstop: 0, weave: 0 },
   tile: { w: l.tile.w * scale, h: l.tile.h * scale },
 });
 
@@ -370,6 +391,12 @@ export function fabricPainter(w: number, h: number, layer: FabricLayer) {
   const used = WEARS[s.wear - 1];
   const wear = used && s.worn > 0 ? wearPainter(used, w, h, layer, s.worn / WORN_NORMAL) : null;
 
+  const crumpled = WRINKLES[s.wrinkle - 1];
+  const wrinkle =
+    crumpled && s.depth > 0
+      ? wrinklePainter(crumpled, w, h, layer, s.depth / WRINKLE_NORMAL)
+      : null;
+
   const row = () => new Float32Array(w);
   const [warpRow, weftRow, slubRow, fadeRow, creaseRow, dustRow, stainRow, speckRow] = [
     row(),
@@ -402,6 +429,7 @@ export function fabricPainter(w: number, h: number, layer: FabricLayer) {
         fillRow(speckNoise, v, speckRow);
       }
       wear?.at(y);
+      wrinkle?.at(y);
       const lutY = Math.floor((v * ry * LUT) % LUT) * LUT;
       const rib = ribY ? ribY[y] : 0;
       for (let x = 0, o = r * w * 4; x < w; x++, o += 4) {
@@ -483,9 +511,10 @@ export function fabricPainter(w: number, h: number, layer: FabricLayer) {
         // 真っ黒に近い色だけ照りを強める (明度 64 で通常に戻る)
         const dark = Math.max(0, 1 - (0.299 * R + 0.587 * G + 0.114 * B) / 64);
         const sheen = 20 + 80 * dark * dark;
-        rgba[o] = R + shade * (R + sheen) + gloss;
-        rgba[o + 1] = G + shade * (G + sheen) + gloss;
-        rgba[o + 2] = B + shade * (B + sheen) + gloss;
+        const light = wrinkle ? 1 + wrinkle.light[x] : 1;
+        rgba[o] = (R + shade * (R + sheen) + gloss) * light;
+        rgba[o + 1] = (G + shade * (G + sheen) + gloss) * light;
+        rgba[o + 2] = (B + shade * (B + sheen) + gloss) * light;
       }
     }
   };

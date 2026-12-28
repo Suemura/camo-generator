@@ -1,8 +1,9 @@
 // 使い込み: 布の上で起きたこと (洗い・擦れ・泥・雨・雪) の色と盛り上がり。fabric.ts が 1 行ずつ呼ぶ。
 // 大きさはすべて mm で、配置は周期ノイズと割り切れる升目で決めるので、端がつながり画素数にも依らない。
 import { hash2 } from "@/core/paint.js";
-import { HALF, LIGHT } from "./cloth";
+import { HALF } from "./cloth";
 import { type Cells, fillRow, type Octave, octaves, repeats, smooth } from "./octave";
+import { creaseField, type Line, reliefRows } from "./relief";
 
 /** 並び順が URL の番号 (1 から)。共有 URL が変わるので、並べ替えず末尾に足す */
 export const WEARS = ["washed", "worn", "mud", "rain", "snow"] as const;
@@ -27,22 +28,6 @@ export interface WearRow {
   shade: Row;
   gloss: Row;
 }
-
-/** 高さと、それを求める途中で出た値 (使い道は種類ごと) */
-interface Line {
-  height: Row;
-  a: Row;
-  b: Row;
-  c: Row;
-}
-
-/** 折れじわ。ノイズが 0 を横切る線で面の傾きが切り替わり、稜線と谷になる */
-const CREASES = [
-  [1, 1],
-  [0.55, 0.5],
-  [0.3, 0.22],
-  [0.16, 0.09],
-] as const;
 
 /** 升目ごとに 1 粒を置く。升からはみ出さない大きさに抑え、隣の升だけ見れば足りるようにする */
 interface Drops {
@@ -80,75 +65,8 @@ export function wearPainter(
     gloss: row(),
   };
 
-  // 傾きは決まった幅で測る。画素ごとの差にすると、画素数で陰影の強さが変わる
-  const stepX = Math.max(1, Math.round(0.2 / px.w));
-  const stepY = Math.min(16, Math.max(1, Math.round(0.2 / px.h)));
-  // 上下の行は次の行でも使うので、計算した行を必要な本数だけ取っておく
-  const lines = Array.from({ length: stepY * 2 + 1 }, () => ({
-    y: Number.NaN,
-    height: row(),
-    a: row(),
-    b: row(),
-    c: row(),
-  }));
-  const [slopeX, slopeY] = [row(), row()];
-  /** 高さ (mm) の行から傾きを求めて陰影を足し、その行を返す。draw は line を埋める */
-  const relief = (y: number, draw: (v: number, line: Line) => void, gain: number): Line => {
-    const at = (q: number) => {
-      const line = lines[((q % lines.length) + lines.length) % lines.length];
-      if (line.y !== q) {
-        draw((((q % h) + h) % h) / h + 0.5 / h, line);
-        line.y = q;
-      }
-      return line;
-    };
-    const [before, here, after] = [at(y - stepY).height, at(y), at(y + stepY).height];
-    for (let x = 0; x < w; x++) {
-      const l = here.height[x >= stepX ? x - stepX : x - stepX + w];
-      const r = here.height[x + stepX < w ? x + stepX : x + stepX - w];
-      const gx = (r - l) / (2 * stepX * px.w);
-      const gy = (after[x] - before[x]) / (2 * stepY * px.h);
-      slopeX[x] = gx;
-      slopeY[x] = gy;
-      const n = Math.sqrt(gx * gx + gy * gy + 1);
-      out.shade[x] = gain * ((-gx * LIGHT[0] - gy * LIGHT[1] + LIGHT[2]) / (n * LIGHT[2]) - 1);
-    }
-    return here;
-  };
-
-  /** しわの高さ (mm) と、稜線の擦れ具合 (0..1) */
-  const creases = (cell: number, salt: number) => {
-    const folds = CREASES.map(([scale, amp], i) => {
-      // 小さい・細長い寸法では升目が縮む。高さも実際の升目に合わせ、しわの傾きを保つ
-      const size = Math.min(...[tile.w, tile.h].map((mm) => mm / repeats(mm, cell * scale, 2)));
-      return {
-        noise: noise(salt + i * 977, [[cell * scale, 1]]),
-        amp: amp * size * 0.06 * (i % 2 ? -1 : 1),
-        weight: amp,
-      };
-    });
-    // 稜線は同じ強さで続かず、擦れた所だけ白く途切れる
-    const rub = noise(salt + 71, [
-      [16, 0.8],
-      [4, 0.6],
-      [1.2, 0.4],
-    ]);
-    const n = row();
-    return (v: number, { height, a: crest, b: patch }: Line) => {
-      height.fill(0);
-      crest.fill(0);
-      for (const f of folds) {
-        fillRow(f.noise, v, n);
-        for (let x = 0; x < w; x++) {
-          const q = n[x] * n[x];
-          height[x] += f.amp * Math.sqrt(q + 0.012);
-          crest[x] += f.weight / (1 + q * 1800);
-        }
-      }
-      fillRow(rub, v, patch);
-      for (let x = 0; x < w; x++) crest[x] *= smooth(-0.9, 1.3, patch[x]);
-    };
-  };
+  const { relief, slopeX, slopeY } = reliefRows(w, h, tile, out.shade);
+  const creases = (cell: number, salt: number) => creaseField(w, tile, noise, cell, salt);
 
   /** 粒。1 行に掛かる粒ごとに、列・中心からの距離 (半径 = 1)・半径を渡す */
   const drops = (d: Drops) => {

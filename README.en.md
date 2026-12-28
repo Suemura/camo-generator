@@ -6,7 +6,7 @@ A web app that generates camouflage patterns from a seed value. Create patterns 
 
 **▶ [Open the app](https://camo-generator.suemura.app)** (no installation or sign-up)
 
-<a href="https://camo-generator.suemura.app"><img src="docs/hero.webp" width="100%" alt="One vehicle painted in six different camouflage patterns"></a>
+<a href="https://camo-generator.suemura.app"><img src="docs/hero.webp" width="100%" alt="Six mannequins in different camouflage gear, each standing in front of fabric in the same pattern"></a>
 
 ## Features
 

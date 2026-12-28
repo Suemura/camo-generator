@@ -6,7 +6,7 @@
 
 **▶ [アプリを開く](https://camo-generator.suemura.app)**（インストール・登録不要）
 
-<a href="https://camo-generator.suemura.app"><img src="docs/hero.webp" width="100%" alt="1 台の車両を 6 種類の迷彩で塗り分けた画像"></a>
+<a href="https://camo-generator.suemura.app"><img src="docs/hero.webp" width="100%" alt="6 種類の迷彩の装備を着けたマネキンが、それぞれ同じ柄の布の前に並ぶ画像"></a>
 
 ## 特長
 

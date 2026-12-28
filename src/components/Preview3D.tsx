@@ -241,7 +241,7 @@ export function Preview3D({ res, palette, model, repeat, fabric, fileName }: Pro
         </div>
       )}
       {status === "ready" && (
-        <div className={styles.controls}>
+        <div className={styles.controls} data-controls>
           <div className={`seg ${styles.plate}`} role="group" aria-label={t("preview3d.stage")}>
             {STAGES_3D.map((s) => (
               <button key={s} type="button" aria-pressed={stage === s} onClick={() => setStage(s)}>

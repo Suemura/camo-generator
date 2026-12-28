@@ -5,6 +5,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ExportPanel } from "@/components/ExportPanel";
 import { ExtractDialog } from "@/components/ExtractDialog";
 import { FabricPanel } from "@/components/FabricPanel";
+import { Icon } from "@/components/Icon";
 import { fits, Preview, type Tagged, type ViewMode } from "@/components/Preview";
 import { Sample } from "@/components/Sample";
 import { PANEL_ID, type Panel, Selvage, Ticker } from "@/components/Selvage";
@@ -33,6 +34,7 @@ import { outputPx } from "@/lib/units";
 import { useColorLibrary } from "@/lib/use-color-library";
 import { About } from "./About";
 import styles from "./App.module.scss";
+import { useFullscreen, useIdle } from "./useFullscreen";
 import { useTheme } from "./useTheme";
 import { useUrlState } from "./useUrlState";
 
@@ -130,6 +132,9 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
   const [shownEdge, setShownEdge] = useState(PREVIEW_EDGE);
   // 3D モデル (表示モードと同様に URL には含めない)
   const [model, setModel] = useState<Model3D>("mannequin");
+  const { full, toggle: toggleFull } = useFullscreen();
+  const cloth = useRef<HTMLElement>(null);
+  const idle = useIdle(cloth, full);
   const [res, setRes] = useState<Tagged | null>(null);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [picked, setPicked] = useState(0);
@@ -195,6 +200,8 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
       if (e.key !== "Escape" || e.isComposing) return;
       // 上に重なったダイアログの Esc は、そのダイアログだけを閉じる。先に判定するため capture で受ける
       if (document.querySelector('[aria-modal="true"]')) return;
+      // 全画面では開いたまま隠している。Esc は全画面を抜けるのに使う
+      if (panelRef.current?.hidden) return;
       // 文字の入った検索欄では、検索の取り消しに使う (ColorPanel)
       const el = e.target;
       if (el instanceof HTMLInputElement && el.type === "search" && el.value) return;
@@ -302,8 +309,12 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
   const size = state.unit === "px" ? "" : `${state.w} × ${state.h} ${state.unit}, `;
 
   return (
-    <div className={styles.layout} data-panel={panel ?? undefined}>
-      <main className={styles.cloth}>
+    <div
+      className={styles.layout}
+      data-panel={full ? undefined : (panel ?? undefined)}
+      data-full={full || undefined}
+    >
+      <main ref={cloth} className={styles.cloth} data-idle={idle || undefined}>
         <Preview
           state={state}
           mode={mode}
@@ -328,6 +339,17 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
           onToggleTheme={toggle}
           onHome={onHome}
         />
+        <button
+          type="button"
+          className={styles.expand}
+          data-controls
+          data-3d={mode === "3d" || undefined}
+          aria-label={t(full ? "preview.fullExit" : "preview.full")}
+          title={t(full ? "preview.fullExit" : "preview.full")}
+          onClick={toggleFull}
+        >
+          <Icon name={full ? "shrink" : "expand"} />
+        </button>
       </main>
       {panel && (
         <section
@@ -337,6 +359,7 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
           className={styles.panel}
           aria-label={t(PANEL_TITLE[panel])}
           tabIndex={-1}
+          hidden={full}
         >
           <div className={styles.panelHead}>
             <h2>{t(PANEL_TITLE[panel])}</h2>
@@ -393,16 +416,18 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
           )}
         </section>
       )}
-      <Ticker
-        state={state}
-        extra={[
-          `${size}${px.w} × ${px.h} px`,
-          mode === "3d"
-            ? `Repeat ${Math.round(tile.w * k)} × ${Math.round(tile.h * k)} mm`
-            : `${slots.length} colors`,
-        ]}
-      />
-      <div className={styles.band}>
+      {!full && (
+        <Ticker
+          state={state}
+          extra={[
+            `${size}${px.w} × ${px.h} px`,
+            mode === "3d"
+              ? `Repeat ${Math.round(tile.w * k)} × ${Math.round(tile.h * k)} mm`
+              : `${slots.length} colors`,
+          ]}
+        />
+      )}
+      <div className={styles.band} hidden={full}>
         <Selvage
           state={state}
           onChange={change}

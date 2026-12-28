@@ -7,6 +7,16 @@
 .panelHead { display: none; align-items: center; justify-content: space-between; margin-bottom: var(--space-1);
   h2 { font-size: var(--text-xl); font-weight: 900; } }
 .band { flex: none; }
+// 全画面モードの切替。3D では下端の操作 (Preview3D の .controls) の右に並べる
+.expand { position: absolute; z-index: 2; right: var(--space-4); bottom: var(--space-2); display: grid; place-items: center; width: var(--touch-target); height: var(--touch-target); padding: 0; border: 0; background: var(--color-bg); color: var(--color-fg); cursor: pointer;
+  &:hover { background: var(--color-bg-hover); }
+  &:focus-visible { box-shadow: var(--focus-ring-inset); } }
+[data-controls] { transition: opacity 160ms linear; }
+// 操作が止まったら布だけを見せる。支援技術からは操作できるよう、透明にするだけで消さない
+.cloth[data-idle] { cursor: none;
+  canvas { cursor: none; }
+  [data-controls] { opacity: 0;
+    &, * { pointer-events: none; } } }
 // 低い画面で背の高いパネルを開いたら、潰さずにページを縦へ伸ばす
 .layout[data-panel="color"] { min-height: 800px; }
 
@@ -20,4 +30,10 @@
   .panelHead { display: flex; }
   .layout[data-panel] { min-height: 680px; }
   .layout[data-panel] .band { display: none; }
+  // 下端は 3D の操作で埋まるので、その上に置く
+  .expand { right: var(--space-2); bottom: var(--space-1);
+    &[data-3d] { bottom: calc(var(--touch-target) + var(--space-1) * 2); } }
+  // パネルを開くと布が低く、上の操作と重なる
+  .layout[data-panel] .expand { display: none; }
 }
+.layout[data-full] { min-height: 0; }

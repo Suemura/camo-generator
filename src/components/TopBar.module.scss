@@ -4,6 +4,9 @@
   &:hover { background: var(--color-bg-hover); } }
 .bar > .groups, .row { display: flex; justify-content: flex-end; gap: var(--space-1_5); pointer-events: none; }
 .row { flex-wrap: wrap; }
+// 全画面では布を見るのに要る操作だけを残す
+:global([data-full]) { .brand, .site { display: none; }
+  .groups { margin-left: auto; } }
 // 布の上に浮く札。枠線は付けず、地の色の面だけで布から切り離す
 .group { display: flex; background: var(--color-bg); color: var(--color-fg);
   > *, .count > * {

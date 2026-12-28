@@ -14,7 +14,8 @@ import { ToastProvider, useToast } from "@/components/Toast";
 import { TopBar } from "@/components/TopBar";
 import type { PresetKey } from "@/core/camo.js";
 import { PRESET_META } from "@/data/presets-meta";
-import { I18nProvider, type MessageKey, useI18n } from "@/i18n";
+import { I18nProvider, type L10n, type MessageKey, useI18n } from "@/i18n";
+import { ABOUT, HOME, isJaPath } from "@/i18n/pages";
 import { areaShares } from "@/lib/area";
 import { downloadBlob, exportFilename, exportRaster, type Format, gridToSvg } from "@/lib/export";
 import { generateAsync, PREVIEW_EDGE } from "@/lib/generate";
@@ -43,6 +44,7 @@ export function App() {
   const about = window.location.pathname.replace(/\/$/, "") === "/about";
   return (
     <I18nProvider>
+      <PageLang title={about ? ABOUT.title : HOME.title} />
       {about ? (
         <About />
       ) : (
@@ -54,6 +56,23 @@ export function App() {
       )}
     </I18nProvider>
   );
+}
+
+/** 題名と URL を表示中の言語に合わせる。HTML に書かれた題名は、そのファイルの言語のもの */
+function PageLang({ title }: { title: L10n }) {
+  const { lang, pick } = useI18n();
+  useEffect(() => {
+    document.title = pick(title);
+    // 日本語版の入口で英語に替えたら、再読み込みや共有で日本語に戻らないよう共通の入口へ移す
+    const sync = () => {
+      if (lang === "ja" || !isJaPath(window.location.pathname)) return;
+      window.history.replaceState(null, "", `/${window.location.search}`);
+    };
+    sync();
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, [lang, pick, title]);
+  return null;
 }
 
 const PANEL_TITLE: Record<Panel, MessageKey> = {

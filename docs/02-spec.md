@@ -201,11 +201,11 @@ URL クエリが正本。状態変更は `history.replaceState` で即時反映�
 ### 3.7 言語（UI 国際化）
 
 - UI 言語: 日本語 (`ja`) / 英語 (`en`) の 2 言語
-- 初期判定順: `localStorage("lang")` → `navigator.languages[0]`（ja 系なら ja、他は en）
+- 初期判定順: `/ja` なら ja → `localStorage("lang")` → `navigator.languages[0]`（ja 系なら ja、他は en）
 - 切替: 生成画面は上部バー（狭い画面では帯の最下段）の「EN」「日本語」ボタン、About ページ上部バーのトグルスイッチ（`LangSwitch`。JA / EN の 2 択ラジオグループ、選択側にサムがスライド）
 - 保存: `localStorage("lang")`
 - `<html lang>` 属性は描画前に設定
-- URL クエリには含めない（テーマと同じ扱い。共有 URL は閲覧者の言語で表示）
+- URL クエリには含めない（テーマと同じ扱い。共有 URL は閲覧者の言語で表示）。日本語版の入口 `/ja` だけは検索エンジン向けに URL を分ける（§5.2）。`/ja` で英語に替えると `/` へ移る
 - データ側ラベル（プリセット名・国・色・用途・年代等）は二言語同居 `{ ja, en }` 形式で定義し、UI は `pick(l10n)` で選ぶ
 - Error 文言（エクスポート関連の技術エラー）は英語の技術用語に統一し、翻訳しない（UI 側 toast が包む）
 - プリセットの色役割名（日本語）は `src/i18n/color-roles.ts` の対応表と、各プリセットの `meta.ts` の `colorNames` で英語化する（欠落はテストが検出）
@@ -310,6 +310,7 @@ docs/design/DESIGN.md                 トークンの素の値の原本
 - ビルドコマンド: `pnpm build`（Vite → `dist/`）
 - キャッシュ: `/assets/*`（ハッシュ付き）は `public/_headers` で `max-age=0, stale-while-revalidate` を付ける（immutable にしない理由は同ファイルのコメント）。Cloudflare の既定は `max-age=0, must-revalidate`。`index.html` は no-cache（Static Assets の既定挙動）
 - ヘッダー: `public/_headers` で `X-Content-Type-Options`, `Referrer-Policy`, CSP（`default-src 'self'`、`font-src 'self' data:`。インライン script 不可のためテーマ初期化は `public/theme.js`）
+- 検索と共有の表示: `tools/site-html.ts` がビルド時に `/`・`/ja`・`/about` の HTML（題名・説明・canonical・hreflang・OGP）と `sitemap.xml` を作る。文言は `src/i18n/pages.ts`。Googlebot は言語を名乗らず `/` では英語しか見えないため `/ja` を分ける。編集状態のクエリは canonical で入口に集約し、柄や設定ごとのページは検索対象にしない
 - Cloudflare の Web Analytics ビーコン自動注入は CSP で遮断される（プライバシー表記と整合）。コンソールエラーを消すなら Worker 設定で Web Analytics を無効化する
 - カスタムドメイン: **`camo-generator.suemura.app`**（既存の `image-converter.suemura.app` と同じ命名）。`suemura.app` ゾーンは Cloudflare 管理下なので、`wrangler.jsonc` の `routes` に `custom_domain: true` で宣言すれば DNS レコードと証明書は自動発行される。ダッシュボード操作は不要
 - 環境: `production`（main）のみ。PR プレビュー URL は持たない（必要になれば `wrangler versions upload` のプレビュー URL を検討）。ビルド時の環境変数は不要（秘密情報を持たない）

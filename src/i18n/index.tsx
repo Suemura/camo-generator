@@ -1,5 +1,5 @@
-// 言語状態と t() を配る Context。言語は URL に載せない (共有 URL は閲覧者の言語で表示する。テーマと同じ扱い)。
-// 初期値は public/theme.js が localStorage("lang") → navigator.language の順で決めて <html lang> に置いた値。
+// 言語状態と t() を配る Context。言語は共有 URL に載せない (閲覧者の言語で表示する。テーマと同じ扱い)。
+// 初期値は public/theme.js が /ja (日本語版の入口) → localStorage("lang") → navigator.language の順で決めて <html lang> に置いた値。
 import {
   createContext,
   type ReactNode,

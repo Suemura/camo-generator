@@ -1,6 +1,6 @@
 // テーマと言語の初期化: 描画前に data-theme と lang を確定してフラッシュを防ぐ。
 // CSP (default-src 'self') でインラインスクリプトを禁止しているため外部ファイルにしている。
-// 言語は URL に載せない (共有 URL は閲覧者の言語で表示する)。localStorage → ブラウザ言語 (ja 系なら ja、他は en)。
+// 言語は共有 URL に載せない (閲覧者の言語で表示する)。日本語版の入口 /ja だけは常に日本語。他は localStorage → ブラウザ言語 (ja 系なら ja、他は en)。
 (function () {
   var t;
   try {
@@ -16,7 +16,9 @@
   var l;
   try {
     l = localStorage.getItem("lang");
-    if (l !== "ja" && l !== "en") {
+    if (/^\/ja\/?$/.test(location.pathname)) {
+      l = "ja";
+    } else if (l !== "ja" && l !== "en") {
       var nav = (navigator.languages && navigator.languages[0]) || navigator.language || "";
       l = /^ja(-|$)/i.test(nav) ? "ja" : "en";
     }

@@ -46,7 +46,8 @@
 
 // 織機のピンが耳に残す穴の列
 .pins { height: var(--space-3); margin-bottom: var(--space-1); background: radial-gradient(circle, var(--color-slot-border) 0 2px, transparent 2.6px) 0 50% / 18px 18px repeat-x; }
-.site { display: none; }
+.site { display: none; justify-content: center; border-top: 1px solid var(--color-border);
+  > * { display: flex; align-items: center; min-height: var(--touch-target); padding: 0 var(--space-2); border: 0; background: transparent; color: var(--color-fg-muted); font-size: var(--text-sm); text-decoration: none; cursor: pointer; } }
 
 @media (max-width: 1279px) {
   .main { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: var(--space-2) var(--space-4); padding-top: var(--space-2); }
@@ -64,6 +65,9 @@
   .dot { flex-basis: 44px; }
   .actions > button, .actions > .export { min-height: 52px; }
   .pins { display: none; }
-  .site { display: flex; justify-content: center; border-top: 1px solid var(--color-border);
-    > * { display: flex; align-items: center; min-height: var(--touch-target); padding: 0 var(--space-2); border: 0; background: transparent; color: var(--color-fg-muted); font-size: var(--text-sm); text-decoration: none; cursor: pointer; } }
+  .site { display: flex; }
+}
+// 布の右にパネルを開くと布が 699px 以下になり、上の操作 (TopBar の .site) が消える幅。代わりに帯の下端へ出す
+@media (min-width: 900px) and (max-width: 1079px) {
+  :global([data-panel]) .site { display: flex; }
 }

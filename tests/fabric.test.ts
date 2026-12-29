@@ -1,5 +1,6 @@
 // 布の質感: 全オフで恒等 / 決定的 / 帯の切り方に依らない / 端がつながる / 画素数が違っても同じ布 / URL の往復
 import { describe, expect, it } from "vitest";
+import { CLOTHS, clothMapMm, clothNormalMap, clothVisibility } from "../src/lib/cloth";
 import {
   FABRIC_OFF,
   type FabricSettings,
@@ -36,7 +37,8 @@ const EFFECTS: [string, FabricSettings][] = [
   ["織り目", only({ weave: 100 })],
   ["褪色", only({ fade: 100 })],
   ["汚し", only({ soil: 100 })],
-  ["全部", { ripstop: 60, grid: 9, weave: 60, fade: 60, soil: 60 }],
+  ["全部", { ...FABRIC_OFF, ripstop: 60, grid: 9, weave: 60, fade: 60, soil: 60 }],
+  ...CLOTHS.map((kind, i): [string, FabricSettings] => [`生地 ${kind}`, only({ cloth: i + 1 })]),
 ];
 
 describe("布の質感", () => {
@@ -168,11 +170,71 @@ describe("布の質感", () => {
   });
 });
 
+describe("生地", () => {
+  it("画素が足りない寸法では描かない (モアレを出さない)", () => {
+    const tile = { w: 3000, h: 3000 };
+    for (const [i, kind] of CLOTHS.entries()) {
+      if (kind === "quilt") continue; // 縫い目の間隔が広いので、この寸法でも写る
+      expect(clothVisibility(kind, { w: 768, h: 768 }, tile, 6), kind).toBe(0);
+      expect(paint(768, 768, only({ cloth: i + 1 }), tile), kind).toEqual(flat(768, 768));
+      expect(clothVisibility(kind, { w: 1024, h: 1024 }, { w: 300, h: 300 }, 6), kind).toBe(1);
+    }
+  });
+
+  it("写らなくなる寸法の手前で、糸のむらだけが残らない", () => {
+    // 帆布の糸の周期 2.2mm が 2.5px を少し上回る寸法
+    const a = paint(400, 400, only({ cloth: 4, relief: 100 }), { w: 348, h: 348 });
+    for (let i = 0; i < a.length; i += 4) {
+      if (Math.abs(a[i] - GREY[0]) > 3) throw new Error(`${i}: ${a[i]}`);
+    }
+  });
+
+  it("凹凸 0% なら生地を選んでいても 1 画素も変えない", () => {
+    expect(paint(256, 200, only({ cloth: 1, relief: 0 }))).toEqual(flat(256, 200));
+  });
+
+  it.each(CLOTHS)("%s: 法線マップの長さが 1 で、上下左右の端がつながる", (kind) => {
+    const n = 512;
+    const a = clothNormalMap(kind, 7, n);
+    const at = (x: number, y: number, c: number) => a[(y * n + x) * 4 + c] / 127.5 - 1;
+    for (let i = 0; i < n * n; i += 97) {
+      const [x, y] = [i % n, Math.floor(i / n)];
+      expect(Math.hypot(at(x, y, 0), at(x, y, 1), at(x, y, 2))).toBeCloseTo(1, 1);
+    }
+    const step = (p: number, q: number, column: boolean) => {
+      let d = 0;
+      for (let i = 0; i < n; i++) {
+        for (const c of [0, 1]) {
+          d += Math.abs(column ? at(p, i, c) - at(q, i, c) : at(i, p, c) - at(i, q, c));
+        }
+      }
+      return d;
+    };
+    for (const column of [true, false]) {
+      const inner = Array.from({ length: n - 1 }, (_, i) => step(i, i + 1, column));
+      expect(step(n - 1, 0, column)).toBeLessThanOrEqual(Math.max(...inner) * 1.05);
+    }
+  });
+
+  it("リップストップの法線マップには格子が整数本入る", () => {
+    for (const grid of [3, 7, 20]) expect(clothMapMm("ripstop", grid).w % grid).toBe(0);
+  });
+});
+
 describe("布の質感の URL", () => {
+  it("生地は番号で書き、効かない項目は省く", () => {
+    const s = { ...DEFAULT_STATE, fabric: only({ cloth: 1, relief: 80, grid: 8, fade: 20 }) };
+    expect(serializeState(s)).toBe(`?s=${s.seed}&fx=c1d80g8f20`);
+    expect(parseState(serializeState(s))).toEqual(s);
+    expect(serializeFabric(only({ cloth: 4, grid: 9 }))).toBe("c4");
+    expect(serializeFabric(only({ relief: 80, fade: 5 }))).toBe("f5");
+    // まだ無い番号は「なし」にする (別の生地に化けさせない)
+    for (const v of ["c99", "c-1", "c1.5"]) expect(parseFabric(v).cloth, v).toBe(0);
+  });
   it("往復で一致し、既定値は省略する", () => {
     const s = {
       ...DEFAULT_STATE,
-      fabric: { ripstop: 40, grid: 8, weave: 30, fade: 20, soil: 10 },
+      fabric: { ...FABRIC_OFF, ripstop: 40, grid: 8, weave: 30, fade: 20, soil: 10 },
     };
     expect(serializeState(s)).toBe(`?s=${s.seed}&fx=r40g8w30f20s10`);
     expect(parseState(serializeState(s))).toEqual(s);
@@ -191,9 +253,9 @@ describe("布の質感の URL", () => {
 
 describe("paintedLayer", () => {
   it("塗装には格子と織り目を重ねず、拡大した柄の寸法で褪色と汚れを計算する", () => {
-    const settings = only({ ripstop: 50, weave: 40, fade: 30, soil: 20 });
+    const settings = only({ cloth: 2, ripstop: 50, weave: 40, fade: 30, soil: 20 });
     expect(paintedLayer({ settings, seed: 3, tile: { w: 300, h: 200 } }, 8)).toEqual({
-      settings: { ...settings, ripstop: 0, weave: 0 },
+      settings: { ...settings, cloth: 0, ripstop: 0, weave: 0 },
       seed: 3,
       tile: { w: 2400, h: 1600 },
     });

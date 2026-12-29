@@ -2,8 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { GenResult } from "@/core/camo.js";
 import { type MessageKey, useI18n } from "@/i18n";
+import { clothOf } from "@/lib/cloth";
 import { downloadBlob, drawToCanvas } from "@/lib/export";
-import { type FabricLayer, fabricActive } from "@/lib/fabric";
+import { type FabricLayer, type FabricSettings, fabricActive, RELIEF_NORMAL } from "@/lib/fabric";
 import { type Model3D, STAGES_3D, type Stage3D } from "@/lib/preview3d-math";
 import type { Scene3D } from "@/lib/scene3d";
 import { hasWebGL } from "@/lib/webgl";
@@ -35,11 +36,13 @@ interface Props {
   repeat: { x: number; y: number };
   /** 布の質感。柄と同じテクスチャに描き込む */
   fabric: FabricLayer;
+  /** 生地の種類。柄には描かず、立体の凹凸とつやで見せる */
+  cloth: FabricSettings;
   /** 保存画像のファイル名 (拡張子なし) */
   fileName: string;
 }
 
-export function Preview3D({ res, palette, model, repeat, fabric, fileName }: Props) {
+export function Preview3D({ res, palette, model, repeat, fabric, cloth, fileName }: Props) {
   const { t } = useI18n();
   const toast = useToast();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -57,6 +60,8 @@ export function Preview3D({ res, palette, model, repeat, fabric, fileName }: Pro
   const [stage, setStage] = useState<Stage3D>("studio");
   const [spin, setSpin] = useState(false);
   const lastResRef = useRef<GenResult | null>(null);
+  /** 最後に選んだ生地。選び替えはすぐ見せる */
+  const lastClothRef = useRef<number | null>(null);
   /** 待っているテクスチャの描き直し (質感オンのとき) */
   const pendingDrawRef = useRef<(() => void) | null>(null);
 
@@ -93,6 +98,7 @@ export function Preview3D({ res, palette, model, repeat, fabric, fileName }: Pro
       alive = false;
       sceneRef.current?.dispose();
       sceneRef.current = null;
+      lastClothRef.current = null;
       lastResRef.current = null; // 次のシーンには setSource からやり直す
     };
   }, [attempt]);
@@ -135,6 +141,22 @@ export function Preview3D({ res, palette, model, repeat, fabric, fileName }: Pro
       pendingDrawRef.current = null;
     };
   }, [res, palette, fabric, status]);
+
+  const { cloth: clothId, grid, relief } = cloth;
+  useEffect(() => {
+    if (status !== "ready") return;
+    const kind = clothOf(clothId);
+    const apply = () =>
+      sceneRef.current?.setCloth(kind && { kind, grid, relief: relief / RELIEF_NORMAL });
+    // 格子の間隔を動かすと法線マップを作り直すので、つまみを動かしている間は止まった値で 1 回だけ作る
+    if (lastClothRef.current !== clothId) {
+      lastClothRef.current = clothId;
+      apply();
+      return;
+    }
+    const timer = setTimeout(apply, 80);
+    return () => clearTimeout(timer);
+  }, [clothId, grid, relief, status]);
 
   useEffect(() => {
     const scene = sceneRef.current;

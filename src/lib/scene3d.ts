@@ -39,6 +39,7 @@ import {
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { type ClothKind, clothMapMm, clothNormalMap } from "./cloth";
 import {
   crumpleNormalMap,
   FABRIC_TILE_MM,
@@ -172,6 +173,29 @@ async function loadGltf(model: Model3D) {
   return new GLTFLoader().parseAsync(data, "");
 }
 
+export interface Cloth3D {
+  kind: ClothKind;
+  /** リップストップの格子の間隔 (mm) */
+  grid: number;
+  /** 凹凸の強さ。1 = 実物相当 */
+  relief: number;
+}
+
+/** 生地ごとの光り方。ナイロンは糸の表面が照り、綿は毛羽が斜めの光を拾って白む */
+const CLOTH_LOOK: Record<
+  ClothKind | "none",
+  { roughness: number; sheen: number; specular: number }
+> = {
+  none: { roughness: 1, sheen: 0.35, specular: 0.5 },
+  ripstop: { roughness: 0.85, sheen: 0.25, specular: 0.6 },
+  twill: { roughness: 0.97, sheen: 0.4, specular: 0.5 },
+  hbt: { roughness: 0.97, sheen: 0.4, specular: 0.5 },
+  canvas: { roughness: 0.97, sheen: 0.4, specular: 0.5 },
+  cordura: { roughness: 0.62, sheen: 0.1, specular: 0.9 },
+  knit: { roughness: 1, sheen: 0.5, specular: 0.4 },
+  quilt: { roughness: 0.6, sheen: 0.2, specular: 0.9 },
+};
+
 export interface Scene3DOptions {
   /** 視差効果を減らす設定では自動回転しない */
   reducedMotion?: boolean;
@@ -205,7 +229,9 @@ export class Scene3D {
   private src: HTMLCanvasElement | null = null;
   private repeat = { x: 1, y: 1 };
   private textures = new Map<string, Texture>();
-  private crumpleScale = { value: 1 };
+  private crumpleScale = { value: new Vector2(1, 1) };
+  private cloth: Cloth3D | null = null;
+  private clothTexture: { key: string; map: Texture } | null = null;
   private crumpleAmount = { value: 0.4 };
   private crumpleMap: { value: Texture };
   private envs = new Map<Stage3D, WebGLRenderTarget>();
@@ -309,7 +335,7 @@ export class Scene3D {
           "#include <common>",
           `#include <common>
 uniform sampler2D crumpleMap;
-uniform float crumpleScale;
+uniform vec2 crumpleScale;
 uniform float crumpleAmount;`,
         )
         // 裏面はプリントが抜けて薄い
@@ -327,8 +353,9 @@ if (!gl_FrontFacing) {
           `#ifdef USE_NORMALMAP_TANGENTSPACE
 vec3 mapN = texture2D(normalMap, vNormalMapUv).xyz * 2.0 - 1.0;
 mapN.xy *= normalScale;
-vec2 cr = texture2D(crumpleMap, vNormalMapUv * crumpleScale).xy * 2.0 - 1.0;
-cr += 0.6 * (texture2D(crumpleMap, vNormalMapUv.yx * crumpleScale * 2.3 + 0.37).yx * 2.0 - 1.0);
+vec2 crUv = vNormalMapUv * crumpleScale;
+vec2 cr = texture2D(crumpleMap, crUv).xy * 2.0 - 1.0;
+cr += 0.6 * (texture2D(crumpleMap, crUv.yx * 2.3 + 0.37).yx * 2.0 - 1.0);
 mapN.xy += cr * crumpleAmount;
 normal = normalize(tbn * mapN);
 #endif`,
@@ -791,6 +818,50 @@ normal = normalize(tbn * mapN);
     this.map?.repeat.set(this.repeat.x / k, this.repeat.y / k);
   }
 
+  /** 生地の凹凸とつや。null = 種類を選んでいないときの標準の布 */
+  setCloth(c: Cloth3D | null) {
+    const p = this.cloth;
+    if (p?.kind === c?.kind && p?.grid === c?.grid && p?.relief === c?.relief) return;
+    this.cloth = c;
+    if (this.model) this.applyCloth();
+    this.invalidate();
+  }
+
+  private applyCloth() {
+    const camo = this.mats.camo as MeshPhysicalMaterial;
+    const c = this.cloth;
+    const look = c ? CLOTH_LOOK[c.kind] : CLOTH_LOOK.none;
+    const mm = c ? clothMapMm(c.kind, c.grid) : { w: FABRIC_TILE_MM, h: FABRIC_TILE_MM };
+    camo.normalMap = c ? this.clothMap(c, mm) : this.texture(FABRIC.normal, FLAT_NORMAL);
+    camo.roughnessMap = c ? null : this.texture(FABRIC.rough, FLAT_ROUGH);
+    camo.normalScale.setScalar(c ? c.relief : 0.8);
+    camo.roughness = look.roughness;
+    camo.sheen = look.sheen;
+    camo.specularIntensity = look.specular;
+    camo.needsUpdate = true;
+    // vNormalMapUv は織り目の倍率が掛かっているので戻す。折れじわの画像 1 枚 = 260mm
+    this.crumpleScale.value.set(mm.w / 260, mm.h / 260);
+  }
+
+  /** 生地の法線マップ。リップストップの格子の間隔を動かすたびに増えるので、使う 1 枚だけ持つ */
+  private clothMap(c: Cloth3D, mm: { w: number; h: number }): Texture {
+    const key = `${c.kind}-${c.kind === "ripstop" ? c.grid : ""}`;
+    if (this.clothTexture?.key === key) return this.clothTexture.map;
+    this.clothTexture?.map.dispose();
+    const size = 1024;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const px = clothNormalMap(c.kind, c.grid, size);
+    canvas.getContext("2d")?.putImageData(new ImageData(px, size, size), 0, 0);
+    const map = new CanvasTexture(canvas);
+    map.wrapS = map.wrapT = RepeatWrapping;
+    map.colorSpace = NoColorSpace;
+    map.anisotropy = this.anisotropy();
+    map.repeat.set(UV_UNIT_MM / mm.w, UV_UNIT_MM / mm.h);
+    this.clothTexture = { key, map };
+    return map;
+  }
+
   /** モデルを切り替える。読み込み中は前のモデルを出したままにし、後から来た要求を優先する */
   async setModel(model: Model3D): Promise<void> {
     if (this.model === model) {
@@ -814,14 +885,8 @@ normal = normalize(tbn * mapN);
     this.scene.add(obj);
 
     const spec = SPEC[model];
-    const camo = this.mats.camo;
-    camo.normalMap = this.texture(FABRIC.normal, FLAT_NORMAL);
-    camo.roughnessMap = this.texture(FABRIC.rough, FLAT_ROUGH);
-    camo.normalScale.set(0.8, 0.8);
-    camo.needsUpdate = true;
+    this.applyCloth();
     this.crumpleAmount.value = spec.crumple;
-    // vNormalMapUv は織り目の倍率が掛かっているので戻す。1 枚 = 260mm
-    this.crumpleScale.value = FABRIC_TILE_MM / 260;
 
     const box = new Box3().setFromObject(obj);
     const size = box.getSize(new Vector3());
@@ -1052,6 +1117,7 @@ normal = normalize(tbn * mapN);
     this.contact.material.dispose();
     this.crumpleMap.value.dispose();
     this.map?.dispose();
+    this.clothTexture?.map.dispose();
     for (const t of this.textures.values()) t.dispose();
     for (const e of this.envs.values()) e.dispose();
     for (const p of this.outdoors.values()) {

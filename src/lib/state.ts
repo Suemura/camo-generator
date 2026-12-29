@@ -42,8 +42,15 @@ export const DEFAULT_STATE: AppState = {
   fabric: FABRIC_OFF,
 };
 
+const defaults = new Map<PresetKey, string[]>();
+/** 毎回同じ配列を返す。描画が参照の違いで走るので、新しい配列にすると書き出しの進捗が動くたびに布を描き直してしまう */
 export function defaultPalette(preset: PresetKey): string[] {
-  return PRESETS[preset].colors.map((c) => c.hex);
+  let p = defaults.get(preset);
+  if (!p) {
+    p = PRESETS[preset].colors.map((c) => c.hex);
+    defaults.set(preset, p);
+  }
+  return p;
 }
 
 export function effectivePalette(s: AppState): string[] {

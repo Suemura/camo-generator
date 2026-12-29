@@ -165,7 +165,7 @@ export function Preview3D({ res, palette, model, repeat, fabric, cloth, fileName
   }, [clothId, grid, relief, status]);
 
   // 立体には型紙ごとの折れじわがあるので、しわの種類によらずその強さだけを変える
-  const crumple = cloth.wrinkle > 0 ? 1 + 2 * (cloth.depth / WRINKLE_NORMAL) : 1;
+  const crumple = cloth.wrinkle > 0 ? 1 + cloth.depth / WRINKLE_NORMAL : 1;
   useEffect(() => {
     if (status === "ready") sceneRef.current?.setCrumple(crumple);
   }, [crumple, status]);

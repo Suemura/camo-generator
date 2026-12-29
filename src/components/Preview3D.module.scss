@@ -17,18 +17,18 @@
 .spinner { width: 16px; height: 16px; border-radius: var(--radius-full); border: 2px solid var(--color-border); border-top-color: var(--color-accent); animation: spin 800ms linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .fallback { position: absolute; inset: 0; display: grid; place-content: center; gap: var(--space-2); text-align: center; padding: var(--space-3); color: var(--color-fg); font-size: var(--text-sm); p { margin: 0; } }
-@media (max-width: 699px) {
+@container (max-width: 699px) {
   .controls { left: var(--space-2); right: var(--space-2); bottom: var(--space-1); }
   .plate > button { padding: 0 var(--space-1); font-size: var(--text-xs); }
   // 幅 320px では全画面モードの切替に掛かる。再試行を押せるよう手前に出す
   .badge { left: var(--space-2); z-index: 3; }
 }
 // 背景の選択肢と視点の操作を 1 段に収める。余った幅は押しやすさに回す
-@media (max-width: 479px) {
+@container (max-width: 479px) {
   .plate { flex: 1 1 auto;
     > button { flex: 1 1 auto; padding: 0 var(--space-0_5); } }
 }
-@media (max-width: 359px) {
+@container (max-width: 359px) {
   .controls { inset-inline: var(--space-1); gap: var(--space-0_5); }
   .plate > button { padding: 0; }
 }

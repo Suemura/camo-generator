@@ -17,14 +17,14 @@
 .custom { position: relative;
   &:focus-within { box-shadow: var(--focus-ring); } }
 .library { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
-.filters { display: flex; align-items: center; gap: var(--space-2);
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2);
   > :global(.select) { width: auto; max-width: 220px; } }
-.links { display: flex; flex: 1; gap: var(--space-2); min-width: 0; overflow-x: auto; scrollbar-width: none;
+.links { display: flex; flex: 1 0 100%; gap: var(--space-2); min-width: 0; overflow-x: auto; scrollbar-width: none;
   > button { flex: none; text-decoration: none;
     &:hover { text-decoration: underline; }
     &[aria-pressed="true"] { font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; }
     &:focus-visible { box-shadow: var(--focus-ring-inset); } } }
-.search { flex: none; width: 220px; }
+.search { flex: 1; }
 // 3 段目が少し覗く高さにして、下に続きがあることを示す
 .colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: var(--space-1); max-height: 164px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
 .color { display: flex; flex-direction: column; gap: var(--space-0_5); width: 100%; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer;
@@ -34,12 +34,7 @@
   &[aria-pressed="true"] { > span:first-child { box-shadow: inset 0 0 0 3px var(--color-fg), inset 0 0 0 5px var(--color-bg); } > span:last-child { font-weight: 700; } }
   &:focus-visible { box-shadow: none; > span:first-child { box-shadow: var(--focus-ring-inset); } } }
 
-@media (max-width: 1279px) {
-  .filters { flex-wrap: wrap; }
-  .links { flex: 1 0 100%; }
-  .search { flex: 1; }
-}
-@media (max-width: 699px) {
+@container (max-width: 699px) {
   .slots { gap: var(--space-0_5); }
   .chip { height: 44px; }
   .slotName { text-align: center; > * { display: none; } }

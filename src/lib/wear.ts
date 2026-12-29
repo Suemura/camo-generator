@@ -118,11 +118,15 @@ export function wearPainter(
 
   /** しわの高さ (mm) と、稜線の擦れ具合 (0..1) */
   const creases = (cell: number, salt: number) => {
-    const folds = CREASES.map(([scale, amp], i) => ({
-      noise: noise(salt + i * 977, [[cell * scale, 1]]),
-      amp: amp * cell * scale * 0.06 * (i % 2 ? -1 : 1),
-      weight: amp,
-    }));
+    const folds = CREASES.map(([scale, amp], i) => {
+      // 小さい・細長い寸法では升目が縮む。高さも実際の升目に合わせ、しわの傾きを保つ
+      const size = Math.min(...[tile.w, tile.h].map((mm) => mm / repeats(mm, cell * scale, 2)));
+      return {
+        noise: noise(salt + i * 977, [[cell * scale, 1]]),
+        amp: amp * size * 0.06 * (i % 2 ? -1 : 1),
+        weight: amp,
+      };
+    });
     // 稜線は同じ強さで続かず、擦れた所だけ白く途切れる
     const rub = noise(salt + 71, [
       [16, 0.8],

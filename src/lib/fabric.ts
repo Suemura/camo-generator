@@ -99,7 +99,7 @@ export const withoutCloth = (l: FabricLayer): FabricLayer => ({
   settings: { ...l.settings, cloth: 0 },
 });
 
-/** 布ではなく塗装に重ねる質感。織りの格子と目は無く、褪色と汚れは拡大した柄の上でも実寸のままにする */
+/** 布ではなく塗装に重ねる質感。織りの格子と目は無く、褪色・汚れ・使い込みは拡大した柄の上でも実寸のままにする */
 export const paintedLayer = (l: FabricLayer, scale: number): FabricLayer => ({
   ...l,
   settings: { ...l.settings, cloth: 0, ripstop: 0, weave: 0 },

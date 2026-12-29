@@ -13,6 +13,7 @@ import {
 } from "../src/lib/fabric";
 import { DEFAULT_STATE, parseState, serializeState } from "../src/lib/state";
 import { WEARS } from "../src/lib/wear";
+import { WRINKLES } from "../src/lib/wrinkle";
 
 const GREY = [120, 110, 90];
 const flat = (w: number, h: number) => {
@@ -41,6 +42,10 @@ const EFFECTS: [string, FabricSettings][] = [
   ["全部", { ...FABRIC_OFF, ripstop: 60, grid: 9, weave: 60, fade: 60, soil: 60 }],
   ...CLOTHS.map((kind, i): [string, FabricSettings] => [`生地 ${kind}`, only({ cloth: i + 1 })]),
   ...WEARS.map((kind, i): [string, FabricSettings] => [`使い込み ${kind}`, only({ wear: i + 1 })]),
+  ...WRINKLES.map((kind, i): [string, FabricSettings] => [
+    `しわ ${kind}`,
+    only({ wrinkle: i + 1 }),
+  ]),
 ];
 
 describe("布の質感", () => {
@@ -218,8 +223,25 @@ describe("生地", () => {
     }
   });
 
-  it("使い込み 0% なら種類を選んでいても 1 画素も変えない", () => {
+  it("使い込み・しわが 0% なら種類を選んでいても 1 画素も変えない", () => {
     expect(paint(256, 200, only({ wear: 3, worn: 0 }))).toEqual(flat(256, 200));
+    expect(paint(256, 200, only({ wrinkle: 2, depth: 0 }))).toEqual(flat(256, 200));
+  });
+
+  it("畳みじわの折り目と折り目の中間に、段差の線が出ない", () => {
+    const [w, h] = [1000, 400];
+    const a = paint(w, h, only({ wrinkle: 1, depth: 100 }), { w: 200, h: 80 });
+    const mean = Array.from({ length: w }, (_, x) => {
+      let sum = 0;
+      for (let y = 0; y < h; y++) sum += a[(y * w + x) * 4];
+      return sum / h;
+    });
+    // 折り目は 100mm ごとで 0.18 ずれるので、中間は 32mm と 132mm
+    for (const mid of [160, 660]) {
+      for (let x = mid - 4; x < mid + 4; x++) {
+        expect(Math.abs(mean[x + 1] - mean[x]), `x=${x}`).toBeLessThan(2);
+      }
+    }
   });
 
   it("リップストップの法線マップには格子が整数本入る", () => {
@@ -236,7 +258,9 @@ describe("布の質感の URL", () => {
     expect(serializeFabric(only({ relief: 80, worn: 20, fade: 5 }))).toBe("f5");
     expect(serializeFabric(only({ wear: 3, worn: 100 }))).toBe("u3v100");
     expect(parseFabric("u3v100")).toEqual(only({ wear: 3, worn: 100 }));
-    expect(parseFabric("u99")).toEqual(FABRIC_OFF);
+    expect(serializeFabric(only({ wrinkle: 2, depth: 80 }))).toBe("n2m80");
+    expect(parseFabric("n2m80")).toEqual(only({ wrinkle: 2, depth: 80 }));
+    expect(parseFabric("u99n9")).toEqual(FABRIC_OFF);
     // まだ無い番号は「なし」にする (別の生地に化けさせない)
     for (const v of ["c99", "c-1", "c1.5"]) expect(parseFabric(v).cloth, v).toBe(0);
   });
@@ -262,9 +286,9 @@ describe("布の質感の URL", () => {
 
 describe("paintedLayer", () => {
   it("塗装には格子と織り目を重ねず、拡大した柄の寸法で褪色と汚れを計算する", () => {
-    const settings = only({ cloth: 2, ripstop: 50, weave: 40, fade: 30, soil: 20 });
+    const settings = only({ cloth: 2, wrinkle: 1, ripstop: 50, weave: 40, fade: 30, soil: 20 });
     expect(paintedLayer({ settings, seed: 3, tile: { w: 300, h: 200 } }, 8)).toEqual({
-      settings: { ...settings, cloth: 0, ripstop: 0, weave: 0 },
+      settings: { ...settings, cloth: 0, wrinkle: 0, ripstop: 0, weave: 0 },
       seed: 3,
       tile: { w: 2400, h: 1600 },
     });

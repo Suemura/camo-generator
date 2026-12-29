@@ -1,4 +1,4 @@
-// 端がつながるノイズと、質感 (fabric.ts / wear.ts) で共用する計算。
+// 端がつながるノイズと、布の質感 (fabric.ts と、そこから呼ぶ各ファイル) で共用する計算。
 import { hash2 } from "@/core/paint.js";
 
 export const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);

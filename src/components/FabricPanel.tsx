@@ -1,4 +1,4 @@
-// 布の質感 (生地の種類 / 使い込み / 褪色 / 汚し) の調整。描画は src/lib/fabric.ts と cloth.ts
+// 布の質感 (生地 / 使い込み / しわ / 褪色 / 汚し) の調整。描画は src/lib/fabric.ts と cloth.ts
 import { useEffect, useRef, useState } from "react";
 import { type MessageKey, useI18n } from "@/i18n";
 import { CLOTHS, type ClothKind, clothOf, clothVisibility } from "@/lib/cloth";
@@ -17,10 +17,11 @@ import { tileSizeMm } from "@/lib/preview3d-math";
 import type { AppState } from "@/lib/state";
 import { outputPx } from "@/lib/units";
 import { WEARS, type WearKind } from "@/lib/wear";
+import { WRINKLES, type WrinkleKind } from "@/lib/wrinkle";
 import styles from "./FabricPanel.module.scss";
 
-const CLOTH_NAME: Record<ClothKind | "none", MessageKey> = {
-  none: "fabric.cloth.none",
+type Axis = "cloth" | "wear" | "wrinkle";
+const CLOTH_NAME: Record<ClothKind, MessageKey> = {
   ripstop: "fabric.cloth.ripstop",
   twill: "fabric.cloth.twill",
   hbt: "fabric.cloth.hbt",
@@ -29,23 +30,44 @@ const CLOTH_NAME: Record<ClothKind | "none", MessageKey> = {
   knit: "fabric.cloth.knit",
   quilt: "fabric.cloth.quilt",
 };
-
-const WEAR_NAME: Record<WearKind | "none", MessageKey> = {
-  none: "fabric.wear.none",
+const WEAR_NAME: Record<WearKind, MessageKey> = {
   washed: "fabric.wear.washed",
   worn: "fabric.wear.worn",
   mud: "fabric.wear.mud",
   rain: "fabric.wear.rain",
   snow: "fabric.wear.snow",
 };
+const WRINKLE_NAME: Record<WrinkleKind, MessageKey> = {
+  fold: "fabric.wrinkle.fold",
+  crumple: "fabric.wrinkle.crumple",
+};
+/** 種類で選ぶ項目。names の添字が URL の番号 (0 = なし) */
+const AXES: { axis: Axis; label: MessageKey; names: MessageKey[] }[] = [
+  {
+    axis: "cloth",
+    label: "fabric.cloth",
+    names: ["fabric.none", ...CLOTHS.map((k) => CLOTH_NAME[k])],
+  },
+  {
+    axis: "wear",
+    label: "fabric.wear",
+    names: ["fabric.none", ...WEARS.map((k) => WEAR_NAME[k])],
+  },
+  {
+    axis: "wrinkle",
+    label: "fabric.wrinkle",
+    names: ["fabric.none", ...WRINKLES.map((k) => WRINKLE_NAME[k])],
+  },
+];
 
-type Slider = Exclude<keyof FabricSettings, "cloth" | "wear">;
+type Slider = Exclude<keyof FabricSettings, Axis>;
 const SLIDERS: Record<Slider, { label: MessageKey; note: MessageKey }> = {
   relief: { label: "fabric.relief", note: "fabric.reliefNote" },
   ripstop: { label: "fabric.ripstop", note: "fabric.ripstopNote" },
   grid: { label: "fabric.grid", note: "fabric.gridNote" },
   weave: { label: "fabric.weave", note: "fabric.weaveNote" },
   worn: { label: "fabric.worn", note: "fabric.wornNote" },
+  depth: { label: "fabric.depth", note: "fabric.depthNote" },
   fade: { label: "fabric.fade", note: "fabric.fadeNote" },
   soil: { label: "fabric.soil", note: "fabric.soilNote" },
 };
@@ -53,13 +75,17 @@ const SLIDERS: Record<Slider, { label: MessageKey; note: MessageKey }> = {
 /** これより薄く写るときに案内を出す (clothVisibility / weaveVisibility / gridVisibility の値) */
 const VISIBLE = { relief: 0.5, weave: 0.5, ripstop: 0.35 };
 
-/** 見本 1 枚の画素数と、写す布の大きさ (mm)。キルティングは縫い目が入る大きさにする */
+/** 見本 1 枚の画素数と、写す布の大きさ (mm)。縫い目や折り目が入る大きさにする */
 const SAMPLE_PX = 128;
-const sampleMm = (id: number) => (clothOf(id) === "quilt" ? { w: 100, h: 75 } : { w: 20, h: 20 });
+const SAMPLE_MM = { cloth: 20, wear: 60, wrinkle: 150 };
+const sampleTile = (axis: Axis, id: number) =>
+  axis === "cloth" && clothOf(id) === "quilt"
+    ? { w: 100, h: 75 }
+    : { w: SAMPLE_MM[axis], h: SAMPLE_MM[axis] };
 const SAMPLE_GREY = 128;
 
 /** 種類の見本。UI は無彩色なので、灰色の布に重ねて明るさだけを見せる */
-function Sample({ axis, id }: { axis: "cloth" | "wear"; id: number }) {
+function Sample({ axis, id }: { axis: Axis; id: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const ctx = ref.current?.getContext("2d");
@@ -67,7 +93,7 @@ function Sample({ axis, id }: { axis: "cloth" | "wear"; id: number }) {
     const px = new Uint8ClampedArray(SAMPLE_PX * SAMPLE_PX * 4).fill(SAMPLE_GREY);
     for (let i = 3; i < px.length; i += 4) px[i] = 255;
     const settings = { ...FABRIC_OFF, [axis]: id };
-    const tile = axis === "cloth" ? sampleMm(id) : { w: 60, h: 60 };
+    const tile = sampleTile(axis, id);
     fabricPainter(SAMPLE_PX, SAMPLE_PX, { settings, seed: 1, tile })(px);
     for (let i = 0; i < px.length; i += 4) {
       px.fill(0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2], i, i + 3);
@@ -109,10 +135,11 @@ export function FabricPanel({ state, shownEdge, onChange }: Props) {
         {t(visibility(key, out) < VISIBLE[key] ? "fabric.fineLost" : "fabric.fineExport")}
       </p>
     );
-  const choose = (cloth: number) => {
+  const choose = (axis: Axis, id: number) => {
     // 生地には格子や織り目が含まれるので、重ねていた分は外す
-    onChange({ fabric: { ...fabric, cloth, ...(cloth > 0 && { ripstop: 0, weave: 0 }) } });
-    if (cloth > 0) setShowOverlay(false);
+    const replaced = axis === "cloth" && id > 0;
+    onChange({ fabric: { ...fabric, [axis]: id, ...(replaced && { ripstop: 0, weave: 0 }) } });
+    if (replaced) setShowOverlay(false);
   };
   const sliders: Slider[] = [
     ...(kind ? (["relief"] as const) : []),
@@ -120,6 +147,7 @@ export function FabricPanel({ state, shownEdge, onChange }: Props) {
     ...(showOverlay || kind === "ripstop" ? (["grid"] as const) : []),
     ...(showOverlay ? (["weave"] as const) : []),
     ...(fabric.wear > 0 ? (["worn"] as const) : []),
+    ...(fabric.wrinkle > 0 ? (["depth"] as const) : []),
     "fade",
     "soil",
   ];
@@ -136,36 +164,27 @@ export function FabricPanel({ state, shownEdge, onChange }: Props) {
           {t("fabric.reset")}
         </button>
       </div>
-      <fieldset className={styles.cloths}>
-        <legend>{t("fabric.cloth")}</legend>
-        {[0, ...CLOTHS.map((_, i) => i + 1)].map((id) => (
-          <button
-            key={id}
-            type="button"
-            className={styles.cloth}
-            aria-pressed={fabric.cloth === id}
-            onClick={() => choose(id)}
-          >
-            <Sample axis="cloth" id={id} />
-            {t(CLOTH_NAME[clothOf(id) ?? "none"])}
-          </button>
+      <div className={styles.kinds}>
+        {AXES.map(({ axis, label, names }) => (
+          <fieldset key={axis} className={styles.axis}>
+            <legend>{t(label)}</legend>
+            <div>
+              {names.map((name, id) => (
+                <button
+                  key={name}
+                  type="button"
+                  className={styles.kind}
+                  aria-pressed={fabric[axis] === id}
+                  onClick={() => choose(axis, id)}
+                >
+                  <Sample axis={axis} id={id} />
+                  {t(name)}
+                </button>
+              ))}
+            </div>
+          </fieldset>
         ))}
-      </fieldset>
-      <fieldset className={styles.cloths}>
-        <legend>{t("fabric.wear")}</legend>
-        {[0, ...WEARS.map((_, i) => i + 1)].map((id) => (
-          <button
-            key={id}
-            type="button"
-            className={styles.cloth}
-            aria-pressed={fabric.wear === id}
-            onClick={() => onChange({ fabric: { ...fabric, wear: id } })}
-          >
-            <Sample axis="wear" id={id} />
-            {t(WEAR_NAME[WEARS[id - 1] ?? "none"])}
-          </button>
-        ))}
-      </fieldset>
+      </div>
       <div className={styles.effects}>
         {sliders.map((key) => {
           const limits = key === "grid" ? FABRIC_LIMITS.grid : FABRIC_LIMITS.strength;

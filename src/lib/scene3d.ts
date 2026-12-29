@@ -230,6 +230,7 @@ export class Scene3D {
   private cloth: Cloth3D | null = null;
   private clothTexture: { key: string; map: Texture } | null = null;
   private crumpleAmount = { value: 0.4 };
+  private crumple = 1;
   private crumpleMap: { value: Texture };
   private envs = new Map<Stage3D, WebGLRenderTarget>();
   private outdoors = new Map<Stage3D, Promise<Outdoor>>();
@@ -824,6 +825,17 @@ normal = normalize(tbn * mapN);
     this.invalidate();
   }
 
+  /** しわを選んだときの、折れじわの強さの倍率 (1 = 標準の布) */
+  setCrumple(k: number) {
+    this.crumple = k;
+    this.applyCrumple();
+    this.invalidate();
+  }
+
+  private applyCrumple() {
+    if (this.model) this.crumpleAmount.value = SPEC[this.model].crumple * this.crumple;
+  }
+
   private applyCloth() {
     const camo = this.mats.camo as MeshPhysicalMaterial;
     const c = this.cloth;
@@ -883,7 +895,7 @@ normal = normalize(tbn * mapN);
 
     const spec = SPEC[model];
     this.applyCloth();
-    this.crumpleAmount.value = spec.crumple;
+    this.applyCrumple();
 
     const box = new Box3().setFromObject(obj);
     const size = box.getSize(new Vector3());

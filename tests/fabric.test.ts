@@ -12,6 +12,7 @@ import {
   weaveVisibility,
 } from "../src/lib/fabric";
 import { DEFAULT_STATE, parseState, serializeState } from "../src/lib/state";
+import { WEARS } from "../src/lib/wear";
 
 const GREY = [120, 110, 90];
 const flat = (w: number, h: number) => {
@@ -39,6 +40,7 @@ const EFFECTS: [string, FabricSettings][] = [
   ["汚し", only({ soil: 100 })],
   ["全部", { ...FABRIC_OFF, ripstop: 60, grid: 9, weave: 60, fade: 60, soil: 60 }],
   ...CLOTHS.map((kind, i): [string, FabricSettings] => [`生地 ${kind}`, only({ cloth: i + 1 })]),
+  ...WEARS.map((kind, i): [string, FabricSettings] => [`使い込み ${kind}`, only({ wear: i + 1 })]),
 ];
 
 describe("布の質感", () => {
@@ -216,6 +218,10 @@ describe("生地", () => {
     }
   });
 
+  it("使い込み 0% なら種類を選んでいても 1 画素も変えない", () => {
+    expect(paint(256, 200, only({ wear: 3, worn: 0 }))).toEqual(flat(256, 200));
+  });
+
   it("リップストップの法線マップには格子が整数本入る", () => {
     for (const grid of [3, 7, 20]) expect(clothMapMm("ripstop", grid).w % grid).toBe(0);
   });
@@ -227,7 +233,10 @@ describe("布の質感の URL", () => {
     expect(serializeState(s)).toBe(`?s=${s.seed}&fx=c1d80g8f20`);
     expect(parseState(serializeState(s))).toEqual(s);
     expect(serializeFabric(only({ cloth: 4, grid: 9 }))).toBe("c4");
-    expect(serializeFabric(only({ relief: 80, fade: 5 }))).toBe("f5");
+    expect(serializeFabric(only({ relief: 80, worn: 20, fade: 5 }))).toBe("f5");
+    expect(serializeFabric(only({ wear: 3, worn: 100 }))).toBe("u3v100");
+    expect(parseFabric("u3v100")).toEqual(only({ wear: 3, worn: 100 }));
+    expect(parseFabric("u99")).toEqual(FABRIC_OFF);
     // まだ無い番号は「なし」にする (別の生地に化けさせない)
     for (const v of ["c99", "c-1", "c1.5"]) expect(parseFabric(v).cloth, v).toBe(0);
   });

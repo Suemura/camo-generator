@@ -101,16 +101,14 @@ export async function exportRaster(
   onProgress?: Progress,
 ): Promise<Blob> {
   const canvas = document.createElement("canvas");
-  if (fabric && fabricActive(fabric.settings)) {
-    const { w, h, index } = res;
-    const paint = fabricPainter(w, h, fabric);
-    const band = (y: number, n: number) => {
-      const rgba = toRGBA({ w, h: n, index: index.subarray(y * w, (y + n) * w) }, palette);
-      paint(rgba, y);
-      return rgba;
-    };
-    await drawBands(w, h, canvas, band, onProgress);
-  } else drawToCanvas(res, palette, canvas);
+  const { w, h, index } = res;
+  const paint = fabric && fabricActive(fabric.settings) ? fabricPainter(w, h, fabric) : null;
+  const band = (y: number, n: number) => {
+    const rgba = toRGBA({ w, h: n, index: index.subarray(y * w, (y + n) * w) }, palette);
+    paint?.(rgba, y);
+    return rgba;
+  };
+  await drawBands(w, h, canvas, band, onProgress);
   if (format === "png") return canvasToPng(canvas, dpi);
   if (format === "jpg") return canvasToBlob(canvas, "image/jpeg", 0.92);
   return canvasToBlob(canvas, "image/webp", 0.92);

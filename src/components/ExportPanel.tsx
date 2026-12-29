@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { PRESET_META } from "@/data/presets-meta";
 import { useI18n } from "@/i18n";
 import { clothOf, clothVisibility } from "@/lib/cloth";
@@ -26,6 +26,7 @@ const AXES = [
   { key: "normal-gl", label: "OpenGL" },
   { key: "normal-dx", label: "DirectX" },
 ] as const;
+export type NormalAxis = (typeof AXES)[number]["key"];
 /** 生地の凹凸がこれより薄くしか写らないときに案内を出す (clothVisibility の値) */
 const VISIBLE = 0.5;
 
@@ -41,6 +42,9 @@ interface Props {
   onLock: (on: boolean) => void;
   onChange: (patch: Partial<AppState>) => void;
   onExport: (format: Format) => void;
+  /** ノーマルマップの向き。パネルを閉じても保つため呼び出し側が持つ */
+  axis: NormalAxis;
+  onAxis: (axis: NormalAxis) => void;
   onExportMaterial: (material: Material) => void;
   /** 生地を選ぶ画面を開く */
   onChooseCloth: () => void;
@@ -51,13 +55,12 @@ interface Props {
 
 export function ExportPanel(props: Props) {
   const { state, sample, lock, onLock, onChange, onExport, onCopyLink, onShare, busy } = props;
-  const { onExportMaterial, onChooseCloth } = props;
+  const { axis, onAxis, onExportMaterial, onChooseCloth } = props;
   const { t, pick } = useI18n();
   const out = outputPx(state);
   const svgOk = PRESET_META[state.preset].svg;
   const ratio = state.w / state.h;
 
-  const [axis, setAxis] = useState<(typeof AXES)[number]["key"]>("normal-gl");
   const surface = hasSurface(state.fabric);
   const kind = clothOf(state.fabric.cloth);
   const tile = tileSizeMm(state);
@@ -269,7 +272,7 @@ export function ExportPanel(props: Props) {
                   key={a.key}
                   type="button"
                   aria-pressed={axis === a.key}
-                  onClick={() => setAxis(a.key)}
+                  onClick={() => onAxis(a.key)}
                 >
                   {a.label}
                 </button>

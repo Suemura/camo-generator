@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ColorPanel } from "@/components/ColorPanel";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { ExportPanel, type Material } from "@/components/ExportPanel";
+import { ExportPanel, type Material, type NormalAxis } from "@/components/ExportPanel";
 import { ExtractDialog } from "@/components/ExtractDialog";
 import { FabricPanel } from "@/components/FabricPanel";
 import { Icon } from "@/components/Icon";
@@ -166,6 +166,7 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
   const [panel, setPanel] = useState<Panel | null>(null);
   const [picked, setPicked] = useState(0);
   const [lockRatio, setLockRatio] = useState(true);
+  const [normalAxis, setNormalAxis] = useState<NormalAxis>("normal-gl");
   const [extractOpen, setExtractOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [busyProgress, setBusyProgress] = useState<number | null>(null);
@@ -470,6 +471,8 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
               sample={<Sample state={state} res={res} />}
               onChange={update}
               onExport={onExport}
+              axis={normalAxis}
+              onAxis={setNormalAxis}
               onExportMaterial={onExportMaterial}
               onChooseCloth={() => setPanel("fabric")}
               onCopyLink={onCopyLink}

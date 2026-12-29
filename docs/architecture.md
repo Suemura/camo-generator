@@ -21,6 +21,8 @@
 - `src/lib/fabric.ts` — 布の質感（着色後の RGBA に重ねる純関数）。生成コアとは独立で、`export.ts` の描画関数を通る画面・3D・画像の書き出しすべてに効く（3D の車両は `paintedLayer` で生地・格子・織り目を外す）。仕様は `docs/02-spec.md` §3.9。
 - `src/lib/cloth.ts` — 生地の種類ごとの形（糸の浮き沈み・縫い目の高さの表）。`fabric.ts` の陰影と `scene3d.ts` の法線マップが共に使う。
 - `src/lib/surface-map.ts` — 同じ表から、3D・ゲーム用のノーマルマップとラフネスマップの画素を作る（`export.ts` から呼ばれる）。仕様は `docs/02-spec.md` §3.9。
+- `src/lib/wear.ts` — 使い込み（洗い・擦れ・泥・雨・雪）の色と盛り上がり。`fabric.ts` が 1 行ずつ呼ぶ。大きさは mm で、配置は周期ノイズと升目で決まる。
+- `src/lib/octave.ts` — 端がつながる周期勾配ノイズと、その補助関数。`cloth.ts` / `fabric.ts` / `wear.ts` が共用する。
 - `src/styles/tokens/` がデザイントークン（`.agents/skills/design-system/SKILL.md` 参照）、`src/styles/ui.scss` が共通クラス。コンポーネントの色・余白は `var(--…)` のみ、生値禁止。新しい余白値が要るときは `_semantic.scss` の `$static` に追加してから使う（未定義 var は無効値になり潰れる）
 - `tools/render.mjs` — Node レンダリングハーネス。`tools/image.mjs` — Node の画像読込（sharp を動的 import）と `refs/private/` 探索。`tools/extract-palette.mjs` — パレット実測。`tools/analyze-spots.mjs` — 斑点配置系の色の空間分布の検証（参照との突き合わせ）。`tools/analyze-rain.mjs` — 雨線図案系の縦ダッシュ幾何の検証（参照との突き合わせ）。`tools/gen-src.mjs` — 参照画像からインデックスマップ生成（新プリセット追加時）。`tools/3d/` — 3D プレビューのモデル（`public/3d/*.glb` / `*.glbz`）を生成する Blender 同梱 Python（コマンドは `build.py` の冒頭）と、背景写真を加工する `stages.mjs`。`tools/gen-thumbs.mjs` — 全プリセットのサムネイル JPG 生成（256px）。`tools/check-private-refs.sh` — `refs/private/` 混入検査。`tools/gen-tokens.mjs` — トークン生成。`tools/site-html.ts` — ビルド時に `/`・`/ja`・`/about` の HTML と `sitemap.xml` を作る Vite プラグイン（文言は `src/i18n/pages.ts`）。`tools/gen-site-images.mjs` — 検索結果のアイコンと共有画像（`public/favicon.png` / `og.jpg`）を作る
 - `refs/` — 実物リファレンス画像の置き場（開発時専用、アプリ非同梱）。**画像はライセンスによらずすべて `refs/private/` に置き、リポジトリでは管理しない**。gitignore 対象で **絶対にコミット・push しない**（`.githooks/pre-push` / PreToolUse / CI の 4 層で防ぐ）

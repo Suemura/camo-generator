@@ -1,6 +1,7 @@
 // 生地の種類ごとの形 (糸の浮き沈み・縫い目)。画面と書き出しの陰影 (fabric.ts) と 3D の法線マップが同じ高さから作られる。
 // 1 周期ぶんを mm で定義し、周期の数を画像の大きさに合わせて丸めるので、端は必ずつながる。
 import { hash2 } from "@/core/paint.js";
+import { repeats, smooth } from "./octave";
 
 /** 並び順が URL の番号 (1 から)。共有 URL が変わるので、並べ替えず末尾に足す */
 export const CLOTHS = ["ripstop", "twill", "hbt", "canvas", "cordura", "knit", "quilt"] as const;
@@ -49,11 +50,6 @@ export interface ClothSpec {
 
 const mod = (v: number, n: number) => ((v % n) + n) % n;
 const bump = (t: number) => Math.sqrt(Math.max(0, 1 - t * t));
-const smooth = (lo: number, hi: number, v: number) => {
-  const t = Math.min(1, Math.max(0, (v - lo) / (hi - lo)));
-  return t * t * (3 - 2 * t);
-};
-const repeats = (mm: number, pitch: number) => Math.max(1, Math.round(mm / pitch));
 
 /**
  * 織物。up(i, j) = 経糸 i が緯糸 j の上を通るか。
@@ -280,8 +276,8 @@ const blur = (src: Float32Array, w: number, h: number, x: number, y: number) =>
 
 const unit = (v: [number, number, number]) => v.map((c) => c / Math.hypot(...v));
 /** 左上からの光と、照りの出る向き */
-const LIGHT = unit([-0.55, -0.65, 0.75]);
-const HALF = unit([-0.35, -0.42, 1]);
+export const LIGHT = unit([-0.55, -0.65, 0.75]);
+export const HALF = unit([-0.35, -0.42, 1]);
 
 export interface ShadedLayer {
   /** 標本数と、画像に入る周期の数 */

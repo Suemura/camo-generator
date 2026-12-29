@@ -168,6 +168,19 @@ export const en: Record<MessageKey, string> = {
   "export.format": "Save as",
   "export.outputPx": "Exports at {w}×{h} px. PNG files open at real size.",
 
+  "export.maps": "Textures for 3D and games",
+  "export.map.color": "Pattern",
+  "export.map.normal": "Normal map",
+  "export.map.roughness": "Roughness map",
+  "export.normalAxis": "Normal map direction",
+  "export.mapsHint":
+    "All three are PNGs of the same size with matching threads. The pattern has no cloth shading. One image covers {w} × {h} mm of fabric.",
+  "export.normalAxisHint": "Choose OpenGL for Blender and Unity, DirectX for Unreal Engine.",
+  "export.mapsNeedCloth": "Choose a cloth and its depth to save these.",
+  "export.mapsChooseCloth": "Choose a cloth",
+  "export.mapsFine":
+    "The cloth is too fine to show in the maps at this size. Increase the pixel size or DPI.",
+
   "share.title": "Share",
   "share.share": "Share image",
   "share.hint": "Opening the link recreates the same pattern and colors.",

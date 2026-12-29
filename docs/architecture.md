@@ -20,6 +20,7 @@
 - `src/workers/generate.worker.ts` — 生成を UI スレッドから分離する Worker。`src/lib/generate.ts` が起動・要求 ID・進捗・取り消し・結果の受け渡しを管理し、Worker が利用できない場合のフォールバックも提供する。フォールバックだけが生成コアと AOR 図案を動的 import する（静的 import に戻すと初期 JS に入る。`tests/initial-bundle.test.ts` が検出）。プレビューと書き出しは別の Worker で並行し、計算中の取り消しは Worker の入れ替えで行い（生成は同期処理で中断の合図を受け取れない）、動いている Worker は替わりの読み込みが済むまで止めない（オフラインやデプロイ後の古いタブでは取り直せない）
 - `src/lib/fabric.ts` — 布の質感（着色後の RGBA に重ねる純関数）。生成コアとは独立で、`export.ts` の描画関数を通る画面・3D・画像の書き出しすべてに効く（3D の車両は `paintedLayer` で生地・格子・織り目を外す）。仕様は `docs/02-spec.md` §3.9。
 - `src/lib/cloth.ts` — 生地の種類ごとの形（糸の浮き沈み・縫い目の高さの表）。`fabric.ts` の陰影と `scene3d.ts` の法線マップが共に使う。
+- `src/lib/surface-map.ts` — 同じ表から、3D・ゲーム用のノーマルマップとラフネスマップの画素を作る（`export.ts` から呼ばれる）。仕様は `docs/02-spec.md` §3.9。
 - `src/lib/wear.ts` — 使い込み（洗い・擦れ・泥・雨・雪）の色と盛り上がり。`fabric.ts` が 1 行ずつ呼ぶ。大きさは mm で、配置は周期ノイズと升目で決まる。
 - `src/lib/octave.ts` — 端がつながる周期勾配ノイズと、その補助関数。`cloth.ts` / `fabric.ts` / `wear.ts` が共用する。
 - `src/styles/tokens/` がデザイントークン（`.agents/skills/design-system/SKILL.md` 参照）、`src/styles/ui.scss` が共通クラス。コンポーネントの色・余白は `var(--…)` のみ、生値禁止。新しい余白値が要るときは `_semantic.scss` の `$static` に追加してから使う（未定義 var は無効値になり潰れる）

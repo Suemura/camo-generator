@@ -8,6 +8,17 @@ export const CLOTHS = ["ripstop", "twill", "hbt", "canvas", "cordura", "knit", "
 export type ClothKind = (typeof CLOTHS)[number];
 export const clothOf = (id: number): ClothKind | null => CLOTHS[id - 1] ?? null;
 
+/** 光を散らす粗さ (0 = 鏡、1 = つや消し)。ナイロンは糸の表面が照り、綿は毛羽で散る。3D とラフネスマップが使う */
+export const CLOTH_ROUGHNESS: Record<ClothKind, number> = {
+  ripstop: 0.85,
+  twill: 0.97,
+  hbt: 0.97,
+  canvas: 0.97,
+  cordura: 0.62,
+  knit: 1,
+  quilt: 0.6,
+};
+
 type Size = { w: number; h: number };
 /** 位置 (mm) → 高さ (mm)、経糸が上に出ているか (1 / 0)、染まり方の違い (地の色に足す割合) */
 type Relief = (x: number, y: number) => readonly [number, number, number?];
@@ -292,6 +303,30 @@ export function clothVisibility(kind: ClothKind, size: Size, tile: Size, grid: n
   return fade(clothSpec(kind, tile, grid).layers[0], pixelMm(size, tile));
 }
 
+/** 1 周期ぶんの高さの標本。around は周り 1.7mm の平均の高さ */
+function sampleLayer(l: ClothLayer, px: Size) {
+  // 大きく引き伸ばす書き出しでは、標本の角が見えないよう細かくする
+  const res = Math.min(Math.max(l.res * 1.5, 8), Math.max(l.res, 1.5 / Math.min(px.w, px.h)));
+  const w = Math.max(16, Math.round(l.period.w * res));
+  const h = Math.max(16, Math.round(l.period.h * res));
+  const height = new Float32Array(w * h);
+  const over = new Float32Array(w * h);
+  const dye = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const r = l.relief(((x + 0.5) / w) * l.period.w, ((y + 0.5) / h) * l.period.h);
+      height[y * w + x] = r[0];
+      over[y * w + x] = r[1];
+      dye[y * w + x] = r[2] ?? 0;
+    }
+  }
+  const around = blur(height, w, h, 1.7 * res, 1.7 * res);
+  const step = Math.max(1, Math.round(l.step * res));
+  // 画素 1 つぶんの広さを標本数で表したもの。この幅で平均すると縮小しても粒が立たない
+  const foot = { w: (px.w * w) / l.period.w, h: (px.h * h) / l.period.h };
+  return { res, w, h, height, over, dye, around, step, foot };
+}
+
 /** 1 周期ぶんの陰影の表。画素の広さで平均してから引くので、縮小しても粒が立たない */
 export function shadeLayers(spec: ClothSpec, size: Size, tile: Size): ShadedLayer[] {
   const px = pixelMm(size, tile);
@@ -299,23 +334,7 @@ export function shadeLayers(spec: ClothSpec, size: Size, tile: Size): ShadedLaye
   for (const l of spec.layers) {
     const visible = fade(l, px);
     if (visible === 0) continue;
-    // 大きく引き伸ばす書き出しでは、標本の角が見えないよう細かくする
-    const res = Math.min(Math.max(l.res * 1.5, 8), Math.max(l.res, 1.5 / Math.min(px.w, px.h)));
-    const w = Math.max(16, Math.round(l.period.w * res));
-    const h = Math.max(16, Math.round(l.period.h * res));
-    const height = new Float32Array(w * h);
-    const over = new Float32Array(w * h);
-    const dye = new Float32Array(w * h);
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const r = l.relief(((x + 0.5) / w) * l.period.w, ((y + 0.5) / h) * l.period.h);
-        height[y * w + x] = r[0];
-        over[y * w + x] = r[1];
-        dye[y * w + x] = r[2] ?? 0;
-      }
-    }
-    const around = blur(height, w, h, 1.7 * res, 1.7 * res);
-    const d = Math.max(1, Math.round(l.step * res));
+    const { res, w, h, height, over, dye, around, step: d, foot } = sampleLayer(l, px);
     const k = (spec.relief * res) / (2 * d);
     const shade = new Float32Array(w * h);
     const gloss = new Float32Array(w * h);
@@ -342,7 +361,6 @@ export function shadeLayers(spec: ClothSpec, size: Size, tile: Size): ShadedLaye
       shade[o] = (shade[o] - meanS) * visible;
       gloss[o] = (gloss[o] - meanG) * visible * spec.gloss * 204;
     }
-    const [bx, by] = [(px.w * w) / l.period.w, (px.h * h) / l.period.h];
     out.push({
       w,
       h,
@@ -352,9 +370,58 @@ export function shadeLayers(spec: ClothSpec, size: Size, tile: Size): ShadedLaye
         h: Math.round(l.period.h / spec.yarn),
       },
       visible,
-      shade: blur(shade, w, h, bx, by),
-      gloss: blur(gloss, w, h, bx, by),
-      over: blur(over, w, h, bx, by),
+      shade: blur(shade, w, h, foot.w, foot.h),
+      gloss: blur(gloss, w, h, foot.w, foot.h),
+      over: blur(over, w, h, foot.w, foot.h),
+    });
+  }
+  return out;
+}
+
+export interface ReliefLayer {
+  /** 標本数と、画像に入る周期の数 */
+  w: number;
+  h: number;
+  count: Size;
+  /** 右と下へ進んだときの高さの傾き (mm / mm) */
+  slopeX: Float32Array;
+  slopeY: Float32Array;
+  /** 周りより何 mm 高いか */
+  open: Float32Array;
+}
+
+/** 1 周期ぶんの凹凸の表。陰影 (shadeLayers) と同じ高さを、光を当てずに傾きのまま返す */
+export function reliefLayers(spec: ClothSpec, size: Size, tile: Size): ReliefLayer[] {
+  const px = pixelMm(size, tile);
+  const out: ReliefLayer[] = [];
+  for (const l of spec.layers) {
+    const visible = fade(l, px);
+    if (visible === 0) continue;
+    const { w, h, height, around, step: d, foot } = sampleLayer(l, px);
+    // 周期の数を丸めた分だけ、画像の中の 1 周期は定義より伸び縮みしている
+    const kx = (visible * w * l.count.w) / (2 * d * tile.w);
+    const ky = (visible * h * l.count.h) / (2 * d * tile.h);
+    const slopeX = new Float32Array(w * h);
+    const slopeY = new Float32Array(w * h);
+    const open = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const up = mod(y - d, h) * w;
+      const down = mod(y + d, h) * w;
+      for (let x = 0; x < w; x++) {
+        const o = y * w + x;
+        slopeX[o] = (height[y * w + mod(x + d, w)] - height[y * w + mod(x - d, w)]) * kx;
+        slopeY[o] = (height[down + x] - height[up + x]) * ky;
+        open[o] = (height[o] - around[o]) * visible;
+      }
+    }
+    const average = (v: Float32Array) => blur(v, w, h, foot.w, foot.h);
+    out.push({
+      w,
+      h,
+      count: l.count,
+      slopeX: average(slopeX),
+      slopeY: average(slopeY),
+      open: average(open),
     });
   }
   return out;

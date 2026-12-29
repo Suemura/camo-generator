@@ -1,38 +1,47 @@
-// 上から 布 / 開いているパネル / 耳の刷り文字 / 帯。布は残りの高さを全部使う
+// 上から 布 / 耳の刷り文字 / 帯。布は残りの高さを全部使う。開いたパネルは、広い画面では布の右、狭い画面では布の下に置く
 .layout { display: flex; flex-direction: column; height: 100dvh; min-height: 600px; }
-.cloth { position: relative; flex: 1 1 0; min-height: 200px; }
-.panel { flex: 0 1 auto; min-height: 0; padding: var(--space-2) var(--space-4) var(--space-3); overflow-y: auto; background: var(--color-bg); border-bottom: var(--border-rule);
+// 布の幅はパネルの開閉で変わる。上の操作 (TopBar など) は窓ではなく、この幅に合わせて折り返す
+.cloth { position: relative; flex: 1 1 0; min-height: 200px; container-type: inline-size; }
+// パネルの中身も、窓ではなくパネルの幅に合わせて並べ方を変える
+.panel { container-type: inline-size; flex: 0 1 auto; min-height: 0; padding: var(--space-2) var(--space-4) var(--space-3); overflow-y: auto; background: var(--color-bg); border-bottom: var(--border-rule);
   &:focus-visible { box-shadow: none; } }
-// 広い画面では、開いたボタンがそのまま「閉じる」になるので見出しの行は要らない
-.panelHead { display: none; align-items: center; justify-content: space-between; margin-bottom: var(--space-1);
+.panelHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-1);
   h2 { font-size: var(--text-xl); font-weight: 900; } }
 .band { flex: none; }
 // 全画面モードの切替。3D では下端の操作 (Preview3D の .controls) の右に並べる
 .expand { position: absolute; z-index: 2; right: var(--space-4); bottom: var(--space-2); display: grid; place-items: center; width: var(--touch-target); height: var(--touch-target); padding: 0; border: 0; background: var(--color-bg); color: var(--color-fg); cursor: pointer;
   &:hover { background: var(--color-bg-hover); }
   &:focus-visible { box-shadow: var(--focus-ring-inset); } }
+@container (max-width: 699px) {
+  // 下端は 3D の操作で埋まるので、その上に置く
+  .expand { right: var(--space-2); bottom: var(--space-1);
+    &[data-3d] { bottom: calc(var(--touch-target) + var(--space-1) * 2); } }
+}
 [data-controls] { transition: opacity 160ms linear; }
 // 操作が止まったら布だけを見せる。支援技術からは操作できるよう、透明にするだけで消さない
 .cloth[data-idle] { cursor: none;
   canvas { cursor: none; }
   [data-controls] { opacity: 0;
     &, * { pointer-events: none; } } }
-// 低い画面で背の高いパネルを開いたら、潰さずにページを縦へ伸ばす
-.layout[data-panel="color"] { min-height: 800px; }
 
-@media (max-width: 1279px) {
-  .layout { min-height: 680px; }
-  .layout[data-panel="color"], .layout[data-panel="export"] { min-height: 920px; }
+@media (max-width: 1279px) { .layout { min-height: 680px; } }
+// 布の高さを保ったまま、設定を変えた結果を横で見られるようにする
+@media (min-width: 900px) {
+  .layout[data-panel] { display: grid; grid-template: minmax(200px, 1fr) / minmax(0, 1fr) clamp(380px, 28vw, 440px); grid-auto-rows: auto;
+    > * { grid-column: 1 / -1; }
+    > .cloth { grid-column: 1; }
+    > .panel { grid-column: 2; padding-inline: var(--space-3); border-left: var(--border-rule); } }
+}
+@media (max-width: 899px) {
+  .panel { max-height: 40dvh; }
+  // 低い画面では、潰さずにページを縦へ伸ばす
+  .layout[data-panel] { min-height: 920px; }
 }
 @media (max-width: 699px) {
   // 狭い画面ではパネルが帯と入れ替わる
-  .panel { max-height: 64dvh; padding: var(--space-1) var(--space-2) var(--space-2); border-bottom: 0; order: 1; }
-  .panelHead { display: flex; }
-  .layout[data-panel] { min-height: 680px; }
+  .panel { max-height: 50dvh; padding: var(--space-1) var(--space-2) var(--space-2); border-bottom: 0; order: 1; }
+  .layout[data-panel] { min-height: 560px; }
   .layout[data-panel] .band { display: none; }
-  // 下端は 3D の操作で埋まるので、その上に置く
-  .expand { right: var(--space-2); bottom: var(--space-1);
-    &[data-3d] { bottom: calc(var(--touch-target) + var(--space-1) * 2); } }
   // パネルを開くと布が低く、上の操作と重なる
   .layout[data-panel] .expand { display: none; }
 }

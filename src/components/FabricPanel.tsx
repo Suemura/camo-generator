@@ -61,15 +61,15 @@ const AXES: { axis: Axis; label: MessageKey; names: MessageKey[] }[] = [
 ];
 
 type Slider = Exclude<keyof FabricSettings, Axis>;
-const SLIDERS: Record<Slider, { label: MessageKey; note: MessageKey }> = {
-  relief: { label: "fabric.relief", note: "fabric.reliefNote" },
-  ripstop: { label: "fabric.ripstop", note: "fabric.ripstopNote" },
-  grid: { label: "fabric.grid", note: "fabric.gridNote" },
-  weave: { label: "fabric.weave", note: "fabric.weaveNote" },
-  worn: { label: "fabric.worn", note: "fabric.wornNote" },
-  depth: { label: "fabric.depth", note: "fabric.depthNote" },
-  fade: { label: "fabric.fade", note: "fabric.fadeNote" },
-  soil: { label: "fabric.soil", note: "fabric.soilNote" },
+const SLIDERS: Record<Slider, MessageKey> = {
+  relief: "fabric.relief",
+  ripstop: "fabric.ripstop",
+  grid: "fabric.grid",
+  weave: "fabric.weave",
+  worn: "fabric.worn",
+  depth: "fabric.depth",
+  fade: "fabric.fade",
+  soil: "fabric.soil",
 };
 
 /** これより薄く写るときに案内を出す (clothVisibility / weaveVisibility / gridVisibility の値) */
@@ -116,6 +116,8 @@ export function FabricPanel({ state, shownEdge, onChange }: Props) {
   const kind = clothOf(fabric.cloth);
   // 生地を選べなかった頃の共有 URL だけが使う設定。0 まで下げた途端につまみが消えないよう、開いている間は残す
   const overlay = fabric.ripstop > 0 || fabric.weave > 0;
+  /** 狭い画面で見せる欄 */
+  const [tab, setTab] = useState<Axis | "stain">("cloth");
   const [showOverlay, setShowOverlay] = useState(overlay);
   if (overlay && !showOverlay) setShowOverlay(true);
 
@@ -141,34 +143,77 @@ export function FabricPanel({ state, shownEdge, onChange }: Props) {
     onChange({ fabric: { ...fabric, [axis]: id, ...(replaced && { ripstop: 0, weave: 0 }) } });
     if (replaced) setShowOverlay(false);
   };
-  const sliders: Slider[] = [
-    ...(kind ? (["relief"] as const) : []),
-    ...(showOverlay ? (["ripstop"] as const) : []),
-    ...(showOverlay || kind === "ripstop" ? (["grid"] as const) : []),
-    ...(showOverlay ? (["weave"] as const) : []),
-    ...(fabric.wear > 0 ? (["worn"] as const) : []),
-    ...(fabric.wrinkle > 0 ? (["depth"] as const) : []),
-    "fade",
-    "soil",
+  // 強さのつまみは、効く種類のすぐ下に置く
+  const groups: {
+    key: Axis | "stain";
+    label: MessageKey;
+    now: string;
+    sliders: readonly Slider[];
+  }[] = [
+    ...AXES.map(({ axis, label, names }) => ({
+      key: axis,
+      label,
+      now: t(names[fabric[axis]]),
+      sliders: {
+        cloth: [
+          ...(kind ? (["relief"] as const) : []),
+          ...(showOverlay ? (["ripstop"] as const) : []),
+          ...(showOverlay || kind === "ripstop" ? (["grid"] as const) : []),
+          ...(showOverlay ? (["weave"] as const) : []),
+        ],
+        wear: fabric.wear > 0 ? (["worn"] as const) : [],
+        wrinkle: fabric.wrinkle > 0 ? (["depth"] as const) : [],
+      }[axis],
+    })),
+    {
+      key: "stain",
+      label: "fabric.stain",
+      now: `${fabric.fade}% / ${fabric.soil}%`,
+      sliders: ["fade", "soil"],
+    },
   ];
+  const slider = (key: Slider) => {
+    const limits = key === "grid" ? FABRIC_LIMITS.grid : FABRIC_LIMITS.strength;
+    return (
+      <div key={key} className={styles.effect}>
+        <label htmlFor={`fabric-${key}`}>{t(SLIDERS[key])}</label>
+        <output htmlFor={`fabric-${key}`}>
+          {fabric[key]}
+          {key === "grid" ? " mm" : "%"}
+        </output>
+        <input
+          id={`fabric-${key}`}
+          className="range"
+          type="range"
+          {...limits}
+          step={key === "grid" ? 1 : 5}
+          // 格子の間隔は、格子を出していないと何も変わらない
+          disabled={key === "grid" && !usesGrid(fabric)}
+          value={fabric[key]}
+          onChange={(e) => onChange({ fabric: { ...fabric, [key]: Number(e.target.value) } })}
+        />
+        {key === "relief" && <p className="hint">{t("fabric.reliefNote")}</p>}
+        {key === "relief" && fineHint("relief", "fabric.fineHint")}
+        {key === "ripstop" && fineHint("ripstop", "fabric.fineGrid")}
+        {key === "weave" && fineHint("weave", "fabric.fineHint")}
+      </div>
+    );
+  };
   return (
     <div className={styles.panel}>
-      <div className={styles.head}>
-        <p className="hint">{t("fabric.hint")}</p>
-        <button
-          type="button"
-          className="btn"
-          disabled={!fabricActive(fabric)}
-          onClick={() => onChange({ fabric: FABRIC_OFF })}
-        >
-          {t("fabric.reset")}
-        </button>
+      <div className={`seg ${styles.tabs}`} role="group" aria-label={t("fabric.title")}>
+        {groups.map(({ key, label, now }) => (
+          <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)}>
+            <span>{t(label)}</span>
+            <small>{now}</small>
+          </button>
+        ))}
       </div>
-      <div className={styles.kinds}>
-        {AXES.map(({ axis, label, names }) => (
-          <fieldset key={axis} className={styles.axis}>
-            <legend>{t(label)}</legend>
-            <div>
+      {groups.map(({ key, label, sliders }) => (
+        <fieldset key={key} className={styles.group} data-shown={tab === key || undefined}>
+          <legend>{t(label)}</legend>
+          {AXES.filter((a) => a.axis === key).map(({ axis, names }) => (
+            <div key={axis} className={styles.kinds}>
               {names.map((name, id) => (
                 <button
                   key={name}
@@ -182,37 +227,20 @@ export function FabricPanel({ state, shownEdge, onChange }: Props) {
                 </button>
               ))}
             </div>
-          </fieldset>
-        ))}
-      </div>
-      <div className={styles.effects}>
-        {sliders.map((key) => {
-          const limits = key === "grid" ? FABRIC_LIMITS.grid : FABRIC_LIMITS.strength;
-          return (
-            <div key={key} className={styles.effect}>
-              <label htmlFor={`fabric-${key}`}>{t(SLIDERS[key].label)}</label>
-              <output htmlFor={`fabric-${key}`}>
-                {fabric[key]}
-                {key === "grid" ? " mm" : "%"}
-              </output>
-              <input
-                id={`fabric-${key}`}
-                className="range"
-                type="range"
-                {...limits}
-                step={key === "grid" ? 1 : 5}
-                // 格子の間隔は、格子を出していないと何も変わらない
-                disabled={key === "grid" && !usesGrid(fabric)}
-                value={fabric[key]}
-                onChange={(e) => onChange({ fabric: { ...fabric, [key]: Number(e.target.value) } })}
-              />
-              <p className="hint">{t(SLIDERS[key].note)}</p>
-              {key === "relief" && fineHint("relief", "fabric.fineHint")}
-              {key === "ripstop" && fineHint("ripstop", "fabric.fineGrid")}
-              {key === "weave" && fineHint("weave", "fabric.fineHint")}
-            </div>
-          );
-        })}
+          ))}
+          {sliders.map(slider)}
+        </fieldset>
+      ))}
+      <div className={styles.foot}>
+        <button
+          type="button"
+          className="btn"
+          disabled={!fabricActive(fabric)}
+          onClick={() => onChange({ fabric: FABRIC_OFF })}
+        >
+          {t("fabric.reset")}
+        </button>
+        <p className="hint">{t("fabric.hint")}</p>
       </div>
     </div>
   );

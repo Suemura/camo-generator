@@ -120,6 +120,9 @@ export const withoutCloth = (l: FabricLayer): FabricLayer => ({
   settings: { ...l.settings, cloth: 0, wrinkle: 0 },
 });
 
+/** 凹凸を別のマップ (surface-map.ts) に任せる素材の絵柄。使い込みは色だけを残す */
+export const flatLayer = (l: FabricLayer): FabricLayer => ({ ...withoutCloth(l), flat: true });
+
 /** 布ではなく塗装に重ねる質感。織りの格子と目は無く、褪色・汚れ・使い込みは拡大した柄の上でも実寸のままにする */
 export const paintedLayer = (l: FabricLayer, scale: number): FabricLayer => ({
   ...l,
@@ -132,6 +135,8 @@ export interface FabricLayer {
   seed: number;
   /** 画像 1 枚の物理サイズ (mm)。px モードでは 3D プレビューと同じ仮定の寸法 */
   tile: { w: number; h: number };
+  /** 使い込みの盛り上がりの陰影と照りを描かない */
+  flat?: boolean;
 }
 
 /** 綾の 1 リピート (経糸 3 本分, mm)。実物の薄手の綾は 1mm 前後だが、画面でも見えるよう厚手の綾の寸法にする */
@@ -504,8 +509,8 @@ export function fabricPainter(w: number, h: number, layer: FabricLayer) {
           G = (G + (wear.color[1] * tone - G) * k) * wet;
           B = (B + (wear.color[2] * tone - B) * k) * wet;
           // 厚く載ったものの下では、布の凹凸は埋もれる
-          shade = shade * wear.keep[x] + wear.shade[x];
-          gloss = gloss * wear.keep[x] + wear.gloss[x];
+          shade = shade * wear.keep[x] + (layer.flat ? 0 : wear.shade[x]);
+          gloss = gloss * wear.keep[x] + (layer.flat ? 0 : wear.gloss[x]);
         }
         // 地の色に比例する陰影だけでは黒い布の糸が見えない。実物は表面の照りで見えるので、
         // 真っ黒に近い色だけ照りを強める (明度 64 で通常に戻る)

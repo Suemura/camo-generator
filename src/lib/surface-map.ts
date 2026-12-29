@@ -1,13 +1,22 @@
-// 生地の凹凸を 3D ソフトやゲームエンジンで使う画像にする (docs/02-spec.md §3.9)。
+// 布の凹凸 (生地・使い込み・しわ) を 3D ソフトやゲームエンジンで使う画像にする (docs/02-spec.md §3.9)。
 // 絵柄に焼き込む陰影 (fabric.ts) と同じ寸法・同じ周期なので、同じ大きさの絵柄と糸の位置が合い、端もつながる。
 import { CLOTH_ROUGHNESS, clothOf, clothSpec, type ReliefLayer, reliefLayers } from "./cloth";
-import { type FabricLayer, type FabricSettings, RELIEF_NORMAL } from "./fabric";
+import {
+  type FabricLayer,
+  type FabricSettings,
+  RELIEF_NORMAL,
+  WORN_NORMAL,
+  WRINKLE_NORMAL,
+} from "./fabric";
+import { WEARS, wearPainter } from "./wear";
+import { WRINKLES, wrinklePainter } from "./wrinkle";
 
 /** normal-gl は緑が上向き (OpenGL 方式)、normal-dx は下向き (DirectX 方式) */
 export type SurfaceMap = "normal-gl" | "normal-dx" | "roughness";
 
 /** 書き出せる凹凸があるか */
-export const hasSurface = (f: FabricSettings) => clothOf(f.cloth) !== null && f.relief > 0;
+export const hasSurface = (f: FabricSettings) =>
+  (f.cloth > 0 && f.relief > 0) || (f.wear > 0 && f.worn > 0) || (f.wrinkle > 0 && f.depth > 0);
 
 /** 糸の山は押されて滑らかに、糸の間は毛羽と影で粗く見える。高さ 1mm あたりの粗さの差と、その上限 */
 const ROUGH_PER_MM = 0.5;
@@ -55,7 +64,16 @@ export function surfacePainter(map: SurfaceMap, w: number, h: number, layer: Fab
   const sources = layers.map((l) => ({ ...l, add: rowReader(l, w, h) }));
   const rough = kind ? CLOTH_ROUGHNESS[kind] : 1;
   const green = map === "normal-dx" ? -1 : 1;
-  // 凹凸の出どころが増えても、1 行ぶんの傾きと高さを足し込めば同じマップに入る
+  const worn = settings.worn / WORN_NORMAL;
+  const wearKind = WEARS[settings.wear - 1];
+  const wear = wearKind && worn > 0 ? wearPainter(wearKind, w, h, layer, worn) : null;
+  const depth = settings.depth / WRINKLE_NORMAL;
+  const wrinkleKind = WRINKLES[settings.wrinkle - 1];
+  const wrinkle =
+    wrinkleKind && depth > 0 && map !== "roughness"
+      ? wrinklePainter(wrinkleKind, w, h, layer, depth)
+      : null;
+  // 高さの和の傾きは傾きの和なので、出どころごとの 1 行を足し込めば 1 枚の布の凹凸になる
   const slopeX = new Float32Array(w);
   const slopeY = new Float32Array(w);
   const open = new Float32Array(w);
@@ -63,12 +81,15 @@ export function surfacePainter(map: SurfaceMap, w: number, h: number, layer: Fab
   return (y0: number, n: number) => {
     const rgba = new Uint8ClampedArray(w * n * 4);
     for (let r = 0, o = 0; r < n; r++) {
+      wear?.at(y0 + r);
       if (map === "roughness") {
         open.fill(0);
         for (const s of sources) s.add(s.open, y0 + r, gain, open);
         for (let x = 0; x < w; x++, o += 4) {
           const d = Math.min(ROUGH_RANGE, Math.max(-ROUGH_RANGE, open[x] * ROUGH_PER_MM));
-          rgba[o] = rgba[o + 1] = rgba[o + 2] = (rough - d) * 255;
+          let v = Math.min(1, rough - d);
+          if (wear) v += (wear.matte[x] - v) * Math.min(1, wear.coat[x]);
+          rgba[o] = rgba[o + 1] = rgba[o + 2] = v * 255;
           rgba[o + 3] = 255;
         }
         continue;
@@ -78,6 +99,20 @@ export function surfacePainter(map: SurfaceMap, w: number, h: number, layer: Fab
       for (const s of sources) {
         s.add(s.slopeX, y0 + r, gain, slopeX);
         s.add(s.slopeY, y0 + r, gain, slopeY);
+      }
+      if (wear) {
+        // 厚く載ったものの下では、布の凹凸は埋もれる
+        for (let x = 0; x < w; x++) {
+          slopeX[x] = slopeX[x] * wear.keep[x] + wear.rise * wear.slopeX[x];
+          slopeY[x] = slopeY[x] * wear.keep[x] + wear.rise * wear.slopeY[x];
+        }
+      }
+      if (wrinkle) {
+        wrinkle.at(y0 + r);
+        for (let x = 0; x < w; x++) {
+          slopeX[x] += depth * wrinkle.slopeX[x];
+          slopeY[x] += depth * wrinkle.slopeY[x];
+        }
       }
       for (let x = 0; x < w; x++, o += 4) {
         const [gx, gy] = [slopeX[x], slopeY[x]];

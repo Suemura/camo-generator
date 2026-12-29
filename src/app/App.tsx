@@ -25,7 +25,7 @@ import {
   type Format,
   gridToSvg,
 } from "@/lib/export";
-import { withoutCloth } from "@/lib/fabric";
+import { flatLayer } from "@/lib/fabric";
 import { generateAsync, PREVIEW_EDGE } from "@/lib/generate";
 import { type Model3D, patternScale, tileSizeMm } from "@/lib/preview3d-math";
 import { generateRequest } from "@/lib/request";
@@ -320,7 +320,7 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
         if (material === "color") {
           const res = await renderFull();
           setBusy(t("app.busy.encoding"));
-          const flat = withoutCloth(fabric);
+          const flat = flatLayer(fabric);
           blob = await exportRaster(res, palette, "png", dpi, flat, setBusyProgress);
         } else {
           // 凹凸は柄に依らないので、柄の生成を待たない
@@ -474,7 +474,7 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
               axis={normalAxis}
               onAxis={setNormalAxis}
               onExportMaterial={onExportMaterial}
-              onChooseCloth={() => setPanel("fabric")}
+              onChooseFabric={() => setPanel("fabric")}
               onCopyLink={onCopyLink}
               onShare={canShareUrl() ? onShare : undefined}
               busy={!!busy}

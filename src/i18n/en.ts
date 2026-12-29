@@ -172,10 +172,10 @@ export const en: Record<MessageKey, string> = {
   "export.map.roughness": "Roughness map",
   "export.normalAxis": "Normal map direction",
   "export.mapsHint":
-    "All three are PNGs of the same size with matching threads. The pattern has no cloth shading. One image covers {w} × {h} mm of fabric.",
+    "All three are PNGs of the same size that line up with each other. The pattern has no relief shading. One image covers {w} × {h} mm of fabric.",
   "export.normalAxisHint": "Choose OpenGL for Blender and Unity, DirectX for Unreal Engine.",
-  "export.mapsNeedCloth": "Choose a cloth and its depth to save these.",
-  "export.mapsChooseCloth": "Choose a cloth",
+  "export.mapsNeedFabric": "Choose a cloth, wear or wrinkles to save these.",
+  "export.mapsChooseFabric": "Choose fabric effects",
   "export.mapsFine":
     "The cloth is too fine to show in the maps at this size. Increase the pixel size or DPI.",
 

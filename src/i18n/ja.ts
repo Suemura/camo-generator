@@ -156,6 +156,19 @@ export const ja = {
   "export.format": "形式を選んで保存",
   "export.outputPx": "{w}×{h} px で書き出します。PNG は実寸で開けます。",
 
+  "export.maps": "3D・ゲーム用の素材",
+  "export.map.color": "絵柄",
+  "export.map.normal": "ノーマルマップ",
+  "export.map.roughness": "ラフネスマップ",
+  "export.normalAxis": "ノーマルマップの向き",
+  "export.mapsHint":
+    "3 枚とも同じ大きさの PNG で、糸の位置が揃います。絵柄には生地の陰影を入れません。1 枚が {w} × {h} mm の布にあたります。",
+  "export.normalAxisHint": "Blender・Unity は OpenGL、Unreal Engine は DirectX を選んでください。",
+  "export.mapsNeedCloth": "生地の種類と凹凸の強さを選ぶと保存できます。",
+  "export.mapsChooseCloth": "生地を選ぶ",
+  "export.mapsFine":
+    "この大きさでは生地の目が細かすぎて、マップにほとんど写りません。画素数か DPI を上げてください。",
+
   "share.title": "共有",
   "share.share": "画像を共有",
   "share.hint": "リンクを開くと、同じ柄と色が再現されます。",

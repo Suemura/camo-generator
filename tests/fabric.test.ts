@@ -228,6 +228,22 @@ describe("生地", () => {
     expect(paint(256, 200, only({ wrinkle: 2, depth: 0 }))).toEqual(flat(256, 200));
   });
 
+  it("畳みじわの折り目と折り目の中間に、段差の線が出ない", () => {
+    const [w, h] = [1000, 400];
+    const a = paint(w, h, only({ wrinkle: 1, depth: 100 }), { w: 200, h: 80 });
+    const mean = Array.from({ length: w }, (_, x) => {
+      let sum = 0;
+      for (let y = 0; y < h; y++) sum += a[(y * w + x) * 4];
+      return sum / h;
+    });
+    // 折り目は 100mm ごとで 0.18 ずれるので、中間は 32mm と 132mm
+    for (const mid of [160, 660]) {
+      for (let x = mid - 4; x < mid + 4; x++) {
+        expect(Math.abs(mean[x + 1] - mean[x]), `x=${x}`).toBeLessThan(2);
+      }
+    }
+  });
+
   it("リップストップの法線マップには格子が整数本入る", () => {
     for (const grid of [3, 7, 20]) expect(clothMapMm("ripstop", grid).w % grid).toBe(0);
   });

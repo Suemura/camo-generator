@@ -42,7 +42,7 @@ interface Props {
   repeat: { x: number; y: number };
   /** 布の質感。柄と同じテクスチャに描き込む */
   fabric: FabricLayer;
-  /** 生地の種類。柄には描かず、立体の凹凸とつやで見せる */
+  /** 生地としわ。柄には描かず、立体の凹凸とつやで見せる */
   cloth: FabricSettings;
   /** 保存画像のファイル名 (拡張子なし) */
   fileName: string;

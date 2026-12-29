@@ -24,7 +24,7 @@ export function wrinklePainter(
   let draw: (v: number, line: Line) => void;
 
   if (kind === "fold") {
-    // 畳みじわ: 縦横の折り目が山と谷を交互に繰り返す。手で畳んだ線なので少し揺れる
+    // 畳みじわ: 縦横の折り目が山と谷を繰り返す (本数が奇数なら端で同じ向きが続く)。手で畳んだ線なので少し揺れる
     const nx = repeats(tile.w, FOLD.pitch);
     const ny = repeats(tile.h, FOLD.pitch);
     const sway = noise(0x2c19, [
@@ -34,12 +34,17 @@ export function wrinklePainter(
     const uneven = noise(0x4d2b, [[60, 0.25]]);
     const soft = creaseField(w, tile, noise, 70, 0x1b47);
     const ridge = (t: number, n: number, pitch: number, off: number) => {
-      const at = Math.round(t);
-      // 間隔が狭い寸法では折り目ごと縮める。隣の折り目との境で段差ができない
+      // 間隔が狭い寸法では、折り目の幅と高さも一緒に縮める
       const k = Math.min(1, pitch / FOLD.pitch);
-      const d = (t - at) * pitch + k * off;
-      const sign = ((at % n) + n) % 2 ? -1 : 1;
-      return sign * k * FOLD.height * Math.exp(-Math.sqrt(d * d + 2) / (k * FOLD.ease));
+      const from = Math.floor(t);
+      let sum = 0;
+      // 両隣の折り目を足す。近い方だけにすると、向きが逆の折り目の中間に段差の線が出る
+      for (let at = from; at <= from + 1; at++) {
+        const d = (t - at) * pitch + k * off;
+        const sign = ((at % n) + n) % 2 ? -1 : 1;
+        sum += sign * Math.exp(-Math.sqrt(d * d + 2) / (k * FOLD.ease));
+      }
+      return k * FOLD.height * sum;
     };
     draw = (v, line) => {
       soft(v, line);

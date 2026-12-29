@@ -22,6 +22,6 @@
     > output { order: 1; text-align: right; }
     > input { grid-column: auto; }
     > p { order: 2; }
-    // 狭い画面では 5 本のつまみを一度に見せる。補足は名前で足りるので省き、写らないときの案内だけ残す
+    // 狭い画面では つまみをなるべく一度に見せる。補足は名前で足りるので省き、写らないときの案内だけ残す
     > p:not([role]) { display: none; } }
 }

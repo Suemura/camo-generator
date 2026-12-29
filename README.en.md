@@ -16,7 +16,7 @@ A web app that generates camouflage patterns from a seed value. Create patterns 
 - **Fabric effects**: Lay a fabric (ripstop, twill, herringbone, canvas, nylon, knit or quilted) with adjustable relief, fading and dirt over the pattern without changing its shape, plus optional wear (washed, worn, mud, rain or snow) with adjustable strength, and optional creases (folds or crumples) with adjustable depth. They appear at the same scale on screen, in 3D and in exported images (not in SVG; the 3D vehicle skips the cloth weave and creases and takes fading, dirt and wear)
 - **Seamless**: Generate tiles that repeat without visible seams, ready for fabric printing or 3D textures
 - **Easy to preview**: View the cloth enlarged to fill the screen, the whole pattern without cropping, repeated tiling with a chosen number of columns and rows, or on a 3D model (fully equipped mannequin, vehicle, backpack, jacket, helmet, cloth or sphere). Full-screen mode hides the controls
-- **Flexible export**: Save as PNG, JPG or WebP, sized in pixels or in physical units (mm / inch) with a DPI setting. Some patterns built on a cell grid, such as the MARPAT-inspired ones, can also be exported as SVG
+- **Flexible export**: Save as PNG, JPG or WebP, sized in pixels or in physical units (mm / inch) with a DPI setting. Some patterns built on a cell grid, such as the MARPAT-inspired ones, can also be exported as SVG. With a fabric selected, you can save the color map, normal map (OpenGL or DirectX) and roughness map as same-size PNGs for 3D and game engines
 - **Private**: Generation, export and palette extraction all run in your browser. Your images are never uploaded
 
 The interface is available in Japanese and English, with light and dark themes.

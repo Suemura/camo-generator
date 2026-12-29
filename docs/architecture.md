@@ -20,6 +20,7 @@
 - `src/workers/generate.worker.ts` — 生成を UI スレッドから分離する Worker。`src/lib/generate.ts` が起動・要求 ID・進捗・取り消し・結果の受け渡しを管理し、Worker が利用できない場合のフォールバックも提供する。フォールバックだけが生成コアと AOR 図案を動的 import する（静的 import に戻すと初期 JS に入る。`tests/initial-bundle.test.ts` が検出）。プレビューと書き出しは別の Worker で並行し、計算中の取り消しは Worker の入れ替えで行い（生成は同期処理で中断の合図を受け取れない）、動いている Worker は替わりの読み込みが済むまで止めない（オフラインやデプロイ後の古いタブでは取り直せない）
 - `src/lib/fabric.ts` — 布の質感（着色後の RGBA に重ねる純関数）。生成コアとは独立で、`export.ts` の描画関数を通る画面・3D・画像の書き出しすべてに効く（3D の車両は `paintedLayer` で生地・格子・織り目・しわを外す）。仕様は `docs/02-spec.md` §3.9。
 - `src/lib/cloth.ts` — 生地の種類ごとの形（糸の浮き沈み・縫い目の高さの表）。`fabric.ts` の陰影と `scene3d.ts` の法線マップが共に使う。
+- `src/lib/surface-map.ts` — 同じ表から、3D・ゲーム用のノーマルマップとラフネスマップの画素を作る（`export.ts` から呼ばれる）。仕様は `docs/02-spec.md` §3.9。
 - `src/lib/wear.ts` — 使い込み（洗い・擦れ・泥・雨・雪）の色と盛り上がり。`fabric.ts` が 1 行ずつ呼ぶ。大きさは mm で、配置は周期ノイズと升目で決まる。
 - `src/lib/wrinkle.ts` — しわ（畳みじわ・もみじわ）の明暗。`fabric.ts` が 1 行ずつ呼ぶ。模様や色は変えない。3D では柄に描かず、`scene3d.ts` が折れじわの法線の強さを深さで変える。
 - `src/lib/relief.ts` — 高さの場から陰影と折れじわを計算する。`wear.ts` と `wrinkle.ts` が共用する。

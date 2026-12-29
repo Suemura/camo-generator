@@ -3,6 +3,7 @@ import type { GenResult } from "@/core/camo.js";
 import { toRGBA } from "@/core/paint.js";
 import { type FabricLayer, fabricActive, fabricPainter } from "./fabric";
 import { withDpi } from "./png";
+import { type SurfaceMap, surfacePainter } from "./surface-map";
 
 export type Format = "png" | "jpg" | "webp" | "svg";
 
@@ -39,28 +40,26 @@ const yieldToUi = () =>
     ch.port2.postMessage(0);
   });
 
-/** 質感つきの大きな画像を帯に分けて描く。画面を止めず、RGBA も全面ぶんは確保しない */
-async function drawFabricBands(
-  res: GenResult,
-  palette: string[],
+type Progress = (fraction: number) => void;
+
+/** 大きな画像を帯に分けて描く。画面を止めず、RGBA も全面ぶんは確保しない。band は y 行目から n 行ぶんの RGBA を返す */
+async function drawBands(
+  w: number,
+  h: number,
   canvas: HTMLCanvasElement,
-  fabric: FabricLayer,
-  onProgress?: (fraction: number) => void,
+  band: (y: number, n: number) => Uint8ClampedArray<ArrayBuffer>,
+  onProgress?: Progress,
 ) {
-  const { w, h, index } = res;
   canvas.width = w;
   canvas.height = h;
   // 書き込みと読み出しだけなので CPU 側の canvas にする
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!ctx) throw new Error("2D context unavailable");
-  const paint = fabricPainter(w, h, fabric);
   const rows = Math.max(1, Math.floor(BAND_PX / w));
   let last = performance.now();
   for (let y = 0; y < h; y += rows) {
     const n = Math.min(rows, h - y);
-    const rgba = toRGBA({ w, h: n, index: index.subarray(y * w, (y + n) * w) }, palette);
-    paint(rgba, y);
-    ctx.putImageData(new ImageData(rgba, w, n), 0, y);
+    ctx.putImageData(new ImageData(band(y, n), w, n), 0, y);
     if (performance.now() - last < SLICE_MS) continue;
     onProgress?.((y + n) / h);
     await yieldToUi();
@@ -74,22 +73,43 @@ function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number)
   });
 }
 
+async function canvasToPng(canvas: HTMLCanvasElement, dpi?: number) {
+  const blob = await canvasToBlob(canvas, "image/png");
+  return dpi ? withDpi(blob, dpi) : blob;
+}
+
+/** 生地の凹凸のマップ。圧縮のむらが凹凸として見えてしまうので、劣化の無い PNG だけにする */
+export async function exportMap(
+  map: SurfaceMap,
+  size: { w: number; h: number },
+  fabric: FabricLayer,
+  dpi?: number,
+  onProgress?: Progress,
+): Promise<Blob> {
+  const canvas = document.createElement("canvas");
+  const paint = surfacePainter(map, size.w, size.h, fabric);
+  await drawBands(size.w, size.h, canvas, paint, onProgress);
+  return canvasToPng(canvas, dpi);
+}
+
 export async function exportRaster(
   res: GenResult,
   palette: string[],
   format: Exclude<Format, "svg">,
   dpi?: number,
   fabric?: FabricLayer,
-  onProgress?: (fraction: number) => void,
+  onProgress?: Progress,
 ): Promise<Blob> {
   const canvas = document.createElement("canvas");
-  if (fabric && fabricActive(fabric.settings)) {
-    await drawFabricBands(res, palette, canvas, fabric, onProgress);
-  } else drawToCanvas(res, palette, canvas);
-  if (format === "png") {
-    const blob = await canvasToBlob(canvas, "image/png");
-    return dpi ? withDpi(blob, dpi) : blob;
-  }
+  const { w, h, index } = res;
+  const paint = fabric && fabricActive(fabric.settings) ? fabricPainter(w, h, fabric) : null;
+  const band = (y: number, n: number) => {
+    const rgba = toRGBA({ w, h: n, index: index.subarray(y * w, (y + n) * w) }, palette);
+    paint?.(rgba, y);
+    return rgba;
+  };
+  await drawBands(w, h, canvas, band, onProgress);
+  if (format === "png") return canvasToPng(canvas, dpi);
   if (format === "jpg") return canvasToBlob(canvas, "image/jpeg", 0.92);
   return canvasToBlob(canvas, "image/webp", 0.92);
 }
@@ -124,6 +144,14 @@ export function downloadBlob(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function exportFilename(preset: string, seed: number, w: number, h: number, ext: Format) {
-  return `camo-${preset}-${seed}-${w}x${h}.${ext}`;
+/** suffix は素材の種類。同じ柄の画像と並んだときに見分けるため、寸法の後ろに付ける */
+export function exportFilename(
+  preset: string,
+  seed: number,
+  w: number,
+  h: number,
+  ext: Format,
+  suffix?: string,
+) {
+  return `camo-${preset}-${seed}-${w}x${h}${suffix ? `-${suffix}` : ""}.${ext}`;
 }

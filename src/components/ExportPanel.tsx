@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
 import { PRESET_META } from "@/data/presets-meta";
 import { useI18n } from "@/i18n";
+import { clothOf, clothVisibility } from "@/lib/cloth";
 import type { Format } from "@/lib/export";
 import { fabricActive } from "@/lib/fabric";
+import { tileSizeMm } from "@/lib/preview3d-math";
 import { type AppState, LIMITS, type Unit } from "@/lib/state";
+import { hasSurface, type SurfaceMap } from "@/lib/surface-map";
 import { fromPx, outputPx, PAPER_PRESETS, PX_PRESETS, toPx } from "@/lib/units";
 import styles from "./ExportPanel.module.scss";
 
@@ -19,6 +22,17 @@ const FORMATS: { key: Format; label: string }[] = [
   { key: "svg", label: "SVG" },
 ];
 
+const AXES = [
+  { key: "normal-gl", label: "OpenGL" },
+  { key: "normal-dx", label: "DirectX" },
+] as const;
+export type NormalAxis = (typeof AXES)[number]["key"];
+/** 生地の凹凸がこれより薄くしか写らないときに案内を出す (clothVisibility の値) */
+const VISIBLE = 0.5;
+
+/** 素材の種類。color は生地の陰影を焼き込まない絵柄 */
+export type Material = "color" | SurfaceMap;
+
 interface Props {
   state: AppState;
   /** 書き出す 1 枚の全体像 */
@@ -28,6 +42,12 @@ interface Props {
   onLock: (on: boolean) => void;
   onChange: (patch: Partial<AppState>) => void;
   onExport: (format: Format) => void;
+  /** ノーマルマップの向き。パネルを閉じても保つため呼び出し側が持つ */
+  axis: NormalAxis;
+  onAxis: (axis: NormalAxis) => void;
+  onExportMaterial: (material: Material) => void;
+  /** 生地を選ぶ画面を開く */
+  onChooseCloth: () => void;
   onCopyLink: () => void;
   onShare?: () => void;
   busy: boolean;
@@ -35,10 +55,20 @@ interface Props {
 
 export function ExportPanel(props: Props) {
   const { state, sample, lock, onLock, onChange, onExport, onCopyLink, onShare, busy } = props;
+  const { axis, onAxis, onExportMaterial, onChooseCloth } = props;
   const { t, pick } = useI18n();
   const out = outputPx(state);
   const svgOk = PRESET_META[state.preset].svg;
   const ratio = state.w / state.h;
+
+  const surface = hasSurface(state.fabric);
+  const kind = clothOf(state.fabric.cloth);
+  const tile = tileSizeMm(state);
+  const materials: { key: Material; label: string }[] = [
+    { key: "color", label: t("export.map.color") },
+    { key: axis, label: t("export.map.normal") },
+    { key: "roughness", label: t("export.map.roughness") },
+  ];
 
   const setW = (w: number) => onChange(lock ? { w, h: round(w / ratio, state.unit) } : { w });
   const setH = (h: number) => onChange(lock ? { h, w: round(h * ratio, state.unit) } : { h });
@@ -230,6 +260,57 @@ export function ExportPanel(props: Props) {
           )}
         </div>
         <p className="hint">{t("share.hint")}</p>
+      </section>
+
+      <section className={styles.maps}>
+        <div className={styles.head}>
+          <h3>{t("export.maps")}</h3>
+          {surface && (
+            <div className="seg" role="group" aria-label={t("export.normalAxis")}>
+              {AXES.map((a) => (
+                <button
+                  key={a.key}
+                  type="button"
+                  aria-pressed={axis === a.key}
+                  onClick={() => onAxis(a.key)}
+                >
+                  {a.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        {surface ? (
+          <>
+            <div className={styles.materials}>
+              {materials.map((m) => (
+                <button
+                  key={m.label}
+                  type="button"
+                  className="btn"
+                  disabled={busy || out.over}
+                  onClick={() => onExportMaterial(m.key)}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+            {kind && clothVisibility(kind, out, tile, state.fabric.grid) < VISIBLE && (
+              <p className="hint warn">{t("export.mapsFine")}</p>
+            )}
+            <p className="hint">
+              {t("export.normalAxisHint")}{" "}
+              {t("export.mapsHint", { w: Math.round(tile.w), h: Math.round(tile.h) })}
+            </p>
+          </>
+        ) : (
+          <p className="hint">
+            {t("export.mapsNeedCloth")}{" "}
+            <button type="button" className="link" onClick={onChooseCloth}>
+              {t("export.mapsChooseCloth")}
+            </button>
+          </p>
+        )}
       </section>
     </div>
   );

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ColorPanel } from "@/components/ColorPanel";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { ExportPanel } from "@/components/ExportPanel";
+import { ExportPanel, type Material, type NormalAxis } from "@/components/ExportPanel";
 import { ExtractDialog } from "@/components/ExtractDialog";
 import { FabricPanel } from "@/components/FabricPanel";
 import { Icon } from "@/components/Icon";
@@ -17,7 +17,15 @@ import { PRESET_META } from "@/data/presets-meta";
 import { I18nProvider, type L10n, type MessageKey, useI18n } from "@/i18n";
 import { ABOUT, HOME, isJaPath } from "@/i18n/pages";
 import { areaShares } from "@/lib/area";
-import { downloadBlob, exportFilename, exportRaster, type Format, gridToSvg } from "@/lib/export";
+import {
+  downloadBlob,
+  exportFilename,
+  exportMap,
+  exportRaster,
+  type Format,
+  gridToSvg,
+} from "@/lib/export";
+import { withoutCloth } from "@/lib/fabric";
 import { generateAsync, PREVIEW_EDGE } from "@/lib/generate";
 import { type Model3D, patternScale, tileSizeMm } from "@/lib/preview3d-math";
 import { generateRequest } from "@/lib/request";
@@ -158,6 +166,7 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
   const [panel, setPanel] = useState<Panel | null>(null);
   const [picked, setPicked] = useState(0);
   const [lockRatio, setLockRatio] = useState(true);
+  const [normalAxis, setNormalAxis] = useState<NormalAxis>("normal-gl");
   const [extractOpen, setExtractOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [busyProgress, setBusyProgress] = useState<number | null>(null);
@@ -259,11 +268,29 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
     }
   }, [state, t]);
 
-  const onExport = useCallback(
-    async (format: Format) => {
+  /** make は保存したファイルの名前を返す */
+  const runExport = useCallback(
+    async (make: () => Promise<string>) => {
       const from = document.activeElement;
       setFocusBack(null);
       try {
+        const name = await make();
+        toast(t("app.toast.exported", { name }), "success");
+      } catch (e) {
+        if ((e as Error).name === "AbortError") toast(t("app.toast.exportCanceled"));
+        else toast(t("app.toast.exportFailed", { message: (e as Error).message }), "error");
+      } finally {
+        setBusy(null);
+        setBusyProgress(null);
+        if (from instanceof HTMLElement && from !== document.body) setFocusBack(from);
+      }
+    },
+    [toast, t],
+  );
+
+  const onExport = useCallback(
+    (format: Format) =>
+      runExport(async () => {
         const res = await renderFull();
         const name = exportFilename(state.preset, state.seed, res.w, res.h, format);
         if (format === "svg") {
@@ -277,17 +304,33 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
             name,
           );
         }
-        toast(t("app.toast.exported", { name }), "success");
-      } catch (e) {
-        if ((e as Error).name === "AbortError") toast(t("app.toast.exportCanceled"));
-        else toast(t("app.toast.exportFailed", { message: (e as Error).message }), "error");
-      } finally {
-        setBusy(null);
-        setBusyProgress(null);
-        if (from instanceof HTMLElement && from !== document.body) setFocusBack(from);
-      }
-    },
-    [renderFull, state, palette, toast, t],
+        return name;
+      }),
+    [runExport, renderFull, state, palette, t],
+  );
+
+  const onExportMaterial = useCallback(
+    (material: Material) =>
+      runExport(async () => {
+        const { w, h } = outputPx(state);
+        const name = exportFilename(state.preset, state.seed, w, h, "png", material);
+        const dpi = state.unit !== "px" ? state.dpi : undefined;
+        const fabric = { settings: state.fabric, seed: state.seed, tile: tileSizeMm(state) };
+        let blob: Blob;
+        if (material === "color") {
+          const res = await renderFull();
+          setBusy(t("app.busy.encoding"));
+          const flat = withoutCloth(fabric);
+          blob = await exportRaster(res, palette, "png", dpi, flat, setBusyProgress);
+        } else {
+          // 凹凸は柄に依らないので、柄の生成を待たない
+          setBusy(t("app.busy.encoding"));
+          blob = await exportMap(material, { w, h }, fabric, dpi, setBusyProgress);
+        }
+        downloadBlob(blob, name);
+        return name;
+      }),
+    [runExport, renderFull, state, palette, t],
   );
 
   const onCopyLink = useCallback(async () => {
@@ -428,6 +471,10 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
               sample={<Sample state={state} res={res} />}
               onChange={update}
               onExport={onExport}
+              axis={normalAxis}
+              onAxis={setNormalAxis}
+              onExportMaterial={onExportMaterial}
+              onChooseCloth={() => setPanel("fabric")}
               onCopyLink={onCopyLink}
               onShare={canShareUrl() ? onShare : undefined}
               busy={!!busy}

@@ -39,7 +39,7 @@ import {
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { type ClothKind, clothMapMm, clothNormalMap } from "./cloth";
+import { CLOTH_ROUGHNESS, type ClothKind, clothMapMm, clothNormalMap } from "./cloth";
 import {
   crumpleNormalMap,
   FABRIC_TILE_MM,
@@ -181,19 +181,16 @@ export interface Cloth3D {
   relief: number;
 }
 
-/** 生地ごとの光り方。ナイロンは糸の表面が照り、綿は毛羽が斜めの光を拾って白む */
-const CLOTH_LOOK: Record<
-  ClothKind | "none",
-  { roughness: number; sheen: number; specular: number }
-> = {
-  none: { roughness: 1, sheen: 0.35, specular: 0.5 },
-  ripstop: { roughness: 0.85, sheen: 0.25, specular: 0.6 },
-  twill: { roughness: 0.97, sheen: 0.4, specular: 0.5 },
-  hbt: { roughness: 0.97, sheen: 0.4, specular: 0.5 },
-  canvas: { roughness: 0.97, sheen: 0.4, specular: 0.5 },
-  cordura: { roughness: 0.62, sheen: 0.1, specular: 0.9 },
-  knit: { roughness: 1, sheen: 0.5, specular: 0.4 },
-  quilt: { roughness: 0.6, sheen: 0.2, specular: 0.9 },
+/** 生地ごとの照り方 (粗さは CLOTH_ROUGHNESS)。綿は毛羽が斜めの光を拾って白む */
+const CLOTH_LOOK: Record<ClothKind | "none", { sheen: number; specular: number }> = {
+  none: { sheen: 0.35, specular: 0.5 },
+  ripstop: { sheen: 0.25, specular: 0.6 },
+  twill: { sheen: 0.4, specular: 0.5 },
+  hbt: { sheen: 0.4, specular: 0.5 },
+  canvas: { sheen: 0.4, specular: 0.5 },
+  cordura: { sheen: 0.1, specular: 0.9 },
+  knit: { sheen: 0.5, specular: 0.4 },
+  quilt: { sheen: 0.2, specular: 0.9 },
 };
 
 export interface Scene3DOptions {
@@ -847,7 +844,7 @@ normal = normalize(tbn * mapN);
     camo.normalMap = c ? this.clothMap(c, mm) : this.texture(FABRIC.normal, FLAT_NORMAL);
     camo.roughnessMap = c ? null : this.texture(FABRIC.rough, FLAT_ROUGH);
     camo.normalScale.setScalar(c ? c.relief : 0.8);
-    camo.roughness = look.roughness;
+    camo.roughness = c ? CLOTH_ROUGHNESS[c.kind] : 1;
     camo.sheen = look.sheen;
     camo.specularIntensity = look.specular;
     camo.needsUpdate = true;

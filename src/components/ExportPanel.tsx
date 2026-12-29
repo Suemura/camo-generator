@@ -30,7 +30,7 @@ export type NormalAxis = (typeof AXES)[number]["key"];
 /** 生地の凹凸がこれより薄くしか写らないときに案内を出す (clothVisibility の値) */
 const VISIBLE = 0.5;
 
-/** 素材の種類。color は生地の陰影を焼き込まない絵柄 */
+/** 素材の種類。color は布の凹凸の陰影を焼き込まない絵柄 */
 export type Material = "color" | SurfaceMap;
 
 interface Props {
@@ -46,8 +46,8 @@ interface Props {
   axis: NormalAxis;
   onAxis: (axis: NormalAxis) => void;
   onExportMaterial: (material: Material) => void;
-  /** 生地を選ぶ画面を開く */
-  onChooseCloth: () => void;
+  /** 布の質感を選ぶ画面を開く */
+  onChooseFabric: () => void;
   onCopyLink: () => void;
   onShare?: () => void;
   busy: boolean;
@@ -55,7 +55,7 @@ interface Props {
 
 export function ExportPanel(props: Props) {
   const { state, sample, lock, onLock, onChange, onExport, onCopyLink, onShare, busy } = props;
-  const { axis, onAxis, onExportMaterial, onChooseCloth } = props;
+  const { axis, onAxis, onExportMaterial, onChooseFabric } = props;
   const { t, pick } = useI18n();
   const out = outputPx(state);
   const svgOk = PRESET_META[state.preset].svg;
@@ -295,9 +295,11 @@ export function ExportPanel(props: Props) {
                 </button>
               ))}
             </div>
-            {kind && clothVisibility(kind, out, tile, state.fabric.grid) < VISIBLE && (
-              <p className="hint warn">{t("export.mapsFine")}</p>
-            )}
+            {kind &&
+              state.fabric.relief > 0 &&
+              clothVisibility(kind, out, tile, state.fabric.grid) < VISIBLE && (
+                <p className="hint warn">{t("export.mapsFine")}</p>
+              )}
             <p className="hint">
               {t("export.normalAxisHint")}{" "}
               {t("export.mapsHint", { w: Math.round(tile.w), h: Math.round(tile.h) })}
@@ -305,9 +307,9 @@ export function ExportPanel(props: Props) {
           </>
         ) : (
           <p className="hint">
-            {t("export.mapsNeedCloth")}{" "}
-            <button type="button" className="link" onClick={onChooseCloth}>
-              {t("export.mapsChooseCloth")}
+            {t("export.mapsNeedFabric")}{" "}
+            <button type="button" className="link" onClick={onChooseFabric}>
+              {t("export.mapsChooseFabric")}
             </button>
           </p>
         )}

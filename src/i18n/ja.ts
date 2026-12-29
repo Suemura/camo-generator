@@ -175,10 +175,10 @@ export const ja = {
   "export.map.roughness": "ラフネスマップ",
   "export.normalAxis": "ノーマルマップの向き",
   "export.mapsHint":
-    "3 枚とも同じ大きさの PNG で、糸の位置が揃います。絵柄には生地の陰影を入れません。1 枚が {w} × {h} mm の布にあたります。",
+    "3 枚とも同じ大きさの PNG で、凹凸の位置が揃います。絵柄には凹凸の陰影を入れません。1 枚が {w} × {h} mm の布にあたります。",
   "export.normalAxisHint": "Blender・Unity は OpenGL、Unreal Engine は DirectX を選んでください。",
-  "export.mapsNeedCloth": "生地の種類と凹凸の強さを選ぶと保存できます。",
-  "export.mapsChooseCloth": "生地を選ぶ",
+  "export.mapsNeedFabric": "生地・使い込み・しわのどれかを選ぶと保存できます。",
+  "export.mapsChooseFabric": "布の質感を選ぶ",
   "export.mapsFine":
     "この大きさでは生地の目が細かすぎて、マップにほとんど写りません。画素数か DPI を上げてください。",
 

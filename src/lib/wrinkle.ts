@@ -9,7 +9,7 @@ export type WrinkleKind = (typeof WRINKLES)[number];
 /** 畳んだときの折り目の間隔 (mm) と、折り目から平らに戻るまでの幅 */
 const FOLD = { pitch: 100, ease: 9, height: 3.4 };
 
-/** at(y) で light (明るさの増減) を y 行目に更新する。amount は 1 で標準の強さ */
+/** at(y) で light (明るさの増減) と、深さを掛ける前の傾きを y 行目に更新する。amount は 1 で標準の強さ */
 export function wrinklePainter(
   kind: WrinkleKind,
   w: number,
@@ -20,7 +20,7 @@ export function wrinklePainter(
   const { tile, seed } = layer;
   const noise = (salt: number, list: Cells) => octaves(w, h, tile, list, seed ^ salt);
   const light = new Float32Array(w);
-  const { relief } = reliefRows(w, h, tile, light);
+  const { relief, slopeX, slopeY } = reliefRows(w, h, tile, light);
   let draw: (v: number, line: Line) => void;
 
   if (kind === "fold") {
@@ -69,6 +69,8 @@ export function wrinklePainter(
 
   return {
     light,
+    slopeX,
+    slopeY,
     at(y: number) {
       const { height } = relief(y, draw, 0.95);
       for (let x = 0; x < w; x++) {

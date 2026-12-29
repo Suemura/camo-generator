@@ -1,8 +1,10 @@
 // 生地の凹凸のマップ: 向き / 端がつながる / 帯の切り方に依らない / 画素数が違っても同じ布 / 写らない寸法では平ら
 import { describe, expect, it } from "vitest";
-import { CLOTH_ROUGHNESS, CLOTHS, clothMapMm, clothNormalMap } from "../src/lib/cloth";
-import { FABRIC_OFF, type FabricSettings } from "../src/lib/fabric";
+import { CLOTH_ROUGHNESS, CLOTHS, clothMapMm, clothNormalMap, LIGHT } from "../src/lib/cloth";
+import { FABRIC_OFF, type FabricSettings, fabricPainter, flatLayer } from "../src/lib/fabric";
 import { hasSurface, type SurfaceMap, surfacePainter } from "../src/lib/surface-map";
+import { WEARS } from "../src/lib/wear";
+import { WRINKLES } from "../src/lib/wrinkle";
 
 const cloth = (i: number, p: Partial<FabricSettings> = {}) => ({
   ...FABRIC_OFF,
@@ -117,6 +119,76 @@ describe.each(CLOTHS.map((kind, i) => [kind, i] as const))("生地のマップ %
   });
 });
 
+const EXTRA: [string, Partial<FabricSettings>][] = [
+  ...WEARS.map((k, i): [string, Partial<FabricSettings>] => [k, { wear: i + 1 }]),
+  ...WRINKLES.map((k, i): [string, Partial<FabricSettings>] => [k, { wrinkle: i + 1 }]),
+];
+describe.each(EXTRA)("使い込みとしわのマップ %s", (name, p) => {
+  const settings = { ...FABRIC_OFF, ...p };
+  const tile = { w: 233, h: 182 }; // 升目で割り切れない寸法
+
+  it("帯に分けても同じで、端がつながる", () => {
+    const [w, h] = [512, 400];
+    const layer = { settings: { ...settings, cloth: 1 }, tile, seed: 7 };
+    const a = surfacePainter("normal-gl", w, h, layer)(0, h);
+    const p = surfacePainter("normal-gl", w, h, layer);
+    for (let y = 0; y < h; y += 37) {
+      const n = Math.min(37, h - y);
+      expect(p(y, n)).toEqual(a.subarray(y * w * 4, (y + n) * w * 4));
+    }
+    const only = surfacePainter("normal-gl", w, h, { settings, tile, seed: 7 })(0, h);
+    const step = (p: number, q: number, column: boolean) => {
+      let d = 0;
+      for (let k = 0; k < (column ? h : w); k++) {
+        const at = (v: number) => (column ? k * w + v : v * w + k) * 4;
+        for (const c of [0, 1]) d += Math.abs(only[at(p) + c] - only[at(q) + c]);
+      }
+      return d;
+    };
+    for (const [n, column] of [
+      [w, true],
+      [h, false],
+    ] as const) {
+      const inner = Array.from({ length: n - 1 }, (_, k) => step(k, k + 1, column));
+      expect(step(n - 1, 0, column)).toBeLessThanOrEqual(Math.max(...inner) * 1.05);
+    }
+  });
+
+  // 陰影は左上からの光で付けている。同じ光をマップに当てて、向きと位置が揃うことを確かめる
+  it("画面の陰影と同じ場所が、同じ向きに盛り上がる", () => {
+    const n = 512;
+    const layer = { settings, tile, seed: 7 };
+    const map = draw("normal-gl", n, n, settings, tile);
+    const lit = new Float32Array(n * n);
+    const shade = new Float32Array(n * n);
+    const grey = () => new Uint8ClampedArray(n * n * 4).fill(128);
+    const [full, flat] = [grey(), grey()];
+    fabricPainter(n, n, layer)(full);
+    fabricPainter(n, n, flatLayer(layer))(flat);
+    let varied = 0;
+    for (let i = 0; i < n * n; i++) {
+      const at = (c: number) => map[i * 4 + c] / 127.5 - 1;
+      // LIGHT は画像の下が +y。OpenGL 方式の緑は上が +y
+      lit[i] = at(0) * LIGHT[0] - at(1) * LIGHT[1] + at(2) * LIGHT[2];
+      shade[i] = full[i * 4] - flat[i * 4];
+      if (Math.abs(at(0)) + Math.abs(at(1)) > 0.03) varied++;
+    }
+    expect(varied / (n * n)).toBeGreaterThan(0.01);
+    expect(correlation(lit, shade)).toBeGreaterThan(name === "rain" ? 0.4 : 0.7);
+  });
+});
+
+it("雨の粒は滑らかに、乾いた泥はつや消しになる", () => {
+  const range = (wear: number) => {
+    const v = channel(draw("roughness", 512, 512, cloth(6, { wear })), 0); // キルティング 0.6
+    return [v.reduce((m, x) => Math.min(m, x)), v.reduce((m, x) => Math.max(m, x))].map(
+      (x) => x / 255,
+    );
+  };
+  expect(range(4)[0]).toBeLessThan(0.15);
+  expect(range(3)[1]).toBeGreaterThan(0.9);
+});
+
 it("糸が写らない寸法と、凹凸 0% では平らになる", () => {
   const flat = [128, 128, 255, 255];
   for (const a of [
@@ -127,9 +199,12 @@ it("糸が写らない寸法と、凹凸 0% では平らになる", () => {
   }
 });
 
-it("生地を選び、凹凸が 0 より大きいときだけ書き出せる", () => {
+it("生地・使い込み・しわのどれかが 0 より大きいときだけ書き出せる", () => {
   expect(hasSurface(FABRIC_OFF)).toBe(false);
   expect(hasSurface(cloth(0, { relief: 0 }))).toBe(false);
   expect(hasSurface({ ...FABRIC_OFF, ripstop: 50, weave: 50 })).toBe(false);
-  expect(hasSurface(cloth(0))).toBe(true);
+  expect(hasSurface({ ...FABRIC_OFF, wear: 3, worn: 0 })).toBe(false);
+  for (const p of [{ cloth: 1 }, { wear: 3 }, { wrinkle: 1 }]) {
+    expect(hasSurface({ ...FABRIC_OFF, ...p })).toBe(true);
+  }
 });

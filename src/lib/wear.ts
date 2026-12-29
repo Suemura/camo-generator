@@ -27,6 +27,13 @@ export interface WearRow {
   keep: Row;
   shade: Row;
   gloss: Row;
+  /** 盛り上がりの傾き (mm / mm) と、その倍率 */
+  slopeX: Row;
+  slopeY: Row;
+  rise: number;
+  /** 布の表面を覆う割合と、覆ったものの粗さ (0 = 鏡、1 = つや消し) */
+  coat: Row;
+  matte: Row;
 }
 
 /** 升目ごとに 1 粒を置く。升からはみ出さない大きさに抑え、隣の升だけ見れば足りるようにする */
@@ -52,6 +59,8 @@ export function wearPainter(
   const px = { w: tile.w / w, h: tile.h / h };
   const row = () => new Float32Array(w);
   const noise = (salt: number, list: Cells) => octaves(w, h, tile, list, seed ^ salt);
+  const shade = row();
+  const { relief, slopeX, slopeY } = reliefRows(w, h, tile, shade);
   const out: WearRow = {
     at: () => {},
     color: [0, 0, 0],
@@ -61,11 +70,15 @@ export function wearPainter(
     bleach: row(),
     dark: row(),
     keep: row().fill(1),
-    shade: row(),
+    shade,
     gloss: row(),
+    slopeX,
+    slopeY,
+    rise: 1,
+    coat: row(),
+    matte: row().fill(1),
   };
 
-  const { relief, slopeX, slopeY } = reliefRows(w, h, tile, out.shade);
   const creases = (cell: number, salt: number) => creaseField(w, tile, noise, cell, salt);
 
   /** 粒。1 行に掛かる粒ごとに、列・中心からの距離 (半径 = 1)・半径を渡す */
@@ -120,9 +133,10 @@ export function wearPainter(
       ]);
       const fold = creases(60, 0x2a31);
       const m = row();
+      out.rise = 0.3 * amount; // 折れ線は陰影と同じ弱さにし、しわの設定より目立たせない
       out.at = (y) => {
         const v = (y + 0.5) / h;
-        const { a: crest } = relief(y, fold, 0.3 * amount);
+        const { a: crest } = relief(y, fold, out.rise);
         fillRow(patches, v, m);
         for (let x = 0; x < w; x++) {
           out.bleach[x] = amount * (0.5 + 0.14 * m[x] + 0.75 * crest[x]);
@@ -142,10 +156,11 @@ export function wearPainter(
       const m = row();
       out.color = [184, 176, 156];
       out.crown = 1.2;
+      out.rise = 0.4 * amount;
       const lo = 1.7 - 0.9 * amount;
       out.at = (y) => {
         const v = (y + 0.5) / h;
-        const { a: crest } = relief(y, fold, 0.4 * amount);
+        const { a: crest } = relief(y, fold, out.rise);
         fillRow(patches, v, m);
         for (let x = 0; x < w; x++) {
           const thin = smooth(lo, lo + 0.9, m[x]);
@@ -211,6 +226,7 @@ export function wearPainter(
           // 薄い膜は乾いて白っぽく、厚い所は濃い
           out.tone[x] = 0.2 * (1 - thick) + 0.07 * lump[x];
           out.keep[x] = 1 - 0.85 * thick;
+          out.coat[x] = out.cover[x]; // 乾いた土は光を散らすだけで照らない
         }
       };
       break;
@@ -257,6 +273,9 @@ export function wearPainter(
           const rim = Math.exp(-(((m[x] - lo - 0.05) / 0.07) ** 2));
           out.dark[x] = Math.min(0.75, 0.42 * wet + 0.08 * rim + 0.05 * on[x]);
           out.keep[x] = 1 - 0.5 * on[x];
+          // 染みた布は少し照り、はじいた粒は水面そのものの滑らかさになる
+          out.coat[x] = Math.max(0.6 * wet, on[x]);
+          out.matte[x] = 0.5 - 0.45 * on[x];
           const [gx, gy] = [slopeX[x], slopeY[x]];
           const n = Math.sqrt(gx * gx + gy * gy + 1);
           const glint = Math.max(0, (-gx * HALF[0] - gy * HALF[1] + HALF[2]) / n) ** 90;
@@ -296,6 +315,8 @@ export function wearPainter(
           out.cover[x] = Math.min(0.95, 0.12 * Math.min(1, amount) + 0.9 * fall);
           out.tone[x] = 0.025 * dust[x];
           out.keep[x] = 1 - 0.75 * fall;
+          out.coat[x] = out.cover[x];
+          out.matte[x] = 0.9;
         }
       };
       break;

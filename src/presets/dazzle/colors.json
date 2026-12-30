@@ -19,7 +19,7 @@
         "use": ["camo-dazzle"],
         "country": ["uk"]
       },
-      "note": "どの面にも入る明るい色",
+      "note": "多くの面に入る明るい色",
       "noteEn": "The light color of most panels",
       "source": "app プリセット実測値 (preset.js。1918 年の彩色画「Harlequin Freighters」(スミソニアン国立アメリカ歴史博物館、CC0) の船体を、面ごとに中央値で測った)"
     },

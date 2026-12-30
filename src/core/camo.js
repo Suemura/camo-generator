@@ -4514,6 +4514,18 @@ function segDist(g, x, y){
 }
 
 /* ================= 雨線図案 (genRain、シュトリヒタルン系) ================= */
+// 雨線の下の濃淡 (P.under = {color, cell, cover, oct})。cell は 512px・scale 1.0 基準の斑の差し渡し px
+function rainUnder(out, w, h, seed, u, U, rw, rh){
+  const nx = Math.max(2, Math.round(rw/(U.cell*u))), ny = Math.max(2, Math.round(rh/(U.cell*u))), oct = U.oct ?? 3;
+  // 面積比の分位点は基準寸法に対する固定の標本格子で取る (出力寸法で変わらない)
+  const at = [];
+  for(let o=0; o<oct; o++) at.push([2**o, 0.5**o, pgnoiseOf(nx*2**o, ny*2**o, seed + o*101)]);
+  const f = (a, b) => { let s = 0; for(const [k, g, n] of at) s += g*n(a*nx*k, b*ny*k); return s; };
+  const S = 192, smp = new Float32Array(S*S);
+  for(let j=0; j<S; j++) for(let i=0; i<S; i++) smp[j*S+i] = f((i+0.5)/S, (j+0.5)/S);
+  const thr = quantile(smp, 1 - U.cover);
+  for(let y=0; y<h; y++) for(let x=0; x<w; x++) if(f((x+0.5)/w, (y+0.5)/h) > thr) out[y*w+x] = U.color;
+}
 // 東ドイツ Strichtarn / ポーランド Deszczyk などの「レインパターン」: 無地の地色の上に、
 // 細く短い縦ダッシュ (Strich) を 1 方向へ密に刷った 2 色図案。参照写真 (refs/private/strichtarn.jpg
 // を 512px 換算) で見える実物の特徴と、それを担う仕組み:
@@ -4528,18 +4540,6 @@ function segDist(g, x, y){
 // splinter の出力ハッシュが変わるため別関数にしている (docs/01-tech-verification.md「決定性と互換」)。
 // 長さの単位は全て 512px・scale 1.0 基準 px。opt.baseMax は参照せず常に実寸で生成する
 // (計算量はダッシュの被覆画素数に線形で、縮小 → 拡大の経路を通らないので丸端が階段化しない)。
-// 雨線の下の濃淡 (P.under = {color, cell, cover, oct})。cell は 512px・scale 1.0 基準の斑の差し渡し px
-function rainUnder(out, w, h, seed, u, U, rw, rh){
-  const nx = Math.max(2, Math.round(rw/(U.cell*u))), ny = Math.max(2, Math.round(rh/(U.cell*u))), oct = U.oct ?? 3;
-  // 面積比の分位点は基準寸法に対する固定の標本格子で取る (出力寸法で変わらない)
-  const at = [];
-  for(let o=0; o<oct; o++) at.push([2**o, 0.5**o, pgnoiseOf(nx*2**o, ny*2**o, seed + o*101)]);
-  const f = (a, b) => { let s = 0; for(const [k, g, n] of at) s += g*n(a*nx*k, b*ny*k); return s; };
-  const S = 192, smp = new Float32Array(S*S);
-  for(let j=0; j<S; j++) for(let i=0; i<S; i++) smp[j*S+i] = f((i+0.5)/S, (j+0.5)/S);
-  const thr = quantile(smp, 1 - U.cover);
-  for(let y=0; y<h; y++) for(let x=0; x<w; x++) if(f((x+0.5)/w, (y+0.5)/h) > thr) out[y*w+x] = U.color;
-}
 export function genRain(w, h, seed, scale, P, opt={}){
   const wrap = opt.tileable !== false;
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
@@ -4699,9 +4699,9 @@ export function genGrid(w, h, seed, scale, P, opt={}){
 }
 
 /* ================= 直線で区切った塗り分け (genPaint、車両・艦船・航空機の塗装系) ================= */
-// 布の捺染ではなく、機体や船体に塗り分けた (または塗り分けを布に刷った) 図案。面は隙間なく並び、隣どうしは必ず色が違う。
+// 布の捺染ではなく、機体や船体に塗り分けた (または塗り分けを布に刷った) 図案。面は隙間なく並ぶ。
 //   layout 'lozenge' (第一次大戦のドイツ機): 不揃いな四〜六角形の敷き詰め。布に刷った柄なので、同じ並びが一定の幅で繰り返す
-//     → 少しずらした蜂の巣格子の点を、1 リピート分だけ作って並べる。面は最寄りの点で決まるので、辺は必ず直線になる
+//     → 少しずらした蜂の巣格子の点を、1 リピート分だけ作って並べる。面は最寄りの点で決まるので、辺は必ず直線になる。隣どうしは違う色で塗る
 //   layout 'dazzle' (第一次大戦の船): 大きな面ごとに、縞の向きと太さが急に変わる。縞は平行のほか、先細りに集まるものと弧を描くものがある
 //     → 面を点の最寄りで分け、面の中心を原点にした座標で縞を引く。面は布の端をまたいでも途切れないので、縞の周期を布に合わせなくてよい
 // genSplinter / genShards は破片の合併で大小を作るので、面の縦横比と繰り返しを決められない。
@@ -4779,7 +4779,7 @@ export function genPaint(w, h, seed, scale, P, opt={}){
     // 1 リピートの幅・高さ (repeat) で布を割り切る。リピートより狭い布では、面の大きさを保って並びを短くする。
     // 1 列おきに半分ずらした点を、縦横の比を戻した座標で比べると、左右が尖った横長の六角形になる
     const [cx, cy] = P.cell, kx = Math.max(1, Math.round(W/P.repeat[0])), ky = Math.max(1, Math.round(H/P.repeat[1]));
-    const nx = Math.max(4, 2*Math.round(W/kx/(cx*0.75)/2)), ny = Math.max(4, Math.round(H/ky/cy));
+    const nx = Math.max(2, 2*Math.round(W/kx/(cx*0.75)/2)), ny = Math.max(1, Math.round(H/ky/cy));
     const sites = [];
     for(let j=0; j<ny; j++) for(let i=0; i<nx; i++)
       sites.push([0.5 + P.jitter[0]*(rng() - 0.5), 0.25 + (i&1)*0.5 + P.jitter[1]*(rng() - 0.5), P.vary*(rng() - 0.5)]);
@@ -4787,8 +4787,9 @@ export function genPaint(w, h, seed, scale, P, opt={}){
     for(let y=0; y<G; y++) for(let x=0; x<G; x++) id[y*G+x] = near((x+0.5)/G*nx, (y+0.5)/G*ny);
     const {adj, area} = paintNeighbours(id, G, G, sites.length), col = paintColors(adj, area, P.frac, rng);
     // line: 版の重なりでできる、面の境目の細い暗線。二等分線までの距離を、縦横の比を戻す前の長さで測る
+    // 下限は基準寸法の 1px。出力寸法で決めると粗いプレビューだけ線が太り、上限が無いと大きなスケールで線が面を埋める
     const dx = new Float64Array(15), dy = new Float64Array(15), dd = new Float64Array(15);
-    const ux = W/kx/nx, uy = H/ky/ny, half = P.line ? Math.max(P.line.half, 0.5*Math.max(W/Math.min(w, rw), H/Math.min(h, rh))) : 0;
+    const ux = W/kx/nx, uy = H/ky/ny, half = P.line ? Math.max(P.line.half, Math.min(0.5*W/rw, cy*0.03)) : 0;
     for(let y=0; y<h; y++){
       const v = ((y+0.5)/h*ky % 1)*ny, iy = Math.floor(v);
       for(let x=0; x<w; x++){
@@ -4809,7 +4810,10 @@ export function genPaint(w, h, seed, scale, P, opt={}){
       tick(y);
     }
   } else {
-    const nx = Math.max(2, Math.round(W/P.cell)), ny = Math.max(2, Math.round(H/P.cell)), sites = [], cut = [];
+    let nx = Math.max(1, Math.round(W/P.cell)), ny = Math.max(1, Math.round(H/P.cell));
+    // 帯のように細長い布では 1 段でよいが、面が 1〜2 枚しか無いと塗りつぶしだけの絵になり得る
+    if(nx*ny < 3) nx = ny = 2;
+    const sites = [], cut = [];
     // 種類と配色は、面の数で割り当ててから混ぜる。面ごとに独立に選ぶと、面の少ないシードで塗りつぶしや暗い色ばかりになる
     const deal = () => {
       const d = Array.from({length: nx*ny}, (_, i) => (i + rng())/(nx*ny));

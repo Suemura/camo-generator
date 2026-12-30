@@ -9,6 +9,8 @@ export default {
   // cell: 面 1 枚の [幅, 高さ]。repeat: 同じ並びが繰り返す [幅, 高さ]。line: 面の境目で版が重なった細い暗線 (half は半幅)
   cell: [118, 52], repeat: [512, 512], jitter: [0.34, 0.4], vary: 0.06,
   frac: [0.2, 0.2, 0.2, 0.2, 0.2], line: {half: 0.9, color: 5},
+  // 実測: 国立航空宇宙博物館 (スミソニアン) の Fokker D.VII の翼の写真 (CC0)。tools/extract-palette.mjs --crop で面ごとに k=1、
+  //   境目の暗線は、線を横切る画素の最暗部の中央値
   colors: [
     {name: 'ピンク', hex: '#be8f86'},
     {name: 'オーカー', hex: '#927341'},

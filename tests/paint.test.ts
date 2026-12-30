@@ -49,6 +49,23 @@ describe("ローゼンジ", () => {
   });
 });
 
+describe("極端な寸法とスケールのローゼンジ", () => {
+  it.each([
+    [1024, 64, 1],
+    [1024, 64, 0.4],
+    [768, 768, 10],
+  ])("%d×%d ×%f でも境目の線が面を埋めない", (w, h, scale) => {
+    expect(share(generate("lozenge5", w, h, 1234, scale).index, 5)).toBeLessThan(0.2);
+  });
+
+  it("基準寸法より小さく描いても、線が太らない (粗いプレビュー)", () => {
+    const ref = { w: 768, h: 768 };
+    const full = share(generate("lozenge5", 768, 768, 1234, 1).index, 5);
+    const coarse = share(generate("lozenge5", 192, 192, 1234, 1, { ref }).index, 5);
+    expect(Math.abs(coarse - full)).toBeLessThan(0.01);
+  });
+});
+
 describe("ダズル", () => {
   it.each([0.7, 1, 2])("×%f: 白と暗い色がどちらも大きく残る (12 シード)", (scale) => {
     for (let seed = 1; seed <= 12; seed++) {

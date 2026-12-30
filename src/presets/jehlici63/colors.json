@@ -1,0 +1,61 @@
+{
+  "uses": {
+    "camo-jehlici63": {
+      "ja": "針と雲",
+      "en": "Jehličí"
+    }
+  },
+  "colors": [
+    {
+      "id": "jehlici63-greygreen",
+      "name": "針と雲 グレーグリーン",
+      "nameEn": "Jehličí Grey Green",
+      "std": "針と雲 (実測)",
+      "stdEn": "Jehličí (measured)",
+      "code": "jehlici63-1",
+      "hex": "#9b998b",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-jehlici63"],
+        "country": ["cs"]
+      },
+      "note": "地色",
+      "noteEn": "Ground color",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=3 --core=1 --max-edge=600 --blur=1.2 --flatten=60、透かしより上を切り出し。参照画像は Camopedia の Czechoslovakia5.jpg、権利表記なし。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "jehlici63-midgreygreen",
+      "name": "針と雲 ミッドグレーグリーン",
+      "nameEn": "Jehličí Mid Grey Green",
+      "std": "針と雲 (実測)",
+      "stdEn": "Jehličí (measured)",
+      "code": "jehlici63-2",
+      "hex": "#8c887b",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-jehlici63"],
+        "country": ["cs"]
+      },
+      "note": "水染みのような濃淡",
+      "noteEn": "Water-stain underprint",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=3 --core=1 --max-edge=600 --blur=1.2 --flatten=60、透かしより上を切り出し。参照画像は Camopedia の Czechoslovakia5.jpg、権利表記なし。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "jehlici63-brown",
+      "name": "針と雲 ブラウン",
+      "nameEn": "Jehličí Brown",
+      "std": "針と雲 (実測)",
+      "stdEn": "Jehličí (measured)",
+      "code": "jehlici63-3",
+      "hex": "#6c615a",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-jehlici63"],
+        "country": ["cs"]
+      },
+      "note": "針のような縦線",
+      "noteEn": "Needle-like dashes",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=3 --core=1 --max-edge=600 --blur=1.2 --flatten=60、透かしより上を切り出し。参照画像は Camopedia の Czechoslovakia5.jpg、権利表記なし。画像はリポジトリに含めない)"
+    }
+  ]
+}

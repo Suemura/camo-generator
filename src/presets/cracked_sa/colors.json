@@ -1,0 +1,44 @@
+{
+  "uses": {
+    "camo-cracked_sa": {
+      "ja": "ひび割れた大地",
+      "en": "Cracked Earth"
+    }
+  },
+  "colors": [
+    {
+      "id": "cracked-sa-offwhite",
+      "name": "ひび割れた大地 オフホワイト",
+      "nameEn": "Cracked Earth Off White",
+      "std": "ひび割れた大地 (実測)",
+      "stdEn": "Cracked Earth (measured)",
+      "code": "cracked_sa-1",
+      "hex": "#e6e5e2",
+      "tags": {
+        "hue": "other",
+        "use": ["camo-cracked_sa"],
+        "country": ["sa"]
+      },
+      "note": "地色。面の部分",
+      "noteEn": "Ground color of the plates",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=2 --core=1 --blur=1.2、照明の当たる中央下を切り出し。参照画像は Camopedia の Saudi13.jpg、権利表記なし。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "cracked-sa-blueblack",
+      "name": "ひび割れた大地 ブルーブラック",
+      "nameEn": "Cracked Earth Blue Black",
+      "std": "ひび割れた大地 (実測)",
+      "stdEn": "Cracked Earth (measured)",
+      "code": "cracked_sa-2",
+      "hex": "#252734",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-cracked_sa"],
+        "country": ["sa"]
+      },
+      "note": "面を区切る太い線",
+      "noteEn": "Thick lines dividing the plates",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=2 --core=1 --blur=1.2、照明の当たる中央下を切り出し。参照画像は Camopedia の Saudi13.jpg、権利表記なし。画像はリポジトリに含めない)"
+    }
+  ]
+}

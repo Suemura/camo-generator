@@ -44,6 +44,8 @@ export const COUNTRY_LABEL: Record<string, L10n> = {
   lv: { ja: "ラトビア", en: "Latvia" },
   br: { ja: "ブラジル", en: "Brazil" },
   tw: { ja: "台湾", en: "Taiwan" },
+  sa: { ja: "サウジアラビア", en: "Saudi Arabia" },
+  ec: { ja: "エクアドル", en: "Ecuador" },
   // ISO 3166-1 から削除されたコード。迷彩を制定した当時の国名で示す (yu: 旧ユーゴスラビア、rh: 現ジンバブエ、dd: 東ドイツ、cs: 現チェコとスロバキア、zr: 現コンゴ民主共和国)
   yu: { ja: "ユーゴスラビア", en: "Yugoslavia" },
   rh: { ja: "ローデシア", en: "Rhodesia" },
@@ -93,6 +95,8 @@ export const COUNTRY_ALIAS: Record<string, string> = {
   lv: "latvian",
   br: "brazilian",
   tw: "中華民国 taiwanese",
+  sa: "サウジ saudi",
+  ec: "ecuadorian",
   yu: "ユーゴ yugoslav",
   rh: "ジンバブエ zimbabwe",
   dd: "東独 ddr gdr",

@@ -1994,6 +1994,11 @@ function applyChips(out, W, H, seed, upx, C, wrap, blob){
   for(let gy=0; gy<ny; gy++){
     for(let gx=0; gx<nx; gx++){
       if(hash2(gx, gy, s) > (C.density ?? 0.6)) continue;       // 実物は疎密がある
+      // clump {cell, min}: 小石を群れにする。cell px の周期ノイズが min 未満の所には置かない
+      if(C.clump){
+        const mx = Math.max(2, Math.round(w/(C.clump.cell*upx))), my = Math.max(2, Math.round(h/(C.clump.cell*upx)));
+        if(pvnoise((gx+0.5)/nx*mx, (gy+0.5)/ny*my, mx, my, s+71) < C.clump.min) continue;
+      }
       // 大きさは 0.45〜1.55 倍でばらつく (実物の小石は大小の差が大きい)
       const a = Math.max(1.5, rBase * (0.45 + 1.1*hash2(gx, gy, s+31)));
       const th = 2*Math.PI * hash2(gx, gy, s+41);
@@ -4523,6 +4528,18 @@ function segDist(g, x, y){
 // splinter の出力ハッシュが変わるため別関数にしている (docs/01-tech-verification.md「決定性と互換」)。
 // 長さの単位は全て 512px・scale 1.0 基準 px。opt.baseMax は参照せず常に実寸で生成する
 // (計算量はダッシュの被覆画素数に線形で、縮小 → 拡大の経路を通らないので丸端が階段化しない)。
+// 雨線の下の濃淡 (P.under = {color, cell, cover, oct})。cell は 512px・scale 1.0 基準の斑の差し渡し px
+function rainUnder(out, w, h, seed, u, U, rw, rh){
+  const nx = Math.max(2, Math.round(rw/(U.cell*u))), ny = Math.max(2, Math.round(rh/(U.cell*u))), oct = U.oct ?? 3;
+  // 面積比の分位点は基準寸法に対する固定の標本格子で取る (出力寸法で変わらない)
+  const at = [];
+  for(let o=0; o<oct; o++) at.push([2**o, 0.5**o, pgnoiseOf(nx*2**o, ny*2**o, seed + o*101)]);
+  const f = (a, b) => { let s = 0; for(const [k, g, n] of at) s += g*n(a*nx*k, b*ny*k); return s; };
+  const S = 192, smp = new Float32Array(S*S);
+  for(let j=0; j<S; j++) for(let i=0; i<S; i++) smp[j*S+i] = f((i+0.5)/S, (j+0.5)/S);
+  const thr = quantile(smp, 1 - U.cover);
+  for(let y=0; y<h; y++) for(let x=0; x<w; x++) if(f((x+0.5)/w, (y+0.5)/h) > thr) out[y*w+x] = U.color;
+}
 export function genRain(w, h, seed, scale, P, opt={}){
   const wrap = opt.tileable !== false;
   const progress = typeof opt.progress === 'function' ? opt.progress : null;
@@ -4546,6 +4563,11 @@ export function genRain(w, h, seed, scale, P, opt={}){
   const tilt0 = (P.tilt ?? 0) * Math.PI / 180, tiltVar = (P.tiltVar ?? 0) * Math.PI / 180;
   const color = P.color ?? 1;
   const out = new Uint8Array(w*h);   // 0 = 地色
+  // under: 雨線の下に敷く、にじんだ水染みのような濃淡 (チェコスロバキアの Jehličí / Oblaky)。基準寸法の格子で
+  // 周期ノイズを作り、面積比 cover を分位点で合わせる。雨線は後から上に刷る
+  if(P.under) rainUnder(out, w, h, seed ^ 0x3a6f, u, P.under, rw, rh);
+  // taper: 端の太さの比。1 未満なら中央が太く両端が尖る「針」になる (省略時は同じ太さの丸端)
+  const taper = P.taper ?? 1;
   for(let gx=0; gx<nx; gx++){
     // 列ごとの定数: レーンの x オフセットと縦位相。定数シフトなので周期境界は保たれる
     const laneX = (gx + 0.5 + laneJit * (hash2(gx, 0, seed ^ 0x1e57) - 0.5)) * cw;
@@ -4575,7 +4597,13 @@ export function genRain(w, h, seed, scale, P, opt={}){
           const px = (x + 0.5)/kx - cx, py = (y + 0.5)/ky - y0;
           let t = px * dx + py * dy; if(t < 0) t = 0; else if(t > len) t = len;
           const ex = px - dx * t, ey = py - dy * t;
-          if(ex*ex + ey*ey <= r2) out[yy*w + xx] = color;
+          let lim = r2;
+          if(taper < 1){
+            // 中央 6 割は一定の太さ、残りで端へ向けて細くする
+            const e = Math.max(0, Math.abs(2*t/len - 1) - 0.4) / 0.6, q = r * (1 - (1 - taper)*e*e);
+            lim = q * q;
+          }
+          if(ex*ex + ey*ey <= lim) out[yy*w + xx] = color;
         }
       }
     }
@@ -4668,6 +4696,168 @@ export function genGrid(w, h, seed, scale, P, opt={}){
   }
   if(progress) progress(1);
   return {type:'grid', w, h, index, grid:{gw, gh, cellPx: w/gw, cellColor: grid}};
+}
+
+/* ================= 直線で区切った塗り分け (genPaint、車両・艦船・航空機の塗装系) ================= */
+// 布の捺染ではなく、機体や船体に塗り分けた (または塗り分けを布に刷った) 図案。面は隙間なく並び、隣どうしは必ず色が違う。
+//   layout 'lozenge' (第一次大戦のドイツ機): 不揃いな四〜六角形の敷き詰め。布に刷った柄なので、同じ並びが一定の幅で繰り返す
+//     → 少しずらした蜂の巣格子の点を、1 リピート分だけ作って並べる。面は最寄りの点で決まるので、辺は必ず直線になる
+//   layout 'dazzle' (第一次大戦の船): 大きな面ごとに、縞の向きと太さが急に変わる。縞は平行のほか、先細りに集まるものと弧を描くものがある
+//     → 面を点の最寄りで分け、面の中心を原点にした座標で縞を引く。面は布の端をまたいでも途切れないので、縞の周期を布に合わせなくてよい
+// genSplinter / genShards は破片の合併で大小を作るので、面の縦横比と繰り返しを決められない。
+// 配置は 512px・scale 1.0 基準の単位で W×H のトーラス上に組み、画素数はラスタ化にだけ使う
+// 隣と色が重ならず、面積比が frac に近づくように色を選ぶ。adj[i] は隣の面の番号、area[i] は面積
+// 使える色の残りが少ない面から塗り (DSATUR)、それでも残った同色の隣は、隣と色を交換して解く
+function paintColors(adj, area, frac, rng){
+  const n = adj.length, col = new Int16Array(n).fill(-1), got = frac.map(() => 0), tie = adj.map(() => rng());
+  let sum = 0;
+  for(const a of area) sum += a;
+  const clash = (i, c) => { let k = 0; for(const j of adj[i]) if(col[j] === c) k++; return k; };
+  const choose = i => {
+    let best = 0, bs = Infinity;
+    for(let c=0; c<frac.length; c++){
+      const s = clash(i, c)*100 + (got[c] + area[i])/(sum*frac[c]) + rng()*0.12;
+      if(s < bs){ bs = s; best = c; }
+    }
+    col[i] = best; got[best] += area[i];
+  };
+  for(let t=0; t<n; t++){
+    let next = -1, ns = -1;
+    for(let i=0; i<n; i++){
+      if(col[i] >= 0) continue;
+      const seen = new Set();
+      for(const j of adj[i]) if(col[j] >= 0) seen.add(col[j]);
+      const s = seen.size*100 + adj[i].size + tie[i];
+      if(s > ns){ ns = s; next = i; }
+    }
+    choose(next);
+  }
+  for(let t=0; t<400; t++){
+    const bad = [];
+    for(let i=0; i<n; i++) if(clash(i, col[i])) bad.push(i);
+    if(!bad.length) break;
+    const i = bad[Math.floor(rng()*bad.length)];
+    got[col[i]] -= area[i];
+    const c = Math.floor(rng()*frac.length);
+    for(const j of adj[i]) if(rng() < 0.3 && col[j] !== c){ got[col[j]] -= area[j]; col[j] = -1; choose(j); }
+    col[i] = -1; choose(i);
+  }
+  return col;
+}
+// 粗い格子に落とした面の番号から、隣り合う面と面積を求める (トーラス)
+function paintNeighbours(id, gw, gh, n){
+  const adj = Array.from({length: n}, () => new Set()), area = new Float64Array(n);
+  for(let y=0; y<gh; y++) for(let x=0; x<gw; x++){
+    const a = id[y*gw+x], b = id[y*gw + (x+1)%gw], c = id[((y+1)%gh)*gw + x];
+    area[a]++;
+    if(a !== b){ adj[a].add(b); adj[b].add(a); }
+    if(a !== c){ adj[a].add(c); adj[c].add(a); }
+  }
+  return {adj, area};
+}
+// 点の最寄り分割。sites は [0,1)² に対する nx×ny の升に 1 点ずつ。戻り値は (x, y: 升の単位) → 点の番号。off に点からのずれが入る
+function paintNearest(sites, nx, ny, ax, ay, off){
+  return (x, y) => {
+    const ix = Math.floor(x), iy = Math.floor(y);
+    let best = 0, bd = Infinity;
+    for(let j=iy-2; j<=iy+2; j++) for(let i=ix-2; i<=ix+2; i++){
+      const k = wrapI(j, ny)*nx + wrapI(i, nx), s = sites[k];
+      const dx = (x - i - s[0])*ax, dy = (y - j - s[1])*ay, d = dx*dx + dy*dy - s[2];
+      if(d < bd){ bd = d; best = k; if(off){ off[0] = dx; off[1] = dy; } }
+    }
+    return best;
+  };
+}
+export function genPaint(w, h, seed, scale, P, opt={}){
+  const progress = typeof opt.progress === 'function' ? opt.progress : null;
+  const { rw, rh } = refSize(w, h, opt);
+  // 縦横比は cellSites と同じ刻みに丸める (縮小プレビューの丸めで配置が変わらないように)
+  const ar = 2 ** (Math.round(Math.log2(rh/rw)*24)/24), W = 512*scale, H = W*ar;
+  const rng = mulberry32(seed ^ 0x7a31), out = new Uint8Array(w*h), G = 256;
+  const tick = y => { if(progress && (y & 63) === 63) progress(0.1 + 0.9*y/h); };
+  if(P.layout === 'lozenge'){
+    // 1 リピートの幅・高さ (repeat) で布を割り切る。リピートより狭い布では、面の大きさを保って並びを短くする。
+    // 1 列おきに半分ずらした点を、縦横の比を戻した座標で比べると、左右が尖った横長の六角形になる
+    const [cx, cy] = P.cell, kx = Math.max(1, Math.round(W/P.repeat[0])), ky = Math.max(1, Math.round(H/P.repeat[1]));
+    const nx = Math.max(4, 2*Math.round(W/kx/(cx*0.75)/2)), ny = Math.max(4, Math.round(H/ky/cy));
+    const sites = [];
+    for(let j=0; j<ny; j++) for(let i=0; i<nx; i++)
+      sites.push([0.5 + P.jitter[0]*(rng() - 0.5), 0.25 + (i&1)*0.5 + P.jitter[1]*(rng() - 0.5), P.vary*(rng() - 0.5)]);
+    const AX = 0.866, near = paintNearest(sites, nx, ny, AX, 1), id = new Int16Array(G*G);
+    for(let y=0; y<G; y++) for(let x=0; x<G; x++) id[y*G+x] = near((x+0.5)/G*nx, (y+0.5)/G*ny);
+    const {adj, area} = paintNeighbours(id, G, G, sites.length), col = paintColors(adj, area, P.frac, rng);
+    // line: 版の重なりでできる、面の境目の細い暗線。二等分線までの距離を、縦横の比を戻す前の長さで測る
+    const dx = new Float64Array(15), dy = new Float64Array(15), dd = new Float64Array(15);
+    const ux = W/kx/nx, uy = H/ky/ny, half = P.line ? Math.max(P.line.half, 0.5*Math.max(W/Math.min(w, rw), H/Math.min(h, rh))) : 0;
+    for(let y=0; y<h; y++){
+      const v = ((y+0.5)/h*ky % 1)*ny, iy = Math.floor(v);
+      for(let x=0; x<w; x++){
+        const t = ((x+0.5)/w*kx % 1)*nx, ix = Math.floor(t);
+        let n = 0, m = 0;
+        for(let j=iy-1; j<=iy+1; j++) for(let i=ix-2; i<=ix+2; i++, n++){
+          const s = sites[wrapI(j, ny)*nx + wrapI(i, nx)], ex = t - i - s[0], ey = v - j - s[1];
+          dx[n] = ex; dy[n] = ey; dd[n] = ex*ex*AX*AX + ey*ey - s[2];
+          if(dd[n] < dd[m]) m = n;
+        }
+        out[y*w+x] = col[wrapI(iy - 1 + Math.floor(m/5), ny)*nx + wrapI(ix - 2 + m%5, nx)];
+        if(half) for(let q=0; q<n; q++){
+          if(q === m) continue;
+          const gx = (dx[m] - dx[q])*AX*AX/ux, gy = (dy[m] - dy[q])/uy, f = (dd[q] - dd[m])/2;
+          if(f*f < half*half*(gx*gx + gy*gy)){ out[y*w+x] = P.line.color; break; }
+        }
+      }
+      tick(y);
+    }
+  } else {
+    const nx = Math.max(2, Math.round(W/P.cell)), ny = Math.max(2, Math.round(H/P.cell)), sites = [], cut = [];
+    // 種類と配色は、面の数で割り当ててから混ぜる。面ごとに独立に選ぶと、面の少ないシードで塗りつぶしや暗い色ばかりになる
+    const deal = () => {
+      const d = Array.from({length: nx*ny}, (_, i) => (i + rng())/(nx*ny));
+      for(let i=d.length-1; i>0; i--){ const j = Math.floor(rng()*(i+1)); [d[i], d[j]] = [d[j], d[i]]; }
+      return d;
+    };
+    const kinds = deal(), pairs = deal(), lights = deal();
+    for(let j=0; j<ny; j++) for(let i=0; i<nx; i++){
+      sites.push([0.5 + P.jitter*(rng() - 0.5), 0.5 + P.jitter*(rng() - 0.5), P.vary*P.cell*P.cell*(rng() - 0.5)]);
+      const k = j*nx + i, a = rng()*Math.PI*2, t = kinds[k], band = randRange(rng, P.band[0], P.band[1]);
+      cut.push({
+        co: Math.cos(a), si: Math.sin(a), band, at: rng()*2,
+        kind: t < P.solid ? 0 : t < P.solid + P.fan ? 2 : t < P.solid + P.fan + P.arc ? 3 : 1,
+        far: P.cell*randRange(rng, 0.7, 1.2), rad: P.cell*randRange(rng, 0.9, 1.6), duty: randRange(rng, 0.38, 0.62),
+        pair: P.pairs[Math.floor(pairs[k]*P.pairs.length)], solid: lights[k] < 0.5 ? 1 : 0,
+      });
+    }
+    // 隣り合う面が同じ向きの縞にならないよう、向きを隣から離す
+    for(let k=0; k<cut.length; k++){
+      let best = null, bs = -1;
+      for(let t=0; t<8; t++){
+        const a = rng()*Math.PI*2, co = Math.cos(a), si = Math.sin(a);
+        let m = 1;
+        for(const [i, j] of [[-1, 0], [0, -1], [-1, -1], [1, -1]]){
+          const o = cut[wrapI(Math.floor(k/nx) + j, ny)*nx + wrapI(k%nx + i, nx)];
+          m = Math.min(m, Math.abs(co*o.si - si*o.co));
+        }
+        if(m > bs){ bs = m; best = [co, si]; }
+      }
+      cut[k].co = best[0]; cut[k].si = best[1];
+    }
+    const off = [0, 0], near = paintNearest(sites, nx, ny, W/nx, H/ny, off);
+    for(let y=0; y<h; y++){
+      const v = (y+0.5)/h*ny;
+      for(let x=0; x<w; x++){
+        const c = cut[near((x+0.5)/w*nx, v)], p = off[0]*c.co + off[1]*c.si, q = off[1]*c.co - off[0]*c.si;
+        let t = 0;
+        if(c.kind === 1) t = p/c.band;
+        else if(c.kind === 2) t = Math.atan2(p, q + c.far)*c.far/c.band;     // 1 点へ集まる先細りの縞
+        else if(c.kind === 3) t = Math.hypot(p, q + c.rad)/c.band;             // 弧を描く縞
+        t = (t + c.at)/2;
+        out[y*w+x] = c.pair[c.kind === 0 ? c.solid : t - Math.floor(t) < c.duty ? 0 : 1];
+      }
+      tick(y);
+    }
+  }
+  if(progress) progress(1);
+  return {type:'paint', w, h, index: out};
 }
 
 /* ================= 虫食い縞図案 (genWorm、wz.68 Moro 系) ================= */
@@ -6486,6 +6676,9 @@ export function genLayered(w, h, seed, scale, P, opt={}){
     const f = noise(P.glint.size[0], P.glint.size[1], 0xc2, 2, .35);
     printGlint(out, w, h, u, P.glint, (x, y) => pick(f, x, y), wrap, Math.max(1, previewPx(rw, rh)*w/rw), Math.max(rw, rh)/768*w/rw);
   }
+  // chips: 大きな塊の上に散る、黒い縁の付いた小石 (6 色デザート系)。genQuilt と同じ層を最後に刷る。
+  // 置ける場所を選ばない (pure 0) ので、配置の判定に使う図は渡さない
+  if(P.chips) applyChips(out, w, h, seed, (rw/512)/scale, {...P.chips, pure: 0}, wrap, {index: new Uint8Array(rw*rh), w: rw, h: rh});
   if(progress) progress(1);
   return { w, h, index: out };
 }
@@ -7847,6 +8040,7 @@ export function generate(key, w, h, seed, scale, opt={}){
     case 'rosettes': return genRosettes(w, h, seed, scale, P, opt);
     case 'rain':   return genRain(w, h, seed, scale, P, opt);
     case 'grid':   return genGrid(w, h, seed, scale, P, opt);
+    case 'paint':  return genPaint(w, h, seed, scale, P, opt);
     case 'worm':   return genWorm(w, h, seed, scale, P, opt);
     case 'layered': return genLayered(w, h, seed, scale, P, opt);
     case 'vine':   return genVine(w, h, seed, scale, P, opt);

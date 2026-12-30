@@ -1,0 +1,112 @@
+{
+  "uses": {
+    "camo-lozenge5": {
+      "ja": "ローゼンジ",
+      "en": "Lozenge"
+    }
+  },
+  "colors": [
+    {
+      "id": "lozenge5-pink",
+      "name": "ローゼンジ ピンク",
+      "nameEn": "Lozenge Pink",
+      "std": "ローゼンジ (実測)",
+      "stdEn": "Lozenge (measured)",
+      "code": "lozenge5-1",
+      "hex": "#be8f86",
+      "tags": {
+        "hue": "other",
+        "use": ["camo-lozenge5"],
+        "country": ["de"]
+      },
+      "note": "多角形の面",
+      "noteEn": "Polygons",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs --crop` で面ごとに k=1。参照画像はスミソニアン国立航空宇宙博物館の Fokker D.VII、CC0。境目の暗線は、線を横切る画素の最暗部の中央値)"
+    },
+    {
+      "id": "lozenge5-ochre",
+      "name": "ローゼンジ オーカー",
+      "nameEn": "Lozenge Ochre",
+      "std": "ローゼンジ (実測)",
+      "stdEn": "Lozenge (measured)",
+      "code": "lozenge5-2",
+      "hex": "#927341",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-lozenge5"],
+        "country": ["de"]
+      },
+      "note": "多角形の面",
+      "noteEn": "Polygons",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs --crop` で面ごとに k=1。参照画像はスミソニアン国立航空宇宙博物館の Fokker D.VII、CC0。境目の暗線は、線を横切る画素の最暗部の中央値)"
+    },
+    {
+      "id": "lozenge5-blue",
+      "name": "ローゼンジ ブルー",
+      "nameEn": "Lozenge Blue",
+      "std": "ローゼンジ (実測)",
+      "stdEn": "Lozenge (measured)",
+      "code": "lozenge5-3",
+      "hex": "#2e454a",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-lozenge5"],
+        "country": ["de"]
+      },
+      "note": "多角形の面",
+      "noteEn": "Polygons",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs --crop` で面ごとに k=1。参照画像はスミソニアン国立航空宇宙博物館の Fokker D.VII、CC0。境目の暗線は、線を横切る画素の最暗部の中央値)"
+    },
+    {
+      "id": "lozenge5-bluegreen",
+      "name": "ローゼンジ ブルーグリーン",
+      "nameEn": "Lozenge Blue Green",
+      "std": "ローゼンジ (実測)",
+      "stdEn": "Lozenge (measured)",
+      "code": "lozenge5-4",
+      "hex": "#586b62",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-lozenge5"],
+        "country": ["de"]
+      },
+      "note": "多角形の面",
+      "noteEn": "Polygons",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs --crop` で面ごとに k=1。参照画像はスミソニアン国立航空宇宙博物館の Fokker D.VII、CC0。境目の暗線は、線を横切る画素の最暗部の中央値)"
+    },
+    {
+      "id": "lozenge5-sagegreen",
+      "name": "ローゼンジ セージグリーン",
+      "nameEn": "Lozenge Sage Green",
+      "std": "ローゼンジ (実測)",
+      "stdEn": "Lozenge (measured)",
+      "code": "lozenge5-5",
+      "hex": "#8b8b6f",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-lozenge5"],
+        "country": ["de"]
+      },
+      "note": "多角形の面",
+      "noteEn": "Polygons",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs --crop` で面ごとに k=1。参照画像はスミソニアン国立航空宇宙博物館の Fokker D.VII、CC0。境目の暗線は、線を横切る画素の最暗部の中央値)"
+    },
+    {
+      "id": "lozenge5-darkseam",
+      "name": "ローゼンジ 境目の暗線",
+      "nameEn": "Lozenge Dark Seam",
+      "std": "ローゼンジ (実測)",
+      "stdEn": "Lozenge (measured)",
+      "code": "lozenge5-6",
+      "hex": "#5e533d",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-lozenge5"],
+        "country": ["de"]
+      },
+      "note": "面の境目の細い線",
+      "noteEn": "Thin seams between the polygons",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs --crop` で面ごとに k=1。参照画像はスミソニアン国立航空宇宙博物館の Fokker D.VII、CC0。境目の暗線は、線を横切る画素の最暗部の中央値)"
+    }
+  ]
+}

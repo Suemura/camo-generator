@@ -48,6 +48,17 @@
   .layout[data-panel] { min-height: 560px; }
   .layout[data-panel] .band { display: none; }
   // パネルを開くと布が低く、上の操作と重なる
-  .layout[data-panel] .expand { display: none; }
+  .layout[data-panel]:not([data-full]) .expand { display: none; }
 }
-.layout[data-full] { min-height: 0; }
+// 全画面では帯が無いぶん布を大きく取る。パネルを閉じれば布だけになる
+.layout[data-full] { min-height: 0;
+  > .cloth { min-height: 0; }
+  > .panel { border-bottom: 0; } }
+@media (max-width: 899px) {
+  .layout[data-full] > .panel { flex: none; max-height: 40dvh; border-top: var(--border-rule); }
+}
+// 横向きのスマホでは、上下に分けると布もパネルも潰れる
+@media (max-width: 899px) and (orientation: landscape) {
+  .layout[data-full][data-panel] { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(248px, 40vw, 380px);
+    > .panel { max-height: none; border-top: 0; border-left: var(--border-rule); } }
+}

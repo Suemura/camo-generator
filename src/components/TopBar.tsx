@@ -5,6 +5,7 @@ import { type MessageKey, useI18n } from "@/i18n";
 import { MODELS_3D, type Model3D } from "@/lib/preview3d-math";
 import { parseTileCount, TILE_MAX, type TileSetting } from "@/lib/tiling";
 import type { ViewMode } from "./Preview";
+import { PANEL_ID, type Panel } from "./Selvage";
 import styles from "./TopBar.module.scss";
 
 const MODES: { key: ViewMode; label: MessageKey; long?: MessageKey }[] = [
@@ -36,11 +37,21 @@ interface Props {
   onToggleTheme: () => void;
   /** 入口の棚へ戻る */
   onHome: () => void;
+  /** 全画面では帯が隠れるので、帯にあるパネルの入口をここに出す */
+  full: boolean;
+  panel: Panel | null;
+  onPanel: (p: Panel | null, from: HTMLElement) => void;
 }
+
+/** 全画面で開けるパネル。書き出しは見ながら試すものではないので出さない */
+const FULL_PANELS: { key: Panel; label: MessageKey }[] = [
+  { key: "color", label: "palette.title" },
+  { key: "fabric", label: "fabric.title" },
+];
 
 export function TopBar(props: Props) {
   const { mode, onMode, tiles, onTiles, model, onModel } = props;
-  const { onCopyLink, theme, onToggleTheme, onHome } = props;
+  const { onCopyLink, theme, onToggleTheme, onHome, full, panel, onPanel } = props;
   const { t } = useI18n();
   return (
     <header className={styles.bar} data-controls>
@@ -84,6 +95,22 @@ export function TopBar(props: Props) {
               </button>
             ))}
           </div>
+          {full && (
+            <div className={styles.group} role="group" aria-label={t("preview.adjust")}>
+              {FULL_PANELS.map((p) => (
+                <button
+                  key={p.key}
+                  type="button"
+                  data-opens={p.key}
+                  aria-expanded={panel === p.key}
+                  aria-controls={panel === p.key ? PANEL_ID : undefined}
+                  onClick={(e) => onPanel(panel === p.key ? null : p.key, e.currentTarget)}
+                >
+                  {t(p.label)}
+                </button>
+              ))}
+            </div>
+          )}
           <nav className={`${styles.group} ${styles.site}`} aria-label={t("header.actions")}>
             <button type="button" onClick={onCopyLink}>
               {t("header.copyLink")}

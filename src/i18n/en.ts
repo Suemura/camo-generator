@@ -202,6 +202,7 @@ export const en: Record<MessageKey, string> = {
   "preview.tileDown": "H",
   "preview.tileCols": "Tiles across",
   "preview.tileRows": "Tiles down",
+  "preview.adjust": "Adjust",
   "preview.full": "Full screen",
   "preview.fullExit": "Exit full screen",
   "preview.model": "3D model",

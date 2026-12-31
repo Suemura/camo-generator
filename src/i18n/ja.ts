@@ -199,6 +199,7 @@ export const ja = {
   "preview.tileDown": "縦",
   "preview.tileCols": "横の枚数",
   "preview.tileRows": "縦の枚数",
+  "preview.adjust": "調整",
   "preview.full": "全画面で表示",
   "preview.fullExit": "全画面を終了",
   "preview.model": "3D モデル",

@@ -43,7 +43,7 @@ import { outputPx } from "@/lib/units";
 import { useColorLibrary } from "@/lib/use-color-library";
 import { About } from "./About";
 import styles from "./App.module.scss";
-import { useFullscreen, useIdle } from "./useFullscreen";
+import { escTaken, useFullscreen, useIdle } from "./useFullscreen";
 import { useTheme } from "./useTheme";
 import { useUrlState } from "./useUrlState";
 
@@ -220,19 +220,19 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
   };
   useEffect(() => {
     if (!panel) {
-      opener.current?.focus();
+      // 開いた後に全画面を切り替えると、開いたボタンは無い。同じ欄を開く、いま見えているボタンへ戻す
+      const from = opener.current;
+      const visible = (el: HTMLElement) => el.offsetParent !== null;
+      const same = document.querySelectorAll<HTMLElement>(`[data-opens="${from?.dataset.opens}"]`);
+      const expand = cloth.current?.querySelector<HTMLElement>(`.${styles.expand}`);
+      if (from) (visible(from) ? from : ([...same].find(visible) ?? expand))?.focus();
       return;
     }
     panelRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.isComposing) return;
-      // 上に重なったダイアログの Esc は、そのダイアログだけを閉じる。先に判定するため capture で受ける
-      if (document.querySelector('[aria-modal="true"]')) return;
-      // 全画面では開いたまま隠している。Esc は全画面を抜けるのに使う
-      if (panelRef.current?.hidden) return;
-      // 文字の入った検索欄では、検索の取り消しに使う (ColorPanel)
-      const el = e.target;
-      if (el instanceof HTMLInputElement && el.type === "search" && el.value) return;
+      // 全画面では、Esc は全画面を抜けるのに使う。パネルは開いたまま残す
+      if (escTaken(e) || panelRef.current?.closest("[data-full]")) return;
       setPanel(null);
     };
     window.addEventListener("keydown", onKey, true);
@@ -371,11 +371,7 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
   const size = state.unit === "px" ? "" : `${state.w} × ${state.h} ${state.unit}, `;
 
   return (
-    <div
-      className={styles.layout}
-      data-panel={full ? undefined : (panel ?? undefined)}
-      data-full={full || undefined}
-    >
+    <div className={styles.layout} data-panel={panel ?? undefined} data-full={full || undefined}>
       <main
         ref={cloth}
         className={styles.cloth}
@@ -405,6 +401,9 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
           theme={theme}
           onToggleTheme={toggle}
           onHome={onHome}
+          full={full}
+          panel={panel}
+          onPanel={openPanel}
         />
         <button
           type="button"
@@ -426,7 +425,7 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
           className={styles.panel}
           aria-label={t(PANEL_TITLE[panel])}
           tabIndex={-1}
-          hidden={full}
+          data-quiet
         >
           <div className={styles.panelHead}>
             <h2>{t(PANEL_TITLE[panel])}</h2>

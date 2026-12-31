@@ -123,12 +123,13 @@ MARPAT、MultiCam などの名称は、それぞれの権利者の商標です�
 生成用の図案データのうち、次の 3 つは帰属表示が必要な画像を加工した派生データです。
 
 - `src/core/jgsdf2src.js`（陸自迷彩 2 型）: [迷彩服2型の迷彩パターン.jpg](https://commons.wikimedia.org/wiki/File:%E8%BF%B7%E5%BD%A9%E6%9C%8D2%E5%9E%8B%E3%81%AE%E8%BF%B7%E5%BD%A9%E3%83%91%E3%82%BF%E3%83%BC%E3%83%B3.jpg)（Crescent moon 撮影、[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)）を色数を減らして変換
-- `src/core/dpmsrc.js`（DPM / デザート DPM）: [DPM Combat 95 Camouflage Material MOD 45149982.jpg](https://commons.wikimedia.org/wiki/File:DPM_Combat_95_Camouflage_Material_MOD_45149982.jpg)（Cpl Adrian Harlen RLC 撮影、UK MOD）を色数を減らして変換。Contains public sector information licensed under the Open Government Licence v1.0
+- `src/core/dpmsrc.js`（DPM / デザート DPM）: [DPM Combat 95 Camouflage Material MOD 45149982.jpg](https://commons.wikimedia.org/wiki/File:DPM_Combat_95_Camouflage_Material_MOD_45149982.jpg)（Cpl Adrian Harlen RLC 撮影、UK MOD）を色数を減らして変換。Contains public sector information licensed under the [Open Government Licence v1.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/1/)
 - `src/core/taz83src.js`（TAZ 83）: [Alpenflage pants - front (14439007577).jpg](https://commons.wikimedia.org/wiki/File:Alpenflage_pants_-_front_%2814439007577%29.jpg)（Andrew Toskin 撮影、[CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)）の布地をつなぎ合わせ、色数を減らして変換
 
 次の図案データは、パブリックドメインまたは CC0 の素材に基づきます。
 
 - `src/core/m81src.js`（ウッドランド / CCE）、`src/core/dcusrc.js`（DCU / DBDU）: 米国政府の図案（パブリックドメイン）
+- `src/core/digsrc.js`（AOR1 / AOR2）: Wikimedia Commons のスウォッチ画像 [AOR-1](https://commons.wikimedia.org/wiki/File:Navy_Working_Uniform_%28NWU%29_Type_III_camouflage_pattern_swatch,_AOR-1.png) と [AOR-2](https://commons.wikimedia.org/wiki/File:NWU_Type_III_camouflage_pattern_swatch,_AOR-2.png)（U.S. Navy、パブリックドメイン）
 - `src/core/erdlsrc.js`（ERDL）: Wikimedia Commons のスウォッチ画像（Illegitimate Barrister 作成、パブリックドメイン）
 - `src/core/vegetatosrc.js`（ベジェタート）: Wikimedia Commons の布写真「Vegetato deserto.jpg」（Menelicche 撮影、パブリックドメイン）
 - `src/core/abusrc.js`（ABU）: Wikimedia Commons の布写真「[ABU camouflage.jpg](https://commons.wikimedia.org/wiki/File:ABU_camouflage.jpg)」（TravisAF 撮影、パブリックドメイン）

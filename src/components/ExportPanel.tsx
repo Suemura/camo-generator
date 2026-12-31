@@ -279,22 +279,20 @@ export function ExportPanel(props: Props) {
         {credit ? (
           <div className={styles.credit}>
             <p className="hint">{t("export.creditNeeded")}</p>
-            <p className={styles.creditText} lang="en">
-              {credit}
-            </p>
+            <p className={styles.creditText}>{credit}</p>
             <div>
               <button type="button" className="btn" onClick={onCopyCredit}>
                 {t("export.copyCredit")}
               </button>
-              <a className="link" href="/about#terms">
+              <a className="link" href="/about#terms" target="_blank" rel="noreferrer">
                 {t("export.terms")}
               </a>
             </div>
           </div>
         ) : (
-          <p className="hint">
+          <p className={`hint ${styles.terms}`}>
             {t("export.freeUse")}{" "}
-            <a className="link" href="/about#terms">
+            <a className="link" href="/about#terms" target="_blank" rel="noreferrer">
               {t("export.terms")}
             </a>
           </p>

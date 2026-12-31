@@ -157,7 +157,7 @@ export const ja = {
   "export.paper": "用紙 / 生地",
   "export.overMax": "長辺が {max}px を超えています。サイズか DPI を下げてください。",
   "export.underMin": "短辺が {min}px 未満です。小さすぎると模様が破綻します。",
-  "export.freeUse": "作った画像は、個人・商用とも無料で使えます。",
+  "export.freeUse": "作った画像は、個人・商用とも無料で使えます。クレジットは不要です。",
   "export.creditNeeded":
     "個人・商用とも無料で使えます。この柄は、画像を公開・配布するときに次の出典の表示が必要です。",
   "export.copyCredit": "出典をコピー",

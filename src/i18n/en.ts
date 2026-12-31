@@ -160,7 +160,7 @@ export const en: Record<MessageKey, string> = {
   "export.paper": "Paper / fabric",
   "export.overMax": "The long edge exceeds {max}px. Reduce the size or DPI.",
   "export.underMin": "The short edge is under {min}px. The pattern breaks down when too small.",
-  "export.freeUse": "Free for personal and commercial use.",
+  "export.freeUse": "Free for personal and commercial use. No credit required.",
   "export.creditNeeded":
     "Free for personal and commercial use. When you publish or distribute images of this pattern, include this credit:",
   "export.copyCredit": "Copy credit",

@@ -13,6 +13,7 @@ export const LINKS = {
   wikimediaDpm:
     "https://commons.wikimedia.org/wiki/File:DPM_Combat_95_Camouflage_Material_MOD_45149982.jpg",
   wikimediaAbu: "https://commons.wikimedia.org/wiki/File:ABU_camouflage.jpg",
+  ogl10: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/1/",
   ccBy20: "https://creativecommons.org/licenses/by/2.0/",
   ccBy30: "https://creativecommons.org/licenses/by/3.0/",
   camogen: "https://github.com/glederrey/camogen",

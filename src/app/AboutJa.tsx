@@ -16,7 +16,7 @@ export function AboutJa() {
       <p>
         作った画像は、個人・商用を問わず無料で使えます。クレジットは不要です。ただし、陸自迷彩 2
         型・DPM・デザート DPM・TAZ 83
-        は、元の写真のライセンスにより、公開・配布するときに出典の表示が必要です。必要な表示は、柄を選んで「書き出し」を開くとコピーできます。
+        は、元の写真のライセンスにより、公開・配布するときに出典の表示が必要です。必要な表示は、柄を選んで「書き出す」を開くとコピーできます。
       </p>
       <p>柄の名称や図案には、第三者の商標などの権利が残る場合があります。</p>
 
@@ -69,7 +69,7 @@ export function AboutJa() {
         <li>
           DPM / デザート DPM のソースマップは{" "}
           <a href={LINKS.wikimediaDpm}>{CREDITS.dpmFileTitle}</a> ({CREDITS.dpmPhotographer}{" "}
-          撮影、UK MOD) のインデックス化データ。{CREDITS.oglNotice}
+          撮影、UK MOD) のインデックス化データ。<a href={LINKS.ogl10}>{CREDITS.oglNotice}</a>
         </li>
         <li>
           TAZ 83 のソースマップは <a href={LINKS.wikimediaTaz83}>{CREDITS.taz83FileTitle}</a> (

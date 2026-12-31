@@ -74,7 +74,7 @@ export function AboutEn() {
         <li>
           The DPM / Desert DPM source maps are indexed data derived from{" "}
           <a href={LINKS.wikimediaDpm}>{CREDITS.dpmFileTitle}</a> (photo by{" "}
-          {CREDITS.dpmPhotographer}, UK MOD). {CREDITS.oglNotice}
+          {CREDITS.dpmPhotographer}, UK MOD). <a href={LINKS.ogl10}>{CREDITS.oglNotice}</a>
         </li>
         <li>
           The TAZ 83 source map is indexed data stitched together from the fabric in{" "}

@@ -13,6 +13,7 @@ import {
 } from "@/lib/fabric";
 import { type Model3D, STAGES_3D, type Stage3D } from "@/lib/preview3d-math";
 import type { Scene3D } from "@/lib/scene3d";
+import type { Camera3D, ViewState } from "@/lib/view";
 import { hasWebGL } from "@/lib/webgl";
 import styles from "./Preview3D.module.scss";
 import { useToast } from "./Toast";
@@ -46,9 +47,18 @@ interface Props {
   cloth: FabricSettings;
   /** 保存画像のファイル名 (拡張子なし) */
   fileName: string;
+  stage: Stage3D;
+  camera: Camera3D | null;
+  onView: (patch: Partial<ViewState>) => void;
+  /** 後ろに平らな柄が出ている間は、背景を透かして見せる */
+  covered: boolean;
+  /** 初めて 3D を見せられる (または見せられないと分かった) とき */
+  onShown: () => void;
 }
 
-export function Preview3D({ res, palette, model, repeat, fabric, cloth, fileName }: Props) {
+export function Preview3D(props: Props) {
+  const { res, palette, model, repeat, fabric, cloth, fileName } = props;
+  const { stage, camera, onView, covered, onShown } = props;
   const { t } = useI18n();
   const toast = useToast();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -61,9 +71,11 @@ export function Preview3D({ res, palette, model, repeat, fabric, cloth, fileName
   const [attempt, setAttempt] = useState(0);
   const [modelState, setModelState] = useState<"loading" | "ready" | "error">("loading");
   const [modelAttempt, setModelAttempt] = useState(0);
-  const [stageState, setStageState] = useState<"loading" | "ready" | "error">("ready");
+  const [stageState, setStageState] = useState<"loading" | "ready" | "error">("loading");
   const [stageAttempt, setStageAttempt] = useState(0);
-  const [stage, setStage] = useState<Stage3D>("studio");
+  // シーンを作るときとモデルを出すときにだけ使う。動かした結果が戻ってきても当て直さない
+  const cameraRef = useRef(camera);
+  cameraRef.current = camera;
   const [spin, setSpin] = useState(false);
   const lastResRef = useRef<GenResult | null>(null);
   /** 最後に選んだ生地。選び替えはすぐ見せる */
@@ -81,19 +93,22 @@ export function Preview3D({ res, palette, model, repeat, fabric, cloth, fileName
     }
     let alive = true;
     setStatus("loading");
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // 視点つきのリンクは、その構図のまま止めて見せる
+    const spin =
+      !cameraRef.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     import("@/lib/scene3d")
       .then((m) => {
         if (!alive) return;
         const scene = new m.Scene3D(canvas, {
-          reducedMotion,
+          spin,
           onSpinChange: (on) => alive && setSpin(on),
+          onCamera: (camera) => alive && onView({ camera }),
         });
         sceneRef.current = scene;
         const parent = canvas.parentElement;
         if (parent) scene.resize(parent.clientWidth, parent.clientHeight, insetFor(parent));
         scene.start();
-        setSpin(!reducedMotion);
+        setSpin(spin);
         setStatus("ready");
       })
       .catch((e) => {
@@ -107,7 +122,7 @@ export function Preview3D({ res, palette, model, repeat, fabric, cloth, fileName
       lastClothRef.current = null;
       lastResRef.current = null; // 次のシーンには setSource からやり直す
     };
-  }, [attempt]);
+  }, [attempt, onView]);
 
   // 親サイズに追従
   useEffect(() => {
@@ -177,7 +192,7 @@ export function Preview3D({ res, palette, model, repeat, fabric, cloth, fileName
     // 読み込み済みのモデルではバッジを点滅させない
     const timer = setTimeout(() => alive && setModelState("loading"), 120);
     scene
-      .setModel(model)
+      .setModel(model, cameraRef.current)
       .then(() => alive && setModelState("ready"))
       .catch((e) => {
         console.error(e);
@@ -241,8 +256,12 @@ export function Preview3D({ res, palette, model, repeat, fabric, cloth, fileName
     status === "loading" ||
     (status === "ready" && (modelState === "loading" || stageState === "loading"));
   const failed = status === "unsupported" || status === "error";
+  const settled = failed || (!loading && res !== null);
+  useEffect(() => {
+    if (settled) onShown();
+  }, [settled, onShown]);
   return (
-    <div ref={rootRef} className={styles.root}>
+    <div ref={rootRef} className={styles.root} data-covered={covered || undefined}>
       <div ref={viewRef} className={styles.view}>
         <canvas
           ref={canvasRef}
@@ -278,7 +297,12 @@ export function Preview3D({ res, palette, model, repeat, fabric, cloth, fileName
         <div className={styles.controls} data-controls>
           <div className={`seg ${styles.plate}`} role="group" aria-label={t("preview3d.stage")}>
             {STAGES_3D.map((s) => (
-              <button key={s} type="button" aria-pressed={stage === s} onClick={() => setStage(s)}>
+              <button
+                key={s}
+                type="button"
+                aria-pressed={stage === s}
+                onClick={() => onView({ stage: s })}
+              >
                 {t(STAGE_LABEL[s])}
               </button>
             ))}

@@ -48,7 +48,7 @@ Claude Code / Codex 共通の作業規約。実装・コミット・PR の文書
 
 ## コマンドと検証
 
-Node.js 22 以上 / pnpm 10。`pnpm install --frozen-lockfile` で依存を導入する。worktree 作成後も必須（prepare が Git hooks の設定とプリセット一覧の生成を行う）。
+Node.js 22.18 以上 / pnpm 10。`pnpm install --frozen-lockfile` で依存を導入する。worktree 作成後も必須（prepare が Git hooks の設定とプリセット一覧の生成を行う）。
 
 ```bash
 pnpm dev --port 5199

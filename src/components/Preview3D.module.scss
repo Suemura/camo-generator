@@ -3,6 +3,8 @@
   position: absolute; inset: 0; display: flex; flex-direction: column;
   background: radial-gradient(ellipse 75% 80% at 50% 42%, var(--color-stage-center), var(--color-stage-edge));
 }
+.root[data-covered] { background: none;
+  .view { visibility: hidden; } }
 .view { flex: 1; min-height: 0; }
 .canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; &:active { cursor: grabbing; } }
 .controls {

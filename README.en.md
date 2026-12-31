@@ -40,7 +40,7 @@ The generator uses a different method depending on what characterizes each patte
 
 | Method | Summary | Examples |
 | --- | --- | --- |
-| Patch quilting | Joins pieces of a source pattern along organic seams | Woodland, DPM, Tigerstripe, AOR1 / AOR2 |
+| Patch quilting | Joins pieces of a source pattern along organic seams | Woodland, DPM, Lizard, AOR1 / AOR2 |
 | Cluster growth | Grows clusters on a grid while keeping each color's share of the area | MARPAT, CADPAT, UCP, EMR |
 | Spot placement | Overprints spots on a ground color, one color at a time | Flecktarn, Frog Skin, M05, Plane tree pattern, Erbsenmuster 44 |
 | Geometric partition | Divides the plane into straight-edged polygons | Splinter, Sumpfmuster 43 (stippled along one side of the edges) |
@@ -51,7 +51,7 @@ The generator uses a different method depending on what characterizes each patte
 | Worm stripes | Stretches evenly spaced noise vertically into short stripes that join and fork | wz. 68 Moro |
 | Grid with dropouts | Breaks up a uniform grid with dark blotches | Desert Night Camouflage |
 | Dripping overprint | Overlaps vertically frayed patches, then adds dripping black arches and highlighted pebbles | Leibermuster 45 |
-| Layered gradients | Places brushstroke-like shapes over a smoothly shifting ground | MultiCam, OCP, MTP, BME, Telo mimetico, Soldier 2000, JGSDF Type 1, Flächentarn, VSR-93, Flora, TTsKO, 2015M, MKK “Amoeba”, M89 Oak Leaf, M-MDU-02, vz. 95, vz. 60 Mlok, M59 Rocoso, Mitchell, Wine Leaf, M1964 Vertical Lizard and TAZ 90 (flat colors), Jigsaw m/56 (flat colors with one-sided edging) |
+| Layered gradients | Places brushstroke-like shapes over a smoothly shifting ground | MultiCam, OCP, MTP, BME, Telo mimetico, Soldier 2000, JGSDF Type 1, Flächentarn, VSR-93, Flora, TTsKO, 2015M, MKK “Amoeba”, M89 Oak Leaf, M-MDU-02, vz. 95, vz. 60 Mlok, M59 Rocoso, Mitchell, Wine Leaf, M1964 Vertical Lizard, TAZ 90, Tigerstripe and Rhodesian Brushstroke (flat colors), Jigsaw m/56 (flat colors with one-sided edging) |
 | Vine stripes | Overlaps meandering vertical strands into stripes with branches and gaps | Loreng Darah Mengalir |
 | Branching bands | Picks routes through a mesh of points and draws them as unbroken, forking bands | Tundra |
 | Leaf sheaves | Gathers broad leaves, blades, hairlines and stippling into sheaves that each share one direction, overprinted on sharp-cornered shards | South African Police 2nd Pattern |

@@ -8,8 +8,6 @@ import { JGSDF2_SRC_W, JGSDF2_SRC_H, JGSDF2_SRC_RLE } from './jgsdf2src.js';
 import { DPM_SRC_W, DPM_SRC_H, DPM_SRC_RLE } from './dpmsrc.js';
 import { AUSCAM_SRC_W, AUSCAM_SRC_H, AUSCAM_SRC_BITS, AUSCAM_SRC_RLE } from './auscamsrc.js';
 import { ABU_SRC_W, ABU_SRC_H, ABU_SRC_RLE } from './abusrc.js';
-import { TIGERSTRIPE_SRC_W, TIGERSTRIPE_SRC_H, TIGERSTRIPE_SRC_RLE } from './tigerstripesrc.js';
-import { BRUSHSTROKE_SRC_W, BRUSHSTROKE_SRC_H, BRUSHSTROKE_SRC_RLE } from './brushstrokesrc.js';
 import { LIZARD_SRC_W, LIZARD_SRC_H, LIZARD_SRC_RLE } from './lizardsrc.js';
 import { ERDL_SRC_W, ERDL_SRC_H, ERDL_SRC_RLE } from './erdlsrc.js';
 import { VEGETATO_SRC_W, VEGETATO_SRC_H, VEGETATO_SRC_RLE } from './vegetatosrc.js';
@@ -18,7 +16,7 @@ import { TAZ83_SRC_W, TAZ83_SRC_H, TAZ83_SRC_BITS, TAZ83_SRC_RLE } from './taz83
 // プリセットは 1 件 1 ディレクトリ (src/presets/<key>/)。一覧は tools/gen-presets.mjs が作る
 import { PRESETS } from '../presets/generated/presets.js';
 // 静的 import の目安: m81src (24KB) / dcusrc (18KB) / jgsdf2src (24KB) / dpmsrc (22KB) /
-// auscamsrc (20KB) / tigerstripesrc (45KB) / brushstrokesrc (46KB) / lizardsrc (47KB) / erdlsrc (52KB) /
+// auscamsrc (20KB) / lizardsrc (47KB) / erdlsrc (52KB) /
 // taz83src (58KB) / vegetatosrc (45KB) / wz93src (21KB) は
 // 数十 KB オーダーなので静的 import する (このファイルごと生成 Worker 側に入り、画面の初期バンドルには入らない)。
 // AOR1/AOR2 の実物マップ (digsrc.js, 約 280KB) は 1 桁大きく、使うプリセットも限られるため、
@@ -322,7 +320,7 @@ function drawBranch(index, w, h, rng, x, y, heading, color, o, depth=0){
 // 窓内の色数は行ごとの色の境目からしか変わらないので、境目だけを数える (関数内のコメント参照)。
 // 素朴な O(r²)/px と結果は同一
 /* ================= 細部保護マスク (v34) =================
-   実物のストローク系図案 (タイガーストライプ / ブラッシュストローク / リザード) の識別点は
+   実物のストローク系図案 (リザードなど) の識別点は
    「刷毛の毛先が割れた櫛状の細線」「面の縁の掠れ割れ」「面から離れた飛沫」で、いずれも
    幅 1〜2px・長さ数十 px の構造である (実物マップの面積の 3〜6% がこのサイズ帯にある)。
    後処理 3 段 (平滑化 modeFilter / 欠片除去 cleanupFragments / 1px 筋除去 cleanupSlivers) は
@@ -337,7 +335,7 @@ function thinLineMask(index, w, h, u, wrap){
   const tMax = Math.max(2, Math.round(2.5*u));   // 幅がこれ以下なら「細い」
   // 長さがこれ以上なら「線」(= 点ではない)。4 は掃引で決めた: 3 だと丸い微小点まで拾って
   // 実物に無いちらつきが出はじめ、5 以上だと毛先の短いダッシュ (実物の 110px² 未満の成分の
-  // 主要部分) が保護から外れて brushstroke の再現度が 86 → 74 に落ちる
+  // 主要部分) が保護から外れて 再現度が 86 → 74 に落ちる (旧ブラッシュストローク図案での計測)
   const lMin = Math.max(3, Math.round(4*u));
   const mask = new Uint8Array(w*h);
   const at = (x, y) => {
@@ -1080,8 +1078,6 @@ const SRCS = {
   dpm:  () => decodeSrc('dpm',  DPM_SRC_RLE,  DPM_SRC_W,  DPM_SRC_H),   // 22KB なので静的 import で足りる
   // Auscam は 5 値なので 3bit RLE (bits を渡す)。20KB なので静的 import で足りる
   auscam: () => decodeSrc('auscam', AUSCAM_SRC_RLE, AUSCAM_SRC_W, AUSCAM_SRC_H, AUSCAM_SRC_BITS),
-  tigerstripe: () => decodeSrc('tigerstripe', TIGERSTRIPE_SRC_RLE, TIGERSTRIPE_SRC_W, TIGERSTRIPE_SRC_H), // 45KB なので静的 import で足りる
-  brushstroke: () => decodeSrc('brushstroke', BRUSHSTROKE_SRC_RLE, BRUSHSTROKE_SRC_W, BRUSHSTROKE_SRC_H), // 46KB
   lizard: () => decodeSrc('lizard', LIZARD_SRC_RLE, LIZARD_SRC_W, LIZARD_SRC_H), // 47KB
   erdl: () => decodeSrc('erdl', ERDL_SRC_RLE, ERDL_SRC_W, ERDL_SRC_H), // 52KB
   vegetato: () => decodeSrc('vegetato', VEGETATO_SRC_RLE, VEGETATO_SRC_W, VEGETATO_SRC_H), // 45KB
@@ -1567,7 +1563,7 @@ export function genQuilt(w, h, seed, scale, P, opt={}){
   // ソース参照: パッチ中心相対 + 折返し不要な範囲選択 (鏡映対称アーティファクト防止)
   // span: パッチが参照するソース半径。範囲内に収まる sx,sy を選ぶ
   // P.slopeLock: ソース参照の x 反転と y 反転を連動させる (既定 false = 従来どおり独立)。
-  // 意図: タイガーストライプのような縞図案では、実物の縞は全体が同じ向きに傾いている。
+  // 意図: リザードのような縞図案では、実物の縞は全体が同じ向きに傾いている。
   // 反転を独立に振ると mx·my = -1 のパッチだけ縞の傾きが逆転し、隣り合うパッチで縞が
   // 「く」の字に折れて長距離の流れが壊れる (ブロブ図案では傾きに意味がないので問題にならない)。
   // mx·my = +1 に固定すれば傾きの符号が保たれ、反転の多様性 (4 通り中 2 通り) は残る。
@@ -5477,6 +5473,113 @@ const INK = {
     }
     return out;
   },
+  // タイガーストライプの黒縞 1 本: 緩くうねる背骨に、太さが 2〜3 回ふくらむ胴を付け、両端を長く細らせる。
+  // 縁には、流れの向きへ寝た爪が 3〜7 本ずつまとまって生える。1 群の爪は同じ向きにそろい、長さだけがばらつく。
+  // 爪を縁の全周へ均等に植えるとムカデに見えるので、群と群の間は滑らかなまま残す。
+  // slope: 背骨の傾き、wave: うねりの深さ (du)、tufts: 爪の群れの数 (長さ 1000 du あたり)、claw: 爪の長さ (du)、
+  // fork: 胴から斜めに分かれる太い枝の数 (同)。枝の先は隣の縞に届き、縞どうしが噛み合う
+  tiger(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), sl = randRange(r, L.slope[0], L.slope[1]), out = [];
+    const p1 = r()*6.28, p2 = r()*6.28, p3 = r()*6.28, f = randRange(r, 5, 8)*len/1000, amp = randRange(r, L.wave[0], L.wave[1]);
+    const mid = t => [(t-.5)*len, (t-.5)*len*sl + amp*Math.sin(p1 + t*f) + amp*.35*Math.sin(p2 + t*f*2.3)];
+    const dir = t => { const a = mid(t-.004), b = mid(t+.004); return Math.atan2(b[1]-a[1], b[0]-a[0]); };
+    const b0 = randRange(r, .14, .3), b1 = randRange(r, .14, .3);
+    const wide = t => Math.max(2, th*Math.min(1, Math.pow(Math.max(0, t)/b0, .8), Math.pow(Math.max(0, 1-t)/b1, .8))*(.82 + .3*Math.sin(p2 + t*f*1.7) + .14*Math.sin(p3 + t*f*4.1)));
+    const m = Math.ceil(len/7);
+    for(let i=0;i<=m;i++) out.push([...mid(i/m), wide(i/m), 1]);
+    // 根元の太い、曲がりながら細る線
+    const horn = (x, y, a, l, w, bend) => {
+      const n = Math.max(3, Math.ceil(l/Math.max(3, w*.35)));
+      for(let i=0;i<=n;i++){ const v = i/n; out.push([x, y, Math.max(1.6, w*Math.pow(1-v, .75)), 1]); a += bend/n; x += Math.cos(a)*l/n; y += Math.sin(a)*l/n; }
+    };
+    const count = n => Math.floor(n) + (r() < n%1 ? 1 : 0);
+    for(let k=count(L.fork*len/1000);k>0;k--){
+      const t = randRange(r, .2, .8), s = r()<.5 ? -1 : 1, back = r()<.5 ? Math.PI : 0, a = dir(t) + back + (back ? -s : s)*randRange(r, .3, .6), [x, y] = mid(t);
+      horn(x, y, a, randRange(r, 3, 6)*th, wide(t)*randRange(r, .6, .9), (back ? s : -s)*randRange(r, .1, .7));
+    }
+    // 両端は 2〜4 本の爪に割れる
+    for(const e of [0, 1]) for(let k=2+Math.floor(r()*3);k>0;k--){
+      const t = e ? randRange(r, .72, .92) : randRange(r, .08, .28), s = r()<.5 ? -1 : 1, d = dir(t) + (e ? 0 : Math.PI), [x, y] = mid(t), o = s*wide(t)*.55;
+      horn(x - Math.sin(d)*o, y + Math.cos(d)*o, d + s*randRange(r, .05, .4), randRange(r, L.claw[0], L.claw[1])*1.4, randRange(r, L.claw[2], L.claw[3])*1.3, -s*randRange(r, 0, .6));
+    }
+    for(let k=count(L.tufts*len/1000);k>0;k--){
+      const s = r()<.5 ? -1 : 1, back = r()<.5 ? -1 : 1, lean = randRange(r, .3, .75), n = 3 + Math.floor(r()*5), gust = randRange(r, .5, 1);
+      let t = randRange(r, .04, .9);
+      for(let c=0;c<n && t<.98;c++){
+        const [x, y] = mid(t), d = dir(t), e = wide(t), w = randRange(r, L.claw[2], L.claw[3]), l = randRange(r, L.claw[0], L.claw[1])*gust*(1 - .5*Math.abs(2*c/n-1));
+        const a = back > 0 ? d + s*lean : d + Math.PI - s*lean;
+        horn(x - Math.sin(d)*s*(e-w), y + Math.cos(d)*s*(e-w), a + randRange(r, -.12, .12), l + w, w, -s*back*randRange(r, .1, .6));
+        t += w*randRange(r, 2.2, 4.2)/len;
+      }
+    }
+    return inkThin(out);
+  },
+  // 縞の間の緑に載る筆の束: 細長い筆跡が 1 つの向きへそろい、束の端から端へ少しずつ扇のように開く。
+  // 太い筆跡 (版の色) と細い筆跡 (shape.twin。版の twin が別の色で刷る) を混ぜて置く。2 つの版を別々に散らすと向きがそろわず、藁くずに見える。
+  // span: 束の長さ、thick: 束の幅、len / r: 筆跡の長さと太さ、n0: 筆跡の数、slant: 束の軸に対する筆跡の傾き、fan: 端から端までの開き、
+  // fine: 細い筆跡の割合と太さ [割合, 最小, 最大]
+  plume(r, L){
+    const span = randRange(r, L.span[0], L.span[1]), thick = randRange(r, L.thick[0], L.thick[1]), s = r()<.5 ? -1 : 1, out = [], twin = [];
+    const a0 = randRange(r, L.angle[0], L.angle[1]), slant = s*randRange(r, L.slant[0], L.slant[1]), fan = randRange(r, -1, 1)*L.fan, bow = randRange(r, -.12, .12)*span;
+    const n = Math.round(randRange(r, L.n0[0], L.n0[1])), c = Math.cos(a0), q = Math.sin(a0), bend = randRange(r, -L.curl, L.curl);
+    for(let i=0;i<n;i++){
+      const t = (i + randRange(r, .1, .9))/n, env = Math.sqrt(Math.max(.05, 1 - (2*t-1)**2)), o = randRange(r, -.5, .5)*thick*env, x0 = (t-.5)*span, y0 = bow*(1-(2*t-1)**2) + o;
+      const thin = r() < L.fine[0], l = randRange(r, L.len[0], L.len[1])*(.55 + .45*env)*(thin ? .85 : 1), w = thin ? randRange(r, L.fine[1], L.fine[2]) : L.r[0] + (L.r[1]-L.r[0])*Math.pow(r(), 1.8);
+      let a = a0 + slant + fan*(t-.5) + randRange(r, -.08, .08), x = x0*c - y0*q, y = x0*q + y0*c;
+      x -= Math.cos(a)*l/2; y -= Math.sin(a)*l/2;
+      const m = Math.max(5, Math.ceil(l/Math.max(3, w*.5))), k = bend + randRange(r, -.2, .2), pk = randRange(r, .25, .6), to = thin ? twin : out, wob = r()*6.28;
+      for(let j=0;j<=m;j++){
+        const v = j/m, e = v < pk ? v/pk : (1-v)/(1-pk);
+        to.push([x, y, Math.max(1.6, w*Math.pow(Math.sin(e*1.571), .8)*(1 + .22*Math.sin(wob + v*7))), 1]);
+        a += (k + .5*Math.cos(wob + v*6))/m; x += Math.cos(a)*l/m; y += Math.sin(a)*l/m;
+      }
+    }
+    out.twin = twin;
+    return out;
+  },
+  // 太い刷毛の一筆の端が、長い毛先に割れる塊 (ローデシア)。塊は縁の滑らかな大きい不定形で、毛先は 1 本ずつ離れた、両端の細い長い線。
+  // broom / swipe は毛の束を隙間なく並べて面を作るので、間に地が広く見える櫛にならない。ここでは面と毛先を別の部品にする。
+  // len / r: 塊の軸の長さと太さ、bend: 軸の曲がり (rad)、comb: [最小, 最大] 毛先の長さ、hairs: 毛の半径、pitch: 毛の間隔 (du)、
+  // both: 反対の端も割れる確率、stray: 塊から離れて平行に走る毛の束の数
+  rake(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), a0 = randRange(r, L.angle[0], L.angle[1]) + (r()<.5 ? Math.PI : 0);
+    const bend = randRange(r, -L.bend, L.bend), sway = randRange(r, -.9, .9), out = [], n = Math.ceil(len/10), path = [];
+    let x = 0, y = 0, a = a0 - bend/2;
+    for(let i=0;i<=n;i++){ path.push([x, y, a]); a += (bend + sway*Math.PI*Math.cos(Math.PI*2*i/n))/n; x += Math.cos(a)*len/n; y += Math.sin(a)*len/n; }
+    const [cx, cy] = path[n>>1], both = r() < L.both, waves = [0, 1].map(() => [r()*6.28, r()*6.28]);
+    // 左右の縁を別々に太らせる。両側をそろえると、豆や卵の形になる。割れない端は細らせ、割れる端は幅を残す
+    const cap = t => Math.sqrt(Math.min(1, (both ? .55 : .12) + t*2.2, .55 + (1-t)*2.2));
+    const side = (t, s) => th*(1 + .34*Math.sin(waves[s][0] + t*5) + .16*Math.sin(waves[s][1] + t*11))*cap(t);
+    const at = (t, o) => { const [px, py, d] = path[Math.max(0, Math.min(n, Math.round(t*n)))]; return [px-cx - Math.sin(d)*o, py-cy + Math.cos(d)*o, d]; };
+    for(let i=0;i<=n;i++){ const t = i/n, u = side(t, 0), v = side(t, 1), [px, py] = at(t, (v-u)/2); out.push([px, py, Math.max(6, (u+v)/2), 1]); }
+    // 毛 1 本: (x, y) から a の向きへ l だけ伸びる。root なら塊から生えて先へ細り、そうでなければ両端が細い
+    const hair = (x, y, a, l, w, k, root) => {
+      const m = Math.max(6, Math.ceil(l/Math.max(4, w*.6)));
+      for(let j=0;j<=m;j++){
+        const v = j/m, e = root ? Math.pow(1-v, .55) : Math.pow(Math.sin(Math.PI*Math.pow(v, .75)), .8);
+        out.push([x, y, Math.max(1.6, w*e), 1]);
+        a += k*l/m; x += Math.cos(a)*l/m; y += Math.sin(a)*l/m;
+      }
+    };
+    // 毛の列: 端の幅いっぱいに、同じ曲がりで並べる。長さは隣どうしで近く、列の端ほど短い。
+    // 一部は塊から離れて始まり、一部は先に隙間を空けて線が続く
+    const comb = (t, back, off, width, root) => {
+      const [bx, by, b0] = at(t, off), d = b0 + (back ? Math.PI : 0), k = (r()<.5 ? -1 : 1)*randRange(r, .0006, .0022), l0 = randRange(r, L.comb[0], L.comb[1]), m = Math.max(3, Math.round(width/L.pitch)), q = r()*6.28, tilt = randRange(r, -.3, .3), open = randRange(r, .02, .16);
+      for(let i=0;i<m;i++){
+        const v = 2*i/(m-1)-1, o = (v*width + randRange(r, -.35, .35)*L.pitch)/2, R = width/2/.92;
+        const l = l0*(.74 + .26*Math.sin(q + v*2.8))*(1 - .3*v*v)*randRange(r, .72, 1.08), w = Math.min(l/24, randRange(r, L.hairs[0], L.hairs[1]));
+        const edge = root ? R*Math.sqrt(Math.max(0, 1 - (o/R)**2)) : 0, loose = root && r() < .3, s = root ? (loose ? edge + randRange(r, 8, 40) : edge - w*3) : randRange(r, -.18, .18)*l0;
+        const da = d + tilt + v*open + randRange(r, -.025, .025), X = bx + Math.cos(d)*s - Math.sin(d)*o, Y = by + Math.sin(d)*s + Math.cos(d)*o;
+        hair(X, Y, da, l, w*(root && !loose ? 1.5 : 1), k, root && !loose);
+        if(r() < .35){ const g = l*1.08; hair(X + Math.cos(da + k*g/2)*g, Y + Math.sin(da + k*g/2)*g, da + k*g, l*randRange(r, .5, .9), w*.7, k, false); }
+      }
+    };
+    comb(1, false, (side(1, 1)-side(1, 0))/2, (side(1, 0)+side(1, 1))*.92, true);
+    if(both) comb(0, true, (side(0, 1)-side(0, 0))/2, (side(0, 0)+side(0, 1))*.92, true);
+    // 塊の横を、軸と平行に走る毛の束
+    for(let c=Math.floor(L.stray + r());c>0;c--){ const w = randRange(r, 2, 5)*L.pitch, s = r()<.5 ? -1 : 1, t = randRange(r, .15, .7); comb(t, false, s*(side(t, s > 0 ? 1 : 0) + w*.5 + 12), w, false); }
+    return inkThin(out);
+  },
   // 弧を描く刷毛縞 1 本 (シリアの赤いリザード)。背骨に沿って太さの変わる胴に、背骨と平行な短い棒の列を足す。
   // broom は毛がすべて真下を向くので、横へ流れながら曲がる縞の掠れを作れない。胴の上側と下側の縁は別々に波打つ。
   //   tail: 胴を途中で止めて棒の束に置き換える端の長さ (全長比) と、端ごとにそうする割合
@@ -6213,7 +6316,8 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   // vein {color, r}: 図形ごとの葉脈 (shape.vein)。葉と同じ色の下地が見えている所にだけ刷るので、後に刷る版の葉には隠れる (同じ版の葉どうしでは隠れない)。
   // hair (版の指定): 小枝の細い先。fine (du) は、その下限を頭打ちにする。細い線や粒が密に並ぶ図形では、高スケールで下限が効くと隙間が埋まり、面積が増えるため。
   // どちらも resize のある版だけで使い、描く格子と縮小プレビューの 1 画素を割って途切れないよう、半径に下限 thin (du) を置く
-  const thin = .7*Math.max(sx, sy, previewPx(rw, rh)/ru), veins = P.marks.map(M => M.vein ? new Float32Array(N).fill(-40) : null);
+  const thin = .7*Math.max(sx, sy, previewPx(rw, rh)/ru), veins = P.marks.map(M => M.vein ? new Float32Array(N).fill(-40) : null),
+    twins = P.marks.map(M => M.twin ? new Float32Array(N).fill(-40) : null);   // twin {color}: 図形ごとの対の筆跡 (shape.twin)。同じ版の図形の上に、別の色で刷る。resize のある版だけで使い、on を持つ版 (小斑) とは併用できない (層を 1 つ余分に積むので、on の版番号がずれる)
   // plan (du): 配置の判定だけを、出力の画素数に依存しない間隔の格子で行う。描く格子は 1 画素より細かくできず、
   // 高スケールでは縮小プレビューと書き出しで間隔が違う。大きな図形を他の版へ寄せる・避けさせる図案では、
   // その差で候補の順位が入れ替わり、別の絵になる。
@@ -6370,6 +6474,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
         const S = sized(shape, z), floor = Math.min(thin, M.fine ?? Infinity);
         if(M.hair) for(const q of S) q[2] = Math.max(q[2], floor);
         draw(F, S, x, y);
+        if(M.twin && shape.twin) draw(twins[mi], shape.twin.map(q => [q[0]*z, q[1]*z, Math.max(q[2]*z, floor), 1]), x, y);
         if(M.vein && shape.vein) draw(veins[mi], shape.vein.map(q => [q[0]*z, q[1]*z, Math.max(M.vein.r ?? q[2]*z, floor), 1]), x, y);
       }
     }
@@ -6457,6 +6562,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   // on を持つ版は marks の末尾にまとめる。載せる先と、上に重なる塊の輪郭がすべて仕上がっている必要があるため
   // 1 升に候補 1 つの升目から置き、候補の採否が互いに影響しないようにする。順に置くと、格子の粗さの違いで
   // 1 つの採否が変わっただけで後続がすべて動き、プレビューと書き出しの絵が変わる
+  if(P.marks.some(M => M.twin && (!M.resize || P.marks.some(Q => Q.on != null)))) throw new Error('marks: twin は resize が必要で、on とは併用できない');
   if(P.marks.some((M, i) => M.on == null && P.marks[i-1]?.on != null)) throw new Error('marks: on を持つ版は末尾にまとめる');
   const flecks = (M, mi, F) => {
     const jit = M.jitter ?? .29, big = layers.filter(L => L.on == null);
@@ -6533,7 +6639,8 @@ export function genLayered(w, h, seed, scale, P, opt={}){
       iBare = keep(S, 32);
     }
     layers.push({ ...M, iSpray: M.spray ? keep(rounded(F, 40, M.round ?? 3), 40) : null, iBare, iRims, iVein: M.vein ? keep(veins[mi], 40) : null, iEdge: keep(M.dry && side ? dryEdge(E, M.dry) : M.saw && dryK > 0 ? sawEdge(E, M.saw, 0x100 + mi*0x10) : M.flame && flameK > 0 ? flameEdge(E, F, M.flame, 0x500 + mi*0x10) : E, 16) });
-    inks[mi] = veins[mi] = null;
+    if(M.twin) layers.push({color: M.twin.color, iEdge: keep(twins[mi], 16)});
+    inks[mi] = veins[mi] = twins[mi] = null;
   });
 
   /* --- 重ね合わせ: 画素ごとに各色の重みを積み、2 色の中間 index に落とす --- */

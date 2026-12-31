@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-kaf_dpm": {
+      "ja": "ケニアブルー DPM",
+      "en": "Kenyan Blue DPM"
+    }
+  },
+  "colors": [
+    {
+      "id": "kaf-dpm-blue",
+      "name": "ケニアブルー DPM ブルー",
+      "nameEn": "Kenyan Blue DPM Blue",
+      "std": "ケニアブルー DPM (実測)",
+      "stdEn": "Kenyan Blue DPM (measured)",
+      "code": "kaf_dpm-1",
+      "hex": "#2e4a82",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-kaf_dpm"],
+        "country": ["ke"]
+      },
+      "note": "青紫の地",
+      "noteEn": "Violet-blue ground",
+      "source": "app プリセット実測値 (preset.js、色ごとに無地の部分の中央値を測り、2 枚の間を採った。参照画像は https://www.dvidshub.net/image/10102609 と 7646165 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "kaf-dpm-olivegreen",
+      "name": "ケニアブルー DPM オリーブグリーン",
+      "nameEn": "Kenyan Blue DPM Olive Green",
+      "std": "ケニアブルー DPM (実測)",
+      "stdEn": "Kenyan Blue DPM (measured)",
+      "code": "kaf_dpm-2",
+      "hex": "#737d42",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-kaf_dpm"],
+        "country": ["ke"]
+      },
+      "note": "丸い頭の筆跡",
+      "noteEn": "Round-headed strokes",
+      "source": "app プリセット実測値 (preset.js、色ごとに無地の部分の中央値を測り、2 枚の間を採った。参照画像は https://www.dvidshub.net/image/10102609 と 7646165 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "kaf-dpm-orangered",
+      "name": "ケニアブルー DPM オレンジレッド",
+      "nameEn": "Kenyan Blue DPM Orange Red",
+      "std": "ケニアブルー DPM (実測)",
+      "stdEn": "Kenyan Blue DPM (measured)",
+      "code": "kaf_dpm-3",
+      "hex": "#b0472c",
+      "tags": {
+        "hue": "other",
+        "use": ["camo-kaf_dpm"],
+        "country": ["ke"]
+      },
+      "note": "緑より狭い朱の筆跡",
+      "noteEn": "Smaller orange-red strokes",
+      "source": "app プリセット実測値 (preset.js、色ごとに無地の部分の中央値を測り、2 枚の間を採った。参照画像は https://www.dvidshub.net/image/10102609 と 7646165 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "kaf-dpm-black",
+      "name": "ケニアブルー DPM ブラック",
+      "nameEn": "Kenyan Blue DPM Black",
+      "std": "ケニアブルー DPM (実測)",
+      "stdEn": "Kenyan Blue DPM (measured)",
+      "code": "kaf_dpm-4",
+      "hex": "#26262b",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-kaf_dpm"],
+        "country": ["ke"]
+      },
+      "note": "横切る枝",
+      "noteEn": "Branches crossing the other colors",
+      "source": "app プリセット実測値 (preset.js、色ごとに無地の部分の中央値を測り、2 枚の間を採った。参照画像は https://www.dvidshub.net/image/10102609 と 7646165 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    }
+  ]
+}

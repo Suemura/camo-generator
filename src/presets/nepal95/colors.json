@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-nepal95": {
+      "ja": "ネパールウッドランド",
+      "en": "Nepalese Woodland"
+    }
+  },
+  "colors": [
+    {
+      "id": "nepal95-khaki",
+      "name": "ネパールウッドランド カーキ",
+      "nameEn": "Nepalese Woodland Khaki",
+      "std": "ネパールウッドランド (実測)",
+      "stdEn": "Nepalese Woodland (measured)",
+      "code": "nepal95-1",
+      "hex": "#ab987b",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-nepal95"],
+        "country": ["np"]
+      },
+      "note": "淡い地色",
+      "noteEn": "Pale ground",
+      "source": "app プリセット実測値 (preset.js、4 色に分け、群ごとに明るい側の値を採った。参照画像は https://www.dvidshub.net/image/6115822 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "nepal95-darkgreen",
+      "name": "ネパールウッドランド ダークグリーン",
+      "nameEn": "Nepalese Woodland Dark Green",
+      "std": "ネパールウッドランド (実測)",
+      "stdEn": "Nepalese Woodland (measured)",
+      "code": "nepal95-2",
+      "hex": "#33432f",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-nepal95"],
+        "country": ["np"]
+      },
+      "note": "深い緑の塊",
+      "noteEn": "Deep green blobs",
+      "source": "app プリセット実測値 (preset.js、4 色に分け、群ごとに明るい側の値を採った。参照画像は https://www.dvidshub.net/image/6115822 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "nepal95-brown",
+      "name": "ネパールウッドランド ブラウン",
+      "nameEn": "Nepalese Woodland Brown",
+      "std": "ネパールウッドランド (実測)",
+      "stdEn": "Nepalese Woodland (measured)",
+      "code": "nepal95-3",
+      "hex": "#593c2a",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-nepal95"],
+        "country": ["np"]
+      },
+      "note": "茶の塊",
+      "noteEn": "Brown blobs",
+      "source": "app プリセット実測値 (preset.js、4 色に分け、群ごとに明るい側の値を採った。参照画像は https://www.dvidshub.net/image/6115822 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "nepal95-black",
+      "name": "ネパールウッドランド ブラック",
+      "nameEn": "Nepalese Woodland Black",
+      "std": "ネパールウッドランド (実測)",
+      "stdEn": "Nepalese Woodland (measured)",
+      "code": "nepal95-4",
+      "hex": "#3b3436",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-nepal95"],
+        "country": ["np"]
+      },
+      "note": "赤みの黒の塊",
+      "noteEn": "Reddish black blobs",
+      "source": "app プリセット実測値 (preset.js、4 色に分け、群ごとに明るい側の値を採った。参照画像は https://www.dvidshub.net/image/6115822 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    }
+  ]
+}

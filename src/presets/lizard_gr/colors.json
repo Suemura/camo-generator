@@ -1,0 +1,61 @@
+{
+  "uses": {
+    "camo-lizard_gr": {
+      "ja": "グリークリザード",
+      "en": "Greek Lizard"
+    }
+  },
+  "colors": [
+    {
+      "id": "lizard-gr-khaki",
+      "name": "グリークリザード カーキ",
+      "nameEn": "Greek Lizard Khaki",
+      "std": "グリークリザード (実測)",
+      "stdEn": "Greek Lizard (measured)",
+      "code": "lizard_gr-1",
+      "hex": "#94874f",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-lizard_gr"],
+        "country": ["gr"]
+      },
+      "note": "筆跡の間から覗く地色",
+      "noteEn": "Ground showing between strokes",
+      "source": "app プリセット実測値 (preset.js、色ごとに画素を分け、明るい側の中央値を採って明るさを補正。参照画像は https://www.dvidshub.net/image/8090478 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "lizard-gr-brown",
+      "name": "グリークリザード ブラウン",
+      "nameEn": "Greek Lizard Brown",
+      "std": "グリークリザード (実測)",
+      "stdEn": "Greek Lizard (measured)",
+      "code": "lizard_gr-2",
+      "hex": "#5c4226",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-lizard_gr"],
+        "country": ["gr"]
+      },
+      "note": "茶の筆跡",
+      "noteEn": "Brown strokes",
+      "source": "app プリセット実測値 (preset.js、色ごとに画素を分け、明るい側の中央値を採って明るさを補正。参照画像は https://www.dvidshub.net/image/8090478 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "lizard-gr-darkgreen",
+      "name": "グリークリザード ダークグリーン",
+      "nameEn": "Greek Lizard Dark Green",
+      "std": "グリークリザード (実測)",
+      "stdEn": "Greek Lizard (measured)",
+      "code": "lizard_gr-3",
+      "hex": "#2b3626",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-lizard_gr"],
+        "country": ["gr"]
+      },
+      "note": "いちばん広い緑の筆跡",
+      "noteEn": "Green strokes, the largest area",
+      "source": "app プリセット実測値 (preset.js、色ごとに画素を分け、明るい側の中央値を採って明るさを補正。参照画像は https://www.dvidshub.net/image/8090478 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    }
+  ]
+}

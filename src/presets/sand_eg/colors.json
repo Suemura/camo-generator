@@ -1,0 +1,44 @@
+{
+  "uses": {
+    "camo-sand_eg": {
+      "ja": "エジプト サンド",
+      "en": "Egyptian Sand"
+    }
+  },
+  "colors": [
+    {
+      "id": "sand-eg-sand",
+      "name": "エジプト サンド サンド",
+      "nameEn": "Egyptian Sand Sand",
+      "std": "エジプト サンド (実測)",
+      "stdEn": "Egyptian Sand (measured)",
+      "code": "sand_eg-1",
+      "hex": "#c9a573",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-sand_eg"],
+        "country": ["eg"]
+      },
+      "note": "黄褐色の地",
+      "noteEn": "Tan ground",
+      "source": "app プリセット実測値 (preset.js、2 色に分け、日なたの側の値を採った。参照画像は https://www.dvidshub.net/image/8007892 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "sand-eg-blackbrown",
+      "name": "エジプト サンド ブラックブラウン",
+      "nameEn": "Egyptian Sand Black Brown",
+      "std": "エジプト サンド (実測)",
+      "stdEn": "Egyptian Sand (measured)",
+      "code": "sand_eg-2",
+      "hex": "#2b1c13",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-sand_eg"],
+        "country": ["eg"]
+      },
+      "note": "離れて散る塊",
+      "noteEn": "Isolated blobs",
+      "source": "app プリセット実測値 (preset.js、2 色に分け、日なたの側の値を採った。参照画像は https://www.dvidshub.net/image/8007892 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    }
+  ]
+}

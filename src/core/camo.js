@@ -4,20 +4,17 @@
 import { BLEND_STEPS, blendIndex, hash2, hexToRgb, toRGBA } from './paint.js';
 import { M81_SRC_W, M81_SRC_H, M81_SRC_RLE } from './m81src.js';
 import { DCU_SRC_W, DCU_SRC_H, DCU_SRC_RLE } from './dcusrc.js';
-import { JGSDF2_SRC_W, JGSDF2_SRC_H, JGSDF2_SRC_RLE } from './jgsdf2src.js';
-import { DPM_SRC_W, DPM_SRC_H, DPM_SRC_RLE } from './dpmsrc.js';
 import { AUSCAM_SRC_W, AUSCAM_SRC_H, AUSCAM_SRC_BITS, AUSCAM_SRC_RLE } from './auscamsrc.js';
 import { ABU_SRC_W, ABU_SRC_H, ABU_SRC_RLE } from './abusrc.js';
 import { LIZARD_SRC_W, LIZARD_SRC_H, LIZARD_SRC_RLE } from './lizardsrc.js';
 import { ERDL_SRC_W, ERDL_SRC_H, ERDL_SRC_RLE } from './erdlsrc.js';
 import { VEGETATO_SRC_W, VEGETATO_SRC_H, VEGETATO_SRC_RLE } from './vegetatosrc.js';
 import { WZ93_SRC_W, WZ93_SRC_H, WZ93_SRC_RLE } from './wz93src.js';
-import { TAZ83_SRC_W, TAZ83_SRC_H, TAZ83_SRC_BITS, TAZ83_SRC_RLE } from './taz83src.js';
 // プリセットは 1 件 1 ディレクトリ (src/presets/<key>/)。一覧は tools/gen-presets.mjs が作る
 import { PRESETS } from '../presets/generated/presets.js';
-// 静的 import の目安: m81src (24KB) / dcusrc (18KB) / jgsdf2src (24KB) / dpmsrc (22KB) /
+// 静的 import の目安: m81src (24KB) / dcusrc (18KB) /
 // auscamsrc (20KB) / lizardsrc (47KB) / erdlsrc (52KB) /
-// taz83src (58KB) / vegetatosrc (45KB) / wz93src (21KB) は
+// vegetatosrc (45KB) / wz93src (21KB) は
 // 数十 KB オーダーなので静的 import する (このファイルごと生成 Worker 側に入り、画面の初期バンドルには入らない)。
 // AOR1/AOR2 の実物マップ (digsrc.js, 約 280KB) は 1 桁大きく、使うプリセットも限られるため、
 // 利用側が動的 import して registerSources() で渡す (ブラウザ: src/lib/generate.ts、Node: tools/render.mjs)。
@@ -1074,15 +1071,12 @@ function decodeSrc(key, rle, W, H, bits=2){
 const SRCS = {
   m81:  () => decodeSrc('m81',  M81_SRC_RLE,  M81_SRC_W,  M81_SRC_H),
   dcu:  () => decodeSrc('dcu',  DCU_SRC_RLE,  DCU_SRC_W,  DCU_SRC_H),   // 18KB なので静的 import で足りる
-  jgsdf2: () => decodeSrc('jgsdf2', JGSDF2_SRC_RLE, JGSDF2_SRC_W, JGSDF2_SRC_H), // 30KB なので静的 import で足りる
-  dpm:  () => decodeSrc('dpm',  DPM_SRC_RLE,  DPM_SRC_W,  DPM_SRC_H),   // 22KB なので静的 import で足りる
   // Auscam は 5 値なので 3bit RLE (bits を渡す)。20KB なので静的 import で足りる
   auscam: () => decodeSrc('auscam', AUSCAM_SRC_RLE, AUSCAM_SRC_W, AUSCAM_SRC_H, AUSCAM_SRC_BITS),
   lizard: () => decodeSrc('lizard', LIZARD_SRC_RLE, LIZARD_SRC_W, LIZARD_SRC_H), // 47KB
   erdl: () => decodeSrc('erdl', ERDL_SRC_RLE, ERDL_SRC_W, ERDL_SRC_H), // 52KB
   vegetato: () => decodeSrc('vegetato', VEGETATO_SRC_RLE, VEGETATO_SRC_W, VEGETATO_SRC_H), // 45KB
   wz93: () => decodeSrc('wz93', WZ93_SRC_RLE, WZ93_SRC_W, WZ93_SRC_H), // 21KB
-  taz83: () => decodeSrc('taz83', TAZ83_SRC_RLE, TAZ83_SRC_W, TAZ83_SRC_H, TAZ83_SRC_BITS), // 6 値なので 3bit RLE。58KB
   abu: () => decodeSrc('abu', ABU_SRC_RLE, ABU_SRC_W, ABU_SRC_H), // 1 値 = 図案の 1 セル。4KB
 };
 // 外部ソースマップの登録: registerSources(await import('./digsrc.js'))
@@ -1568,16 +1562,13 @@ export function genQuilt(w, h, seed, scale, P, opt={}){
   // 「く」の字に折れて長距離の流れが壊れる (ブロブ図案では傾きに意味がないので問題にならない)。
   // mx·my = +1 に固定すれば傾きの符号が保たれ、反転の多様性 (4 通り中 2 通り) は残る。
   const slopeLock = P.slopeLock === true;
-  // P.upright: 上下反転を禁じる (既定 false)。
-  // 意図: TAZ 83 の版は縁の櫛歯 (毛羽) が必ず下を向く。上下を返したパッチが混ざると櫛歯が上にも
-  // 生え、実物の「垂れ下がる」向きが失われる。左右反転は向きを変えないので残す。
   const pick = (rng2, spanX, spanY) => {
     const fx = Math.min(spanX, (SWm-2)/2), fy = Math.min(spanY, (SHm-2)/2);
     // rng2 の消費順 (sx → sy → mx → my) は変えない。順序を入れ替えると既存プリセットの出力が変わる
     const sx = randRange(rng2, fx, SWm-1-fx), sy = randRange(rng2, fy, SHm-1-fy);
     const mx = rng2()<0.5 ? -1 : 1;
-    const my = slopeLock ? mx : (rng2()<0.35 ? -1 : 1);   // 消費列は P.upright でも変えない
-    return { sx, sy, mx, my: P.upright === true ? 1 : my, cx: 0, cy: 0 };
+    const my = slopeLock ? mx : (rng2()<0.35 ? -1 : 1);
+    return { sx, sy, mx, my, cx: 0, cy: 0 };
   };
   const fl = Math.floor;
   // 完走の参照がソース範囲内か (範囲外は折返し鏡映になるので完走を諦めて撤回する)
@@ -1831,7 +1822,7 @@ export function genQuilt(w, h, seed, scale, P, opt={}){
   // 誤認して保護してしまい、後段の階段除去が効かなくなる (2048px で輪郭が総ギザになった)。
   // ベースキャンバスには階段が存在しないので、ここで作れば実物由来の細部だけが残る
   // P.fineDetail: 実物図案が幅 1〜2px の線を持つ図案 (ストローク系) でだけ有効にする。
-  // ブロブ図案 (M81 / DCU / DPM など) には守るべき細線が無く、代わりにパッチ継ぎ目の削れカス
+  // ブロブ図案 (M81 / DCU など) には守るべき細線が無く、代わりにパッチ継ぎ目の削れカス
   // (幅 2〜3px・長さ 10〜30px の筋) が「細くて長い構造」に一致してしまうため、保護すると
   // 実物に無い線状の点々が散る (2048px の M81 で 0 個 → 9 個。ユーザー報告で判明)
   const baseProtect = (P.organic !== false && P.fineDetail === true)
@@ -1901,12 +1892,6 @@ export function genQuilt(w, h, seed, scale, P, opt={}){
     const blob = opt.ref && scaled ? settle(out.slice(), bw, bh, k, baseProtect) : sm.slice();
     applyChips(sm, w, h, seed, (bw/512)/scale, P.chips, wrap, {index: blob, w: bw, h: bh});
   }
-  // 値の統合 (P.remap): 多色図案を少ない色数で刷った派生迷彩 (DDPM = DPM の 4 版を 2 色で刷ったもの) を、
-  // 元図案のソースで合成してから index を写像する。合成を 4 値で行うのは、2 値ソースだと
-  // 同色どうしの継ぎ目にコストが無くパッチ輪郭が直線の切断面としてそのまま出るため
-  // (実測: DDPM の 2 値ソースでは kBase / patchR を変えても矩形の切り口が残った)。
-  // 統合される色どうしの境界は写像で消えるので、残る輪郭は 4 値で整合の取れた継ぎ目だけになる
-  if(P.remap) for(let i=0;i<sm.length;i++) sm[i] = P.remap[sm[i]];
   if(progress) progress(1);
   return {type:'organic', w, h, index: sm};
 }
@@ -2861,7 +2846,7 @@ export function genSpots(w, h, seed, scale, P, opt={}){
   // 3 個以上の欠片が数珠つなぎに連鎖する稀なケースにも対応できるよう、変化がなくなるまで繰り返す
   // (実測では 2 パス目で収束。上限 8 は理論上の異常系向けの安全弁で通常消費されない)
   // 値の統合 (P.remap): 同じ図案を少ない色数で刷った派生迷彩を、元図案の版構成で合成してから
-  // index を写像する (クイルト系の DDPM と同じ考え方)。M/84 系はドイツ フレックターンの 5 版を
+  // index を写像する。M/84 系はドイツ フレックターンの 5 版を
   //   {地} / {グリーン + レッドブラウン} / {ダークグリーン + ブラック}
   // の 3 群にまとめた色替えで、群の切り方は 6 種の配色すべてで共通だった (画素単位の交差集計で確認)。
   // 欠片除去より「前」に写像するのは、統合で消える境界 (同じ群どうしの接触) を欠片と誤判定させないため。
@@ -5124,6 +5109,113 @@ const INK = {
     }
     return out;
   },
+  // 太い筆の一払い (英国の DPM)。頭が丸く膨らんだ幅広の胴が弓なりに曲がり、尾は 2〜4 本の太い指に分かれる。
+  // 指は同じ向きへ曲がりながら少しずつ開き、間に細長い切れ込みが残る。rake の毛先と違い、指 1 本が胴の幅の数分の 1 ある。
+  // len / r: 胴の長さと半径、bend: 胴の曲がり (rad)、fingers: 指の本数、reach: 指の長さ (胴の長さ比)、fan: 指の開き (rad)、split: 頭側にも細い指が出る確率
+  paw(r, L){
+    const len = randRange(r, L.len[0], L.len[1]), th = randRange(r, L.r[0], L.r[1]), out = [], path = [], n = Math.ceil(len/9);
+    const a0 = randRange(r, L.angle[0], L.angle[1]) + (r()<.5 ? Math.PI : 0), s = r()<.5 ? -1 : 1, bend = s*randRange(r, L.bend[0], L.bend[1]);
+    let x = 0, y = 0, a = a0 - bend/2;
+    for(let i=0;i<=n;i++){ path.push([x, y, a]); a += bend/n; x += Math.cos(a)*len/n; y += Math.sin(a)*len/n; }
+    const [cx, cy] = path[n>>1], p1 = r()*6.28, p2 = r()*6.28, peak = randRange(r, .3, .6), tail = randRange(r, .62, .9);
+    // 曲がりの外側だけを膨らませ、内側は平らに残す。両側をそろえると豆の形になる
+    const half = (t, e) => th*Math.sqrt(Math.min(1, .16 + t/peak*1.1))*(t > peak ? 1 - (1-tail)*(t-peak)/(1-peak) : 1)*(e ? 1 + .16*Math.sin(p1 + t*6) : .72 + .2*Math.sin(p2 + t*7));
+    const at = (t, o) => { const [px, py, d] = path[Math.max(0, Math.min(n, Math.round(t*n)))]; return [px-cx - Math.sin(d)*o, py-cy + Math.cos(d)*o, d]; };
+    for(let i=0;i<=n;i++){ const t = i/n, u = half(t, 0), v = half(t, 1), [px, py] = at(t, s*(u-v)/2); out.push([px, py, (u+v)/2, 1]); }
+    const finger = (x, y, a, l, w, k) => {   // 根元から先へ少しだけ細り、丸い先で終わる 1 本
+      const m = Math.max(5, Math.ceil(l/8)), q = r()*6.28, tip = randRange(r, .35, .7);
+      for(let j=0;j<=m;j++){
+        const t = j/m;
+        out.push([x, y, w*(1 + (tip-1)*Math.pow(t, 1.7))*(1 + .13*Math.sin(q + t*9)), 1]);
+        a += k/m; x += Math.cos(a)*l/m; y += Math.sin(a)*l/m;
+      }
+    };
+    const c = L.fingers[0] + Math.floor(r()*(L.fingers[1]-L.fingers[0]+1)), W = (half(1, 0) + half(1, 1))/2, off = s*(half(1, 0)-half(1, 1))/2, l0 = len*randRange(r, L.reach[0], L.reach[1]), up = r() < .5 ? -1 : 1, curl = bend*randRange(r, .3, .9);   // 指の長さは片側から順に変え、曲がりはそろえる。ばらばらに開くと人の手に見える
+    for(let i=0;i<c;i++){
+      const v = c > 1 ? 2*i/(c-1)-1 : 0, w = Math.max(9, W/c*randRange(r, .8, 1.2)), [fx, fy, d] = at(1 - randRange(r, .02, .14), off + v*(W-w));
+      finger(fx, fy, d + v*L.fan*randRange(r, .5, 1.5), l0*(1 + .55*v*up)*randRange(r, .7, 1.05), w, curl + randRange(r, -.12, .12));
+    }
+    if(r() < L.split){ const [fx, fy, d] = at(randRange(r, .1, .4), s*-half(.3, 1)*.6); finger(fx, fy, d + Math.PI - s*randRange(r, .3, .8), len*randRange(r, .35, .6), th*randRange(r, .24, .4), s*randRange(r, -.6, .3)); }
+    return inkThin(out);
+  },
+  // 節くれだった枝 (DPM の黒): 1 点から 2〜4 本の腕が Y 字に出て、先へ細りながら途中で太ったり痩せたりする。
+  // 先の続きに、丸い粒が 1〜2 個だけ離れて残る。len: 腕の長さ、r: 付け根の半径、arms: 腕の本数
+  branch(r, L){
+    const out = [], n = L.arms[0] + Math.floor(r()*(L.arms[1]-L.arms[0]+1)), th = randRange(r, L.r[0], L.r[1]), a0 = randRange(r, L.angle[0], L.angle[1]) + (r()<.5 ? Math.PI : 0);
+    const gapA = [0, randRange(r, 2.5, 3.6), randRange(r, 1, 1.9), randRange(r, -1.5, -.8)];
+    for(let i=0;i<n;i++){
+      const l = randRange(r, L.len[0], L.len[1])*(i > 1 ? .7 : 1), m = Math.max(3, Math.round(l/36)), pts = [[0, 0]], rad = [th*randRange(r, .8, 1.1)];
+      let a = a0 + gapA[i], x = 0, y = 0, k = randRange(r, -.5, .5);
+      for(let j=1;j<=m;j++){
+        const t = j/m;
+        a += k/m + randRange(r, -.38, .38); x += Math.cos(a)*l/m; y += Math.sin(a)*l/m;
+        pts.push([x, y]); rad.push(Math.max(3, th*(1 - .72*Math.pow(t, .9))*randRange(r, .55, 1.3)*(j === m ? .7 : 1)));
+      }
+      inkLine(pts, rad, out);
+      for(let c=Math.floor(r()*2.4), d=rad[m]*2.4;c>0;c--, d+=th*.7) out.push([x + Math.cos(a)*d, y + Math.sin(a)*d, Math.max(3, th*randRange(r, .2, .34)), 1.3]);
+    }
+    return out;
+  },
+  // 丸い粒が寄り集まった塊 (陸自 2 型の黒)。粒どうしは半ば重なって 1 つになり、まわりに離れた粒が残る。
+  // 隙間を詰めきらないので、塊の中に丸い穴が開くことがある。k: 粒の数、r: 粒の半径、sat: 離れた粒の数、slant: 並びの傾き
+  grape(r, L){
+    const out = [], k = L.k[0] + Math.floor(r()*(L.k[1]-L.k[0]+1)), balls = [[0, 0, randRange(r, L.r[0], L.r[1])]], a0 = randRange(r, L.slant[0], L.slant[1]);
+    const free = (x, y, R, gap) => balls.every(b => Math.hypot(x-b[0], y-b[1]) > (R+b[2])*gap);
+    const grow = (gap, step) => {
+      for(let t=0;t<12;t++){
+        const b = balls[Math.floor(r()*balls.length)], R = randRange(r, L.r[0], L.r[1]), q = r()*6.28, d = (b[2]+R)*step*randRange(r, .92, 1.08);
+        const px = Math.cos(q)*d*1.25, py = Math.sin(q)*d*.85, x = b[0] + px*Math.cos(a0) - py*Math.sin(a0), y = b[1] + px*Math.sin(a0) + py*Math.cos(a0);
+        if(free(x, y, R, gap)) return [x, y, R];
+      }
+      return null;
+    };
+    for(let i=1;i<k;i++){ const b = grow(.72, .8); if(b) balls.push(b); }
+    const loose = [];
+    for(let i=Math.floor(randRange(r, L.sat[0], L.sat[1]+1));i>0;i--){ const b = grow(1.12, 1.24); if(b) loose.push(b); }
+    const [mx, my] = [0, 1].map(c => balls.reduce((q, b) => q + b[c], 0)/balls.length);
+    for(const [x, y, R] of balls.concat(loose)){
+      const a = r()*6.28, e = R*randRange(r, .1, .45);
+      for(const v of [-1, 0, 1]) out.push([x - mx + Math.cos(a)*e*v, y - my + Math.sin(a)*e*v, R*(v ? .9 : 1), 1]);
+    }
+    return out;
+  },
+  // 石畳 (陸自 2 型のカーキ): 小さな面の中に、地色の丸い粒が細い目地を残して並ぶ。面は粒の間だけに見える。粒は shape.twin に入れ、版の twin が地色で刷る
+  // k: 粒の数、r: 粒の半径、seam: 目地の幅 (du)
+  cobble(r, L){
+    const out = [], twin = [], k = L.k[0] + Math.floor(r()*(L.k[1]-L.k[0]+1)), balls = [[0, 0, randRange(r, L.r[0], L.r[1])]];
+    for(let i=1;i<k;i++) for(let t=0;t<20;t++){
+      const b = balls[Math.floor(r()*balls.length)], R = randRange(r, L.r[0], L.r[1]), q = r()*6.28, d = b[2]+R+L.seam, x = b[0]+Math.cos(q)*d*1.15, y = b[1]+Math.sin(q)*d;
+      if(balls.every(c => Math.hypot(x-c[0], y-c[1]) >= c[2]+R+L.seam*.8)){ balls.push([x, y, R]); break; }
+    }
+    for(const [x, y, R] of balls){
+      const a = randRange(r, -1.1, .2), e = R*randRange(r, .2, .6), q = randRange(r, -.3, .3)*R;
+      out.push([x, y, R + L.seam*randRange(r, .2, 2.6), 1]);
+      // 粒は右上がりに少し伸び、中ほどが片側へふくらむ。真円だと泡に見える
+      for(const v of [-1, 0, 1]) twin.push([x + Math.cos(a)*e*v - Math.sin(a)*q*(v ? 0 : 1), y + Math.sin(a)*e*v + Math.cos(a)*q*(v ? 0 : 1), R*(v ? randRange(r, .6, .9) : .85), 1]);
+    }
+    out.twin = twin;
+    return out;
+  },
+  // 垂れ下がる塊 (スイスの TAZ 83 の黒): うねりながら横へ渡る太い背骨の下側から、先の丸い指が真下へ垂れる。上側は低いこぶだけで滑らか。
+  // len / r: 背骨の長さと半径、drop: 指の長さ、dr: 指の半径、pitch: 指の間隔、leg: 片端または両端が下へ曲がって脚になる長さ
+  drape(r, L){
+    const out = [], len = randRange(r, L.len[0], L.len[1]), n = Math.max(2, Math.round(len/38)), pts = [], rad = [], legs = [0, 1].map(() => r() < .35 ? randRange(r, L.leg[0], L.leg[1]) : 0);
+    const sl = randRange(r, -.7, .7), bow = randRange(r, -.12, .24)*len, p = r()*6.28;
+    const leg = (x, y, s, l) => { const m = Math.max(2, Math.round(l/34)), o = []; for(let i=1;i<=m;i++) o.push([[x + s*randRange(r, 0, 9)*i, y + l*i/m], randRange(r, L.r[0], L.r[1])*(1 - .5*i/m)]); return o; };
+    for(let i=0;i<=n;i++){ const t = i/n-.5; pts.push([t*len + randRange(r, -7, 7), t*len*sl - bow*(1-4*t*t) + 20*Math.sin(p + i*1.5)]); rad.push(randRange(r, L.r[0], L.r[1])*(i === 0 || i === n ? .8 : 1)); }
+    const ends = [pts[0], pts[n]], mid = pts.map((q, i) => [q[0], q[1], rad[i]]);
+    if(legs[0]) for(const [q, w] of leg(...ends[0], -1, legs[0])){ pts.unshift(q); rad.unshift(w); }
+    if(legs[1]) for(const [q, w] of leg(...ends[1], 1, legs[1])){ pts.push(q); rad.push(w); }
+    inkLine(pts, rad, out);
+    for(let i=0;i<=n;i++) if(r() < .5){ const [x, y, R] = mid[i], a = randRange(r, -2.7, -.4), w = R*randRange(r, .45, .7); out.push([x + Math.cos(a)*R*.75, y + Math.sin(a)*R*.75, w, 1]); }
+    for(let x=mid[0][0] + randRange(r, 0, L.pitch[0]);x<mid[n][0];x+=randRange(r, L.pitch[0], L.pitch[1])){
+      if(r() < .25) continue;
+      const i = Math.max(0, Math.min(n-1, mid.findIndex(q => q[0] > x)-1)), t = Math.max(0, Math.min(1, (x-mid[i][0])/(mid[i+1][0]-mid[i][0]))), y = mid[i][1] + (mid[i+1][1]-mid[i][1])*t, R = mid[i][2] + (mid[i+1][2]-mid[i][2])*t;
+      const l = randRange(r, L.drop[0], L.drop[1]), w = randRange(r, L.dr[0], L.dr[1]), j = randRange(r, -.35, .35)*l;
+      inkLine([[x, y + R*.3], [x + j*.3, y + R*.8 + l*.5], [x + j, y + R*.8 + l]], [w*2, w*randRange(r, .9, 1.25), w*randRange(r, .45, .9)], out);
+    }
+    return out;
+  },
   // 段違いの塊: 短い太筆を少しずつ横へずらして積む。段差と入隅のある輪郭になる。周りに点が散る
   clod(r, L){
     const out = [], n = L.k[0] + Math.floor(r()*(L.k[1]-L.k[0]+1)), dir = r()<.5 ? -1 : 1;
@@ -5655,7 +5747,7 @@ const INK = {
       inkLine(pts, rad, out);
       return {pts, rad, dir};
     };
-    const a0 = randRange(r, 0, Math.PI*2);
+    const a0 = randRange(r, L.angle?.[0] ?? 0, L.angle?.[1] ?? Math.PI*2);
     const B = walk(-Math.cos(a0)*len/2, -Math.sin(a0)*len/2, a0, len, th, L.bend ?? .6, L.end ?? .5), n = B.pts.length;
     const pick = () => (r()*n)|0, sgn = () => r()<.5 ? -1 : 1;
     const count = v => Math.floor(v) + (r() < v%1 ? 1 : 0);

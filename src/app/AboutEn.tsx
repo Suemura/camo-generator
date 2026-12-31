@@ -12,6 +12,10 @@ export function AboutEn() {
         colors and size before exporting to PNG / JPG / WebP / SVG.
       </p>
 
+      <h2 id="terms">Terms of use</h2>
+      <p>Images you create are free for personal and commercial use, with no credit required.</p>
+      <p>Third-party rights, such as trademarks, may still apply to pattern names and designs.</p>
+
       <h2>Trademarks</h2>
       <p>
         Names such as MARPAT and MultiCam are trademarks of their respective owners. Each preset in
@@ -56,21 +60,6 @@ export function AboutEn() {
       <ul>
         <li>
           The M81 source map is indexed data derived from the US government pattern (public domain)
-        </li>
-        <li>
-          The JGSDF Type 2 source map is indexed data derived from{" "}
-          <a href={LINKS.wikimediaJgsdfType2}>{CREDITS.jgsdfType2FileTitle}</a> (photo by{" "}
-          {CREDITS.jgsdfType2Photographer}, <a href={LINKS.ccBy30}>CC BY 3.0</a>)
-        </li>
-        <li>
-          The DPM / Desert DPM source maps are indexed data derived from{" "}
-          <a href={LINKS.wikimediaDpm}>{CREDITS.dpmFileTitle}</a> (photo by{" "}
-          {CREDITS.dpmPhotographer}, UK MOD). {CREDITS.oglNotice}
-        </li>
-        <li>
-          The TAZ 83 source map is indexed data stitched together from the fabric in{" "}
-          <a href={LINKS.wikimediaTaz83}>{CREDITS.taz83FileTitle}</a> (photo by{" "}
-          {CREDITS.taz83Photographer}, <a href={LINKS.ccBy20}>CC BY 2.0</a>)
         </li>
         <li>
           The ABU source map is indexed data derived from{" "}

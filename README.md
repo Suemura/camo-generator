@@ -40,7 +40,7 @@
 
 | 手法 | 概要 | 代表例 |
 | --- | --- | --- |
-| パッチ合成（クイルト） | 図案の断片を、有機的な輪郭の継ぎ目でつなぎ合わせる | ウッドランド、DPM、リザード、AOR1 / AOR2 |
+| パッチ合成（クイルト） | 図案の断片を、有機的な輪郭の継ぎ目でつなぎ合わせる | ウッドランド、ERDL、リザード、AOR1 / AOR2 |
 | クラスタ成長 | 格子上で、色ごとの面積比を保ちながら塊を成長させる | MARPAT、CADPAT、UCP、EMR |
 | 斑点配置 | 地色の上に、色ごとの斑点を刷り重ねる | フレックターン、フロッグスキン、M05、プラタナス迷彩、エルプセンムスター 44 |
 | 幾何分割 | 平面を直線で囲まれた多角形に分割する | スプリンター、ズンプフムスター 43（縁の片側に網点） |
@@ -108,21 +108,22 @@ React 19 + TypeScript + Vite の SPA です。生成コアの [`src/core/camo.js
 
 実物の参照画像は、権利上の理由からリポジトリに含めていません。画像がなくてもアプリの実行・生成・テストは可能です。開発で参照画像を使う場合は [`refs/README.md`](refs/README.md) に従い、コミットしないでください。
 
+## 利用条件
+
+アプリで作った画像は、個人・商用を問わず無料で使えます。クレジットは不要です。柄の名称や図案には、第三者の商標などの権利が残る場合があります。
+
+この条件は作った画像についてのもので、このリポジトリのコードの利用許諾ではありません。
+
 ## 商標
 
 MARPAT、MultiCam などの名称は、それぞれの権利者の商標です。本プロジェクトは各権利者および各国の軍・政府機関とは関係ありません。
 
 ## クレジット
 
-生成用の図案データのうち、次の 3 つは帰属表示が必要な画像を加工した派生データです。
-
-- `src/core/jgsdf2src.js`（陸自迷彩 2 型）: [迷彩服2型の迷彩パターン.jpg](https://commons.wikimedia.org/wiki/File:%E8%BF%B7%E5%BD%A9%E6%9C%8D2%E5%9E%8B%E3%81%AE%E8%BF%B7%E5%BD%A9%E3%83%91%E3%82%BF%E3%83%BC%E3%83%B3.jpg)（Crescent moon 撮影、[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)）を色数を減らして変換
-- `src/core/dpmsrc.js`（DPM / デザート DPM）: [DPM Combat 95 Camouflage Material MOD 45149982.jpg](https://commons.wikimedia.org/wiki/File:DPM_Combat_95_Camouflage_Material_MOD_45149982.jpg)（Cpl Adrian Harlen RLC 撮影、UK MOD）を色数を減らして変換。Contains public sector information licensed under the Open Government Licence v1.0
-- `src/core/taz83src.js`（TAZ 83）: [Alpenflage pants - front (14439007577).jpg](https://commons.wikimedia.org/wiki/File:Alpenflage_pants_-_front_%2814439007577%29.jpg)（Andrew Toskin 撮影、[CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)）の布地をつなぎ合わせ、色数を減らして変換
-
-次の図案データは、パブリックドメインまたは CC0 の素材に基づきます。
+生成用の図案データは、パブリックドメインまたは CC0 の素材に基づきます。
 
 - `src/core/m81src.js`（ウッドランド / CCE）、`src/core/dcusrc.js`（DCU / DBDU）: 米国政府の図案（パブリックドメイン）
+- `src/core/digsrc.js`（AOR1 / AOR2）: Wikimedia Commons のスウォッチ画像 [AOR-1](https://commons.wikimedia.org/wiki/File:Navy_Working_Uniform_%28NWU%29_Type_III_camouflage_pattern_swatch,_AOR-1.png) と [AOR-2](https://commons.wikimedia.org/wiki/File:NWU_Type_III_camouflage_pattern_swatch,_AOR-2.png)（U.S. Navy、パブリックドメイン）
 - `src/core/erdlsrc.js`（ERDL）: Wikimedia Commons のスウォッチ画像（Illegitimate Barrister 作成、パブリックドメイン）
 - `src/core/vegetatosrc.js`（ベジェタート）: Wikimedia Commons の布写真「Vegetato deserto.jpg」（Menelicche 撮影、パブリックドメイン）
 - `src/core/abusrc.js`（ABU）: Wikimedia Commons の布写真「[ABU camouflage.jpg](https://commons.wikimedia.org/wiki/File:ABU_camouflage.jpg)」（TravisAF 撮影、パブリックドメイン）

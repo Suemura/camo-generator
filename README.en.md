@@ -40,7 +40,7 @@ The generator uses a different method depending on what characterizes each patte
 
 | Method | Summary | Examples |
 | --- | --- | --- |
-| Patch quilting | Joins pieces of a source pattern along organic seams | Woodland, DPM, Lizard, AOR1 / AOR2 |
+| Patch quilting | Joins pieces of a source pattern along organic seams | Woodland, ERDL, Lizard, AOR1 / AOR2 |
 | Cluster growth | Grows clusters on a grid while keeping each color's share of the area | MARPAT, CADPAT, UCP, EMR |
 | Spot placement | Overprints spots on a ground color, one color at a time | Flecktarn, Frog Skin, M05, Plane tree pattern, Erbsenmuster 44 |
 | Geometric partition | Divides the plane into straight-edged polygons | Splinter, Sumpfmuster 43 (stippled along one side of the edges) |
@@ -108,21 +108,22 @@ The project documentation is written in Japanese:
 
 Reference images of real camouflage are not included in this repository for rights reasons. The app, the generator and the tests all work without them. If you use reference images during development, follow [`refs/README.md`](refs/README.md) (in Japanese) and do not commit them.
 
+## Terms of use
+
+Images you create with the app are free for personal and commercial use, with no credit required. Third-party rights, such as trademarks, may still apply to pattern names and designs.
+
+These terms cover the images you create. They do not license the code in this repository.
+
 ## Trademarks
 
 MARPAT, MultiCam and other names are trademarks of their respective owners. This project is not affiliated with those owners or with any military or government body.
 
 ## Credits
 
-Three of the source pattern files are derived from images that require attribution:
-
-- `src/core/jgsdf2src.js` (JGSDF Type 2): converted to a reduced set of colors from [迷彩服2型の迷彩パターン.jpg](https://commons.wikimedia.org/wiki/File:%E8%BF%B7%E5%BD%A9%E6%9C%8D2%E5%9E%8B%E3%81%AE%E8%BF%B7%E5%BD%A9%E3%83%91%E3%82%BF%E3%83%BC%E3%83%B3.jpg) (photo by Crescent moon, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/))
-- `src/core/dpmsrc.js` (DPM / Desert DPM): converted to a reduced set of colors from [DPM Combat 95 Camouflage Material MOD 45149982.jpg](https://commons.wikimedia.org/wiki/File:DPM_Combat_95_Camouflage_Material_MOD_45149982.jpg) (photo by Cpl Adrian Harlen RLC, UK MOD). Contains public sector information licensed under the Open Government Licence v1.0
-- `src/core/taz83src.js` (TAZ 83): stitched together from the fabric panels in [Alpenflage pants - front (14439007577).jpg](https://commons.wikimedia.org/wiki/File:Alpenflage_pants_-_front_%2814439007577%29.jpg) and converted to a reduced set of colors (photo by Andrew Toskin, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/))
-
-The following source pattern files are based on public domain or CC0 material:
+The source pattern files are based on public domain or CC0 material:
 
 - `src/core/m81src.js` (Woodland / CCE) and `src/core/dcusrc.js` (DCU / DBDU): US government patterns (public domain)
+- `src/core/digsrc.js` (AOR1 / AOR2): swatch images [AOR-1](https://commons.wikimedia.org/wiki/File:Navy_Working_Uniform_%28NWU%29_Type_III_camouflage_pattern_swatch,_AOR-1.png) and [AOR-2](https://commons.wikimedia.org/wiki/File:NWU_Type_III_camouflage_pattern_swatch,_AOR-2.png) on Wikimedia Commons (U.S. Navy, public domain)
 - `src/core/erdlsrc.js` (ERDL): swatch images from Wikimedia Commons (by Illegitimate Barrister, public domain)
 - `src/core/vegetatosrc.js` (Vegetato): fabric photo "Vegetato deserto.jpg" from Wikimedia Commons (by Menelicche, public domain)
 - `src/core/abusrc.js` (ABU): fabric photo "[ABU camouflage.jpg](https://commons.wikimedia.org/wiki/File:ABU_camouflage.jpg)" from Wikimedia Commons (by TravisAF, public domain)

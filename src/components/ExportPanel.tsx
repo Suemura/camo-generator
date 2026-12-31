@@ -275,6 +275,12 @@ export function ExportPanel(props: Props) {
           />
           {t("pattern.tileable")}
         </label>
+        <p className={`hint ${styles.terms}`}>
+          {t("export.freeUse")}
+          <a className="link" href="/about#terms" target="_blank" rel="noreferrer">
+            {t("export.terms")}
+          </a>
+        </p>
       </section>
 
       <section>

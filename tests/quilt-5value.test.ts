@@ -1,4 +1,4 @@
-// クイルトの 5 値以上 (Auscam 5 値 / TAZ 83 6 値) の回帰ガード。
+// クイルトの 5 値以上 (Auscam) の回帰ガード。
 // genQuilt と共有後処理は元々 4 色をハードコードしていた (多数決ミップ・面積比フィードバック・
 // 未塗布判定・modeFilter・欠片除去)。5 色目は「エラーにならず静かに消える」壊れ方をするため、
 // 目視でも見落としやすい。色数の一般化 (NC = P.frac.length) が崩れたことを検出する。
@@ -11,7 +11,7 @@ import {
 } from "../src/core/auscamsrc.js";
 import { generate, PRESETS } from "../src/core/camo.js";
 
-describe("クイルトの 5 値化 (Auscam / TAZ 83)", () => {
+describe("クイルトの 5 値化 (Auscam)", () => {
   it("5 色すべてが平滑化・欠片除去を生き残る", () => {
     for (const seed of [1234, 777]) {
       for (const scale of [0.7, 1.0, 2.0]) {
@@ -22,19 +22,6 @@ describe("クイルトの 5 値化 (Auscam / TAZ 83)", () => {
           counts.every((c) => c > 0),
           `seed=${seed} scale=${scale}: ${counts.join(",")}`,
         ).toBe(true);
-      }
-    }
-  });
-
-  it("taz83 は 6 色すべてが残り、白の小斑が高スケールでも消えない", () => {
-    for (const seed of [1234, 211025]) {
-      for (const scale of [0.7, 1.0, 3.0]) {
-        const res = generate("taz83", 512, 512, seed, scale);
-        const counts = new Array(6).fill(0);
-        for (const v of res.index) counts[v]++;
-        const label = `seed=${seed} scale=${scale}: ${counts.join(",")}`;
-        expect(counts[0] / res.index.length, label).toBeGreaterThan(0.01);
-        expect(Math.min(...counts.slice(1)) / res.index.length, label).toBeGreaterThan(0.04);
       }
     }
   });
@@ -56,7 +43,7 @@ describe("クイルトの 5 値化 (Auscam / TAZ 83)", () => {
     expect(maxValue).toBe(4);
   });
 
-  it.each(["auscam", "taz83"] as const)("%s の colors は frac と同じ色数", (key) => {
-    expect(PRESETS[key].colors.length).toBe((PRESETS[key].frac as number[]).length);
+  it("auscam の colors は frac と同じ色数", () => {
+    expect(PRESETS.auscam.colors.length).toBe((PRESETS.auscam.frac as number[]).length);
   });
 });

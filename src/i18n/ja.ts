@@ -156,6 +156,8 @@ export const ja = {
   "export.paper": "用紙 / 生地",
   "export.overMax": "長辺が {max}px を超えています。サイズか DPI を下げてください。",
   "export.underMin": "短辺が {min}px 未満です。小さすぎると模様が破綻します。",
+  "export.freeUse": "作った画像は、個人・商用とも無料で使えます。クレジットは不要です。",
+  "export.terms": "利用条件",
   "export.svgHint": "SVG は、マス目でできたデジタル系の柄だけで使えます。",
 
   "export.svgNoFabric":

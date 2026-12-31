@@ -13,15 +13,15 @@
       "std": "タイガーストライプ (実測)",
       "stdEn": "Tigerstripe (measured)",
       "code": "tiger-1",
-      "hex": "#9d977d",
+      "hex": "#ada595",
       "tags": {
         "hue": "tan",
         "use": ["camo-tigerstripe", "uniform"],
         "country": ["us", "vn"]
       },
-      "note": "グリーン面の内部を櫛状に走る細線 (実測 6%)。4 色中最小だがこの線が図案の識別点",
-      "noteEn": "Thin comb-like lines running inside the green areas (measured 6%). Smallest of the four colors, but these lines are the identifying feature of the pattern",
-      "source": "app プリセット実測値 (preset.js、node tools/extract-palette.mjs refs/private/tigerstripe.webp 4 --max-edge=771 --core=2。既定の --max-edge=256 では細縞が潰れて 4 色とも暗側に寄るため原寸で測る)"
+      "note": "縞の片側にのぞく細い線と、緑の面に束で走る細い筆跡",
+      "noteEn": "Thin lines showing along one side of the stripes, and bundles of fine strokes across the green areas",
+      "source": "app プリセット実測値 (preset.js に測った範囲)。参照画像は米陸軍州兵の Sgt. Megan Zander による公務の写真「OPFOR shows Soldiers the enemy for Combined Resolve XIII」(200121-Z-KY097-5213、パブリックドメイン) の切り抜き。画像はリポジトリに含めない"
     },
     {
       "id": "tigerstripe-khaki",
@@ -30,14 +30,14 @@
       "std": "タイガーストライプ (実測)",
       "stdEn": "Tigerstripe (measured)",
       "code": "tiger-2",
-      "hex": "#6f6953",
+      "hex": "#6f6350",
       "tags": {
         "hue": "tan",
         "use": ["camo-tigerstripe", "uniform"],
         "country": ["us", "vn"]
       },
-      "note": "黒縞の間を埋める地色の一方 (実測 21%)",
-      "noteEn": "One of the two ground colors filling the gaps between the black stripes (measured 21%)",
+      "note": "緑の面に斜めにそろって載る筆跡",
+      "noteEn": "Strokes laid at a slant across the green areas",
       "source": "同上"
     },
     {
@@ -47,14 +47,14 @@
       "std": "タイガーストライプ (実測)",
       "stdEn": "Tigerstripe (measured)",
       "code": "tiger-3",
-      "hex": "#515d49",
+      "hex": "#626f53",
       "tags": {
         "hue": "green",
         "use": ["camo-tigerstripe", "uniform"],
         "country": ["us", "vn"]
       },
-      "note": "地色のもう一方 (実測 28%)。カーキと横方向の帯で入れ替わる",
-      "noteEn": "The other ground color (measured 28%). Alternates with khaki in horizontal bands",
+      "note": "黒縞の間を埋める面",
+      "noteEn": "Areas filling the gaps between the black stripes",
       "source": "同上"
     },
     {
@@ -64,14 +64,14 @@
       "std": "タイガーストライプ (実測)",
       "stdEn": "Tigerstripe (measured)",
       "code": "tiger-4",
-      "hex": "#2e3131",
+      "hex": "#2c2d2f",
       "tags": {
         "hue": "black",
         "use": ["camo-tigerstripe", "uniform"],
         "country": ["us", "vn"]
       },
-      "note": "主役の縞 (実測 46%)。横に流れ、先端が鋭く尖り爪状のフリンジが生える",
-      "noteEn": "The main stripes (measured 46%). Flow horizontally, with sharply pointed tips sprouting claw-like fringes",
+      "note": "主役の縞。横に流れ、先端が鋭く尖り、縁に爪状のフリンジが生える",
+      "noteEn": "The main stripes. Flow horizontally, with sharply pointed tips and claw-like fringes along the edges",
       "source": "同上"
     }
   ]

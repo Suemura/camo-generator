@@ -67,7 +67,7 @@ export function textureRepeat(tile: { w: number; h: number }): { x: number; y: n
   return { x: safeRepeat(tile.w), y: safeRepeat(tile.h) };
 }
 
-/** 縫い目の溝として暗くする幅 (mm) と、縫い目での明るさ */
+/** 縫い目の溝として暗くする幅 (mm) と、縫い目の頂点色。頂点色は AO として濃く効くので、画面では値より暗い */
 const SEAM_MM = 1.6;
 const SEAM_SHADE = 0.45;
 
@@ -75,7 +75,7 @@ const SEAM_SHADE = 0.45;
  * 6 枚はぎの球 (直径 d mm、1 枚を seg×seg に分割)。UV は 1.0 = 生地 1m。
  * 緯度経度で 1 枚に開くと極で柄がつぶれ、1 周が柄の整数回にならないので継ぎ目もずれる。
  * 実物のボールと同じく平らな生地を縫い合わせた形にし、柄は縫い目でだけ切り替える。
- * 各面は中心からの弧の長さと向きを保って開く (中心から離れる向きの寸法は正確、横の伸びは隅でも 2 割未満)。
+ * 各面は中心からの弧の長さと向きを保って開く (中心から離れる向きの寸法は正確。それと直交する向きは端へ行くほど柄が縮むが、隅でも 2 割未満)。
  */
 export function panelSphere(d: number, seg: number) {
   const r = d / 2;
@@ -86,7 +86,7 @@ export function panelSphere(d: number, seg: number) {
   for (let i = 0; i <= seg; i++) lines.push(inner * ((2 * i) / seg - 1));
   lines.push(q);
   const n = lines.length;
-  // 面の法線・右・上と、生地の上での位置 (面の幅が単位)。隣り合う面は縫い目の中央で柄がつながる
+  // 面の法線・右・上と、生地の上での位置 (面の幅が単位)。展開図で隣り合う面どうしは縫い目の中央で柄がつながる
   const panels = [
     { z: [0, 0, 1], x: [1, 0, 0], y: [0, 1, 0], at: [0, 0] },
     { z: [1, 0, 0], x: [0, 0, -1], y: [0, 1, 0], at: [1, 0] },

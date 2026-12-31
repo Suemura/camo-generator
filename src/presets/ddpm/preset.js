@@ -8,8 +8,8 @@ export default {
   // 腕が 4 本の枝は、ほかの色に隠れないので動物の影絵に見える。3 本までにする。
   // 茶の面積は、前の版で実物のスキャンから測った 0.55 と、参照 (Uk25〜Uk30.jpg) の見え方の間の 0.51 前後になる
   marks:[
-    {color:1, ripple:9, round:2, cover:.40, resize:[.6,1.4], dry:14, draw:DPM_BROWN},
-    {color:1, ripple:9, round:2, cover:.13, resize:[.7,1.3], dry:14, avoid:0, draw:[{...DPM_BLACK[0], arms:[2,3]}, DPM_BLACK[1]]},
+    {color:1, ripple:9, round:2, cover:.40, resize:[.6,1.4,.04], dry:14, draw:DPM_BROWN},
+    {color:1, ripple:9, round:2, cover:.13, resize:[.7,1.3,.04], dry:14, avoid:0, draw:[{...DPM_BLACK[0], arms:[2,3]}, DPM_BLACK[1]]},
   ],
   // 色は、作り直す前の版で別の写真から測った値を引き継ぐ (数値だけで、図案は使っていない): node tools/extract-palette.mjs refs/ddpm.jpg 2 --core
   colors: [

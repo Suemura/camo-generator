@@ -23,7 +23,9 @@ export default {
       {ink:'drape', n:3.6, len:[190,390], r:[22,44], drop:[15,105], dr:[13,26], pitch:[50,120], leg:[60,170], gap:400, tries:24},
       {ink:'limb', n:5, len:[90,190], r:[17,32], angle:[1.2,1.9], bend:.35, lobes:1, gap:260}]},
   ],
-  // 色は、作り直す前の版で別の写真から測った値を引き継ぐ (数値だけで、図案は使っていない)。「白」は実物でも黄緑寄りの淡色
+  // 色は、作り直す前の版で別の布の写真 (継ぎ合わせたもの) から測った値を引き継ぐ (数値だけで、図案は使っていない)。
+  //   node tools/extract-palette.mjs refs/private/taz83.png 6 --core --blur=1.5 --max-edge=950
+  // 「白」は実物でも黄緑寄りの淡色
   colors: [
     {name:'ホワイト',       hex:'#bee8ab'},
     {name:'タン',           hex:'#b49450'},

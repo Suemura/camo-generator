@@ -57,17 +57,16 @@ interface Props {
   /** 布の質感を選ぶ画面を開く */
   onChooseFabric: () => void;
   onCopyLink: () => void;
-  onCopyCredit: () => void;
   onShare?: () => void;
   busy: boolean;
 }
 
 export function ExportPanel(props: Props) {
   const { state, sample, lock, onLock, onChange, onExport, onCopyLink, onShare, busy } = props;
-  const { axis, onAxis, onExportMaterial, onChooseFabric, onCopyCredit } = props;
+  const { axis, onAxis, onExportMaterial, onChooseFabric } = props;
   const { t, pick } = useI18n();
   const out = outputPx(state);
-  const { svg: svgOk, credit } = PRESET_META[state.preset];
+  const svgOk = PRESET_META[state.preset].svg;
   const ratio = state.w / state.h;
 
   const surface = hasSurface(state.fabric);
@@ -276,27 +275,12 @@ export function ExportPanel(props: Props) {
           />
           {t("pattern.tileable")}
         </label>
-        {credit ? (
-          <div className={styles.credit}>
-            <p className="hint">{t("export.creditNeeded")}</p>
-            <p className={styles.creditText}>{credit}</p>
-            <div>
-              <button type="button" className="btn" onClick={onCopyCredit}>
-                {t("export.copyCredit")}
-              </button>
-              <a className="link" href="/about#terms" target="_blank" rel="noreferrer">
-                {t("export.terms")}
-              </a>
-            </div>
-          </div>
-        ) : (
-          <p className={`hint ${styles.terms}`}>
-            {t("export.freeUse")}{" "}
-            <a className="link" href="/about#terms" target="_blank" rel="noreferrer">
-              {t("export.terms")}
-            </a>
-          </p>
-        )}
+        <p className={`hint ${styles.terms}`}>
+          {t("export.freeUse")}
+          <a className="link" href="/about#terms" target="_blank" rel="noreferrer">
+            {t("export.terms")}
+          </a>
+        </p>
       </section>
 
       <section>

@@ -1,8 +1,8 @@
-// 共有: リンクと出典のコピー / Web Share API (docs/02-spec.md §3.5)
+// 共有: リンクコピー / Web Share API (docs/02-spec.md §3.5)
 
-export async function copyText(text: string): Promise<boolean> {
+export async function copyLink(url: string): Promise<boolean> {
   try {
-    await navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText(url);
     return true;
   } catch {
     return false;

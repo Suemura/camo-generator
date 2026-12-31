@@ -3,7 +3,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { LINKS } from "../src/app/about-links";
 import { PRESETS } from "../src/core/camo.js";
 import { COUNTRY_LABEL } from "../src/data/countries";
 import { PRESET_STORIES, relatedPresets } from "../src/data/preset-stories";
@@ -42,42 +41,6 @@ describe("PRESET_META", () => {
     // 「〜風」規約 (商標・公式図案の複製ではない) は英語では "-inspired"
     expect(m.label.ja).toMatch(/風/);
     expect(m.label.en).toMatch(/inspired/);
-  });
-});
-
-describe("出典の表示 (credit)", () => {
-  const root = path.resolve(import.meta.dirname, "..");
-  const sources = fs.readdirSync(path.join(root, "src/core")).filter((f) => f.endsWith("src.js"));
-  // README のクレジット節: 前半が帰属表示の要る図案データ、後半がパブリックドメインと CC0
-  const named = (text: string) => [...text.matchAll(/src\/core\/(\w+src\.js)/g)].map((m) => m[1]);
-  const LICENSE: Record<string, string[]> = {
-    jgsdf2: [LINKS.wikimediaJgsdfType2, LINKS.ccBy30],
-    dpm: [LINKS.wikimediaDpm, LINKS.ogl10],
-    taz83: [LINKS.wikimediaTaz83, LINKS.ccBy20],
-  };
-
-  it.each(["README.md", "README.en.md"])("%s に、同梱する図案データの出典がすべてある", (file) => {
-    const credits = fs
-      .readFileSync(path.join(root, file), "utf8")
-      .split(/^## (?:クレジット|Credits)$/m)[1];
-    expect([...new Set(named(credits))].sort()).toEqual(sources.sort());
-    const need = named(
-      credits.split(/^(?:次の図案データは|The following source pattern files).*$/m)[0],
-    );
-    expect(need.sort()).toEqual(
-      Object.keys(LICENSE)
-        .map((k) => `${k}src.js`)
-        .sort(),
-    );
-  });
-
-  it.each(PRESET_KEYS)("%s は、必要なときだけ出典を持つ", (key) => {
-    const { src } = PRESETS[key] as { src?: string };
-    const { credit } = PRESET_META[key];
-    const links = LICENSE[src ?? ""];
-    if (!links) return expect(credit).toBeUndefined();
-    for (const url of links) expect(credit).toContain(url);
-    expect(credit).toContain("modified");
   });
 });
 

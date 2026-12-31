@@ -20,11 +20,8 @@
 .formats { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: var(--space-1);
   > button { min-height: 64px; padding: 0; font-size: var(--text-lg); font-weight: 800;
     &:disabled { border-style: dashed; } } }
-.credit { display: flex; flex-direction: column; gap: var(--space-1);
-  > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); } }
-.credit a, .terms a { display: inline-flex; align-items: center; }
-.terms { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); }
-.creditText { font-size: var(--text-sm); overflow-wrap: anywhere; user-select: all; }
+.terms { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2);
+  a { display: inline-flex; align-items: center; } }
 .maps { grid-column: 1 / -1; }
 .materials { display: grid; grid-template-columns: repeat(3, minmax(0, 220px)); gap: var(--space-1); }
 .share { display: flex; flex-direction: column; gap: var(--space-1); }

@@ -13,11 +13,7 @@ export function AboutJa() {
       </p>
 
       <h2 id="terms">利用条件</h2>
-      <p>
-        作った画像は、個人・商用を問わず無料で使えます。クレジットは不要です。ただし、陸自迷彩 2
-        型・DPM・デザート DPM・TAZ 83
-        は、元の写真のライセンスにより、公開・配布するときに出典の表示が必要です。必要な表示は、柄を選んで「書き出す」を開くとコピーできます。
-      </p>
+      <p>作った画像は、個人・商用を問わず無料で使えます。クレジットは不要です。</p>
       <p>柄の名称や図案には、第三者の商標などの権利が残る場合があります。</p>
 
       <h2>商標について</h2>
@@ -60,22 +56,6 @@ export function AboutJa() {
       <h2>アルゴリズムの出典</h2>
       <ul>
         <li>M81 ソースマップは米政府図案 (パブリックドメイン) のインデックス化データ</li>
-        <li>
-          陸自迷彩 2 型のソースマップは{" "}
-          <a href={LINKS.wikimediaJgsdfType2}>{CREDITS.jgsdfType2FileTitle}</a> (
-          {CREDITS.jgsdfType2Photographer} 撮影、<a href={LINKS.ccBy30}>CC BY 3.0</a>)
-          のインデックス化データ
-        </li>
-        <li>
-          DPM / デザート DPM のソースマップは{" "}
-          <a href={LINKS.wikimediaDpm}>{CREDITS.dpmFileTitle}</a> ({CREDITS.dpmPhotographer}{" "}
-          撮影、UK MOD) のインデックス化データ。<a href={LINKS.ogl10}>{CREDITS.oglNotice}</a>
-        </li>
-        <li>
-          TAZ 83 のソースマップは <a href={LINKS.wikimediaTaz83}>{CREDITS.taz83FileTitle}</a> (
-          {CREDITS.taz83Photographer} 撮影、<a href={LINKS.ccBy20}>CC BY 2.0</a>)
-          の布地をつなぎ合わせたインデックス化データ
-        </li>
         <li>
           ABU のソースマップは <a href={LINKS.wikimediaAbu}>{CREDITS.abuFileTitle}</a> (
           {CREDITS.abuPhotographer} 撮影、パブリックドメイン) のインデックス化データ

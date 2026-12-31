@@ -11,6 +11,4 @@ export default {
   env: ["forest", "transitional"],
   era: "1980s",
   svg: false,
-  credit:
-    'Pattern derived from "Alpenflage pants - front (14439007577).jpg" by Andrew Toskin, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), modified. https://commons.wikimedia.org/wiki/File:Alpenflage_pants_-_front_(14439007577).jpg',
 } satisfies PresetMeta;

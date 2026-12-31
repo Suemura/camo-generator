@@ -91,8 +91,6 @@ export interface PresetMeta {
   era: PresetEra;
   /** SVG 出力可否 (セルグリッド系のみ) */
   svg: boolean;
-  /** 図案データの元画像が帰属表示を求める柄の、公開時に添える出典。書き出し欄でコピーできる (CC BY / OGL) */
-  credit?: string;
   /** preset.js で新しく使った色役割名の英語名 (ja → en)。src/i18n/color-roles.ts にある名前は書かない */
   colorNames?: Record<string, string>;
 }

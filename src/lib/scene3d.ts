@@ -4,7 +4,7 @@
 import {
   Box3,
   BufferAttribute,
-  type BufferGeometry,
+  BufferGeometry,
   CanvasTexture,
   Color,
   type ColorRepresentation,
@@ -27,7 +27,6 @@ import {
   Scene,
   ShaderChunk,
   ShadowMaterial,
-  SphereGeometry,
   SRGBColorSpace,
   type Texture,
   TextureLoader,
@@ -48,6 +47,7 @@ import {
   loopPileMaps,
   type Model3D,
   PACKED_MODELS,
+  panelSphere,
   patternScale,
   SPHERE_D_MM,
   type Stage3D,
@@ -919,13 +919,13 @@ normal = normalize(tbn * mapN);
   private async loadModel(model: Model3D): Promise<Group> {
     const group = new Group();
     if (model === "sphere") {
-      // 曲面で模様がどう歪むかを見る。UV = 経度 / 緯度を実寸 (m) に直す
-      const g = new SphereGeometry(SPHERE_D_MM / 2, 96, 64);
-      const uv = g.attributes.uv;
-      const half = (Math.PI * SPHERE_D_MM) / 2 / UV_UNIT_MM;
-      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * half * 2, uv.getY(i) * half);
-      const white = new Uint8Array(uv.count * 3).fill(255);
-      g.setAttribute("color", new BufferAttribute(white, 3, true));
+      const s = panelSphere(SPHERE_D_MM, 32);
+      const g = new BufferGeometry();
+      g.setAttribute("position", new BufferAttribute(s.position, 3));
+      g.setAttribute("normal", new BufferAttribute(s.normal, 3));
+      g.setAttribute("uv", new BufferAttribute(s.uv, 2));
+      g.setAttribute("color", new BufferAttribute(s.color, 3, true));
+      g.setIndex(s.index);
       group.add(this.part(g, "camo"));
       return group;
     }

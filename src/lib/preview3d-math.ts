@@ -67,6 +67,70 @@ export function textureRepeat(tile: { w: number; h: number }): { x: number; y: n
   return { x: safeRepeat(tile.w), y: safeRepeat(tile.h) };
 }
 
+/** 縫い目の溝として暗くする幅 (mm) と、縫い目での明るさ */
+const SEAM_MM = 1.6;
+const SEAM_SHADE = 0.45;
+
+/**
+ * 6 枚はぎの球 (直径 d mm、1 枚を seg×seg に分割)。UV は 1.0 = 生地 1m。
+ * 緯度経度で 1 枚に開くと極で柄がつぶれ、1 周が柄の整数回にならないので継ぎ目もずれる。
+ * 実物のボールと同じく平らな生地を縫い合わせた形にし、柄は縫い目でだけ切り替える。
+ * 各面は中心からの弧の長さと向きを保って開く (中心から離れる向きの寸法は正確、横の伸びは隅でも 2 割未満)。
+ */
+export function panelSphere(d: number, seg: number) {
+  const r = d / 2;
+  const q = Math.PI / 4;
+  // 端のすぐ内側に 1 列足し、縫い目の影をその幅に収める
+  const inner = q - SEAM_MM / r;
+  const lines = [-q];
+  for (let i = 0; i <= seg; i++) lines.push(inner * ((2 * i) / seg - 1));
+  lines.push(q);
+  const n = lines.length;
+  // 面の法線・右・上と、生地の上での位置 (面の幅が単位)。隣り合う面は縫い目の中央で柄がつながる
+  const panels = [
+    { z: [0, 0, 1], x: [1, 0, 0], y: [0, 1, 0], at: [0, 0] },
+    { z: [1, 0, 0], x: [0, 0, -1], y: [0, 1, 0], at: [1, 0] },
+    { z: [0, 0, -1], x: [-1, 0, 0], y: [0, 1, 0], at: [2, 0] },
+    { z: [-1, 0, 0], x: [0, 0, 1], y: [0, 1, 0], at: [-1, 0] },
+    { z: [0, 1, 0], x: [1, 0, 0], y: [0, 0, -1], at: [0, 1] },
+    { z: [0, -1, 0], x: [1, 0, 0], y: [0, 0, 1], at: [0, -1] },
+  ];
+  const count = panels.length * n * n;
+  const position = new Float32Array(count * 3);
+  const normal = new Float32Array(count * 3);
+  const uv = new Float32Array(count * 2);
+  const color = new Uint8Array(count * 3);
+  const index: number[] = [];
+  let v = 0;
+  for (const { z, x, y, at } of panels) {
+    const base = v;
+    for (let j = 0; j < n; j++) {
+      for (let i = 0; i < n; i++) {
+        const tx = Math.tan(lines[i]);
+        const ty = Math.tan(lines[j]);
+        const flat = Math.hypot(tx, ty);
+        const len = Math.hypot(1, flat);
+        for (let k = 0; k < 3; k++) {
+          const c = (z[k] + x[k] * tx + y[k] * ty) / len;
+          normal[v * 3 + k] = c;
+          position[v * 3 + k] = c * r;
+        }
+        const arc = flat > 0 ? Math.atan(flat) / flat : 1;
+        uv[v * 2] = ((at[0] * 2 * q + tx * arc) * r) / UV_UNIT_MM;
+        uv[v * 2 + 1] = ((at[1] * 2 * q + ty * arc) * r) / UV_UNIT_MM;
+        const edge = i === 0 || j === 0 || i === n - 1 || j === n - 1;
+        color.fill(edge ? 255 * SEAM_SHADE : 255, v * 3, v * 3 + 3);
+        if (i < n - 1 && j < n - 1) {
+          const o = base + j * n + i;
+          index.push(o, o + 1, o + n + 1, o, o + n + 1, o + n);
+        }
+        v++;
+      }
+    }
+  }
+  return { position, normal, uv, color, index };
+}
+
 /** 半径 r の球が縦横どちらにも収まるカメラ距離。縦長の画面では水平画角が効く */
 export function fitDistance(r: number, fovDeg: number, aspect: number): number {
   const v = (fovDeg * Math.PI) / 360;

@@ -7,11 +7,14 @@ import {
   loopPileMaps,
   MODELS_3D,
   PACKED_MODELS,
+  panelSphere,
   patternScale,
+  SPHERE_D_MM,
   scale2x,
   textureRepeat,
   tileSizeMm,
   toMm,
+  UV_UNIT_MM,
 } from "../src/lib/preview3d-math";
 
 describe("toMm", () => {
@@ -155,6 +158,45 @@ describe("loopPileMaps", () => {
       hi = Math.max(hi, a.shade[i]);
     }
     expect(hi - lo).toBeGreaterThan(60);
+  });
+});
+
+describe("panelSphere", () => {
+  const s = panelSphere(SPHERE_D_MM, 32);
+  const at = (a: Float32Array, n: number, i: number) => Array.from(a.subarray(i * n, i * n + n));
+  const sub = (a: number[], b: number[]) => a.map((x, k) => x - b[k]);
+  const cross = (a: number[], b: number[]) => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ];
+  const dot = (a: number[], b: number[]) => a.reduce((t, x, k) => t + x * b[k], 0);
+
+  it("どこでも柄が実寸に近く、つぶれも裏返りもない (極も含む)", () => {
+    let area = 0;
+    for (let t = 0; t < s.index.length; t += 3) {
+      const [i, j, k] = s.index.slice(t, t + 3);
+      const p = at(s.position, 3, i);
+      const e1 = sub(at(s.position, 3, j), p);
+      const e2 = sub(at(s.position, 3, k), p);
+      const n = cross(e1, e2);
+      expect(dot(n, p)).toBeGreaterThan(0); // 面は外向き
+      const u = at(s.uv, 2, i);
+      const f1 = sub(at(s.uv, 2, j), u).map((x) => x * UV_UNIT_MM);
+      const f2 = sub(at(s.uv, 2, k), u).map((x) => x * UV_UNIT_MM);
+      const flat = f1[0] * f2[1] - f1[1] * f2[0];
+      expect(flat).toBeGreaterThan(0); // 柄は鏡像にならない
+      area += Math.hypot(...n) / 2;
+      // 生地 → 球面の写像の特異値 = 柄の伸び縮みの倍率
+      const du = e1.map((x, m) => (x * f2[1] - e2[m] * f1[1]) / flat);
+      const dv = e1.map((x, m) => (e2[m] * f1[0] - x * f2[0]) / flat);
+      const [a, b, c] = [dot(du, du), dot(du, dv), dot(dv, dv)];
+      const w = Math.hypot((a - c) / 2, b);
+      expect(Math.sqrt((a + c) / 2 + w)).toBeLessThan(1.03); // 1 を超える分は三角形で割った誤差
+      expect(Math.sqrt((a + c) / 2 - w)).toBeGreaterThan(0.83);
+    }
+    // 6 枚で隙間なく球を覆う
+    expect(area / (Math.PI * SPHERE_D_MM ** 2)).toBeCloseTo(1, 1);
   });
 });
 

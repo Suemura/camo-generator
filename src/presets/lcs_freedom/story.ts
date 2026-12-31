@@ -7,7 +7,7 @@ export default {
   },
   trivia: {
     ja: "黒い面は排気口のまわりにあり、煤の汚れを目立たなくする役目もある。",
-    en: "The black areas also help hide exhaust stains.",
+    en: "The black areas surround the exhaust outlets and also help hide soot stains.",
   },
   sources: [
     {

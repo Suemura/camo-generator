@@ -89,7 +89,7 @@
       },
       "note": "小さく離れた塊",
       "noteEn": "Small isolated blobs",
-      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=5 --core=2 --median=5、胴体を切り出し。参照画像は スミソニアン国立航空宇宙博物館の公開画像 (CC0) のスパッド XIII。画像はリポジトリに含めない)"
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=5 --core=2 --median=7、別の写真の胴体を切り出し。参照画像は スミソニアン国立航空宇宙博物館の公開画像 (CC0) のスパッド XIII。画像はリポジトリに含めない)"
     }
   ]
 }

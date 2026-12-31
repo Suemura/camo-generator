@@ -17,5 +17,4 @@ export default {
     },
     wikipedia("Macchi_C.202_Folgore"),
   ],
-  related: ["telo_mimetico"],
 } satisfies PresetStory;

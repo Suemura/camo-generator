@@ -6,7 +6,7 @@ export default {
     en: "Day Fighter Scheme-inspired (UK, WWII fighters)",
   },
   note: {
-    ja: "1941〜 2 色。緑と青みの灰の広い帯が、曲がりながら斜めに横切る",
+    ja: "1941〜 2 色。緑と青みの灰の広い帯が、曲がりながら機体を横切る",
     en: "1941– 2 colors. Wide green and blue-grey bands curve across the airframe",
   },
   country: "uk",

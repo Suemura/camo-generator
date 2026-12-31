@@ -11,7 +11,7 @@ export default {
   },
   country: "de",
   group: "stroke",
-  env: ["arid", "transitional"],
+  env: ["transitional"],
   era: "1940s",
   svg: false,
 } satisfies PresetMeta;

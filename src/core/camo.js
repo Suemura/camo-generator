@@ -320,7 +320,7 @@ function drawBranch(index, w, h, rng, x, y, heading, color, o, depth=0){
 // 窓内の色数は行ごとの色の境目からしか変わらないので、境目だけを数える (関数内のコメント参照)。
 // 素朴な O(r²)/px と結果は同一
 /* ================= 細部保護マスク (v34) =================
-   実物のストローク系図案 (タイガーストライプ / ブラッシュストローク / リザード) の識別点は
+   実物のストローク系図案 (リザードなど) の識別点は
    「刷毛の毛先が割れた櫛状の細線」「面の縁の掠れ割れ」「面から離れた飛沫」で、いずれも
    幅 1〜2px・長さ数十 px の構造である (実物マップの面積の 3〜6% がこのサイズ帯にある)。
    後処理 3 段 (平滑化 modeFilter / 欠片除去 cleanupFragments / 1px 筋除去 cleanupSlivers) は
@@ -1563,7 +1563,7 @@ export function genQuilt(w, h, seed, scale, P, opt={}){
   // ソース参照: パッチ中心相対 + 折返し不要な範囲選択 (鏡映対称アーティファクト防止)
   // span: パッチが参照するソース半径。範囲内に収まる sx,sy を選ぶ
   // P.slopeLock: ソース参照の x 反転と y 反転を連動させる (既定 false = 従来どおり独立)。
-  // 意図: タイガーストライプのような縞図案では、実物の縞は全体が同じ向きに傾いている。
+  // 意図: リザードのような縞図案では、実物の縞は全体が同じ向きに傾いている。
   // 反転を独立に振ると mx·my = -1 のパッチだけ縞の傾きが逆転し、隣り合うパッチで縞が
   // 「く」の字に折れて長距離の流れが壊れる (ブロブ図案では傾きに意味がないので問題にならない)。
   // mx·my = +1 に固定すれば傾きの符号が保たれ、反転の多様性 (4 通り中 2 通り) は残る。
@@ -5515,8 +5515,8 @@ const INK = {
     return inkThin(out);
   },
   // 縞の間の緑に載る筆の束: 細長い筆跡が 1 つの向きへそろい、束の端から端へ少しずつ扇のように開く。
-  // 太い筆跡 (版の色) と細い筆跡 (shape.twin。版の twin が別の色で刷る) を交互に置く。2 つの版を別々に散らすと向きがそろわず、藁くずに見える。
-  // span: 束の長さ、thick: 束の幅、len / r: 筆跡の長さと太さ、n: 筆跡の数、slant: 束の軸に対する筆跡の傾き、fan: 端から端までの開き、
+  // 太い筆跡 (版の色) と細い筆跡 (shape.twin。版の twin が別の色で刷る) を混ぜて置く。2 つの版を別々に散らすと向きがそろわず、藁くずに見える。
+  // span: 束の長さ、thick: 束の幅、len / r: 筆跡の長さと太さ、n0: 筆跡の数、slant: 束の軸に対する筆跡の傾き、fan: 端から端までの開き、
   // fine: 細い筆跡の割合と太さ [割合, 最小, 最大]
   plume(r, L){
     const span = randRange(r, L.span[0], L.span[1]), thick = randRange(r, L.thick[0], L.thick[1]), s = r()<.5 ? -1 : 1, out = [], twin = [];
@@ -6317,7 +6317,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   // hair (版の指定): 小枝の細い先。fine (du) は、その下限を頭打ちにする。細い線や粒が密に並ぶ図形では、高スケールで下限が効くと隙間が埋まり、面積が増えるため。
   // どちらも resize のある版だけで使い、描く格子と縮小プレビューの 1 画素を割って途切れないよう、半径に下限 thin (du) を置く
   const thin = .7*Math.max(sx, sy, previewPx(rw, rh)/ru), veins = P.marks.map(M => M.vein ? new Float32Array(N).fill(-40) : null),
-    twins = P.marks.map(M => M.twin ? new Float32Array(N).fill(-40) : null);   // twin {color}: 図形ごとの対の筆跡 (shape.twin)。同じ版の図形の上に、別の色で刷る
+    twins = P.marks.map(M => M.twin ? new Float32Array(N).fill(-40) : null);   // twin {color}: 図形ごとの対の筆跡 (shape.twin)。同じ版の図形の上に、別の色で刷る。resize のある版だけで使い、on を持つ版 (小斑) とは併用できない (層を 1 つ余分に積むので、on の版番号がずれる)
   // plan (du): 配置の判定だけを、出力の画素数に依存しない間隔の格子で行う。描く格子は 1 画素より細かくできず、
   // 高スケールでは縮小プレビューと書き出しで間隔が違う。大きな図形を他の版へ寄せる・避けさせる図案では、
   // その差で候補の順位が入れ替わり、別の絵になる。
@@ -6562,6 +6562,7 @@ export function genLayered(w, h, seed, scale, P, opt={}){
   // on を持つ版は marks の末尾にまとめる。載せる先と、上に重なる塊の輪郭がすべて仕上がっている必要があるため
   // 1 升に候補 1 つの升目から置き、候補の採否が互いに影響しないようにする。順に置くと、格子の粗さの違いで
   // 1 つの採否が変わっただけで後続がすべて動き、プレビューと書き出しの絵が変わる
+  if(P.marks.some(M => M.twin && (!M.resize || P.marks.some(Q => Q.on != null)))) throw new Error('marks: twin は resize が必要で、on とは併用できない');
   if(P.marks.some((M, i) => M.on == null && P.marks[i-1]?.on != null)) throw new Error('marks: on を持つ版は末尾にまとめる');
   const flecks = (M, mi, F) => {
     const jit = M.jitter ?? .29, big = layers.filter(L => L.on == null);

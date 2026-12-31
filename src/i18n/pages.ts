@@ -41,6 +41,10 @@ export interface Page extends PageText {
   lang: Lang;
   /** 言語違いの同じページ (hreflang) */
   alternates?: Record<string, string>;
+  /** 共有専用のページ。検索には出さない */
+  shareOnly?: boolean;
+  /** 共有時の画像 (1200 × 630)。省略時は共通の 1 枚 */
+  image?: string;
 }
 
 const alternates = { en: "/", ja: JA_PATH, "x-default": "/" };

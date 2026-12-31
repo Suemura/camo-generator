@@ -1,7 +1,10 @@
 // 検索エンジンと共有先に向けて、index.html からページごとの HTML とサイトマップを作る Vite プラグイン。
 // JS を実行しないクローラー (多くの SNS など) は初期 HTML しか読まないので、題名や説明は画面側では足せない。
-import type { Plugin } from "vite";
+import { fileURLToPath } from "node:url";
+import { type Plugin, runnerImport } from "vite";
 import { PAGES, type Page, SITE_URL } from "../src/i18n/pages.ts";
+import { presetKeys } from "./gen-presets.mjs";
+import { ogImages } from "./og-image.mjs";
 
 const HEAD = "<!--page-head-->";
 const NOSCRIPT = "<!--page-noscript-->";
@@ -18,8 +21,12 @@ export function pageHtml(template: string, page: Page): string {
   const head = [
     `<title>${title}</title>`,
     `<meta name="description" content="${description}" />`,
-    // 編集内容はクエリに載る。無数の組み合わせが別ページ扱いにならないよう、入口に集約する
-    `<link rel="canonical" href="${url}" />`,
+    // 編集内容はクエリに載る。無数の組み合わせが別ページ扱いにならないよう、入口に集約する。
+    // 共有専用のページは代わりに検索から外す。正規 URL (og:url も) を書くと、共有先によっては
+    // 貼った URL の代わりにそちらを読み、設定の抜けたリンクや共通の画像になる
+    page.shareOnly
+      ? `<meta name="robots" content="noindex" />`
+      : `<link rel="canonical" href="${url}" />`,
     ...Object.entries(page.alternates ?? {}).map(
       ([lang, path]) => `<link rel="alternate" hreflang="${lang}" href="${SITE_URL}${path}" />`,
     ),
@@ -28,8 +35,8 @@ export function pageHtml(template: string, page: Page): string {
     `<meta property="og:locale" content="${page.lang === "ja" ? "ja_JP" : "en_US"}" />`,
     `<meta property="og:title" content="${title}" />`,
     `<meta property="og:description" content="${description}" />`,
-    `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:image" content="${SITE_URL}/og.jpg" />`,
+    ...(page.shareOnly ? [] : [`<meta property="og:url" content="${url}" />`]),
+    `<meta property="og:image" content="${page.image ?? `${SITE_URL}/og.jpg`}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
@@ -63,7 +70,17 @@ export function sitemap(): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
-export function siteHtml(): Plugin {
+/** 柄ごとの共有ページ。プリセットの一覧を通すので、設定ファイルの読み込み時ではなく使うときに読む */
+async function patternPages(alias: Record<string, string>): Promise<Page[]> {
+  const entry = fileURLToPath(new URL("./pattern-page.ts", import.meta.url));
+  const { module } = await runnerImport<typeof import("./pattern-page.ts")>(entry, {
+    resolve: { alias },
+    logLevel: "error",
+  });
+  return module.PATTERN_PAGES;
+}
+
+export function siteHtml(alias: Record<string, string>): Plugin {
   let build = false;
   return {
     name: "site-html",
@@ -72,21 +89,25 @@ export function siteHtml(): Plugin {
       build = config.command === "build";
     },
     // 開発サーバー用。ビルドでは 1 つの index.html から複数作るので generateBundle で行う
-    transformIndexHtml(html, ctx) {
+    async transformIndexHtml(html, ctx) {
       if (build) return;
       const path = (ctx.originalUrl ?? "/").replace(/[?#].*/, "").replace(/(.)\/$/, "$1");
-      return pageHtml(html, PAGES.find((p) => p.path === path) ?? PAGES[0]);
+      const pages = /\/p\//.test(path) ? await patternPages(alias) : PAGES;
+      return pageHtml(html, pages.find((p) => p.path === path) ?? PAGES[0]);
     },
-    generateBundle(_, bundle) {
+    async generateBundle(_, bundle) {
       const index = bundle["index.html"];
       if (index?.type !== "asset") throw new Error("index.html がビルド結果にありません");
       const template = String(index.source);
-      for (const page of PAGES) {
+      const patterns = await patternPages(alias);
+      for (const page of [...PAGES, ...patterns]) {
         const source = pageHtml(template, page);
         if (page.file === "index.html") index.source = source;
         else this.emitFile({ type: "asset", fileName: page.file, source });
       }
       this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap() });
+      for (const [key, source] of await ogImages(presetKeys().presets))
+        this.emitFile({ type: "asset", fileName: `og/${key}.jpg`, source });
     },
   };
 }

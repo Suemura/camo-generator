@@ -4,7 +4,7 @@ import type { Theme } from "@/app/useTheme";
 import { type MessageKey, useI18n } from "@/i18n";
 import { MODELS_3D, type Model3D } from "@/lib/preview3d-math";
 import { parseTileCount, TILE_MAX, type TileSetting } from "@/lib/tiling";
-import type { ViewMode } from "./Preview";
+import type { ViewMode, ViewState } from "@/lib/view";
 import styles from "./TopBar.module.scss";
 
 const MODES: { key: ViewMode; label: MessageKey; long?: MessageKey }[] = [
@@ -25,12 +25,8 @@ const MODEL_LABEL: Record<Model3D, MessageKey> = {
 };
 
 interface Props {
-  mode: ViewMode;
-  onMode: (m: ViewMode) => void;
-  tiles: TileSetting;
-  onTiles: (t: TileSetting) => void;
-  model: Model3D;
-  onModel: (m: Model3D) => void;
+  view: ViewState;
+  onView: (patch: Partial<ViewState>) => void;
   onCopyLink: () => void;
   theme: Theme;
   onToggleTheme: () => void;
@@ -39,7 +35,8 @@ interface Props {
 }
 
 export function TopBar(props: Props) {
-  const { mode, onMode, tiles, onTiles, model, onModel } = props;
+  const { onView } = props;
+  const { mode, tiles, model } = props.view;
   const { onCopyLink, theme, onToggleTheme, onHome } = props;
   const { t } = useI18n();
   return (
@@ -56,7 +53,7 @@ export function TopBar(props: Props) {
         Camo Generator
       </a>
       <div className={styles.groups}>
-        {mode === "tile" && <TileControls tiles={tiles} onTiles={onTiles} />}
+        {mode === "tile" && <TileControls tiles={tiles} onTiles={(tiles) => onView({ tiles })} />}
         <div className={styles.row}>
           {mode === "3d" && (
             <div
@@ -65,7 +62,12 @@ export function TopBar(props: Props) {
               aria-label={t("preview.model")}
             >
               {MODELS_3D.map((m) => (
-                <button key={m} type="button" aria-pressed={model === m} onClick={() => onModel(m)}>
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={model === m}
+                  onClick={() => model !== m && onView({ model: m, camera: null })}
+                >
                   {t(MODEL_LABEL[m])}
                 </button>
               ))}
@@ -78,7 +80,7 @@ export function TopBar(props: Props) {
                 type="button"
                 aria-pressed={mode === m.key}
                 title={m.long && t(m.long)}
-                onClick={() => onMode(m.key)}
+                onClick={() => onView({ mode: m.key })}
               >
                 {t(m.label)}
               </button>
@@ -97,7 +99,8 @@ export function TopBar(props: Props) {
 }
 
 /** タイリングの枚数。「自動」は画面が埋まるまで並べ、数を入れるとその枚数ちょうどを収める */
-function TileControls({ tiles, onTiles }: Pick<Props, "tiles" | "onTiles">) {
+function TileControls(props: { tiles: TileSetting; onTiles: (t: TileSetting) => void }) {
+  const { tiles, onTiles } = props;
   const { t } = useI18n();
   const set = (patch: Partial<TileSetting>) => onTiles({ ...tiles, auto: false, ...patch });
   return (

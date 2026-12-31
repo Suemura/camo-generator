@@ -11,7 +11,7 @@ A web app that generates camouflage patterns from a seed value. Create patterns 
 ## Features
 
 - **Browse by decade**: Camouflage from around the world is stacked by the decade it was adopted, with the story behind each pattern
-- **Reproducible**: The same seed and settings always produce the same pattern. All settings are stored in the URL, so you can share a pattern by sending a link
+- **Reproducible**: The same seed and settings always produce the same pattern. All settings, including the 3D view, are stored in the URL, so you can share exactly what you see by sending a link. On social media, the link shows an image of that pattern
 - **Recolorable**: Change the colors without changing the shapes. Pick from a color library that includes standards such as FS 595, RAL and BS 381C, or extract a palette from your own image
 - **Fabric effects**: Lay a fabric (ripstop, twill, herringbone, canvas, nylon, knit or quilted) with adjustable relief, fading and dirt over the pattern without changing its shape, plus optional wear (washed, worn, mud, rain or snow) with adjustable strength, and optional creases (folds or crumples) with adjustable depth. They appear at the same scale on screen, in 3D and in exported images (not in SVG; the 3D vehicle skips the cloth weave and creases and takes fading, dirt and wear)
 - **Seamless**: Generate tiles that repeat without visible seams, ready for fabric printing or 3D textures

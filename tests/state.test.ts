@@ -11,7 +11,7 @@ import { outputPx } from "../src/lib/units";
 
 describe("URL 状態", () => {
   it("既定状態は空クエリ", () => {
-    expect(serializeState(DEFAULT_STATE)).toBe(`?s=${DEFAULT_STATE.seed}`);
+    expect(serializeState(DEFAULT_STATE)).toBe(`s=${DEFAULT_STATE.seed}`);
     expect(parseState("")).toEqual(DEFAULT_STATE);
   });
   it("設定つきの URL だけを編集画面で開く", () => {
@@ -36,7 +36,7 @@ describe("URL 状態", () => {
       h: 1024,
       tileable: false,
     };
-    expect(parseState(serializeState(s))).toEqual(s);
+    expect(parseState(serializeState(s), 0, s.preset)).toEqual(s);
   });
   it("実寸モードの往復", () => {
     const s = { ...DEFAULT_STATE, unit: "mm" as const, w: 210, h: 297, dpi: 150 };

@@ -69,17 +69,24 @@ function num(v: string | null, def: number, lo: number, hi: number, int = false)
   return clamp(int ? Math.round(n) : n, lo, hi);
 }
 
-const KEYS = ["p", "s", "k", "c", "w", "h", "u", "d", "t", "fx"];
+const KEYS = ["p", "s", "k", "c", "w", "h", "u", "d", "t", "fx", "v"];
 /** 設定つきの URL か。共有サイトが足す計測用の印 (utm_source など) だけの URL は設定なしとみなす */
 export function hasState(search: string): boolean {
   const q = new URLSearchParams(search);
   return KEYS.some((k) => q.has(k));
 }
 
-/** URL クエリ → 状態。不正値は既定値にフォールバック。seed 未指定時は seedFallback (UI ではランダム) */
-export function parseState(search: string, seedFallback = DEFAULT_STATE.seed): AppState {
+/**
+ * URL クエリ → 状態。不正値は既定値にフォールバック。seed 未指定時は seedFallback (UI ではランダム)。
+ * fromPath はパスで指定された柄。無ければ、柄もクエリに載せていた頃の p を読む
+ */
+export function parseState(
+  search: string,
+  seedFallback = DEFAULT_STATE.seed,
+  fromPath: PresetKey | null = null,
+): AppState {
   const q = new URLSearchParams(search);
-  const p = q.get("p");
+  const p = fromPath ?? q.get("p");
   const preset: PresetKey =
     p && (PRESET_KEYS as string[]).includes(p) ? (p as PresetKey) : DEFAULT_STATE.preset;
   const unitRaw = q.get("u");
@@ -110,10 +117,9 @@ export function parseState(search: string, seedFallback = DEFAULT_STATE.seed): A
   };
 }
 
-/** 状態 → URL クエリ。既定値は省略して短く保つ */
+/** 状態 → URL クエリ (柄はパスに載せる。lib/pattern-url.ts)。既定値は省略して短く保つ */
 export function serializeState(s: AppState): string {
   const q = new URLSearchParams();
-  if (s.preset !== DEFAULT_STATE.preset) q.set("p", s.preset);
   q.set("s", String(s.seed)); // シードは既定がランダムなので常に書く
   if (s.scale !== DEFAULT_STATE.scale) q.set("k", String(+s.scale.toFixed(2)));
   if (s.palette) {
@@ -131,6 +137,5 @@ export function serializeState(s: AppState): string {
   if (!s.tileable) q.set("t", "0");
   const fabric = serializeFabric(s.fabric);
   if (fabric) q.set("fx", fabric);
-  const str = q.toString();
-  return str ? `?${str}` : "";
+  return q.toString();
 }

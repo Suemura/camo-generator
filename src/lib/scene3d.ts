@@ -67,6 +67,7 @@ import {
   STAGE_LIGHT,
   studioScene,
 } from "./scene3d-stage";
+import type { Camera3D } from "./view";
 
 const FABRIC = { normal: "/3d/fabric_normal.jpg", rough: "/3d/fabric_rough.jpg" };
 
@@ -194,10 +195,12 @@ const CLOTH_LOOK: Record<ClothKind | "none", { sheen: number; specular: number }
 };
 
 export interface Scene3DOptions {
-  /** 視差効果を減らす設定では自動回転しない */
-  reducedMotion?: boolean;
+  /** 初めから自動回転するか */
+  spin: boolean;
   /** ユーザー操作で自動回転が止まった */
   onSpinChange?: (spinning: boolean) => void;
+  /** ユーザーが決めた視点が落ち着いた。null は初期構図か自動回転に戻った */
+  onCamera?: (camera: Camera3D | null) => void;
 }
 
 export class Scene3D {
@@ -221,6 +224,9 @@ export class Scene3D {
   /** 初期構図の距離と、寄ったときに注視点を動かせる範囲 */
   private home = 1;
   private roam = 0;
+  /** ユーザーが視点を決めたか (初期構図のままなら知らせない) */
+  private touched = false;
+  private cameraTimer: ReturnType<typeof setTimeout> | undefined;
   private mats: Record<string, MeshStandardMaterial>;
   private map: CanvasTexture | null = null;
   private src: HTMLCanvasElement | null = null;
@@ -246,7 +252,7 @@ export class Scene3D {
 
   constructor(
     canvas: HTMLCanvasElement,
-    private opts: Scene3DOptions = {},
+    private opts: Scene3DOptions,
   ) {
     // スタジオの背景は透明にして CSS に任せる → テーマ切替で JS 側の処理不要
     this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -294,7 +300,7 @@ export class Scene3D {
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
-    this.controls.autoRotate = !opts.reducedMotion;
+    this.controls.autoRotate = opts.spin;
     this.controls.autoRotateSpeed = 0.9;
     this.controls.enablePan = false;
     this.controls.touches.ONE = TOUCH.ROTATE;
@@ -610,18 +616,75 @@ normal = normalize(tbn * mapN);
     else if (this.running) this.loop();
   };
 
-  private onUserStart = () => this.setSpin(false);
+  private onUserStart = () => {
+    this.setSpin(false);
+    this.touched = true;
+  };
 
   private onControlsChange = () => {
     // 描画が遅れて 1 コマの間に何度も寄ったときも、注視点が中央に縛られたままにならないようにする
     this.limitView();
     this.invalidate();
+    this.reportCamera();
   };
+
+  /** 動かしている間は知らせず、慣性も含めて止まってから 1 回だけ知らせる */
+  private reportCamera() {
+    clearTimeout(this.cameraTimer);
+    if (!this.touched || this.controls.autoRotate) return;
+    this.cameraTimer = setTimeout(() => this.opts.onCamera?.(this.readCamera()), 250);
+  }
+
+  private forgetCamera() {
+    clearTimeout(this.cameraTimer);
+    this.touched = false;
+    this.opts.onCamera?.(null);
+  }
+
+  private readCamera(): Camera3D {
+    const { target } = this.controls;
+    const v = this.camera.position.clone().sub(target);
+    const dist = v.length();
+    const deg = (rad: number) => Math.round(MathUtils.radToDeg(rad)) || 0; // -0 を 0 にする
+    const pct = (n: number) => Math.round((n / this.radius) * 100) || 0;
+    return {
+      az: deg(Math.atan2(v.x, v.z)),
+      el: deg(Math.asin(v.y / dist)),
+      dist: Math.round((dist / this.home) * 100),
+      target: [pct(target.x), pct(target.y), pct(target.z)],
+    };
+  }
+
+  private applyCamera({ az, el, dist, target }: Camera3D) {
+    const [a, e] = [az, el].map(MathUtils.degToRad);
+    const d = MathUtils.clamp(
+      (dist / 100) * this.home,
+      this.controls.minDistance,
+      this.controls.maxDistance,
+    );
+    const t = this.controls.target;
+    // 注視点を動かせるのは、パンのできるモデルだけ
+    if (this.controls.enablePan) t.fromArray(target).multiplyScalar(this.radius / 100);
+    this.camera.position
+      .set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e))
+      .multiplyScalar(d)
+      .add(t);
+    this.touched = true;
+    this.limitView();
+    this.controls.update();
+    this.invalidate();
+  }
 
   setSpin(on: boolean) {
     if (this.controls.autoRotate === on) return;
     this.controls.autoRotate = on;
     this.opts.onSpinChange?.(on);
+    if (on) this.forgetCamera();
+    else {
+      // 回転を止めたら、その向きを選んだとみなす
+      this.touched = true;
+      this.reportCamera();
+    }
     this.invalidate();
   }
 
@@ -872,7 +935,7 @@ normal = normalize(tbn * mapN);
   }
 
   /** モデルを切り替える。読み込み中は前のモデルを出したままにし、後から来た要求を優先する */
-  async setModel(model: Model3D): Promise<void> {
+  async setModel(model: Model3D, camera: Camera3D | null = null): Promise<void> {
     if (this.model === model) {
       this.request++;
       return;
@@ -913,7 +976,9 @@ normal = normalize(tbn * mapN);
     this.groundY = spec.floor ? box.min.y : box.min.y - HANG_MM;
     this.placeGround();
     this.placeLights();
-    this.resetView();
+    this.touched = false;
+    this.frame();
+    if (camera) this.applyCamera(camera);
   }
 
   private async loadModel(model: Model3D): Promise<Group> {
@@ -974,6 +1039,11 @@ normal = normalize(tbn * mapN);
 
   /** モデルごとの初期構図に戻す */
   resetView() {
+    this.frame();
+    this.forgetCamera();
+  }
+
+  private frame() {
     if (!this.model) return;
     const spec = SPEC[this.model];
     const dist = this.frameDistance(this.radius) / spec.zoom;
@@ -1106,6 +1176,7 @@ normal = normalize(tbn * mapN);
     this.disposed = true;
     document.removeEventListener("visibilitychange", this.onVisibility);
     this.renderer.domElement.removeEventListener("webglcontextrestored", this.onRestored);
+    clearTimeout(this.cameraTimer);
     this.controls.removeEventListener("start", this.onUserStart);
     this.controls.removeEventListener("change", this.onControlsChange);
     this.controls.dispose();

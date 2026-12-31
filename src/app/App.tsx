@@ -6,7 +6,7 @@ import { ExportPanel, type Material, type NormalAxis } from "@/components/Export
 import { ExtractDialog } from "@/components/ExtractDialog";
 import { FabricPanel } from "@/components/FabricPanel";
 import { Icon } from "@/components/Icon";
-import { fits, Preview, type Tagged, type ViewMode } from "@/components/Preview";
+import { fits, Preview, type Tagged } from "@/components/Preview";
 import { Sample } from "@/components/Sample";
 import { PANEL_ID, type Panel, Selvage, Ticker } from "@/components/Selvage";
 import { Shelf, type ShelfState } from "@/components/Shelf";
@@ -16,6 +16,7 @@ import type { PresetKey } from "@/core/camo.js";
 import { PRESET_META } from "@/data/presets-meta";
 import { I18nProvider, type L10n, type MessageKey, useI18n } from "@/i18n";
 import { ABOUT, HOME, isJaPath } from "@/i18n/pages";
+import { patternTitle } from "@/i18n/pattern-page";
 import { areaShares } from "@/lib/area";
 import {
   downloadBlob,
@@ -27,18 +28,12 @@ import {
 } from "@/lib/export";
 import { flatLayer } from "@/lib/fabric";
 import { generateAsync, PREVIEW_EDGE } from "@/lib/generate";
-import { type Model3D, patternScale, tileSizeMm } from "@/lib/preview3d-math";
+import { isEditUrl } from "@/lib/pattern-url";
+import { patternScale, tileSizeMm } from "@/lib/preview3d-math";
 import { generateRequest } from "@/lib/request";
 import { canShareUrl, copyLink, shareImage } from "@/lib/share";
 import { slotsOf } from "@/lib/slots";
-import {
-  type AppState,
-  DEFAULT_STATE,
-  defaultPalette,
-  effectivePalette,
-  hasState,
-} from "@/lib/state";
-import { DEFAULT_TILES, type TileSetting } from "@/lib/tiling";
+import { type AppState, DEFAULT_STATE, defaultPalette, effectivePalette } from "@/lib/state";
 import { outputPx } from "@/lib/units";
 import { useColorLibrary } from "@/lib/use-color-library";
 import { About } from "./About";
@@ -52,9 +47,11 @@ export function App() {
   const about = window.location.pathname.replace(/\/$/, "") === "/about";
   return (
     <I18nProvider>
-      <PageLang title={about ? ABOUT.title : HOME.title} />
       {about ? (
-        <About />
+        <>
+          <PageLang title={ABOUT.title} />
+          <About />
+        </>
       ) : (
         <ErrorBoundary>
           <ToastProvider>
@@ -92,7 +89,7 @@ const PANEL_TITLE: Record<Panel, MessageKey> = {
 /** 入口の棚と編集画面の切替。設定つきの URL なら編集画面、何も無ければ棚を出す */
 function Screens() {
   const theme = useTheme();
-  const [editing, setEditing] = useState(() => hasState(window.location.search));
+  const [editing, setEditing] = useState(() => isEditUrl(window.location));
   const [shelf, setShelf] = useState<ShelfState>({
     preset: DEFAULT_STATE.preset,
     env: null,
@@ -109,14 +106,14 @@ function Screens() {
   useEffect(() => {
     // 「戻る」での位置は下のフォーカス移動が決める。ブラウザの復元が後から上書きしないようにする
     window.history.scrollRestoration = "manual";
-    const onPop = () => setEditing(hasState(window.location.search));
+    const onPop = () => setEditing(isEditUrl(window.location));
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
   // 「戻る」で行き来できるよう、画面の切替だけは履歴に積む
   const go = (url: string) => {
     window.history.pushState(null, "", url);
-    setEditing(hasState(window.location.search));
+    setEditing(isEditUrl(window.location));
   };
 
   // 画面が替わると押したボタンが消えるので、棚では選んだ反物、編集画面では柄名へフォーカスを移す
@@ -132,13 +129,16 @@ function Screens() {
   return editing ? (
     <Generator theme={theme} onPreset={onPreset} onHome={() => go("/")} />
   ) : (
-    <Shelf
-      value={shelf}
-      onChange={change}
-      onOpen={go}
-      theme={theme.theme}
-      onToggleTheme={theme.toggle}
-    />
+    <>
+      <PageLang title={HOME.title} />
+      <Shelf
+        value={shelf}
+        onChange={change}
+        onOpen={go}
+        theme={theme.theme}
+        onToggleTheme={theme.toggle}
+      />
+    </>
   );
 }
 
@@ -150,15 +150,12 @@ interface GeneratorProps {
 }
 
 function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProps) {
-  const [state, update] = useUrlState();
   const { t, lang, pick } = useI18n();
+  const { state, update, view, updateView } = useUrlState(lang);
+  const { mode, model } = view;
+  const title = useMemo(() => patternTitle(state.preset), [state.preset]);
   const toast = useToast();
-  const [mode, setMode] = useState<ViewMode>("fill");
-  // タイリングの枚数。表示モードと同様に URL には含めない
-  const [tiles, setTiles] = useState<TileSetting>(DEFAULT_TILES);
   const [shownEdge, setShownEdge] = useState(PREVIEW_EDGE);
-  // 3D モデル (表示モードと同様に URL には含めない)
-  const [model, setModel] = useState<Model3D>("mannequin");
   const { full, toggle: toggleFull } = useFullscreen();
   const cloth = useRef<HTMLElement>(null);
   const idle = useIdle(cloth, full);
@@ -376,6 +373,7 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
       data-panel={full ? undefined : (panel ?? undefined)}
       data-full={full || undefined}
     >
+      <PageLang title={title} />
       <main
         ref={cloth}
         className={styles.cloth}
@@ -384,10 +382,9 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
       >
         <Preview
           state={state}
-          mode={mode}
-          grid={tiles.auto ? null : tiles}
+          view={view}
+          onView={updateView}
           onShownEdge={setShownEdge}
-          model={model}
           res={res}
           onRes={setRes}
           busy={busy}
@@ -395,12 +392,8 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
           onCancelBusy={cancelable ? () => exporting.current?.abort() : undefined}
         />
         <TopBar
-          mode={mode}
-          onMode={setMode}
-          tiles={tiles}
-          onTiles={setTiles}
-          model={model}
-          onModel={setModel}
+          view={view}
+          onView={updateView}
           onCopyLink={onCopyLink}
           theme={theme}
           onToggleTheme={toggle}

@@ -1,28 +1,22 @@
 // 布: 生成した柄の見せ方。拡大 (1 枚を画面いっぱいに広げ、余りは切る) / 全体 (1 枚を切らずに出す) /
 // タイリング (縦横に並べる) / 3D。
 // 実物リファレンスとの比較はアプリ外 (tools/render.mjs --compare、refs/README.md)。
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GenResult } from "@/core/camo.js";
 import { useI18n } from "@/i18n";
 import { drawToCanvas } from "@/lib/export";
 import { type FabricLayer, fabricActive, paintedLayer, withoutCloth } from "@/lib/fabric";
 import { generateAsync } from "@/lib/generate";
-import {
-  type Model3D,
-  patternScale,
-  scale2x,
-  textureRepeat,
-  tileSizeMm,
-} from "@/lib/preview3d-math";
+import { patternScale, scale2x, textureRepeat, tileSizeMm } from "@/lib/preview3d-math";
 import { generateRequest } from "@/lib/request";
 import { type AppState, effectivePalette } from "@/lib/state";
 import { sheetInset, type TileGrid, tileLayout } from "@/lib/tiling";
 import { outputPx } from "@/lib/units";
+import type { ViewMode, ViewState } from "@/lib/view";
 import { PRESETS } from "@/presets/generated/presets.js";
 import styles from "./Preview.module.scss";
 import { Preview3D } from "./Preview3D";
 
-export type ViewMode = "fill" | "fit" | "tile" | "3d";
 /** 全体表示は 1 × 1 枚のタイリングとして描く */
 const ONE: TileGrid = { cols: 1, rows: 1 };
 
@@ -38,12 +32,10 @@ interface Painted {
 
 interface Props {
   state: AppState;
-  mode: ViewMode;
-  /** タイリングの枚数。null は画面が埋まるまで並べる */
-  grid: TileGrid | null;
+  view: ViewState;
+  onView: (patch: Partial<ViewState>) => void;
   /** 1 枚の長辺が画面で何画素になったか (全体・タイリングのとき) */
   onShownEdge: (px: number) => void;
-  model: Model3D;
   /** 表示中の形状。面積の帯と書き出しの見本が使う */
   res: Tagged | null;
   onRes: (res: Tagged) => void;
@@ -66,7 +58,10 @@ export const fits = (res: Tagged | null, state: AppState): res is Tagged =>
   !!res && res.preset === state.preset && effectivePalette(state).length >= res.colors;
 
 export function Preview(props: Props) {
-  const { state, mode, grid, onShownEdge, model, res, onRes } = props;
+  const { state, view, onView, onShownEdge, res, onRes } = props;
+  const { mode, tiles, model } = view;
+  // null は画面が埋まるまで並べる
+  const grid = tiles.auto ? null : tiles;
   const { busy, busyProgress, onCancelBusy } = props;
   const { t } = useI18n();
   const root = useRef<HTMLElement>(null);
@@ -75,6 +70,9 @@ export function Preview(props: Props) {
   const [progress, setProgress] = useState(0);
   const [coarse, setCoarse] = useState(false);
   const [failed, setFailed] = useState(false);
+  // 3D は読み込みに時間がかかる。初めの 1 回は、出るまで平らな柄を見せておく
+  const [shown3d, setShown3d] = useState(false);
+  const flat = mode !== "3d" || !shown3d;
   const [area, setArea] = useState({ w: 0, h: 0, dpr: 1 });
   const out = outputPx(state);
   const pal = effectivePalette(state);
@@ -167,7 +165,7 @@ export function Preview(props: Props) {
   useEffect(() => {
     const el = canvas.current;
     const src = fine ?? shape;
-    if (!el || mode === "3d" || !src || (sheet && !layout)) return;
+    if (!el || !flat || !src || (sheet && !layout)) return;
     const draw = () => {
       drawn.current = { src, mode };
       if (!layout) {
@@ -207,8 +205,12 @@ export function Preview(props: Props) {
     // 質感は拡大した画素ぶんの計算になるので、色や強さを動かしている間は積まず、止まった値で 1 回描く
     const timer = setTimeout(draw, 80);
     return () => clearTimeout(timer);
-  }, [shape, fine, pal, mode, sheet, layout, fabric, area]);
+  }, [shape, fine, pal, mode, flat, sheet, layout, fabric, area]);
 
+  const onShown = useCallback(() => setShown3d(true), []);
+  useEffect(() => {
+    if (mode !== "3d") setShown3d(false);
+  }, [mode]);
   const repeat = useMemo(() => textureRepeat(fabric.tile), [fabric.tile]);
   const layer = useMemo(
     () => (model === "vehicle" ? paintedLayer(fabric, patternScale(model)) : withoutCloth(fabric)),
@@ -217,7 +219,8 @@ export function Preview(props: Props) {
 
   return (
     <section ref={root} className={styles.preview} aria-label={t("preview.aria")}>
-      {mode === "3d" ? (
+      {flat && <canvas ref={canvas} className={styles.canvas} aria-label={t("preview.canvas")} />}
+      {mode === "3d" && (
         <Preview3D
           res={fine}
           palette={pal}
@@ -226,9 +229,12 @@ export function Preview(props: Props) {
           fabric={layer}
           cloth={state.fabric}
           fileName={`camo-${state.preset}-${state.seed}`}
+          stage={view.stage}
+          camera={view.camera}
+          onView={onView}
+          covered={!shown3d}
+          onShown={onShown}
         />
-      ) : (
-        <canvas ref={canvas} className={styles.canvas} aria-label={t("preview.canvas")} />
       )}
       {/* 書き出し中もプレビューは更新されるので、絵を覆わない */}
       {busy && (

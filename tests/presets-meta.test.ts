@@ -44,6 +44,22 @@ describe("PRESET_META", () => {
   });
 });
 
+describe("出典の表示 (credit)", () => {
+  // 帰属表示の要る図案データ (README のクレジット節) を使う柄は、色替えの派生も含めて出典を持つ
+  const NEED = ["jgsdf2", "dpm", "taz83"];
+
+  it.each(PRESET_KEYS)("%s は、必要なときだけ出典を持つ", (key) => {
+    const { src } = PRESETS[key] as { src?: string };
+    const { credit } = PRESET_META[key];
+    if (!NEED.includes(src ?? "")) expect(credit).toBeUndefined();
+    else {
+      expect(credit).toContain("https://commons.wikimedia.org/wiki/File:");
+      expect(credit).toMatch(/CC BY \d|Open Government Licence/);
+      expect(credit).toContain("modified");
+    }
+  });
+});
+
 describe("PRESET_STORIES (由来の説明)", () => {
   it("全プリセットに過不足なく説明がある", () => {
     // 足りないときは src/presets/<key>/story.ts を書く (docs/04-add-preset.md §2)

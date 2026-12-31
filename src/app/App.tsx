@@ -29,7 +29,7 @@ import { flatLayer } from "@/lib/fabric";
 import { generateAsync, PREVIEW_EDGE } from "@/lib/generate";
 import { type Model3D, patternScale, tileSizeMm } from "@/lib/preview3d-math";
 import { generateRequest } from "@/lib/request";
-import { canShareUrl, copyLink, shareImage } from "@/lib/share";
+import { canShareUrl, copyText, shareImage } from "@/lib/share";
 import { slotsOf } from "@/lib/slots";
 import {
   type AppState,
@@ -335,12 +335,18 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
 
   const onCopyLink = useCallback(async () => {
     toast(
-      (await copyLink(window.location.href))
+      (await copyText(window.location.href))
         ? t("app.toast.linkCopied")
         : t("app.toast.copyFailed"),
       "success",
     );
   }, [toast, t]);
+
+  const credit = PRESET_META[state.preset].credit;
+  const onCopyCredit = useCallback(async () => {
+    if (credit && (await copyText(credit))) toast(t("app.toast.creditCopied"), "success");
+    else toast(t("app.toast.copyFailed"), "error");
+  }, [credit, toast, t]);
 
   const onShare = useCallback(async () => {
     try {
@@ -481,6 +487,7 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
               onExportMaterial={onExportMaterial}
               onChooseFabric={() => setPanel("fabric")}
               onCopyLink={onCopyLink}
+              onCopyCredit={onCopyCredit}
               onShare={canShareUrl() ? onShare : undefined}
               busy={!!busy}
             />

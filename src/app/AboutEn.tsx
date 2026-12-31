@@ -12,6 +12,15 @@ export function AboutEn() {
         colors and size before exporting to PNG / JPG / WebP / SVG.
       </p>
 
+      <h2 id="terms">Terms of use</h2>
+      <p>
+        Images you create are free for personal and commercial use, with no credit required. The
+        exceptions are JGSDF Type 2, DPM, Desert DPM and TAZ 83: because of the licenses of the
+        original photos, you must include a credit when you publish or distribute them. Choose the
+        pattern and open Export to copy the credit.
+      </p>
+      <p>Third-party rights, such as trademarks, may still apply to pattern names and designs.</p>
+
       <h2>Trademarks</h2>
       <p>
         Names such as MARPAT and MultiCam are trademarks of their respective owners. Each preset in

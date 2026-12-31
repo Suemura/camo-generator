@@ -8,4 +8,6 @@ export default {
   env: ["forest"],
   era: "1990s",
   svg: false,
+  credit:
+    'Pattern derived from "迷彩服2型の迷彩パターン.jpg" by Crescent moon, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), modified. https://commons.wikimedia.org/wiki/File:%E8%BF%B7%E5%BD%A9%E6%9C%8D2%E5%9E%8B%E3%81%AE%E8%BF%B7%E5%BD%A9%E3%83%91%E3%82%BF%E3%83%BC%E3%83%B3.jpg',
 } satisfies PresetMeta;

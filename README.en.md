@@ -108,6 +108,12 @@ The project documentation is written in Japanese:
 
 Reference images of real camouflage are not included in this repository for rights reasons. The app, the generator and the tests all work without them. If you use reference images during development, follow [`refs/README.md`](refs/README.md) (in Japanese) and do not commit them.
 
+## Terms of use
+
+Images you create with the app are free for personal and commercial use, with no credit required. The exceptions are JGSDF Type 2, DPM, Desert DPM and TAZ 83: because of the licenses of the original photos, you must include a credit when you publish or distribute them. The export panel lets you copy the credit. Third-party rights, such as trademarks, may still apply to pattern names and designs.
+
+These terms cover the images you create. They do not license the code in this repository.
+
 ## Trademarks
 
 MARPAT, MultiCam and other names are trademarks of their respective owners. This project is not affiliated with those owners or with any military or government body.

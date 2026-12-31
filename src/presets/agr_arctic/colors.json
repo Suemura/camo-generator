@@ -1,0 +1,61 @@
+{
+  "uses": {
+    "camo-agr_arctic": {
+      "ja": "アグレッサー・アークティック",
+      "en": "Aggressor Arctic"
+    }
+  },
+  "colors": [
+    {
+      "id": "agr-arctic-lightgrey",
+      "name": "アグレッサー・アークティック ライトグレー",
+      "nameEn": "Aggressor Arctic Light Grey",
+      "std": "アグレッサー・アークティック (実測)",
+      "stdEn": "Aggressor Arctic (measured)",
+      "code": "agr_arctic-1",
+      "hex": "#919389",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-agr_arctic"],
+        "country": ["us"]
+      },
+      "note": "明るい面",
+      "noteEn": "Light areas",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` を色ごとの面に適用。参照画像は https://www.dvidshub.net/image/518768 (F-16、米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "agr-arctic-bluegrey",
+      "name": "アグレッサー・アークティック ブルーグレー",
+      "nameEn": "Aggressor Arctic Blue Grey",
+      "std": "アグレッサー・アークティック (実測)",
+      "stdEn": "Aggressor Arctic (measured)",
+      "code": "agr_arctic-2",
+      "hex": "#596669",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-agr_arctic"],
+        "country": ["us"]
+      },
+      "note": "中間の面",
+      "noteEn": "Mid-tone areas",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` を色ごとの面に適用。参照画像は https://www.dvidshub.net/image/518768 (F-16、米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "agr-arctic-darknavy",
+      "name": "アグレッサー・アークティック ダークネイビー",
+      "nameEn": "Aggressor Arctic Dark Navy",
+      "std": "アグレッサー・アークティック (実測)",
+      "stdEn": "Aggressor Arctic (measured)",
+      "code": "agr_arctic-3",
+      "hex": "#01122c",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-agr_arctic"],
+        "country": ["us"]
+      },
+      "note": "黒に近い紺。輪郭を断ち切る面",
+      "noteEn": "Near-black navy that breaks up the outline",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` を色ごとの面に適用。参照画像は https://www.dvidshub.net/image/518768 (F-16、米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    }
+  ]
+}

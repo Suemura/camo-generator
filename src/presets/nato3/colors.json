@@ -1,0 +1,9 @@
+{
+  "uses": {
+    "camo-nato3": {
+      "ja": "NATO 3 色",
+      "en": "NATO Three-Color"
+    }
+  },
+  "colors": []
+}

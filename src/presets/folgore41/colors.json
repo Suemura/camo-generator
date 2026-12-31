@@ -1,0 +1,44 @@
+{
+  "uses": {
+    "camo-folgore41": {
+      "ja": "フォルゴーレ",
+      "en": "Folgore"
+    }
+  },
+  "colors": [
+    {
+      "id": "folgore41-sand",
+      "name": "フォルゴーレ サンド",
+      "nameEn": "Folgore Sand",
+      "std": "フォルゴーレ (実測)",
+      "stdEn": "Folgore (measured)",
+      "code": "folgore41-1",
+      "hex": "#b19d7d",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-folgore41"],
+        "country": ["it"]
+      },
+      "note": "地色。面積の大半",
+      "noteEn": "Ground color. Most of the area",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` を色ごとの面に k=1 で適用。参照画像は スミソニアン国立航空宇宙博物館の公開画像 (CC0) のマッキ C.202 フォルゴーレ。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "folgore41-olivegreen",
+      "name": "フォルゴーレ オリーブグリーン",
+      "nameEn": "Folgore Olive Green",
+      "std": "フォルゴーレ (実測)",
+      "stdEn": "Folgore (measured)",
+      "code": "folgore41-2",
+      "hex": "#5f624b",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-folgore41"],
+        "country": ["it"]
+      },
+      "note": "離れて散る塊",
+      "noteEn": "Isolated blobs",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` を色ごとの面に k=1 で適用。参照画像は スミソニアン国立航空宇宙博物館の公開画像 (CC0) のマッキ C.202 フォルゴーレ。画像はリポジトリに含めない)"
+    }
+  ]
+}

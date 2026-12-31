@@ -1,0 +1,95 @@
+{
+  "uses": {
+    "camo-spad5": {
+      "ja": "フレンチ 5 色",
+      "en": "French Five-Color"
+    }
+  },
+  "colors": [
+    {
+      "id": "spad5-lightgreen",
+      "name": "フレンチ 5 色 ライトグリーン",
+      "nameEn": "French Five-Color Light Green",
+      "std": "フレンチ 5 色 (実測)",
+      "stdEn": "French Five-Color (measured)",
+      "code": "spad5-1",
+      "hex": "#afab6e",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-spad5"],
+        "country": ["fr"]
+      },
+      "note": "地色。最大面積",
+      "noteEn": "Ground color. Largest area",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=5 --core=2 --median=5、胴体を切り出し。参照画像は スミソニアン国立航空宇宙博物館の公開画像 (CC0) のスパッド XIII。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "spad5-green",
+      "name": "フレンチ 5 色 グリーン",
+      "nameEn": "French Five-Color Green",
+      "std": "フレンチ 5 色 (実測)",
+      "stdEn": "French Five-Color (measured)",
+      "code": "spad5-2",
+      "hex": "#3c6e42",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-spad5"],
+        "country": ["fr"]
+      },
+      "note": "縦長の面",
+      "noteEn": "Tall areas",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=5 --core=2 --median=5、胴体を切り出し。参照画像は スミソニアン国立航空宇宙博物館の公開画像 (CC0) のスパッド XIII。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "spad5-darkbrown",
+      "name": "フレンチ 5 色 ダークブラウン",
+      "nameEn": "French Five-Color Dark Brown",
+      "std": "フレンチ 5 色 (実測)",
+      "stdEn": "French Five-Color (measured)",
+      "code": "spad5-3",
+      "hex": "#51453b",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-spad5"],
+        "country": ["fr"]
+      },
+      "note": "縦長の面",
+      "noteEn": "Tall areas",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=5 --core=2 --median=5、胴体を切り出し。参照画像は スミソニアン国立航空宇宙博物館の公開画像 (CC0) のスパッド XIII。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "spad5-beige",
+      "name": "フレンチ 5 色 ベージュ",
+      "nameEn": "French Five-Color Beige",
+      "std": "フレンチ 5 色 (実測)",
+      "stdEn": "French Five-Color (measured)",
+      "code": "spad5-4",
+      "hex": "#897b5e",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-spad5"],
+        "country": ["fr"]
+      },
+      "note": "淡い緑と並ぶ面",
+      "noteEn": "Areas next to the light green",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=5 --core=2 --median=5、胴体を切り出し。参照画像は スミソニアン国立航空宇宙博物館の公開画像 (CC0) のスパッド XIII。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "spad5-black",
+      "name": "フレンチ 5 色 ブラック",
+      "nameEn": "French Five-Color Black",
+      "std": "フレンチ 5 色 (実測)",
+      "stdEn": "French Five-Color (measured)",
+      "code": "spad5-5",
+      "hex": "#171712",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-spad5"],
+        "country": ["fr"]
+      },
+      "note": "小さく離れた塊",
+      "noteEn": "Small isolated blobs",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=5 --core=2 --median=5、胴体を切り出し。参照画像は スミソニアン国立航空宇宙博物館の公開画像 (CC0) のスパッド XIII。画像はリポジトリに含めない)"
+    }
+  ]
+}

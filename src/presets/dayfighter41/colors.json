@@ -1,0 +1,44 @@
+{
+  "uses": {
+    "camo-dayfighter41": {
+      "ja": "デイファイター",
+      "en": "Day Fighter Scheme"
+    }
+  },
+  "colors": [
+    {
+      "id": "dayfighter41-oceangrey",
+      "name": "デイファイター オーシャングレー",
+      "nameEn": "Day Fighter Scheme Ocean Grey",
+      "std": "デイファイター (実測)",
+      "stdEn": "Day Fighter Scheme (measured)",
+      "code": "dayfighter41-1",
+      "hex": "#8ea3a9",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-dayfighter41"],
+        "country": ["uk"]
+      },
+      "note": "青みの灰。帯の片方",
+      "noteEn": "Blue-tinged grey. One of the two bands",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=3 --core=2 --median=5、胴体を切り出し。参照画像は スミソニアン国立航空宇宙博物館の公開画像 (CC0) のホーカー・ハリケーン Mk.IIC。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "dayfighter41-darkgreen",
+      "name": "デイファイター ダークグリーン",
+      "nameEn": "Day Fighter Scheme Dark Green",
+      "std": "デイファイター (実測)",
+      "stdEn": "Day Fighter Scheme (measured)",
+      "code": "dayfighter41-2",
+      "hex": "#656e50",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-dayfighter41"],
+        "country": ["uk"]
+      },
+      "note": "緑の帯",
+      "noteEn": "Green bands",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=3 --core=2 --median=5、胴体を切り出し。参照画像は スミソニアン国立航空宇宙博物館の公開画像 (CC0) のホーカー・ハリケーン Mk.IIC。画像はリポジトリに含めない)"
+    }
+  ]
+}

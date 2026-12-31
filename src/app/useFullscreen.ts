@@ -3,6 +3,15 @@ import { type RefObject, useCallback, useEffect, useRef, useState } from "react"
 /** 操作が止まってから、布の上の操作部を隠すまで (ms) */
 const IDLE_MS = 3000;
 
+/** Esc を先に使う相手がいるか。重なったダイアログと、文字の入った検索欄 (ColorPanel) は自分で Esc を受ける */
+export function escTaken(e: KeyboardEvent): boolean {
+  const el = e.target;
+  return (
+    document.querySelector('[aria-modal="true"]') !== null ||
+    (el instanceof HTMLInputElement && el.type === "search" && el.value !== "")
+  );
+}
+
 /**
  * 全画面モード。ブラウザの全画面表示を使えない環境 (iPhone の Safari など) でも、
  * 帯を隠して布を広げるところまでは同じにする。そのため表示の正本は Fullscreen API ではなく full に置く。
@@ -60,10 +69,15 @@ export function useFullscreen() {
     if (!full) return;
     // ブラウザの全画面でないときの Esc はページに届く
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !e.isComposing && !document.fullscreenElement) set(false);
+      if (e.key !== "Escape" || e.isComposing || document.fullscreenElement) return;
+      if (escTaken(e)) return;
+      // 同じ Esc でパネルまで閉じない (App の keydown)
+      e.stopImmediatePropagation();
+      set(false);
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // ダイアログや検索欄が Esc を処理して閉じる前に判定するため、capture で受ける
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [full, set]);
 
   return { full, toggle };
@@ -90,14 +104,20 @@ export function useIdle(root: RefObject<HTMLElement | null>, active: boolean): b
         }
       }, IDLE_MS);
     };
+    // パネルで調整している間は布に触れていない。布の上の操作部は出さず、変化が見えるようにする
+    const inPanel = (e: Event) => e.target instanceof Element && !!e.target.closest("[data-quiet]");
+    const onOther = (e: Event) => {
+      if (!inPanel(e)) wake();
+    };
     // 指では、隠れている間に触れても出さない。出すと、同じ指が離れたときに現れたボタンを押してしまう。
     // 布を回している間も隠したままになり、軽く叩いたとき (click) だけ出る
     const onPointer = (e: PointerEvent) => {
+      if (inPanel(e)) return;
       if (e.pointerType !== "touch" || !hidden) wake();
     };
     // 横に送れる操作部は、送っている間 pointermove が来ない
-    const onScroll = () => {
-      if (!hidden) wake();
+    const onScroll = (e: Event) => {
+      if (!hidden && !inPanel(e)) wake();
     };
     wake();
     const ctrl = new AbortController();
@@ -105,7 +125,7 @@ export function useIdle(root: RefObject<HTMLElement | null>, active: boolean): b
     window.addEventListener("pointerdown", onPointer, opt);
     window.addEventListener("pointermove", onPointer, opt);
     window.addEventListener("scroll", onScroll, opt);
-    for (const type of ["click", "keydown", "focusin"]) window.addEventListener(type, wake, opt);
+    for (const type of ["click", "keydown", "focusin"]) window.addEventListener(type, onOther, opt);
     return () => {
       clearTimeout(timer);
       setIdle(false);

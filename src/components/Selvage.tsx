@@ -65,6 +65,7 @@ export function Selvage(props: Props) {
   const current = slots[slot];
   const opener = (p: Panel) => ({
     type: "button" as const,
+    "data-opens": p,
     "aria-expanded": panel === p,
     "aria-controls": panel === p ? PANEL_ID : undefined,
     onClick: (e: MouseEvent<HTMLElement>) => onPanel(panel === p ? null : p, e.currentTarget),

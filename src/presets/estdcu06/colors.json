@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-estdcu06": {
+      "ja": "ESTDCU",
+      "en": "ESTDCU"
+    }
+  },
+  "colors": [
+    {
+      "id": "estdcu06-yellowgreen",
+      "name": "ESTDCU イエローグリーン",
+      "nameEn": "ESTDCU Yellow Green",
+      "std": "ESTDCU (実測)",
+      "stdEn": "ESTDCU (measured)",
+      "code": "estdcu06-1",
+      "hex": "#b9c066",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-estdcu06"],
+        "country": ["ee"]
+      },
+      "note": "明るい黄緑の地",
+      "noteEn": "Bright yellow-green ground",
+      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/2762243 と 1399873 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "estdcu06-olive",
+      "name": "ESTDCU オリーブ",
+      "nameEn": "ESTDCU Olive",
+      "std": "ESTDCU (実測)",
+      "stdEn": "ESTDCU (measured)",
+      "code": "estdcu06-2",
+      "hex": "#7d7747",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-estdcu06"],
+        "country": ["ee"]
+      },
+      "note": "黄緑と噛み合う大きな面",
+      "noteEn": "Large areas interlocking with the ground",
+      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/2762243 と 1399873 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "estdcu06-blackpurple",
+      "name": "ESTDCU ブラックパープル",
+      "nameEn": "ESTDCU Black Purple",
+      "std": "ESTDCU (実測)",
+      "stdEn": "ESTDCU (measured)",
+      "code": "estdcu06-3",
+      "hex": "#4d424b",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-estdcu06"],
+        "country": ["ee"]
+      },
+      "note": "横長の短い帯",
+      "noteEn": "Short horizontal bars",
+      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/2762243 と 1399873 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "estdcu06-rust",
+      "name": "ESTDCU ラスト",
+      "nameEn": "ESTDCU Rust",
+      "std": "ESTDCU (実測)",
+      "stdEn": "ESTDCU (measured)",
+      "code": "estdcu06-4",
+      "hex": "#a8604f",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-estdcu06"],
+        "country": ["ee"]
+      },
+      "note": "赤錆色の塊",
+      "noteEn": "Rust red blobs",
+      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/2762243 と 1399873 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-rtmc_digital": {
+      "ja": "タイマリーンデジタル",
+      "en": "Thai Marine Digital"
+    }
+  },
+  "colors": [
+    {
+      "id": "rtmc-digital-tealgreen",
+      "name": "タイマリーンデジタル ティールグリーン",
+      "nameEn": "Thai Marine Digital Teal Green",
+      "std": "タイマリーンデジタル (実測)",
+      "stdEn": "Thai Marine Digital (measured)",
+      "code": "rtmc_digital-1",
+      "hex": "#2f6b4c",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-rtmc_digital"],
+        "country": ["th"]
+      },
+      "note": "青みの緑の地",
+      "noteEn": "Bluish green ground",
+      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/5110519 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "rtmc-digital-brown",
+      "name": "タイマリーンデジタル ブラウン",
+      "nameEn": "Thai Marine Digital Brown",
+      "std": "タイマリーンデジタル (実測)",
+      "stdEn": "Thai Marine Digital (measured)",
+      "code": "rtmc_digital-2",
+      "hex": "#665641",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-rtmc_digital"],
+        "country": ["th"]
+      },
+      "note": "横長の塊",
+      "noteEn": "Horizontal blobs",
+      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/5110519 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "rtmc-digital-navy",
+      "name": "タイマリーンデジタル ネイビー",
+      "nameEn": "Thai Marine Digital Navy",
+      "std": "タイマリーンデジタル (実測)",
+      "stdEn": "Thai Marine Digital (measured)",
+      "code": "rtmc_digital-3",
+      "hex": "#2b3a47",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-rtmc_digital"],
+        "country": ["th"]
+      },
+      "note": "暗い紺の塊",
+      "noteEn": "Dark navy blobs",
+      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/5110519 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "rtmc-digital-palegreen",
+      "name": "タイマリーンデジタル ペールグリーン",
+      "nameEn": "Thai Marine Digital Pale Green",
+      "std": "タイマリーンデジタル (実測)",
+      "stdEn": "Thai Marine Digital (measured)",
+      "code": "rtmc_digital-4",
+      "hex": "#98a183",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-rtmc_digital"],
+        "country": ["th"]
+      },
+      "note": "小さめの淡い塊",
+      "noteEn": "Smaller pale blobs",
+      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/5110519 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    }
+  ]
+}

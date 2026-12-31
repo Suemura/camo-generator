@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-pixelado06": {
+      "ja": "ピクセラード",
+      "en": "Pixelado"
+    }
+  },
+  "colors": [
+    {
+      "id": "pixelado06-green",
+      "name": "ピクセラード グリーン",
+      "nameEn": "Pixelado Green",
+      "std": "ピクセラード (実測)",
+      "stdEn": "Pixelado (measured)",
+      "code": "pixelado06-1",
+      "hex": "#55663a",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-pixelado06"],
+        "country": ["co"]
+      },
+      "note": "地色",
+      "noteEn": "Ground color",
+      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/3595736 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "pixelado06-brown",
+      "name": "ピクセラード ブラウン",
+      "nameEn": "Pixelado Brown",
+      "std": "ピクセラード (実測)",
+      "stdEn": "Pixelado (measured)",
+      "code": "pixelado06-2",
+      "hex": "#6b4a37",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-pixelado06"],
+        "country": ["co"]
+      },
+      "note": "赤みの茶の塊",
+      "noteEn": "Reddish brown blobs",
+      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/3595736 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "pixelado06-black",
+      "name": "ピクセラード ブラック",
+      "nameEn": "Pixelado Black",
+      "std": "ピクセラード (実測)",
+      "stdEn": "Pixelado (measured)",
+      "code": "pixelado06-3",
+      "hex": "#232a22",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-pixelado06"],
+        "country": ["co"]
+      },
+      "note": "縁が粒に崩れる塊",
+      "noteEn": "Blobs breaking into pixels",
+      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/3595736 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "pixelado06-khaki",
+      "name": "ピクセラード カーキ",
+      "nameEn": "Pixelado Khaki",
+      "std": "ピクセラード (実測)",
+      "stdEn": "Pixelado (measured)",
+      "code": "pixelado06-4",
+      "hex": "#aea77f",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-pixelado06"],
+        "country": ["co"]
+      },
+      "note": "粒の混じる淡い塊",
+      "noteEn": "Pale blobs mixed with dark pixels",
+      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/3595736 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    }
+  ]
+}

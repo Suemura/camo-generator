@@ -32,3 +32,21 @@ export const PAPER_PRESETS: { label: L10n; w: number; h: number }[] = [
 ];
 
 export const PX_PRESETS = [512, 1024, 2048, 4096];
+
+/** 壁紙プリセット (px)。スマートフォンは機種ごとに違うので、縦長で画素の多い機種に合わせる */
+export const WALLPAPER_PRESETS: { label: L10n; w: number; h: number }[] = [
+  { label: { ja: "スマホ", en: "Phone" }, w: 1440, h: 3200 },
+  { label: { ja: "フル HD", en: "Full HD" }, w: 1920, h: 1080 },
+  { label: { ja: "4K", en: "4K" }, w: 3840, h: 2160 },
+];
+
+/**
+ * 使っている画面の実画素数。書き出せる範囲を外れるときは、縦横比を保って範囲に収める。
+ * ブラウザを拡大表示していると dpr も増え、実際より大きい値になる (比率は変わらない)
+ */
+export function screenPx(css: { width: number; height: number }, dpr: number) {
+  const { min, max } = LIMITS.px;
+  const [w, h] = [css.width * dpr, css.height * dpr];
+  const k = Math.min(Math.max(1, min / Math.min(w, h)), max / Math.max(w, h));
+  return { w: Math.round(w * k), h: Math.round(h * k) };
+}

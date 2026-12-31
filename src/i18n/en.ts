@@ -154,6 +154,8 @@ export const en: Record<MessageKey, string> = {
   "export.width": "Width",
   "export.height": "Height",
   "export.lockRatio": "Lock aspect ratio",
+  "export.wallpaper": "Wallpaper",
+  "export.thisScreen": "This screen",
   "export.paper": "Paper / fabric",
   "export.overMax": "The long edge exceeds {max}px. Reduce the size or DPI.",
   "export.underMin": "The short edge is under {min}px. The pattern breaks down when too small.",

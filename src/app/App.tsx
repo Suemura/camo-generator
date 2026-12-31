@@ -376,7 +376,12 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
       data-panel={full ? undefined : (panel ?? undefined)}
       data-full={full || undefined}
     >
-      <main ref={cloth} className={styles.cloth} data-idle={idle || undefined}>
+      <main
+        ref={cloth}
+        className={styles.cloth}
+        data-3d={mode === "3d" || undefined}
+        data-idle={idle || undefined}
+      >
         <Preview
           state={state}
           mode={mode}

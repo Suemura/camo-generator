@@ -2,7 +2,7 @@ import type { PresetMeta } from "@/data/presets-meta";
 
 export default {
   label: {
-    ja: "針と雲風 (チェコスロバキア)",
+    ja: "イェフリチー迷彩風 (チェコスロバキア)",
     en: "Jehličí-inspired (Czechoslovakia, needles / clouds)",
   },
   note: {

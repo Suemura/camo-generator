@@ -3,7 +3,7 @@ import { camopedia } from "../_shared/sources";
 
 export default {
   summary: {
-    ja: "チェコスロバキア軍が 1963 年に採用し、1980 年代まで使った雨柄の迷彩。「針 (jehličí)」や「雲 (oblaky)」と呼ばれる。",
+    ja: "チェコスロバキア軍が 1963 年に採用し、1980 年代まで使った雨柄の迷彩。「イェフリチー (jehličí、針)」や「オブラキ (oblaky、雲)」と呼ばれる。",
     en: "A rain pattern introduced by the Czechoslovak Army in 1963 and used into the 1980s. It is known as “needles” (jehličí) or “clouds” (oblaky).",
   },
   trivia: {

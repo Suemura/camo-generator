@@ -1,16 +1,16 @@
 {
   "uses": {
     "camo-jehlici63": {
-      "ja": "針と雲",
+      "ja": "イェフリチー",
       "en": "Jehličí"
     }
   },
   "colors": [
     {
       "id": "jehlici63-greygreen",
-      "name": "針と雲 グレーグリーン",
+      "name": "イェフリチー グレーグリーン",
       "nameEn": "Jehličí Grey Green",
-      "std": "針と雲 (実測)",
+      "std": "イェフリチー (実測)",
       "stdEn": "Jehličí (measured)",
       "code": "jehlici63-1",
       "hex": "#9b998b",
@@ -25,9 +25,9 @@
     },
     {
       "id": "jehlici63-midgreygreen",
-      "name": "針と雲 ミッドグレーグリーン",
+      "name": "イェフリチー ミッドグレーグリーン",
       "nameEn": "Jehličí Mid Grey Green",
-      "std": "針と雲 (実測)",
+      "std": "イェフリチー (実測)",
       "stdEn": "Jehličí (measured)",
       "code": "jehlici63-2",
       "hex": "#8c887b",
@@ -42,9 +42,9 @@
     },
     {
       "id": "jehlici63-brown",
-      "name": "針と雲 ブラウン",
+      "name": "イェフリチー ブラウン",
       "nameEn": "Jehličí Brown",
-      "std": "針と雲 (実測)",
+      "std": "イェフリチー (実測)",
       "stdEn": "Jehličí (measured)",
       "code": "jehlici63-3",
       "hex": "#6c615a",

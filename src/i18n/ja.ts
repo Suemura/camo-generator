@@ -151,6 +151,8 @@ export const ja = {
   "export.width": "幅",
   "export.height": "高さ",
   "export.lockRatio": "比率を固定",
+  "export.wallpaper": "壁紙",
+  "export.thisScreen": "この画面",
   "export.paper": "用紙 / 生地",
   "export.overMax": "長辺が {max}px を超えています。サイズか DPI を下げてください。",
   "export.underMin": "短辺が {min}px 未満です。小さすぎると模様が破綻します。",

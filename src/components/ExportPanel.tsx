@@ -7,7 +7,15 @@ import { fabricActive } from "@/lib/fabric";
 import { tileSizeMm } from "@/lib/preview3d-math";
 import { type AppState, LIMITS, type Unit } from "@/lib/state";
 import { hasSurface, type SurfaceMap } from "@/lib/surface-map";
-import { fromPx, outputPx, PAPER_PRESETS, PX_PRESETS, toPx } from "@/lib/units";
+import {
+  fromPx,
+  outputPx,
+  PAPER_PRESETS,
+  PX_PRESETS,
+  screenPx,
+  toPx,
+  WALLPAPER_PRESETS,
+} from "@/lib/units";
 import styles from "./ExportPanel.module.scss";
 
 const UNITS: { key: Unit; label: string }[] = [
@@ -91,6 +99,10 @@ export function ExportPanel(props: Props) {
           },
     );
   };
+  const wallpapers = [
+    { label: t("export.thisScreen"), ...screenPx(window.screen, window.devicePixelRatio) },
+    ...WALLPAPER_PRESETS.map((p) => ({ ...p, label: pick(p.label) })),
+  ];
   const step = state.unit === "px" ? 1 : 0.1;
 
   return (
@@ -146,20 +158,38 @@ export function ExportPanel(props: Props) {
           </label>
         </div>
         {state.unit === "px" ? (
-          <div className={styles.links}>
-            {PX_PRESETS.map((p) => (
-              <button
-                type="button"
-                key={p}
-                className="link"
-                aria-label={`${p} × ${p}`}
-                aria-pressed={state.w === p && state.h === p}
-                onClick={() => onChange({ w: p, h: p })}
-              >
-                {p}
-              </button>
-            ))}
-          </div>
+          <>
+            <div className={styles.links}>
+              {PX_PRESETS.map((p) => (
+                <button
+                  type="button"
+                  key={p}
+                  className="link"
+                  aria-label={`${p} × ${p}`}
+                  aria-pressed={state.w === p && state.h === p}
+                  onClick={() => onChange({ w: p, h: p })}
+                >
+                  {p}
+                </button>
+              ))}
+            </div>
+            <div className={styles.links} role="group" aria-label={t("export.wallpaper")}>
+              <span aria-hidden="true">{t("export.wallpaper")}</span>
+              {wallpapers.map((p) => (
+                <button
+                  type="button"
+                  key={p.label}
+                  className="link"
+                  aria-label={`${p.label} ${p.w} × ${p.h}`}
+                  title={`${p.w} × ${p.h}`}
+                  aria-pressed={state.w === p.w && state.h === p.h}
+                  onClick={() => onChange({ w: p.w, h: p.h })}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </>
         ) : (
           <>
             <div className={styles.print}>

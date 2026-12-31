@@ -2,7 +2,7 @@ import type { PresetMeta } from "@/data/presets-meta";
 
 export default {
   label: {
-    ja: "ひび割れた大地風 (サウジアラビア)",
+    ja: "クラックドアース迷彩風 (サウジアラビア)",
     en: "Cracked Earth-inspired (Saudi Mujahideen Force)",
   },
   note: {

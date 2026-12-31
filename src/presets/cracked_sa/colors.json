@@ -1,16 +1,16 @@
 {
   "uses": {
     "camo-cracked_sa": {
-      "ja": "ひび割れた大地",
+      "ja": "クラックドアース",
       "en": "Cracked Earth"
     }
   },
   "colors": [
     {
       "id": "cracked-sa-offwhite",
-      "name": "ひび割れた大地 オフホワイト",
+      "name": "クラックドアース オフホワイト",
       "nameEn": "Cracked Earth Off White",
-      "std": "ひび割れた大地 (実測)",
+      "std": "クラックドアース (実測)",
       "stdEn": "Cracked Earth (measured)",
       "code": "cracked_sa-1",
       "hex": "#e6e5e2",
@@ -25,9 +25,9 @@
     },
     {
       "id": "cracked-sa-blueblack",
-      "name": "ひび割れた大地 ブルーブラック",
+      "name": "クラックドアース ブルーブラック",
       "nameEn": "Cracked Earth Blue Black",
-      "std": "ひび割れた大地 (実測)",
+      "std": "クラックドアース (実測)",
       "stdEn": "Cracked Earth (measured)",
       "code": "cracked_sa-2",
       "hex": "#252734",

@@ -628,15 +628,21 @@ normal = normalize(tbn * mapN);
     this.reportCamera();
   };
 
-  /** 動かしている間は知らせず、慣性も含めて止まってから 1 回だけ知らせる */
+  /**
+   * 動いている間も間引いて知らせる。慣性が止まるまで待つと、直後にコピーしたリンクが前の視点になる。
+   * 間隔は、Safari が URL の書き換えを拒む頻度 (30 秒に 100 回) を超えない長さ
+   */
   private reportCamera() {
-    clearTimeout(this.cameraTimer);
-    if (!this.touched || this.controls.autoRotate) return;
-    this.cameraTimer = setTimeout(() => this.opts.onCamera?.(this.readCamera()), 250);
+    if (this.cameraTimer || !this.model || !this.touched || this.controls.autoRotate) return;
+    this.cameraTimer = setTimeout(() => {
+      this.cameraTimer = undefined;
+      this.opts.onCamera?.(this.readCamera());
+    }, 400);
   }
 
   private forgetCamera() {
     clearTimeout(this.cameraTimer);
+    this.cameraTimer = undefined;
     this.touched = false;
     this.opts.onCamera?.(null);
   }
@@ -976,9 +982,10 @@ normal = normalize(tbn * mapN);
     this.groundY = spec.floor ? box.min.y : box.min.y - HANG_MM;
     this.placeGround();
     this.placeLights();
-    this.touched = false;
     this.frame();
     if (camera) this.applyCamera(camera);
+    // 回転を止めたまま、または読み込み中に前のモデルを動かして替わったとき。今の構図で知らせ直す
+    else this.reportCamera();
   }
 
   private async loadModel(model: Model3D): Promise<Group> {

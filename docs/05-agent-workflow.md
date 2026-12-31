@@ -20,7 +20,7 @@
 
 ## 始め方
 
-1. Node.js 22 以上と pnpm を用意し、リポジトリで `pnpm install --frozen-lockfile` を実行します。worktree ごとにも必要です。
+1. Node.js 22.18 以上と pnpm を用意し、リポジトリで `pnpm install --frozen-lockfile` を実行します。worktree ごとにも必要です。
 2. Claude Code または Codex でリポジトリを開きます。設定変更後は新しいセッションで確認します。
 3. 「このプロジェクトの規約と利用できる作業スキルを説明して」と依頼し、AGENTS、共通 rules、スキルを読めることを確認します。
 4. Codex のプロジェクトローカルフックは信頼された設定層でのみ動きます。アプリのフック承認・プロジェクト信頼設定を確認してください。権限設定は製品ごとに独立しており、Claude の allow/ask が Codex に移るわけではありません。

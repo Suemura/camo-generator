@@ -66,7 +66,7 @@
 
 ## ローカルで動かす
 
-Node.js 22 以上と pnpm 10 が必要です。
+Node.js 22.18 以上と pnpm 10 が必要です。
 
 ```bash
 git clone https://github.com/Suemura/camo-generator.git

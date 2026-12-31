@@ -66,7 +66,7 @@ For how methods are chosen and what was tried along the way, see the [method cat
 
 ## Run locally
 
-You need Node.js 22 or later and pnpm 10.
+You need Node.js 22.18 or later and pnpm 10.
 
 ```bash
 git clone https://github.com/Suemura/camo-generator.git

@@ -1,0 +1,95 @@
+{
+  "uses": {
+    "camo-dazzle": {
+      "ja": "ダズル",
+      "en": "Dazzle"
+    }
+  },
+  "colors": [
+    {
+      "id": "dazzle-white",
+      "name": "ダズル ホワイト",
+      "nameEn": "Dazzle White",
+      "std": "ダズル (実測)",
+      "stdEn": "Dazzle (measured)",
+      "code": "dazzle-1",
+      "hex": "#c3c6b9",
+      "tags": {
+        "hue": "other",
+        "use": ["camo-dazzle"],
+        "country": ["uk"]
+      },
+      "note": "多くの面に入る明るい色",
+      "noteEn": "The light color of most panels",
+      "source": "app プリセット実測値 (preset.js。1918 年の彩色画「Harlequin Freighters」(スミソニアン国立アメリカ歴史博物館、CC0) の船体を、面ごとに中央値で測った)"
+    },
+    {
+      "id": "dazzle-black",
+      "name": "ダズル ブラック",
+      "nameEn": "Dazzle Black",
+      "std": "ダズル (実測)",
+      "stdEn": "Dazzle (measured)",
+      "code": "dazzle-2",
+      "hex": "#1e1d1c",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-dazzle"],
+        "country": ["uk"]
+      },
+      "note": "縞の暗い色",
+      "noteEn": "Dark stripes",
+      "source": "app プリセット実測値 (preset.js。1918 年の彩色画「Harlequin Freighters」(スミソニアン国立アメリカ歴史博物館、CC0) の船体を、面ごとに中央値で測った)"
+    },
+    {
+      "id": "dazzle-navy",
+      "name": "ダズル ネイビー",
+      "nameEn": "Dazzle Navy",
+      "std": "ダズル (実測)",
+      "stdEn": "Dazzle (measured)",
+      "code": "dazzle-3",
+      "hex": "#213954",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-dazzle"],
+        "country": ["uk"]
+      },
+      "note": "縞の暗い色",
+      "noteEn": "Dark stripes",
+      "source": "app プリセット実測値 (preset.js。1918 年の彩色画「Harlequin Freighters」(スミソニアン国立アメリカ歴史博物館、CC0) の船体を、面ごとに中央値で測った)"
+    },
+    {
+      "id": "dazzle-blue",
+      "name": "ダズル ブルー",
+      "nameEn": "Dazzle Blue",
+      "std": "ダズル (実測)",
+      "stdEn": "Dazzle (measured)",
+      "code": "dazzle-4",
+      "hex": "#617d92",
+      "tags": {
+        "hue": "blue",
+        "use": ["camo-dazzle"],
+        "country": ["uk"]
+      },
+      "note": "縞の中間色",
+      "noteEn": "Mid-tone stripes",
+      "source": "app プリセット実測値 (preset.js。1918 年の彩色画「Harlequin Freighters」(スミソニアン国立アメリカ歴史博物館、CC0) の船体を、面ごとに中央値で測った)"
+    },
+    {
+      "id": "dazzle-seagreen",
+      "name": "ダズル シーグリーン",
+      "nameEn": "Dazzle Sea Green",
+      "std": "ダズル (実測)",
+      "stdEn": "Dazzle (measured)",
+      "code": "dazzle-5",
+      "hex": "#7f917c",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-dazzle"],
+        "country": ["uk"]
+      },
+      "note": "縞と塗りつぶしの面",
+      "noteEn": "Stripes and solid panels",
+      "source": "app プリセット実測値 (preset.js。1918 年の彩色画「Harlequin Freighters」(スミソニアン国立アメリカ歴史博物館、CC0) の船体を、面ごとに中央値で測った)"
+    }
+  ]
+}

@@ -47,6 +47,7 @@ export const ALL_ENVS = Object.keys(ENV_LABEL) as PresetEnv[];
 
 /** 制式採用年代 (10 年刻み)。note 冒頭の年代表記と一致させる */
 export type PresetEra =
+  | "1910s"
   | "1920s"
   | "1930s"
   | "1940s"
@@ -60,6 +61,7 @@ export type PresetEra =
   | "2020s";
 
 export const ERA_LABEL: Record<PresetEra, L10n> = {
+  "1910s": { ja: "1910 年代", en: "1910s" },
   "1920s": { ja: "1920 年代", en: "1920s" },
   "1930s": { ja: "1930 年代", en: "1930s" },
   "1940s": { ja: "1940 年代", en: "1940s" },

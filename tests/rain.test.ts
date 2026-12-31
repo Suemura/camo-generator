@@ -1,6 +1,6 @@
 // 雨線図案 (genRain、シュトリヒタルン系) の構造不変条件。
 // 決定性スナップショットは「変わったか」しか見ないので、この手法が守るべき性質をここで固定する:
-//   - 2 色のみ (index 0 = 地色、1 = ダッシュ)。grid を返さない (SVG 出力の対象外)
+//   - 最後の色がダッシュ、残りが地 (P.under を持つ図案は、地が 2 色になる)。grid を返さない (SVG 出力の対象外)
 //   - ダッシュの面積比が参照の実測 (0.19〜0.20) の近傍に収まる
 //   - 同一列のダッシュが接触しない構造 → 連結成分数がダッシュ数 (格子セル数 × density) の近傍に収まる
 //   - 太さがスケールに追従し、1px 幅に潰れた画素が僅少 (細線化 / 塗り潰しの回帰ガード)
@@ -10,6 +10,11 @@ import { generate, PRESETS, type PresetKey } from "../src/core/camo.js";
 
 const SEEDS = [1234, 777, 211025];
 const KEYS = (Object.keys(PRESETS) as PresetKey[]).filter((k) => PRESETS[k].kind === "rain");
+
+/** ダッシュを 1、地を 0 にした表 */
+function dashes(key: PresetKey, index: Uint8Array): Uint8Array {
+  return index.map((v) => +(v === PRESETS[key].colors.length - 1));
+}
 
 function fraction(index: Uint8Array): number {
   let n = 0;
@@ -72,16 +77,17 @@ describe("genRain", () => {
     describe(key, () => {
       const P = PRESETS[key];
 
-      it("2 色で、colors の長さと一致する", () => {
-        expect(P.colors.length).toBe(2);
+      it("地とダッシュだけで、colors の長さと一致する", () => {
+        const n = P.under ? 3 : 2;
+        expect(P.colors.length).toBe(n);
         const r = generate(key, 256, 256, 1234, 1.0);
-        expect(new Set(r.index)).toEqual(new Set([0, 1]));
+        expect(new Set(r.index)).toEqual(new Set(P.colors.keys()));
       });
 
       for (const seed of SEEDS) {
         it(`seed ${seed}: ダッシュの面積比が参照実測 (0.19〜0.20) の近傍 [0.15, 0.25]`, () => {
           const r = generate(key, 512, 512, seed, 1.0);
-          const f = fraction(r.index);
+          const f = fraction(dashes(key, r.index));
           expect(f).toBeGreaterThan(0.15);
           expect(f).toBeLessThan(0.25);
         });
@@ -101,16 +107,18 @@ describe("genRain", () => {
         const expected = cells * (P.density as number);
         for (const seed of SEEDS) {
           const r = generate(key, 512, 512, seed, 1.0);
-          const n = components(r.index, 512, 512);
+          const n = components(dashes(key, r.index), 512, 512);
           expect(n).toBeGreaterThan(expected * 0.6);
           expect(n).toBeLessThan(expected * 1.4);
         }
       });
 
-      it("太さがスケールに追従し、1px 幅に潰れた画素は 5% 未満 (scale 0.7 / 1.0 / 2.0)", () => {
+      it("太さがスケールに追従し、1px 幅に潰れた画素が少ない (scale 0.7 / 1.0 / 2.0)", () => {
+        // 先細りの線 (P.taper) は、両端が必ず 1px 幅になる
+        const limit = P.taper ? 0.2 : 0.05;
         for (const scale of [0.7, 1.0, 2.0]) {
           const r = generate(key, 512, 512, 1234, scale);
-          expect(thinRatio(r.index, 512, 512)).toBeLessThan(0.05);
+          expect(thinRatio(dashes(key, r.index), 512, 512)).toBeLessThan(limit);
         }
       });
 
@@ -120,9 +128,9 @@ describe("genRain", () => {
         expect(b.index).toEqual(a.index);
       });
 
-      it("tileable:false でも完走し、両色が出現する", () => {
+      it("tileable:false でも完走し、全色が出現する", () => {
         const r = generate(key, 256, 256, 1234, 1.0, { tileable: false });
-        expect(new Set(r.index).size).toBe(2);
+        expect(new Set(r.index).size).toBe(P.colors.length);
       });
 
       it("grid を返さない (SVG 出力の対象外)", () => {

@@ -60,6 +60,7 @@ The generator uses a different method depending on what characterizes each patte
 | Stretched mesh | Prints clusters of hexagonal mesh, stretched outward from each center, over a blurred ground | Kryptek Highlander |
 | Dot-blended areas | Lays out plain color areas first, then scatters non-overlapping round dots to both sides of each border, sized and spaced by distance from it | Punktmuster |
 | Bursting patches | Place patches built from a few joined cores far apart, and break their edges into fine grains radiating outward | Bundeswehr Schneetarn |
+| Straight-edged paint schemes | Tiles elongated polygons, or changes stripe direction and width from panel to panel, for aircraft and ship schemes | Lozenge, Dazzle |
 
 For how methods are chosen and what was tried along the way, see the [method catalog](docs/01-tech-verification.md) (in Japanese).
 

@@ -1,0 +1,95 @@
+{
+  "uses": {
+    "camo-borderguard_sa": {
+      "ja": "国境警備隊デザート",
+      "en": "Border Guard Desert"
+    }
+  },
+  "colors": [
+    {
+      "id": "borderguard-sa-pinkbeige",
+      "name": "国境警備隊デザート ピンクベージュ",
+      "nameEn": "Border Guard Desert Pink Beige",
+      "std": "国境警備隊デザート (実測)",
+      "stdEn": "Border Guard Desert (measured)",
+      "code": "borderguard_sa-1",
+      "hex": "#b8ac9e",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-borderguard_sa"],
+        "country": ["sa"]
+      },
+      "note": "地色。最大面積",
+      "noteEn": "Ground color. Largest area",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=8 --core=1 --max-edge=600 --blur=1.2、透かしより上を切り出し。参照画像は Camopedia の Saudi36.jpg、権利表記なし。画像はリポジトリに含めない。実物の 6 色のうち、地の色むらは分けていない)"
+    },
+    {
+      "id": "borderguard-sa-midgrey",
+      "name": "国境警備隊デザート ミッドグレー",
+      "nameEn": "Border Guard Desert Mid Grey",
+      "std": "国境警備隊デザート (実測)",
+      "stdEn": "Border Guard Desert (measured)",
+      "code": "borderguard_sa-2",
+      "hex": "#8b8b89",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-borderguard_sa"],
+        "country": ["sa"]
+      },
+      "note": "大きな塊",
+      "noteEn": "Large blobs",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=8 --core=1 --max-edge=600 --blur=1.2、透かしより上を切り出し。参照画像は Camopedia の Saudi36.jpg、権利表記なし。画像はリポジトリに含めない。実物の 6 色のうち、地の色むらは分けていない)"
+    },
+    {
+      "id": "borderguard-sa-bluegrey",
+      "name": "国境警備隊デザート ブルーグレー",
+      "nameEn": "Border Guard Desert Blue Grey",
+      "std": "国境警備隊デザート (実測)",
+      "stdEn": "Border Guard Desert (measured)",
+      "code": "borderguard_sa-3",
+      "hex": "#777b81",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-borderguard_sa"],
+        "country": ["sa"]
+      },
+      "note": "青みの濃い塊",
+      "noteEn": "Bluish blobs",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=8 --core=1 --max-edge=600 --blur=1.2、透かしより上を切り出し。参照画像は Camopedia の Saudi36.jpg、権利表記なし。画像はリポジトリに含めない。実物の 6 色のうち、地の色むらは分けていない)"
+    },
+    {
+      "id": "borderguard-sa-pebblewhite",
+      "name": "国境警備隊デザート 小石ホワイト",
+      "nameEn": "Border Guard Desert Pebble White",
+      "std": "国境警備隊デザート (実測)",
+      "stdEn": "Border Guard Desert (measured)",
+      "code": "borderguard_sa-4",
+      "hex": "#ecdecf",
+      "tags": {
+        "hue": "other",
+        "use": ["camo-borderguard_sa"],
+        "country": ["sa"]
+      },
+      "note": "小石の白",
+      "noteEn": "White of the pebbles",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=8 --core=1 --max-edge=600 --blur=1.2、透かしより上を切り出し。参照画像は Camopedia の Saudi36.jpg、権利表記なし。画像はリポジトリに含めない。実物の 6 色のうち、地の色むらは分けていない)"
+    },
+    {
+      "id": "borderguard-sa-darkgrey",
+      "name": "国境警備隊デザート ダークグレー",
+      "nameEn": "Border Guard Desert Dark Grey",
+      "std": "国境警備隊デザート (実測)",
+      "stdEn": "Border Guard Desert (measured)",
+      "code": "borderguard_sa-5",
+      "hex": "#545858",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-borderguard_sa"],
+        "country": ["sa"]
+      },
+      "note": "小石の縁",
+      "noteEn": "Edges of the pebbles",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=8 --core=1 --max-edge=600 --blur=1.2、透かしより上を切り出し。参照画像は Camopedia の Saudi36.jpg、権利表記なし。画像はリポジトリに含めない。実物の 6 色のうち、地の色むらは分けていない)"
+    }
+  ]
+}

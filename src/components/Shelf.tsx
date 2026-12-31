@@ -12,9 +12,10 @@ import type { Theme } from "@/app/useTheme";
 import type { PresetKey } from "@/core/camo.js";
 import { PRESET_STORIES } from "@/data/preset-stories";
 import { ALL_ENVS, ENV_SHORT, PRESET_META, type PresetEnv } from "@/data/presets-meta";
-import { useI18n } from "@/i18n";
+import { type Lang, useI18n } from "@/i18n";
 import { drawToCanvas } from "@/lib/export";
 import { generateAsync } from "@/lib/generate";
+import { patternPath } from "@/lib/pattern-url";
 import { searchPresets } from "@/lib/preset-search";
 import { useOrigin } from "@/lib/preset-text";
 import { decades } from "@/lib/shelf";
@@ -51,7 +52,7 @@ const LAYOUT = {
 /** サムネイルの生成条件 (tools/gen-thumbs.mjs) */
 const THUMB = { w: 512, h: 512, seed: 1234, scale: 1 };
 /** 棚で見た柄に近いものが編集画面に出るよう、シードを揃える */
-const editUrl = (k: PresetKey) => `/?p=${k}&s=${THUMB.seed}`;
+const openUrl = (k: PresetKey, lang: Lang) => `${patternPath(k, lang)}?s=${THUMB.seed}`;
 const thumb = (k: PresetKey) => `/thumbs/${k}.jpg`;
 
 const ARROWS: Record<string, [number, number]> = {
@@ -123,7 +124,7 @@ function find(env: PresetEnv | null, q: string) {
 }
 
 export function Shelf({ value, onChange, onOpen, theme, onToggleTheme }: Props) {
-  const { t, pick } = useI18n();
+  const { t, pick, lang } = useI18n();
   const origin = useOrigin();
   const { preset, env, q } = value;
   const [detail, setDetail] = useState(false);
@@ -152,7 +153,7 @@ export function Shelf({ value, onChange, onOpen, theme, onToggleTheme }: Props) 
     // 新しいタブで開く操作はブラウザに任せる
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    onOpen(editUrl(preset));
+    onOpen(openUrl(preset, lang));
   };
 
   const label = pick(PRESET_META[preset].label);
@@ -253,7 +254,7 @@ export function Shelf({ value, onChange, onOpen, theme, onToggleTheme }: Props) 
           >
             {t("detail.more")}
           </button>
-          <a className={`btn primary ${styles.make}`} href={editUrl(preset)} onClick={open}>
+          <a className={`btn primary ${styles.make}`} href={openUrl(preset, lang)} onClick={open}>
             {t("shelf.make")}
           </a>
         </div>
@@ -263,7 +264,7 @@ export function Shelf({ value, onChange, onOpen, theme, onToggleTheme }: Props) 
         open={detail}
         current={null}
         initialDetail={preset}
-        onPick={(k) => onOpen(editUrl(k))}
+        onPick={(k) => onOpen(openUrl(k, lang))}
         onClose={() => {
           setDetail(false);
           more.current?.focus();

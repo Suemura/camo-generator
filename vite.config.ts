@@ -23,9 +23,11 @@ const presetIndex: Plugin = {
   },
 };
 
+const alias = { "@": fileURLToPath(new URL("./src", import.meta.url)) };
+
 export default defineConfig({
-  plugins: [react(), presetIndex, siteHtml()],
-  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
+  plugins: [react(), presetIndex, siteHtml(alias)],
+  resolve: { alias },
   css: { preprocessorOptions: { scss: { api: "modern-compiler" } } },
   // chunkSizeWarningLimit: three.js (3D プレビュー) は動的 import の別チャンクで ~700KB。初期バンドルには入らない
   // assetsInlineLimit: 日本語フォントは文字範囲ごとの多数のファイルに分かれる。小さいものを CSS に埋め込むと、

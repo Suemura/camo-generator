@@ -252,7 +252,7 @@ describe("生地", () => {
 describe("布の質感の URL", () => {
   it("生地は番号で書き、効かない項目は省く", () => {
     const s = { ...DEFAULT_STATE, fabric: only({ cloth: 1, relief: 80, grid: 8, fade: 20 }) };
-    expect(serializeState(s)).toBe(`?s=${s.seed}&fx=c1d80g8f20`);
+    expect(serializeState(s)).toBe(`s=${s.seed}&fx=c1d80g8f20`);
     expect(parseState(serializeState(s))).toEqual(s);
     expect(serializeFabric(only({ cloth: 4, grid: 9 }))).toBe("c4");
     expect(serializeFabric(only({ relief: 80, worn: 20, fade: 5 }))).toBe("f5");
@@ -269,7 +269,7 @@ describe("布の質感の URL", () => {
       ...DEFAULT_STATE,
       fabric: { ...FABRIC_OFF, ripstop: 40, grid: 8, weave: 30, fade: 20, soil: 10 },
     };
-    expect(serializeState(s)).toBe(`?s=${s.seed}&fx=r40g8w30f20s10`);
+    expect(serializeState(s)).toBe(`s=${s.seed}&fx=r40g8w30f20s10`);
     expect(parseState(serializeState(s))).toEqual(s);
     expect(serializeFabric(only({ ripstop: 40 }))).toBe("r40");
     expect(serializeFabric(only({ grid: 9, fade: 5 }))).toBe("f5");

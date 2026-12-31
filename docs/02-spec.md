@@ -125,13 +125,13 @@ GitHub Issues が正本。実装済み / 未着手の状態はここに写さな
 
 ### 2.6 状態と URL（A1）
 
-URL クエリが正本。状態変更は `history.replaceState` で即時反映（履歴は汚さない）。
+URL が正本。柄はパス（`/p/<プリセット ID>`。日本語の画面では `/ja/p/<プリセット ID>`）、ほかの設定はクエリに載せる。状態変更は `history.replaceState` で即時反映（履歴は汚さない）。
 
-次の表のキーが 1 つも無い URL では入口の棚を出し、1 つでもあれば編集画面を直接開く（共有リンクは必ず編集画面になる）。計測用の印（`utm_source` など）だけの URL は入口。棚と編集画面の切替だけは履歴に積み、ブラウザの「戻る」で行き来できる。棚から進むときはサムネイルと同じシードで開く。
+柄のパスか、次の表のうち `n` / `m` / `b` / `a` 以外のキーが 1 つでもあれば編集画面を直接開き、どちらも無い URL では入口の棚を出す（共有リンクは必ず編集画面になる）。計測用の印（`utm_source` など）だけの URL は入口。棚と編集画面の切替だけは履歴に積み、ブラウザの「戻る」で行き来できる。棚から進むときはサムネイルと同じシードで開く。
 
 | キー | 意味 | 例 |
 |------|------|-----|
-| `p` | プリセット ID | `m81` |
+| `p` | プリセット ID（柄をパスに載せる前の URL。読むだけで、開くとパスの形に書き直す） | `multicam` |
 | `s` | シード（整数） | `1234` |
 | `k` | 模様スケール | `1.2` |
 | `c` | パレット（`#` 抜き hex をカンマ区切り。既定色なら省略） | `4a5a3b,6b5a3a,...` |
@@ -140,10 +140,15 @@ URL クエリが正本。状態変更は `history.replaceState` で即時反映�
 | `d` | DPI（`u` が px 以外のとき） | `300` |
 | `t` | シームレス。`0` で OFF（既定 ON なら省略） | `0` |
 | `fx` | 布の質感。`c` 生地（1〜7、並びは `src/lib/cloth.ts` の順。範囲外は なし）、`d` 凹凸（0〜100、既定 60。生地があるときだけ）、`f` 褪色 / `s` 汚し（各 0〜100）、`u` 使い込み（1〜5、並びは `src/lib/wear.ts` の順。範囲外は なし）、`v` 使い込みの強さ（0〜100、既定 60。使い込みがあるときだけ）、`n` しわ（1〜2、並びは `src/lib/wrinkle.ts` の順。範囲外は なし）、`m` しわの深さ（0〜100、既定 60。しわがあるときだけ）、`g` 格子の間隔（3〜20 mm、既定 6）を並べる。旧設定の `r` 格子 / `w` 織り目（0〜100）は同じ見た目で残す。既定の項目は省略、全オフならキーごと省略 | `c1d80g8f20s10` |
+| `v` | 表示モード。`fit` 全体 / `tile` タイリング / `3d`（拡大なら省略） | `3d` |
+| `n` | タイリングの枚数（横 x 縦。自動なら省略） | `3x2` |
+| `m`,`b` | 3D のモデルと背景（3D のときは既定でも書く） | `vehicle`,`desert` |
+| `a` | 3D の視点。方位角・仰角（度）、初期構図に対する距離の比（%）、注視点の位置（モデルの半径に対する比 %。動かしたときだけ 3 つ）を `_` でつなぐ。自動回転中と初期構図では省略。あるときは回転を止めて開く | `-60_8_90` |
 
 - 不正値は既定値にフォールバックし、URL を正規化して書き戻す
 - プリセット ID は将来も不変とする（過去に共有された URL を壊さない）。パレット ID 同様
-- 表示モード（拡大 / 全体 / タイリング / 3D）・タイリングの枚数・3D モデル選択・3D 背景・テーマ・言語は URL に含めない。表示モード・3D モデルの `localStorage` 保持は未実装（別 Issue）。言語・テーマは `localStorage` に保存（初期判定順は `localStorage` → `navigator.languages` / `prefers-color-scheme`）
+- 3D のリンクは読み込みに時間がかかるので、初めて出るまでは平らな柄を見せておく
+- テーマ・言語は URL に含めない。パスの `/ja` は共有先に出る題名と説明の言語を決めるだけで、開いた人の画面には影響しない（入口の `/ja` だけは日本語で開く。§3.7）。表示モード・3D モデルの `localStorage` 保持は未実装（別 Issue）。言語・テーマは `localStorage` に保存（初期判定順は `localStorage` → `navigator.languages` / `prefers-color-scheme`）
 
 ---
 
@@ -200,7 +205,7 @@ URL クエリが正本。状態変更は `history.replaceState` で即時反映�
 
 - リンクコピー: `navigator.clipboard.writeText(location.href)`。トースト表示
 - Web Share: `navigator.canShare({ files })` が真なら PNG（現在の出力設定、ただし長辺 2048px 上限。絵は画面と同じ、§3.10）と URL を `share()`。偽なら URL のみ、それも不可ならボタン非表示
-- OGP: 動的 OGP 画像はサーバーが要るため初期は静的 1 枚。動的化は Workers で可能だが対象外
+- OGP: 柄ごとに題名・説明・画像を変える。ビルドで柄の数だけ HTML と画像を作り、静的に配信する（Worker を動かさないので、リクエスト数の上限も費用もない）。画像は棚から開いたときと同じシード・既定色の柄で、変えた色・シード・3D の見た目までは映さない（リクエストごとの生成には Worker が要る）
 
 ### 3.6 テーマ（A8）
 
@@ -323,7 +328,7 @@ docs/design/DESIGN.md                 トークンの素の値の原本
 - ビルドコマンド: `pnpm build`（Vite → `dist/`）
 - キャッシュ: `/assets/*`（ハッシュ付き）は `public/_headers` で `max-age=0, stale-while-revalidate` を付ける（immutable にしない理由は同ファイルのコメント）。Cloudflare の既定は `max-age=0, must-revalidate`。`index.html` は no-cache（Static Assets の既定挙動）
 - ヘッダー: `public/_headers` で `X-Content-Type-Options`, `Referrer-Policy`, CSP（`default-src 'self'`、`font-src 'self' data:`。インライン script 不可のためテーマ初期化は `public/theme.js`）
-- 検索と共有の表示: `tools/site-html.ts` がビルド時に `/`・`/ja`・`/about` の HTML（題名・説明・canonical・hreflang・OGP）と `sitemap.xml` を作る。文言は `src/i18n/pages.ts`。Googlebot は言語を名乗らず `/` では英語しか見えないため `/ja` を分ける。編集状態のクエリは canonical で入口に集約し、柄や設定ごとのページは検索対象にしない
+- 検索と共有の表示: `tools/site-html.ts` がビルド時に `/`・`/ja`・`/about` と柄ごとの共有ページの HTML（題名・説明・canonical・hreflang・OGP）と `sitemap.xml` を作る。文言は `src/i18n/pages.ts`。Googlebot は言語を名乗らず `/` では英語しか見えないため `/ja` を分ける。編集状態のクエリは canonical で入口に集約し、柄や設定ごとのページは検索対象にしない（柄ごとの共有ページは noindex。canonical と `og:url` を書かない理由は同ファイルのコメント）
 - Cloudflare の Web Analytics ビーコン自動注入は CSP で遮断される（プライバシー表記と整合）。コンソールエラーを消すなら Worker 設定で Web Analytics を無効化する
 - カスタムドメイン: **`camo-generator.suemura.app`**（既存の `image-converter.suemura.app` と同じ命名）。`suemura.app` ゾーンは Cloudflare 管理下なので、`wrangler.jsonc` の `routes` に `custom_domain: true` で宣言すれば DNS レコードと証明書は自動発行される。ダッシュボード操作は不要
 - 環境: `production`（main）のみ。PR プレビュー URL は持たない（必要になれば `wrangler versions upload` のプレビュー URL を検討）。ビルド時の環境変数は不要（秘密情報を持たない）

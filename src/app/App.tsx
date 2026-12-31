@@ -142,6 +142,8 @@ function Screens() {
   );
 }
 
+const isVisible = (el?: HTMLElement | null): el is HTMLElement => !!el?.offsetParent;
+
 interface GeneratorProps {
   theme: ReturnType<typeof useTheme>;
   /** 使っている柄。棚へ戻ったときに同じ柄を選んでおくため */
@@ -218,14 +220,27 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
     if (p) opener.current = from;
     setPanel(p);
   };
+  // 全画面の切替でパネルを開いたボタンが無くなっていれば、同じ欄を開く、いま見えているボタンへ戻す
+  const focusOpener = useCallback(() => {
+    const from = opener.current;
+    if (!from) return;
+    const same = document.querySelectorAll<HTMLElement>(`[data-opens="${from.dataset.opens}"]`);
+    const expand = cloth.current?.querySelector<HTMLElement>(`.${styles.expand}`);
+    [from, ...same, expand, panelRef.current].find(isVisible)?.focus({ preventScroll: true });
+  }, []);
+  // 全画面を抜けると、布の上にあったパネルの入口は消える
+  useEffect(() => {
+    if (!full) return;
+    return () => {
+      requestAnimationFrame(() => {
+        const at = document.activeElement;
+        if (at === document.body || !isVisible(at as HTMLElement)) focusOpener();
+      });
+    };
+  }, [full, focusOpener]);
   useEffect(() => {
     if (!panel) {
-      // 開いた後に全画面を切り替えると、開いたボタンは無い。同じ欄を開く、いま見えているボタンへ戻す
-      const from = opener.current;
-      const visible = (el: HTMLElement) => el.offsetParent !== null;
-      const same = document.querySelectorAll<HTMLElement>(`[data-opens="${from?.dataset.opens}"]`);
-      const expand = cloth.current?.querySelector<HTMLElement>(`.${styles.expand}`);
-      if (from) (visible(from) ? from : ([...same].find(visible) ?? expand))?.focus();
+      focusOpener();
       return;
     }
     panelRef.current?.focus();
@@ -237,7 +252,7 @@ function Generator({ theme: { theme, toggle }, onPreset, onHome }: GeneratorProp
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [panel]);
+  }, [panel, focusOpener]);
 
   // 書き出し中は押したボタンが無効になり、キャンセルボタンも消えるので、終わったらフォーカスを戻す
   const [focusBack, setFocusBack] = useState<HTMLElement | null>(null);

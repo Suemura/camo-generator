@@ -1,0 +1,61 @@
+{
+  "uses": {
+    "camo-agr_reaper": {
+      "ja": "アグレッサー・リーパー",
+      "en": "Aggressor Reaper"
+    }
+  },
+  "colors": [
+    {
+      "id": "agr-reaper-whitegrey",
+      "name": "アグレッサー・リーパー ホワイトグレー",
+      "nameEn": "Aggressor Reaper White Grey",
+      "std": "アグレッサー・リーパー (実測)",
+      "stdEn": "Aggressor Reaper (measured)",
+      "code": "agr_reaper-1",
+      "hex": "#c1cad0",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-agr_reaper"],
+        "country": ["us"]
+      },
+      "note": "明るい面",
+      "noteEn": "Light areas",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=4 --core=1 --median=3、尾翼と機首を切り出し。参照画像は https://www.dvidshub.net/image/10124784 (F-16、米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "agr-reaper-grey",
+      "name": "アグレッサー・リーパー グレー",
+      "nameEn": "Aggressor Reaper Grey",
+      "std": "アグレッサー・リーパー (実測)",
+      "stdEn": "Aggressor Reaper (measured)",
+      "code": "agr_reaper-2",
+      "hex": "#9e9f9c",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-agr_reaper"],
+        "country": ["us"]
+      },
+      "note": "少しだけ入る中間の灰",
+      "noteEn": "Small mid-tone areas",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=4 --core=1 --median=3、尾翼と機首を切り出し。参照画像は https://www.dvidshub.net/image/10124784 (F-16、米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "agr-reaper-darkgrey",
+      "name": "アグレッサー・リーパー ダークグレー",
+      "nameEn": "Aggressor Reaper Dark Grey",
+      "std": "アグレッサー・リーパー (実測)",
+      "stdEn": "Aggressor Reaper (measured)",
+      "code": "agr_reaper-3",
+      "hex": "#4c4f56",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-agr_reaper"],
+        "country": ["us"]
+      },
+      "note": "暗い面",
+      "noteEn": "Dark areas",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=1、胴の無地の面を切り出し。参照画像は https://www.dvidshub.net/image/10124784 (F-16、米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "uses": {
+    "camo-sea65": {
+      "ja": "SEA 迷彩",
+      "en": "SEA Camouflage"
+    }
+  },
+  "colors": [
+    {
+      "id": "sea65-tan",
+      "name": "SEA 迷彩 タン",
+      "nameEn": "SEA Camouflage Tan",
+      "std": "SEA 迷彩 (実測)",
+      "stdEn": "SEA Camouflage (measured)",
+      "code": "sea65-1",
+      "hex": "#9d7357",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-sea65"],
+        "country": ["us"]
+      },
+      "note": "地色の黄褐色 (FS 30219 に相当)",
+      "noteEn": "Tan ground (corresponds to FS 30219)",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` を色ごとの面に k=1 で適用。参照画像は https://www.dvidshub.net/image/8137357 (F-100、米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "sea65-midgreen",
+      "name": "SEA 迷彩 ミッドグリーン",
+      "nameEn": "SEA Camouflage Mid Green",
+      "std": "SEA 迷彩 (実測)",
+      "stdEn": "SEA Camouflage (measured)",
+      "code": "sea65-2",
+      "hex": "#4d5634",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-sea65"],
+        "country": ["us"]
+      },
+      "note": "明るいほうの緑 (FS 34102 に相当)",
+      "noteEn": "The lighter green (corresponds to FS 34102)",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` を色ごとの面に k=1 で適用。参照画像は https://www.dvidshub.net/image/8137357 (F-100、米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "sea65-darkgreen",
+      "name": "SEA 迷彩 ダークグリーン",
+      "nameEn": "SEA Camouflage Dark Green",
+      "std": "SEA 迷彩 (実測)",
+      "stdEn": "SEA Camouflage (measured)",
+      "code": "sea65-3",
+      "hex": "#3a3a29",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-sea65"],
+        "country": ["us"]
+      },
+      "note": "暗いほうの緑 (FS 34079 に相当)",
+      "noteEn": "The darker green (corresponds to FS 34079)",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` を色ごとの面に k=1 で適用。参照画像は https://www.dvidshub.net/image/8137357 (F-100、米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    }
+  ]
+}

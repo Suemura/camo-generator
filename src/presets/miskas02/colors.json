@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-miskas02": {
+      "ja": "ミシュカス",
+      "en": "Miškas"
+    }
+  },
+  "colors": [
+    {
+      "id": "miskas02-green",
+      "name": "ミシュカス グリーン",
+      "nameEn": "Miškas Green",
+      "std": "ミシュカス (実測)",
+      "stdEn": "Miškas (measured)",
+      "code": "miskas02-1",
+      "hex": "#747a4e",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-miskas02"],
+        "country": ["lt"]
+      },
+      "note": "地色",
+      "noteEn": "Ground color",
+      "source": "app プリセット実測値 (preset.js、色ごとに無地の部分の中央値を測り、霞の分を別の写真で補正。参照画像は https://www.dvidshub.net/image/2228335 と 4454676 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "miskas02-brown",
+      "name": "ミシュカス ブラウン",
+      "nameEn": "Miškas Brown",
+      "std": "ミシュカス (実測)",
+      "stdEn": "Miškas (measured)",
+      "code": "miskas02-2",
+      "hex": "#5f4b4c",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-miskas02"],
+        "country": ["lt"]
+      },
+      "note": "赤紫がかった茶の塊",
+      "noteEn": "Purplish brown blobs",
+      "source": "app プリセット実測値 (preset.js、色ごとに無地の部分の中央値を測り、霞の分を別の写真で補正。参照画像は https://www.dvidshub.net/image/2228335 と 4454676 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "miskas02-slategrey",
+      "name": "ミシュカス スレートグレー",
+      "nameEn": "Miškas Slate Grey",
+      "std": "ミシュカス (実測)",
+      "stdEn": "Miškas (measured)",
+      "code": "miskas02-3",
+      "hex": "#50545a",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-miskas02"],
+        "country": ["lt"]
+      },
+      "note": "青みの灰の塊",
+      "noteEn": "Bluish grey blobs",
+      "source": "app プリセット実測値 (preset.js、色ごとに無地の部分の中央値を測り、霞の分を別の写真で補正。参照画像は https://www.dvidshub.net/image/2228335 と 4454676 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "miskas02-khaki",
+      "name": "ミシュカス カーキ",
+      "nameEn": "Miškas Khaki",
+      "std": "ミシュカス (実測)",
+      "stdEn": "Miškas (measured)",
+      "code": "miskas02-4",
+      "hex": "#b2ae90",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-miskas02"],
+        "country": ["lt"]
+      },
+      "note": "塊の縁に並ぶ短い線",
+      "noteEn": "Short strokes along the blob edges",
+      "source": "app プリセット実測値 (preset.js、色ごとに無地の部分の中央値を測り、霞の分を別の写真で補正。参照画像は https://www.dvidshub.net/image/2228335 と 4454676 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    }
+  ]
+}

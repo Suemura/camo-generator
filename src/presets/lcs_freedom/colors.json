@@ -1,0 +1,78 @@
+{
+  "uses": {
+    "camo-lcs_freedom": {
+      "ja": "フリーダム",
+      "en": "Freedom"
+    }
+  },
+  "colors": [
+    {
+      "id": "lcs-freedom-offwhite",
+      "name": "フリーダム オフホワイト",
+      "nameEn": "Freedom Off White",
+      "std": "フリーダム (実測)",
+      "stdEn": "Freedom (measured)",
+      "code": "lcs_freedom-1",
+      "hex": "#d0cfcb",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-lcs_freedom"],
+        "country": ["us"]
+      },
+      "note": "いちばん明るい面",
+      "noteEn": "Lightest areas",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` を色ごとの面に k=1 で適用。参照画像は https://www.dvidshub.net/image/873940 (USS Freedom、米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "lcs-freedom-lightgrey",
+      "name": "フリーダム ライトグレー",
+      "nameEn": "Freedom Light Grey",
+      "std": "フリーダム (実測)",
+      "stdEn": "Freedom (measured)",
+      "code": "lcs_freedom-2",
+      "hex": "#9ea3a6",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-lcs_freedom"],
+        "country": ["us"]
+      },
+      "note": "明るい灰の面",
+      "noteEn": "Light grey areas",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` を色ごとの面に k=1 で適用。参照画像は https://www.dvidshub.net/image/873940 (USS Freedom、米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "lcs-freedom-bluegrey",
+      "name": "フリーダム ブルーグレー",
+      "nameEn": "Freedom Blue Grey",
+      "std": "フリーダム (実測)",
+      "stdEn": "Freedom (measured)",
+      "code": "lcs_freedom-3",
+      "hex": "#687380",
+      "tags": {
+        "hue": "grey",
+        "use": ["camo-lcs_freedom"],
+        "country": ["us"]
+      },
+      "note": "青みの灰の面",
+      "noteEn": "Blue-tinged grey areas",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` を色ごとの面に k=1 で適用。参照画像は https://www.dvidshub.net/image/873940 (USS Freedom、米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "lcs-freedom-black",
+      "name": "フリーダム ブラック",
+      "nameEn": "Freedom Black",
+      "std": "フリーダム (実測)",
+      "stdEn": "Freedom (measured)",
+      "code": "lcs_freedom-4",
+      "hex": "#0f202f",
+      "tags": {
+        "hue": "black",
+        "use": ["camo-lcs_freedom"],
+        "country": ["us"]
+      },
+      "note": "黒。海の反射で青みに写っている",
+      "noteEn": "Black, tinged blue by light reflected from the sea",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` を色ごとの面に k=1 で適用。参照画像は https://www.dvidshub.net/image/873940 (USS Freedom、米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    }
+  ]
+}

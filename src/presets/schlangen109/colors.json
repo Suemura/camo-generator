@@ -1,0 +1,44 @@
+{
+  "uses": {
+    "camo-schlangen109": {
+      "ja": "ミアンダー",
+      "en": "Meander"
+    }
+  },
+  "colors": [
+    {
+      "id": "schlangen109-darkgreen",
+      "name": "ミアンダー ダークグリーン",
+      "nameEn": "Meander Dark Green",
+      "std": "ミアンダー (実測)",
+      "stdEn": "Meander (measured)",
+      "code": "schlangen109-1",
+      "hex": "#2b4535",
+      "tags": {
+        "hue": "green",
+        "use": ["camo-schlangen109"],
+        "country": ["de"]
+      },
+      "note": "地色",
+      "noteEn": "Ground color",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs`、砂色は k=3 --core=1 --median=3、緑は反射の無い面を k=1。参照画像は スミソニアン国立航空宇宙博物館の公開画像 (CC0) のメッサーシュミット Bf 109 G-6。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "schlangen109-sand",
+      "name": "ミアンダー サンド",
+      "nameEn": "Meander Sand",
+      "std": "ミアンダー (実測)",
+      "stdEn": "Meander (measured)",
+      "code": "schlangen109-2",
+      "hex": "#b29f7a",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-schlangen109"],
+        "country": ["de"]
+      },
+      "note": "くねる線",
+      "noteEn": "Winding lines",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs`、砂色は k=3 --core=1 --median=3、緑は反射の無い面を k=1。参照画像は スミソニアン国立航空宇宙博物館の公開画像 (CC0) のメッサーシュミット Bf 109 G-6。画像はリポジトリに含めない)"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "uses": {
+    "camo-lizard_ma": {
+      "ja": "デザートリザード",
+      "en": "Desert Lizard"
+    }
+  },
+  "colors": [
+    {
+      "id": "lizard-ma-sand",
+      "name": "デザートリザード サンド",
+      "nameEn": "Desert Lizard Sand",
+      "std": "デザートリザード (実測)",
+      "stdEn": "Desert Lizard (measured)",
+      "code": "lizard_ma-1",
+      "hex": "#ba9d85",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-lizard_ma"],
+        "country": ["ma"]
+      },
+      "note": "赤みの砂色の地",
+      "noteEn": "Pinkish sand ground",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=4 と、色ごとの面の中央値。参照画像は https://www.dvidshub.net/image/3341974 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "lizard-ma-brown",
+      "name": "デザートリザード ブラウン",
+      "nameEn": "Desert Lizard Brown",
+      "std": "デザートリザード (実測)",
+      "stdEn": "Desert Lizard (measured)",
+      "code": "lizard_ma-2",
+      "hex": "#745742",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-lizard_ma"],
+        "country": ["ma"]
+      },
+      "note": "焦げ茶に寄り添う細い筆跡",
+      "noteEn": "Thin strokes beside the dark ones",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=4 と、色ごとの面の中央値。参照画像は https://www.dvidshub.net/image/3341974 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "lizard-ma-darkbrown",
+      "name": "デザートリザード ダークブラウン",
+      "nameEn": "Desert Lizard Dark Brown",
+      "std": "デザートリザード (実測)",
+      "stdEn": "Desert Lizard (measured)",
+      "code": "lizard_ma-3",
+      "hex": "#402717",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-lizard_ma"],
+        "country": ["ma"]
+      },
+      "note": "太い筆跡",
+      "noteEn": "Broad strokes",
+      "source": "app プリセット実測値 (preset.js、`node tools/extract-palette.mjs` の k=4 と、色ごとの面の中央値。参照画像は https://www.dvidshub.net/image/3341974 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    }
+  ]
+}

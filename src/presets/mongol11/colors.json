@@ -1,0 +1,61 @@
+{
+  "uses": {
+    "camo-mongol11": {
+      "ja": "モンゴルアリッドデジタル",
+      "en": "Mongolian Arid Digital"
+    }
+  },
+  "colors": [
+    {
+      "id": "mongol11-lightbrown",
+      "name": "モンゴルアリッドデジタル ライトブラウン",
+      "nameEn": "Mongolian Arid Digital Light Brown",
+      "std": "モンゴルアリッドデジタル (実測)",
+      "stdEn": "Mongolian Arid Digital (measured)",
+      "code": "mongol11-1",
+      "hex": "#a58673",
+      "tags": {
+        "hue": "tan",
+        "use": ["camo-mongol11"],
+        "country": ["mn"]
+      },
+      "note": "赤みの薄茶の地",
+      "noteEn": "Pinkish light brown ground",
+      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/5494395 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "mongol11-brown",
+      "name": "モンゴルアリッドデジタル ブラウン",
+      "nameEn": "Mongolian Arid Digital Brown",
+      "std": "モンゴルアリッドデジタル (実測)",
+      "stdEn": "Mongolian Arid Digital (measured)",
+      "code": "mongol11-2",
+      "hex": "#68503f",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-mongol11"],
+        "country": ["mn"]
+      },
+      "note": "黒茶の下に刷る中間の色",
+      "noteEn": "Mid tone printed under the dark blobs",
+      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/5494395 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    },
+    {
+      "id": "mongol11-blackbrown",
+      "name": "モンゴルアリッドデジタル ブラックブラウン",
+      "nameEn": "Mongolian Arid Digital Black Brown",
+      "std": "モンゴルアリッドデジタル (実測)",
+      "stdEn": "Mongolian Arid Digital (measured)",
+      "code": "mongol11-3",
+      "hex": "#2d2623",
+      "tags": {
+        "hue": "brown",
+        "use": ["camo-mongol11"],
+        "country": ["mn"]
+      },
+      "note": "横長の塊",
+      "noteEn": "Horizontal blobs",
+      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/5494395 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+    }
+  ]
+}

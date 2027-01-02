@@ -52,7 +52,7 @@
     "hex": "#363738",
     "tags": {
       "hue": "black",
-      "use": ["camo-m81", "tank"],
+      "use": ["camo-nato3", "camo-m81", "tank"],
       "country": ["us"]
     },
     "note": "M81 ウッドランドの黒。NATO 3色迷彩の黒 (NATO Black)",
@@ -172,7 +172,7 @@
     "hex": "#4f5444",
     "tags": {
       "hue": "green",
-      "use": ["tank"],
+      "use": ["camo-nato3", "tank"],
       "country": ["us", "other"]
     },
     "note": "NATO 3色迷彩の緑。CARC 車両基本色。TS-61 相当",
@@ -1086,7 +1086,7 @@
     "hex": "#5b4d45",
     "tags": {
       "hue": "brown",
-      "use": ["tank"],
+      "use": ["camo-nato3", "tank"],
       "country": ["us", "other"]
     },
     "note": "NATO 3 色迷彩の茶。CARC 車両色。XF-68 / TS-62 相当",

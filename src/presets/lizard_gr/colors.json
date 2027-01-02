@@ -13,7 +13,7 @@
       "std": "グリークリザード (実測)",
       "stdEn": "Greek Lizard (measured)",
       "code": "lizard_gr-1",
-      "hex": "#94874f",
+      "hex": "#9a8d53",
       "tags": {
         "hue": "tan",
         "use": ["camo-lizard_gr"],
@@ -30,7 +30,7 @@
       "std": "グリークリザード (実測)",
       "stdEn": "Greek Lizard (measured)",
       "code": "lizard_gr-2",
-      "hex": "#5c4226",
+      "hex": "#553d1f",
       "tags": {
         "hue": "brown",
         "use": ["camo-lizard_gr"],
@@ -47,7 +47,7 @@
       "std": "グリークリザード (実測)",
       "stdEn": "Greek Lizard (measured)",
       "code": "lizard_gr-3",
-      "hex": "#2b3626",
+      "hex": "#2b3725",
       "tags": {
         "hue": "green",
         "use": ["camo-lizard_gr"],

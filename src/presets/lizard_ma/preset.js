@@ -16,11 +16,11 @@ export default {
       {ink: 'swath', n: 8.5, len: [340, 760], r: [24, 46], slope: [-.45, .1], bow: [-.04, .08], tail: [.12, .3, .7], side: [1, 3, .6], rod: {r: [4, 6], len: [14, 60], gap: [6, 20]}, pitch: 3, fan: .22, gap: 330, tries: 16, force: true},
       {ink: 'swath', n: 7, len: [100, 260], r: [7, 14], slope: [-.45, .1], bow: [-.04, .08], tail: [.12, .3, .7], side: [1, 3, .6], rod: {r: [4, 6], len: [14, 60], gap: [6, 20]}, pitch: 3, fan: .22, gap: 330, tries: 16, force: true}]},
   ],
-  // 実測: node tools/extract-palette.mjs refs/private/lizard_ma.png 4 の砂 #ba9d85 / 茶 #7b5e4a / 焦げ茶 #332012 が元。
-  // 縫い目と影の混色を避けるため、ズボンの面で測った焦げ茶 #402717 と茶 #745742 の側へ寄せた
+  // 実測: 砂は node tools/extract-palette.mjs refs/private/lizard_ma.png 4 のいちばん明るい色。
+  // 茶と焦げ茶は、同じ方法だと縫い目と影が混ざるので、ズボンの無地の面で測った値を採る
   colors: [
-    {name: 'サンド', hex: '#b5977e'},
-    {name: 'ブラウン', hex: '#6d4d39'},
-    {name: 'ダークブラウン', hex: '#3f2719'},
+    {name: 'サンド', hex: '#ba9d85'},
+    {name: 'ブラウン', hex: '#745742'},
+    {name: 'ダークブラウン', hex: '#402717'},
   ],
 };

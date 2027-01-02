@@ -11,7 +11,7 @@ export default {
   },
   country: "ke",
   group: "woodland",
-  env: ["marine", "transitional"],
+  env: ["transitional"],
   era: "2000s",
   svg: false,
   colorNames: { オレンジレッド: "Orange Red" },

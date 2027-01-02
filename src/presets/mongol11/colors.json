@@ -36,8 +36,8 @@
         "use": ["camo-mongol11"],
         "country": ["mn"]
       },
-      "note": "黒茶に寄る中間の色",
-      "noteEn": "Mid tone around the dark blobs",
+      "note": "黒茶の下に刷る中間の色",
+      "noteEn": "Mid tone printed under the dark blobs",
       "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/5494395 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
     },
     {

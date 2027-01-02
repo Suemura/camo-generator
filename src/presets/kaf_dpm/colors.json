@@ -64,7 +64,7 @@
       "std": "ケニアブルー DPM (実測)",
       "stdEn": "Kenyan Blue DPM (measured)",
       "code": "kaf_dpm-4",
-      "hex": "#26262b",
+      "hex": "#272a2f",
       "tags": {
         "hue": "black",
         "use": ["camo-kaf_dpm"],

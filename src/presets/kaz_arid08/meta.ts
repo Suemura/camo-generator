@@ -11,7 +11,7 @@ export default {
   },
   country: "kz",
   group: "digital",
-  env: ["arid", "urban"],
+  env: ["arid"],
   era: "2000s",
   svg: false,
   colorNames: { グレータン: "Grey Tan" },

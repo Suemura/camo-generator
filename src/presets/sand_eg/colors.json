@@ -1,17 +1,17 @@
 {
   "uses": {
     "camo-sand_eg": {
-      "ja": "エジプト サンド",
-      "en": "Egyptian Sand"
+      "ja": "エジプト サンドパターン",
+      "en": "Egyptian Sand Pattern"
     }
   },
   "colors": [
     {
       "id": "sand-eg-sand",
-      "name": "エジプト サンド サンド",
-      "nameEn": "Egyptian Sand Sand",
-      "std": "エジプト サンド (実測)",
-      "stdEn": "Egyptian Sand (measured)",
+      "name": "エジプト サンドパターン サンド",
+      "nameEn": "Egyptian Sand Pattern Sand",
+      "std": "エジプト サンドパターン (実測)",
+      "stdEn": "Egyptian Sand Pattern (measured)",
       "code": "sand_eg-1",
       "hex": "#c9a573",
       "tags": {
@@ -25,10 +25,10 @@
     },
     {
       "id": "sand-eg-blackbrown",
-      "name": "エジプト サンド ブラックブラウン",
-      "nameEn": "Egyptian Sand Black Brown",
-      "std": "エジプト サンド (実測)",
-      "stdEn": "Egyptian Sand (measured)",
+      "name": "エジプト サンドパターン ブラックブラウン",
+      "nameEn": "Egyptian Sand Pattern Black Brown",
+      "std": "エジプト サンドパターン (実測)",
+      "stdEn": "Egyptian Sand Pattern (measured)",
       "code": "sand_eg-2",
       "hex": "#2b1c13",
       "tags": {

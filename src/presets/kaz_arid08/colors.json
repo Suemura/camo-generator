@@ -13,7 +13,7 @@
       "std": "カザフアリッドデジタル (実測)",
       "stdEn": "Kazakh Arid Digital (measured)",
       "code": "kaz_arid08-1",
-      "hex": "#474640",
+      "hex": "#474740",
       "tags": {
         "hue": "grey",
         "use": ["camo-kaz_arid08"],
@@ -21,7 +21,7 @@
       },
       "note": "いちばん広い暗い灰",
       "noteEn": "Dark grey, the largest area",
-      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/5528618 と 5528558 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+      "source": "app プリセット実測値 (preset.js、色ごとに無地の部分の中央値を測り、白っぽさを 3 色とも同じ式で補正。参照画像は https://www.dvidshub.net/image/5528618 と 5528558 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
     },
     {
       "id": "kaz-arid08-greygreen",
@@ -30,7 +30,7 @@
       "std": "カザフアリッドデジタル (実測)",
       "stdEn": "Kazakh Arid Digital (measured)",
       "code": "kaz_arid08-2",
-      "hex": "#6d694c",
+      "hex": "#766c51",
       "tags": {
         "hue": "green",
         "use": ["camo-kaz_arid08"],
@@ -38,7 +38,7 @@
       },
       "note": "灰に寄り添うくすんだ緑",
       "noteEn": "Dull green beside the grey",
-      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/5528618 と 5528558 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+      "source": "app プリセット実測値 (preset.js、色ごとに無地の部分の中央値を測り、白っぽさを 3 色とも同じ式で補正。参照画像は https://www.dvidshub.net/image/5528618 と 5528558 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
     },
     {
       "id": "kaz-arid08-greytan",
@@ -47,7 +47,7 @@
       "std": "カザフアリッドデジタル (実測)",
       "stdEn": "Kazakh Arid Digital (measured)",
       "code": "kaz_arid08-3",
-      "hex": "#a99b91",
+      "hex": "#a19490",
       "tags": {
         "hue": "tan",
         "use": ["camo-kaz_arid08"],
@@ -55,7 +55,7 @@
       },
       "note": "横に流れる淡い角片",
       "noteEn": "Pale pixels drifting sideways",
-      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/5528618 と 5528558 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+      "source": "app プリセット実測値 (preset.js、色ごとに無地の部分の中央値を測り、白っぽさを 3 色とも同じ式で補正。参照画像は https://www.dvidshub.net/image/5528618 と 5528558 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
     }
   ]
 }

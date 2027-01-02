@@ -13,15 +13,15 @@
       "std": "ESTDCU (実測)",
       "stdEn": "ESTDCU (measured)",
       "code": "estdcu06-1",
-      "hex": "#b9c066",
+      "hex": "#adab77",
       "tags": {
         "hue": "green",
         "use": ["camo-estdcu06"],
         "country": ["ee"]
       },
-      "note": "明るい黄緑の地",
-      "noteEn": "Bright yellow-green ground",
-      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/2762243 と 1399873 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+      "note": "淡い黄緑の地",
+      "noteEn": "Pale yellow-green ground",
+      "source": "app プリセット実測値 (preset.js、色ごとに無地の部分の中央値を測り、露出の明るさを 4 色とも同じ式で補正。参照画像は https://www.dvidshub.net/image/2762243 と 1399873 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
     },
     {
       "id": "estdcu06-olive",
@@ -30,15 +30,15 @@
       "std": "ESTDCU (実測)",
       "stdEn": "ESTDCU (measured)",
       "code": "estdcu06-2",
-      "hex": "#7d7747",
+      "hex": "#88724e",
       "tags": {
-        "hue": "green",
+        "hue": "brown",
         "use": ["camo-estdcu06"],
         "country": ["ee"]
       },
       "note": "黄緑と噛み合う大きな面",
       "noteEn": "Large areas interlocking with the ground",
-      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/2762243 と 1399873 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+      "source": "app プリセット実測値 (preset.js、色ごとに無地の部分の中央値を測り、露出の明るさを 4 色とも同じ式で補正。参照画像は https://www.dvidshub.net/image/2762243 と 1399873 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
     },
     {
       "id": "estdcu06-blackpurple",
@@ -47,7 +47,7 @@
       "std": "ESTDCU (実測)",
       "stdEn": "ESTDCU (measured)",
       "code": "estdcu06-3",
-      "hex": "#4d424b",
+      "hex": "#362a39",
       "tags": {
         "hue": "black",
         "use": ["camo-estdcu06"],
@@ -55,7 +55,7 @@
       },
       "note": "横長の短い帯",
       "noteEn": "Short horizontal bars",
-      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/2762243 と 1399873 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+      "source": "app プリセット実測値 (preset.js、色ごとに無地の部分の中央値を測り、露出の明るさを 4 色とも同じ式で補正。参照画像は https://www.dvidshub.net/image/2762243 と 1399873 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
     },
     {
       "id": "estdcu06-rust",
@@ -64,7 +64,7 @@
       "std": "ESTDCU (実測)",
       "stdEn": "ESTDCU (measured)",
       "code": "estdcu06-4",
-      "hex": "#a8604f",
+      "hex": "#9e5d4d",
       "tags": {
         "hue": "brown",
         "use": ["camo-estdcu06"],
@@ -72,7 +72,7 @@
       },
       "note": "赤錆色の塊",
       "noteEn": "Rust red blobs",
-      "source": "app プリセット実測値 (preset.js、写真を色ごとに画素で分け、群ごとの中央値と明るい側の値を採った。参照画像は https://www.dvidshub.net/image/2762243 と 1399873 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
+      "source": "app プリセット実測値 (preset.js、色ごとに無地の部分の中央値を測り、露出の明るさを 4 色とも同じ式で補正。参照画像は https://www.dvidshub.net/image/2762243 と 1399873 (米軍撮影、パブリックドメイン)。画像はリポジトリに含めない)"
     }
   ]
 }

@@ -7,9 +7,8 @@ export default {
     en: "A two-color desert pattern used by the Egyptian Army since at least 1961 and worn by elite units.",
   },
   trivia: {
-    ja: "暗い地に明るい塊を置いた別の柄と、色の関係が逆になっている。",
-    en: "Its colors are the reverse of another Egyptian pattern, which sets light blobs on a dark ground.",
+    ja: "黒茶の塊は全体の 3 割弱で、残りは砂色のまま。離れて見ると牛の模様に似ている。",
+    en: "The dark blobs cover less than a third of the cloth and the rest stays sand, so from a distance it looks like a cow’s coat.",
   },
   sources: [camopedia("Egypt")],
-  related: ["daguet"],
 } satisfies PresetStory;

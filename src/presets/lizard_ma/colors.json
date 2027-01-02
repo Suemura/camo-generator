@@ -13,7 +13,7 @@
       "std": "デザートリザード (実測)",
       "stdEn": "Desert Lizard (measured)",
       "code": "lizard_ma-1",
-      "hex": "#b5977e",
+      "hex": "#ba9d85",
       "tags": {
         "hue": "tan",
         "use": ["camo-lizard_ma"],
@@ -30,7 +30,7 @@
       "std": "デザートリザード (実測)",
       "stdEn": "Desert Lizard (measured)",
       "code": "lizard_ma-2",
-      "hex": "#6d4d39",
+      "hex": "#745742",
       "tags": {
         "hue": "brown",
         "use": ["camo-lizard_ma"],
@@ -47,7 +47,7 @@
       "std": "デザートリザード (実測)",
       "stdEn": "Desert Lizard (measured)",
       "code": "lizard_ma-3",
-      "hex": "#3f2719",
+      "hex": "#402717",
       "tags": {
         "hue": "brown",
         "use": ["camo-lizard_ma"],

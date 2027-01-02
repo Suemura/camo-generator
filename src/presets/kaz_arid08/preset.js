@@ -13,11 +13,12 @@ export default {
     {color: 2, ratio: .04, eat: [0, 1], min: .0002, max: .0012, compact: 0, drift: 1.2, jitter: 1.6, wander: .7, elongX: 2.6, stratify: 12},
     {color: 0, ratio: .04, eat: [1, 2], min: .0002, max: .0012, compact: 0, drift: 1.2, jitter: 1.6, wander: .7, elongX: 2.8, stratify: 12},
   ],
-  // 実測: ひざの日なたの写真 (refs/private/kaz_arid08.png の 100,920,130,130) の明るい側は灰 #5a5a55 / 灰と緑の混色 #96958e / タン #c3bbb6。
-  // 日陰の全身写真 (kaz_arid08_2.png) は灰 #282623 / 緑 #443d34 / タン #695d55。2 枚の間を採り、緑の彩度はひざの緑の部分に合わせた
+  // 実測: ひざの日なたの写真 (refs/private/kaz_arid08.png) で、無地の部分を測ると灰 #8d8d86 / 緑 #a49c87 / タン #c7bcb9。
+  // 手前の霞と日差しで白っぽいので、3 色とも RGB から 70 を引いて 1.25 倍し、白っぽさを抜いた。
+  // 日陰の全身写真 (kaz_arid08_2.png の灰 #282623 / 緑 #443d34 / タン #695d55) でも、3 色の明るさの順は同じ
   colors: [
-    {name: 'ダークグレー', hex: '#474640'},
-    {name: 'グレーグリーン', hex: '#6d694c'},
-    {name: 'グレータン', hex: '#a99b91'},
+    {name: 'ダークグレー', hex: '#474740'},
+    {name: 'グレーグリーン', hex: '#766c51'},
+    {name: 'グレータン', hex: '#a19490'},
   ],
 };

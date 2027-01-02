@@ -179,7 +179,7 @@ export function Shelf({ value, onChange, onOpen, theme, onToggleTheme }: Props) 
           onChange={(e) => filter({ q: e.target.value })}
         />
         <nav className={styles.site} aria-label={t("header.actions")}>
-          <SiteLinks theme={theme} onToggleTheme={onToggleTheme} />
+          <SiteLinks entry theme={theme} onToggleTheme={onToggleTheme} />
         </nav>
         <div className={styles.envs} role="group" aria-label={t("library.filter")}>
           {envs.map((e) => (

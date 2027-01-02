@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import type { Theme } from "@/app/useTheme";
 import { type MessageKey, useI18n } from "@/i18n";
+import { JA_PATH } from "@/i18n/pages";
 import { MODELS_3D, type Model3D } from "@/lib/preview3d-math";
 import { parseTileCount, TILE_MAX, type TileSetting } from "@/lib/tiling";
 import type { ViewMode, ViewState } from "@/lib/view";
@@ -219,20 +220,42 @@ function Count(props: CountProps) {
   );
 }
 
+interface SiteLinksProps extends Pick<Props, "theme" | "onToggleTheme"> {
+  /** 入口の棚に置く。言語ごとの URL があるのは入口だけなので、そこでは切替をリンクにする */
+  entry?: boolean;
+}
+
 /** 言語・テーマ・About。広い画面では上に、狭い画面では帯の下端に置く */
-export function SiteLinks({ theme, onToggleTheme }: Pick<Props, "theme" | "onToggleTheme">) {
+export function SiteLinks({ theme, onToggleTheme, entry }: SiteLinksProps) {
   const { t, lang, setLang } = useI18n();
   const other = lang === "ja" ? "en" : "ja";
+  const text = other === "ja" ? "日本語" : "EN";
+  const label = t(other === "ja" ? "lang.ja" : "lang.en");
+  const href = other === "ja" ? JA_PATH : "/";
   return (
     <>
-      <button
-        type="button"
-        lang={other}
-        aria-label={t(other === "ja" ? "lang.ja" : "lang.en")}
-        onClick={() => setLang(other)}
-      >
-        {other === "ja" ? "日本語" : "EN"}
-      </button>
+      {entry ? (
+        // 検索エンジンが言語違いのページを見つけられるよう、ボタンではなくリンクにする
+        <a
+          href={href}
+          lang={other}
+          hrefLang={other}
+          aria-label={label}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            // 読み込み直さずに替える。選んだ柄・検索・絞り込みは URL に無く、移動すると消える
+            e.preventDefault();
+            window.history.replaceState(null, "", `${href}${window.location.search}`);
+            setLang(other);
+          }}
+        >
+          {text}
+        </a>
+      ) : (
+        <button type="button" lang={other} aria-label={label} onClick={() => setLang(other)}>
+          {text}
+        </button>
+      )}
       <button
         type="button"
         aria-label={theme === "dark" ? t("header.themeToLight") : t("header.themeToDark")}
